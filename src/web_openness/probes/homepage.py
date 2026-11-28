@@ -24,11 +24,11 @@ class HomepageProbe:
         status = result.status_code
         accessible = status is not None and 200 <= status < 400
         context.shared["homepage_evidence"] = evidence[0]
-        content_type = result.headers.get("content-type", "").lower()
+        content_type = result.headers.get("content-type", "").split(";", 1)[0].strip().lower()
         if (
             status is not None
             and 200 <= status < 300
-            and ("text/html" in content_type or "application/xhtml+xml" in content_type)
+            and content_type in {"text/html", "application/xhtml+xml"}
         ):
             context.shared["homepage_html"] = result.text
             if result.truncated:

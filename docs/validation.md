@@ -32,6 +32,6 @@ Keep live comparisons outside CI: websites change. Use offline fixtures in CI an
 
 ## Current evidence
 
-The [28 November record](validation-2026-11-28.md) contains 148 comparisons across 35 fields: 34 have matching observations and the publisher paywall case is unavailable. It preserves the original mismatches and distinguishes live capture from offline rechecking. Earlier positive `llms.txt` cases remain in the [original review](review-2026-11.md#live-checks).
+The [first Ready tranche](readiness-core.md) adds full collection-path tests, local wire tests and 66 matching comparisons across six fields. Four fields meet their scoped Ready criteria; two remain MVP because specific live cases are missing. Across records, 35 fields now have matching live evidence. The [earlier record](validation-2026-11-28.md) retains its mismatches and unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive `llms.txt` cases remain in the [original review](review-2026-11.md#live-checks).
 
 Abigail's descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.

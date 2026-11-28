@@ -1,0 +1,104 @@
+"""Replay complete saved robots/page responses through the scanner, with no network.
+
+Only captures whose decoded text reconstructs the recorded body hash are accepted.
+Redirects, partial responses, and transport failures belong in local-server tests;
+they cannot be reconstructed from the old final-response-only capture format.
+"""
+
+import argparse
+import asyncio
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from web_openness.config import ScanConfig
+from web_openness.pipeline import Scanner, normalize_target
+from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe
+from web_openness.storage import write_snapshot
+from web_openness.validation import collector_fingerprint
+
+
+async def replay(captures: list[Path], labels: Path, output: Path) -> None:
+    selected = {row["case"] for row in json.loads(labels.read_text())["labels"]}
+    sources = [
+        case
+        for path in captures
+        for case in json.loads(path.read_text())["cases"]
+        if case["id"] in selected
+    ]
+    if len(sources) != len(selected) or {case["id"] for case in sources} != selected:
+        raise ValueError("each labeled case must occur in exactly one supplied capture")
+    output.mkdir(parents=True, exist_ok=False)
+    manifest: dict[str, Any] = {
+        "mode": "offline_http_replay",
+        "live_requests": 0,
+        "code_sha256": collector_fingerprint(),
+        "source_captures": [str(p) for p in captures],
+        "cases": [],
+    }
+    for case in sources:
+        _, origin = normalize_target(case["target"])
+        urls = {f"{origin}/robots.txt", case["target"]}
+        responses = {}
+        for row in json.loads(Path(case["inputs"]).read_text()):
+            if row["requested_url"] not in urls:
+                continue
+            body = row["text"].encode("utf-8")
+            digest = hashlib.sha256(body).hexdigest() if body else None
+            if (
+                row["error"]
+                or row["truncated"]
+                or row["status"] is None
+                or row["final_url"] != row["requested_url"]
+                or digest != row["sha256"]
+            ):
+                raise ValueError(f"case cannot be faithfully replayed: {case['id']}")
+            responses[row["requested_url"]] = (row, body)
+        if set(responses) != urls:
+            raise ValueError(f"case is missing a required response: {case['id']}")
+
+        def respond(
+            request: httpx.Request, responses: dict[str, Any] = responses
+        ) -> httpx.Response:
+            # No fallback fetch; an unexpected request fails this replay.
+            row, body = responses[str(request.url)]
+            headers = {
+                k: v
+                for k, v in row["headers"].items()
+                if k not in {"content-encoding", "content-length"}
+            }
+            return httpx.Response(row["status"], headers=headers, content=body)
+
+        snapshot = await Scanner(
+            ScanConfig(page_mode=True, request_delay_seconds=0, transient_retry_limit=0),
+            probes=(RobotsProbe(), HomepageProbe(), MetadataProbe()),
+            transport=httpx.MockTransport(respond),
+        ).scan(case["target"])
+        manifest["cases"].append(
+            {
+                "id": case["id"],
+                "target": case["target"],
+                "source_snapshot": case["snapshot"],
+                "snapshot": str(write_snapshot(snapshot, output / "snapshots")),
+            }
+        )
+    (output / "capture.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"Replayed {len(sources)} cases; zero live requests: {output / 'capture.json'}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("captures", nargs="+", type=Path)
+    parser.add_argument("--labels", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    if not args.output.resolve().is_relative_to(Path("data/validation").resolve()):
+        parser.error("private replay output must stay under ignored data/validation/")
+    asyncio.run(replay(args.captures, args.labels, args.output))
+
+
+if __name__ == "__main__":
+    main()

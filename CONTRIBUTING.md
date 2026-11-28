@@ -13,6 +13,8 @@ make check
 
 `make check` runs formatting checks, linting, strict type checking, schema compatibility checks, and the offline test suite.
 
+Before changing collection or HTTP parsing, also run `WOI_HTTP_TESTS=1 uv run pytest tests/test_http_local.py`. This exercises real HTTP against loopback only, including saved snapshots and exports. CI runs it too. Browser changes additionally require `WOI_BROWSER_TESTS=1 uv run pytest tests/test_browser_local.py` after installing Chromium.
+
 The optional browser collector needs a separate runtime:
 
 ```bash

@@ -16,17 +16,18 @@ from unittest.mock import patch
 from web_openness.client import FetchResult, SiteClient
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
+from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe
 from web_openness.storage import write_snapshot
 from web_openness.validation import collector_fingerprint
 
 
-async def capture(targets: list[dict[str, str]], output: Path) -> None:
+async def capture(targets: list[dict[str, str]], output: Path, *, page_only: bool = False) -> None:
     if not 1 <= len(targets) <= 8:
         raise ValueError("this laptop capture accepts one to eight explicit targets")
     output.mkdir(parents=True, exist_ok=False)
     config = ScanConfig(
         page_mode=True,
-        request_budget=6,
+        request_budget=3 if page_only else 6,
         request_delay_seconds=5,
         max_politeness_wait_seconds=10,
         timeout_seconds=10,
@@ -40,12 +41,13 @@ async def capture(targets: list[dict[str, str]], output: Path) -> None:
         "started_at": datetime.now(UTC).isoformat(),
         "limits": {
             "concurrency": 1,
-            "requests_per_target": 6,
+            "requests_per_target": config.request_budget,
             "delay_seconds": 5,
             "response_bytes": 500_000,
             "retries": 0,
             "browser": False,
             "archive": False,
+            "page_only": page_only,
         },
         "cases": [],
     }
@@ -78,10 +80,17 @@ async def capture(targets: list[dict[str, str]], output: Path) -> None:
             return result
 
         case: dict[str, object] = {"id": target["id"], "target": target["url"]}
-        print(f"Capturing {target['id']} (at most 6 HTTP attempts)", flush=True)
+        print(
+            f"Capturing {target['id']} (at most {config.request_budget} HTTP attempts)", flush=True
+        )
         try:
             with patch.object(SiteClient, "get", record):
-                snapshot = await Scanner(config).scan(target["url"])
+                scanner = (
+                    Scanner(config, probes=(RobotsProbe(), HomepageProbe(), MetadataProbe()))
+                    if page_only
+                    else Scanner(config)
+                )
+                snapshot = await scanner.scan(target["url"])
             case["snapshot"] = str(write_snapshot(snapshot, output / "snapshots"))
             case["request_count"] = snapshot.request_count
             case["scan_notes"] = len(snapshot.errors)
@@ -106,6 +115,9 @@ def main() -> None:
         "--output", type=Path, required=True, help="new private directory under data/validation/"
     )
     parser.add_argument("--case", action="append", help="only these case IDs")
+    parser.add_argument(
+        "--page-only", action="store_true", help="robots + page only; no DNS/TLS probes"
+    )
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to(Path("data/validation").resolve()):
         parser.error("capture output must stay under the ignored data/validation/ directory")
@@ -121,7 +133,7 @@ def main() -> None:
             parser.error("case IDs must be lowercase filename-safe names")
     if len({target["id"] for target in targets}) != len(targets):
         parser.error("case IDs must be unique")
-    asyncio.run(capture(targets, args.output))
+    asyncio.run(capture(targets, args.output, page_only=args.page_only))
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
+  ['ready', 'Ready signals & test coverage', 'docs/readiness-core.md'],
   ['live', 'Latest changes & live tests', 'docs/validation-2026-11-28.md'],
   ['followup', 'Latest review & priorities', 'docs/adversarial-review-2026-11-27.md'],
   ['signals', 'Signal table', 'docs/signals.md'],
@@ -77,8 +78,8 @@ const articles = documents.map(doc => {
   </section>`;
 }).join('\n');
 const navigation = documents.map((doc, index) =>
-  `${index === 6 ? '<div class="nav-label">Supporting documents</div>' : ''}`
-  + `<a href="#${doc.id}"${index < 6 ? ' class="primary"' : ''}>${escape(doc.label)}</a>`
+  `${index === 7 ? '<div class="nav-label">Supporting documents</div>' : ''}`
+  + `<a href="#${doc.id}"${index < 7 ? ' class="primary"' : ''}>${escape(doc.label)}</a>`
 ).join('\n');
 const template = readFileSync(resolve(root, 'scripts/review_template.html'), 'utf8');
 const output = template.replace('<!-- NAVIGATION -->', navigation).replace('<!-- DOCUMENTS -->', articles);

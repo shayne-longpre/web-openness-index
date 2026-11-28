@@ -1,5 +1,7 @@
 # Implementation and live checks — 28 November 2026
 
+This is the first tranche's historical record. See [Ready scopes and stronger collection tests](readiness-core.md) for the subsequent tranche and current totals.
+
 **113 fields have code. 34 now have matching, independently labeled live observations. None is certified Ready across its full stated range.** These counts measure different things; 113 is not a count of independent openness measures.
 
 ## What changed

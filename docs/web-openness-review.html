@@ -108,7 +108,8 @@
     <aside aria-label="Document navigation">
       <a class="brand" href="#top">Web Openness<br>Observatory</a>
       <p class="edition">Project review · November 2026</p>
-      <nav aria-label="Contents"><a href="#live" class="primary">Latest changes &amp; live tests</a>
+      <nav aria-label="Contents"><a href="#ready" class="primary">Ready signals &amp; test coverage</a>
+<a href="#live" class="primary">Latest changes &amp; live tests</a>
 <a href="#followup" class="primary">Latest review &amp; priorities</a>
 <a href="#signals" class="primary">Signal table</a>
 <a href="#review" class="primary">Detailed review</a>
@@ -136,11 +137,77 @@
         <p class="eyebrow">Local review copy</p>
         <h1>What we measure, and what needs work.</h1>
         <p>The full signal catalog, detailed audit, and supporting project documents in one place.</p>
-        <p class="meta">Updated: 28 November 2026 · Includes earlier audits<br>113 code paths · 34 fields with matching labeled live observations · 0 certified Ready</p>
+        <p class="meta">Updated: 28 November 2026 · Includes earlier audits<br>113 code paths · 35 fields with matching live comparisons · 4 Ready within defined scopes</p>
       </header>
-      <section class="document" id="live" aria-label="Latest changes &amp; live tests">
+      <section class="document" id="ready" aria-label="Ready signals &amp; test coverage">
+    <div class="source-line"><span>docs/readiness-core.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="ready--first-ready-signals--28-november-2026">First Ready signals — 28 November 2026</h2>
+<p><strong>Four fields are Ready for the narrow scopes below.</strong> There are 113 collector fields; 35 now have matching live comparisons. Ready means the documented extraction works on reviewed varied cases, not that every website is supported or that a declaration is truthful.</p>
+<h3 id="ready--scope-and-outcome-coverage">Scope and outcome coverage</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ready scope</th>
+<th>Tested alternatives and failure cases</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>human.homepage_status</code></td>
+<td>Record the final status of a completed page fetch, not whether a person can access its content.</td>
+<td>200/204, 301 without Location, 302 redirect, 304, 401/402/403/404/410/429/451/500/503; denied paths, redirect loops, connection/body failures, response cap.</td>
+</tr>
+<tr>
+<td><code>human.homepage_content_type</code></td>
+<td>Record the received Content-Type string, or its absence; do not infer the actual format.</td>
+<td>Present/absent, charset parameters and case variants; HTML/XHTML/plain text/JSON/lookalike types; the same transport and policy failures. Values retain the existing header-length cap.</td>
+</tr>
+<tr>
+<td><code>metadata.canonical_url</code></td>
+<td>Extract one unambiguous HTTP(S) canonical from fetched HTML link elements.</td>
+<td>Absolute/relative URLs, redirect destination, first base element, empty/invalid base, duplicate/conflicting/invalid declarations, no declaration, non-HTML, truncation and link cap. No HTTP Link-header or JavaScript discovery; the target is not fetched.</td>
+</tr>
+<tr>
+<td><code>metadata.open_graph</code></td>
+<td>Detect an <code>og:*</code> name/property meta-tag marker in fetched HTML.</td>
+<td>Both attribute forms; absent markers, text/comment/script lookalikes, inert template/textarea/title contents, unavailable and truncated pages. This does not validate a complete Open Graph document or its preview.</td>
+</tr>
+</tbody></table>
+<p>HTTP fetch failures remain <code>error</code>, even if partial response headers arrived; the request record retains that partial evidence. A robots stop is <code>skipped</code>, not absent. A complete page with no matching declaration is <code>no_evidence</code>. Canonical conflicts, malformed URLs and incomplete link results are <code>error</code>, not a guessed winner.</p>
+<p>HTML extraction supports UTF-8 and HTTP-declared charsets, not browser encoding sniffing, JavaScript execution, or full HTML5 error recovery. An explicit positive Open Graph marker survives truncation; a canonical result does not, because a conflicting declaration may follow. These limits are part of the Ready scope, not hidden exceptions.</p>
+<p>Two further fields improved but remain <strong>MVP</strong>:</p>
+<ul>
+<li><strong>Feed links:</strong> offline coverage includes RSS, Atom, JSON Feed, case/parameters, relative/base URLs, deduplication, misleading JSON alternates, invalid URLs and incomplete lists. Live evidence includes multiple RSS/Atom publishers and negatives, but no positive <code>application/feed+json</code> declaration. Generic <code>application/json</code> is intentionally not enough to identify a feed without fetching it.</li>
+<li><strong>HTML language:</strong> live values include <code>en</code>, <code>en-US</code>, <code>en-gb</code>, <code>fr</code>, and an absent attribute. Tests distinguish root, descendant, empty and missing declarations. A second independent negative website is still needed under our minimum case rule.</li>
+</ul>
+<h3 id="ready--were-the-tests-meaningful">Were the tests meaningful?</h3>
+<p>The earlier suite was useful but insufficient: many tests supplied HTML directly to a probe, bypassing fetching and decoding. This tranche uses three complementary checks:</p>
+<ol>
+<li><strong>Outcome matrix:</strong> <a href="../tests/test_core_collection.py">collection tests</a> run the actual scanner/client/probes with a deterministic HTTP transport. Expectations are explicit, not calculated by the detector. They assert values, outcomes, evidence and exact requested URLs. Thirteen of the first 25 cases failed before the fixes.</li>
+<li><strong>Real HTTP:</strong> <a href="../tests/test_http_local.py">local-server tests</a> send bytes through HTTPX, not a mock response. They cover redirects, gzip, HTTP charset decoding, premature connection closure, truncation, policy stops, snapshot persistence and CSV exports. They caught a double-decompression error introduced during the charset fix. A test-only exception permits exactly the fixture&#39;s loopback origin; production network safeguards are unchanged.</li>
+<li><strong>Website evidence:</strong> <a href="../validation/labels-2026-11-28-core.json">66 explicit labels</a> were compared with full scanner replays of 11 saved page cases. All 66 matched. The <a href="../validation/results-2026-11-28-core.json">report</a> identifies this as offline replay, not another live crawl. Reconstructed bodies must match their original hashes; replay cannot make network calls or substitute a missing response.</li>
+</ol>
+<p>Three in-memory fault injections were also caught by the matrix: treating arbitrary JSON alternates as feeds, ignoring the HTTP charset, and ignoring the document base URL. No mutated code was saved. This is a targeted sensitivity check, not a comprehensive mutation score.</p>
+<p>The final local suite passed <strong>323 tests</strong>, including 21 real HTTP and two browser tests on loopback. Formatting, lint, types and schema checks also passed. No dependency was added; runtime changes are confined to response decoding, HTML eligibility and metadata extraction.</p>
+<p>The labels were made by the review author from headers/markup before comparison—not by a second human annotator. Independent human review is still valuable. These hand-selected cases do not estimate population accuracy. The previous reports remain unchanged, including their mismatches and unavailable publisher case.</p>
+<h3 id="ready--laptop-traffic">Laptop traffic</h3>
+<p><strong>Six new website requests: robots.txt and one page each on Daring Fireball, JSON Feed, and GNU&#39;s French homepage.</strong> They ran sequentially with five-second minimum spacing, no retries, 500 KB response caps, and no browser, DNS/TLS feature probes, sitemap/feed fetching, login, or bypass. Ordinary DNS/TLS needed to establish HTTPS still occurs. Eight older page cases were reused without contacting those sites, including Example Domain, which must not be fetched again for this project.</p>
+<p>The two JSON Feed candidates did not advertise the expected typed JSON link. We kept those observations rather than guessing or repeatedly trying sites. The new Ready fields use the varied existing evidence; feed discovery stays MVP until that missing case is checked.</p>
+<h3 id="ready--repeat-without-visiting-websites">Repeat without visiting websites</h3>
+<pre><code class="language-bash">WOI_HTTP_TESTS=1 uv run pytest tests/test_http_local.py
+uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
+</code></pre>
+<p>CI runs the local HTTP suite; it never runs external crawls. Maintainers with the private captures can replay them with <code>scripts/replay_validation.py</code>, then compare using <code>scripts/compare_validation.py</code>. The public repository contains labels/results, not whole captured pages.</p>
+<p>For a future small live check, use <code>scripts/capture_validation.py --page-only</code> with an explicitly reviewed case list and a new ignored output directory. It permits at most three attempts per case, including robots and redirects. Do not rerun all old targets to check one new parser case.</p>
+<h3 id="ready--next">Next</h3>
+<p>Find one current, explicitly typed JSON Feed declaration and a second missing-language page. Then test the two sitemap document types and invalid/empty/oversized cases against independently inspected inputs. Keep vendor attribution and real login/paywall detection below Ready until their own taxonomies and labeled examples are covered.</p>
+<p>Reference scopes: <a href="https://html.spec.whatwg.org/multipage/links.html" target="_blank" rel="noopener noreferrer">HTML link relations</a>, <a href="https://www.rfc-editor.org/rfc/rfc6596" target="_blank" rel="noopener noreferrer">canonical relation</a>, <a href="https://www.jsonfeed.org/version/1.1/#discovery" target="_blank" rel="noopener noreferrer">JSON Feed discovery</a>. None requires assuming that an advertised target works.</p>
+
+  </section>
+<section class="document" id="live" aria-label="Latest changes &amp; live tests">
     <div class="source-line"><span>docs/validation-2026-11-28.md</span><a href="#top">Back to top ↑</a></div>
     <h2 id="live--implementation-and-live-checks--28-november-2026">Implementation and live checks — 28 November 2026</h2>
+<p>This is the first tranche&#39;s historical record. See <a href="#ready">Ready scopes and stronger collection tests</a> for the subsequent tranche and current totals.</p>
 <p><strong>113 fields have code. 34 now have matching, independently labeled live observations. None is certified Ready across its full stated range.</strong> These counts measure different things; 113 is not a count of independent openness measures.</p>
 <h3 id="live--what-changed">What changed</h3>
 <table>
@@ -371,7 +438,7 @@
     <h2 id="signals--signal-table">Signal table</h2>
 <p>This is the full 113-field registry, not 113 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.</p>
 <p><strong>Code exists</strong> answers whether a collector path is implemented. <strong>Live checked</strong> answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. <strong>Maturity</strong> describes the claim&#39;s limits: MVP, Limited, Alias, or Ready; see <a href="#validation">the criteria</a>.</p>
-<p>Current totals: <strong>113 code paths, 34 fields with matching labeled live observations, 0 Ready</strong>. These are deliberately separate counts. The earlier “Implemented” heading conflated implementation with validation. The <a href="#live">latest validation record</a> explains what was checked and what remains unknown.</p>
+<p>Current totals: <strong>113 code paths, 35 fields with matching live comparisons, 4 Ready</strong>. These are separate counts. The <a href="#ready">Ready scopes and test matrix</a> define exactly what the four fields establish and what remains unknown.</p>
 <p>Groups describe use: <strong>Crawlers</strong>, <strong>Humans</strong>, <strong>Discovery</strong>, <strong>Policy</strong>, <strong>Cost</strong>, <strong>Preservation</strong>, <strong>Context</strong> (infrastructure), and <strong>Diagnostic</strong> (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With <code>--page</code>, they concern the selected <code>target_url</code>, including legacy <code>homepage_*</code> keys; they never describe the whole site.</p>
 <table>
 <thead>
@@ -892,11 +959,11 @@
 <tr>
 <td><code>human.homepage_status</code></td>
 <td>Diagnostic</td>
-<td>The final homepage HTTP status.</td>
-<td>Record the fetched response status.</td>
+<td>The final status of a completed page request, not proof of human access.</td>
+<td>Record the status; retain error/skipped when collection cannot complete.</td>
 <td align="center">Y</td>
 <td align="center">Y</td>
-<td>MVP</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>human.homepage_final_url</code></td>
@@ -910,11 +977,11 @@
 <tr>
 <td><code>human.homepage_content_type</code></td>
 <td>Diagnostic</td>
-<td>The media type claimed by the homepage response.</td>
-<td>Read Content-Type.</td>
+<td>The response&#39;s Content-Type declaration, not a verified file format.</td>
+<td>Record the bounded header string or its absence on a completed fetch.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
-<td>MVP</td>
+<td align="center">Y</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>human.http_access_disposition</code></td>
@@ -1108,11 +1175,11 @@
 <tr>
 <td><code>metadata.open_graph</code></td>
 <td>Discovery</td>
-<td>Whether the homepage exposes social-preview metadata.</td>
-<td>Detect Open Graph meta tags.</td>
+<td>Whether fetched HTML contains an Open Graph meta-tag marker.</td>
+<td>Detect og:* name/property tags outside inert content; do not certify a complete preview.</td>
 <td align="center">Y</td>
 <td align="center">Y</td>
-<td>MVP</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>metadata.feeds</code></td>
@@ -1144,11 +1211,11 @@
 <tr>
 <td><code>metadata.canonical_url</code></td>
 <td>Diagnostic</td>
-<td>The preferred URL declared by the page.</td>
-<td>Extract a canonical link without assuming it is correct.</td>
+<td>One unambiguous canonical URL declared in fetched HTML.</td>
+<td>Resolve HTML link declarations against the document base; conflicts or incomplete input remain unknown.</td>
 <td align="center">Y</td>
 <td align="center">Y</td>
-<td>MVP</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>metadata.generator</code></td>
@@ -1404,7 +1471,7 @@
 </tr>
 </tbody></table>
 <h3 id="signals--scope-worth-keeping">Scope worth keeping</h3>
-<p>Validation on 28 November 2026: <strong>34 live-checked fields, 79 not yet supported, 0 Ready</strong>. The <a href="#live--live-test-results">148-comparison record</a> includes 147 matches and one unavailable publisher case, after one parser repair and one documented label correction. These are small scoped baselines, not universal accuracy estimates. Earlier positive <code>llms.txt</code> examples remain in the <a href="#review--independent-llmstxt-comparison">four-site comparison</a>.</p>
+<p>Validation on 28 November 2026: <strong>35 live-checked fields, 78 without a matching baseline, 4 Ready</strong>. The <a href="#ready">latest tranche</a> defines Ready scopes and outcome coverage. The <a href="#live--live-test-results">earlier comparison record</a> retains mismatches and unavailable cases. These overlapping baselines are not universal accuracy estimates. Earlier positive <code>llms.txt</code> examples remain in the <a href="#review--independent-llmstxt-comparison">four-site comparison</a>.</p>
 <p>Prioritize declared crawler rules, discoverable feeds/sitemaps/interfaces, explicit access declarations, and carefully named access markers. Retain status, DNS, TLS, and provider evidence to explain results—not to reward or penalize a technology choice. Treat candidate interfaces and archive results as separate exploratory outputs.</p>
 <p>The current field names are preserved for compatibility. In a future schema change, rename <code>cookie_wall_detected</code> to a consent-marker field and <code>geographic_restriction</code> to a legal-restriction hint; a documentation warning alone does not fix misleading downstream labels. Remove the two exact aliases only with a migration note.</p>
 <p>Definitions were checked against <a href="../src/web_openness/signals.py">the registry</a> and <a href="../src/web_openness/probes">probe implementations</a>. The <a href="#review">review</a> distinguishes fixes made in this pass from unresolved limitations.</p>
@@ -1701,7 +1768,7 @@
 <li>An exporter produces scan, observation, and change tables.</li>
 <li>Offline tests check known inputs; live checks expose failures on real websites.</li>
 </ul>
-<p>Many fields are debugging context rather than measures of openness. All 113 have code; 34 have matching independently labeled live observations, and none is certified Ready across its full range. Start with the <a href="#signals">signal table</a>, <a href="#live">latest tests and gaps</a>, and <a href="#review">review of Abigail&#39;s findings</a>.</p>
+<p>Many fields are debugging context rather than measures of openness. All 113 have code; 35 have matching live comparisons, and four are Ready for defined extraction scopes. Start with the <a href="#signals">signal table</a>, <a href="#ready">test coverage and remaining gaps</a>, and <a href="#review">review of Abigail&#39;s findings</a>.</p>
 <h3 id="start--first-hour">First hour</h3>
 <pre><code class="language-bash">git clone https://github.com/shayne-longpre/web-openness-index.git
 cd web-openness-index
@@ -1712,7 +1779,7 @@ make check
 <h3 id="start--next-three-tasks">Next three tasks</h3>
 <ol>
 <li><strong>Check the labels.</strong> Recover the URLs and scan outputs behind Abigail&#39;s review, or label new examples independently. Choose clear positive, negative, and ambiguous examples; record the expected findings before running the detector.</li>
-<li><strong>Validate a small core.</strong> Start with crawler rules, feeds/sitemaps, and explicit access declarations. Follow <a href="#validation">the validation checklist</a>, fix mismatches, and update the table. Use a dated external bot directory for crawler categories.</li>
+<li><strong>Extend the validated core.</strong> Fill the missing JSON Feed and language cases, then validate sitemap structures. Follow <a href="#validation">the validation checklist</a>, fix mismatches, and update the table; do not promote a field solely because unit tests pass.</li>
 <li><strong>Run a small pilot.</strong> Include batch job outcomes in exports and review privacy before publishing. Scan a reviewed domain list, inspect missing results, then make the <a href="#plots">first plots</a>. Increase sample size only when the results justify it.</li>
 </ol>
 <p>Do not add a dashboard, distributed queue, or composite score to complete these tasks.</p>
@@ -1792,7 +1859,7 @@ make check
 <p>Inspect declarations, raw headers/markup, or documented operator behavior—not just the collector&#39;s own output. For a paywall, label the page and whether content is actually blocked; a loaded vendor script is a different claim. Preserve only necessary evidence, not full pages or cookie values.</p>
 <p>Keep live comparisons outside CI: websites change. Use offline fixtures in CI and repeat the live cases before changing a readiness label. Publish counts of matches, mismatches, and unavailable cases; do not convert hand-assigned confidence scores into accuracy estimates.</p>
 <h3 id="validation--current-evidence">Current evidence</h3>
-<p>The <a href="#live">28 November record</a> contains 148 comparisons across 35 fields: 34 have matching observations and the publisher paywall case is unavailable. It preserves the original mismatches and distinguishes live capture from offline rechecking. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
+<p>The <a href="#ready">first Ready tranche</a> adds full collection-path tests, local wire tests and 66 matching comparisons across six fields. Four fields meet their scoped Ready criteria; two remain MVP because specific live cases are missing. Across records, 35 fields now have matching live evidence. The <a href="#live">earlier record</a> retains its mismatches and unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
 <p>Abigail&#39;s descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.</p>
 
   </section>
@@ -1800,9 +1867,9 @@ make check
     <div class="source-line"><span>README.md</span><a href="#top">Back to top ↑</a></div>
     <h2 id="readme--web-openness-observatory">Web Openness Observatory</h2>
 <p>We study how websites allow, restrict, and describe access to their public content. The scanner checks a site&#39;s homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.</p>
-<p><a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#live">Latest implementation and live checks</a></p>
+<p><a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#ready">Ready signals and test coverage</a></p>
 <h3 id="readme--what-works-today">What works today</h3>
-<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. Thirty-four fields now have matching independently labeled live observations; none is certified Ready across its full range. The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
+<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. Thirty-five fields have matching live comparisons; four are <a href="#ready">Ready for defined extraction scopes</a>. The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
 <p>We do not publish an openness score. The next task is to extend the small labeled validation set, fix mismatches, and report remaining uncertainty.</p>
 <h3 id="readme--run-locally">Run locally</h3>
 <p>Requires Python 3.12+ and <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer">uv</a>.</p>
@@ -1810,7 +1877,8 @@ make check
 make check
 </code></pre>
 <p>Tests are offline. For a small live check, first read the <a href="#scanner">scanner policy</a>:</p>
-<pre><code class="language-bash">uv run web-openness scan example.org --json
+<pre><code class="language-bash"># Replace this placeholder with a domain reviewed for collection.
+uv run web-openness scan https://your-domain.example --json
 </code></pre>
 <p>Results go to <code>data/snapshots/&lt;date&gt;/&lt;domain&gt;/</code>. Export them with:</p>
 <pre><code class="language-bash">uv run web-openness analyze data/snapshots --output data/analysis
@@ -1822,7 +1890,7 @@ make check
 <li>Preserve uncertainty: an absent result is not a negative finding.</li>
 <li>Call a vendor match a hint, a linked API a candidate, and a consent banner a banner—not proof of a wall.</li>
 <li>Use identified, rate-limited requests; do not log in, solve challenges, or evade blocks.</li>
-<li>Resolve the <a href="#live--next-validation-gaps">remaining validation gaps</a> before expanding claims or collection.</li>
+<li>Resolve the <a href="#ready--next">remaining validation gaps</a> before expanding claims or collection.</li>
 </ul>
 <table>
 <thead>
@@ -2111,6 +2179,7 @@ uv sync --all-groups
 make check
 </code></pre>
 <p><code>make check</code> runs formatting checks, linting, strict type checking, schema compatibility checks, and the offline test suite.</p>
+<p>Before changing collection or HTTP parsing, also run <code>WOI_HTTP_TESTS=1 uv run pytest tests/test_http_local.py</code>. This exercises real HTTP against loopback only, including saved snapshots and exports. CI runs it too. Browser changes additionally require <code>WOI_BROWSER_TESTS=1 uv run pytest tests/test_browser_local.py</code> after installing Chromium.</p>
 <p>The optional browser collector needs a separate runtime:</p>
 <pre><code class="language-bash">uv sync --extra browser
 uv run playwright install chromium
