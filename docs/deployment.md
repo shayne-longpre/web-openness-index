@@ -4,6 +4,8 @@ Start with one dedicated worker and one stable public egress address. This is en
 small canary, understand resource use, and give site operators a source they can identify or block.
 Do not add a queue cluster, Kubernetes, or a browser fleet before the measured workload requires it.
 
+Before expanding beyond reviewed diagnostics, review the [current validation and operating limits](validation-2026-11-28.md). Network isolation and a static IP do not establish detector accuracy or shared archive-provider pacing.
+
 ## Network boundary
 
 Application URL checks reduce mistakes but cannot eliminate DNS rebinding or resolver-to-connect

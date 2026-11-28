@@ -1,0 +1,128 @@
+"""Small live capture for independent labeling; never run by CI.
+
+The real scanner runs unchanged. A wrapper retains its bounded response inputs
+privately so labels can be made without consulting predictions or fetching again.
+No browser, archive requests, authentication, or challenge handling is enabled.
+"""
+
+import argparse
+import asyncio
+import json
+from collections.abc import Mapping
+from datetime import UTC, datetime
+from pathlib import Path
+from unittest.mock import patch
+
+from web_openness.client import FetchResult, SiteClient
+from web_openness.config import ScanConfig
+from web_openness.pipeline import Scanner
+from web_openness.storage import write_snapshot
+from web_openness.validation import collector_fingerprint
+
+
+async def capture(targets: list[dict[str, str]], output: Path) -> None:
+    if not 1 <= len(targets) <= 8:
+        raise ValueError("this laptop capture accepts one to eight explicit targets")
+    output.mkdir(parents=True, exist_ok=False)
+    config = ScanConfig(
+        page_mode=True,
+        request_budget=6,
+        request_delay_seconds=5,
+        max_politeness_wait_seconds=10,
+        timeout_seconds=10,
+        domain_timeout_seconds=80,
+        max_response_bytes=500_000,
+        transient_retry_limit=0,
+        cease_list_path=Path("examples/cease_list.txt"),
+    )
+    summary = {
+        "code_sha256": collector_fingerprint(),
+        "started_at": datetime.now(UTC).isoformat(),
+        "limits": {
+            "concurrency": 1,
+            "requests_per_target": 6,
+            "delay_seconds": 5,
+            "response_bytes": 500_000,
+            "retries": 0,
+            "browser": False,
+            "archive": False,
+        },
+        "cases": [],
+    }
+    original = SiteClient.get
+    for target in targets:
+        responses: list[dict[str, object]] = []
+
+        async def record(
+            client: SiteClient,
+            url: str,
+            *,
+            conditional_headers: Mapping[str, str] | None = None,
+            _responses: list[dict[str, object]] = responses,
+        ) -> FetchResult:
+            result = await original(client, url, conditional_headers=conditional_headers)
+            _responses.append(
+                {
+                    "requested_url": result.requested_url,
+                    "final_url": result.final_url,
+                    "status": result.status_code,
+                    "headers": result.headers,
+                    "cookie_names": result.cookie_names,
+                    "text": result.text,
+                    "truncated": result.truncated,
+                    "error": result.error,
+                    "sha256": result.evidence.content_sha256,
+                    "observed_at": result.evidence.started_at.isoformat(),
+                }
+            )
+            return result
+
+        case: dict[str, object] = {"id": target["id"], "target": target["url"]}
+        print(f"Capturing {target['id']} (at most 6 HTTP attempts)", flush=True)
+        try:
+            with patch.object(SiteClient, "get", record):
+                snapshot = await Scanner(config).scan(target["url"])
+            case["snapshot"] = str(write_snapshot(snapshot, output / "snapshots"))
+            case["request_count"] = snapshot.request_count
+            case["scan_notes"] = len(snapshot.errors)
+        except Exception as exc:
+            case["failure"] = f"{type(exc).__name__}: {exc}"
+        finally:
+            # Raw evidence is private; public reports contain labels and short facts only.
+            evidence_path = output / f"{target['id']}-inputs.json"
+            evidence_path.write_text(json.dumps(responses, indent=2) + "\n", encoding="utf-8")
+            case["inputs"] = str(evidence_path)
+            summary["cases"].append(case)
+            (output / "capture.json").write_text(json.dumps(summary, indent=2) + "\n")
+        print(
+            f"Finished {target['id']}: {case.get('request_count', 'unknown')} attempts", flush=True
+        )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--targets", type=Path, default=Path("validation/targets.json"))
+    parser.add_argument(
+        "--output", type=Path, required=True, help="new private directory under data/validation/"
+    )
+    parser.add_argument("--case", action="append", help="only these case IDs")
+    args = parser.parse_args()
+    if not args.output.resolve().is_relative_to(Path("data/validation").resolve()):
+        parser.error("capture output must stay under the ignored data/validation/ directory")
+    targets = json.loads(args.targets.read_text())
+    if args.case:
+        unknown = set(args.case) - {target["id"] for target in targets}
+        if unknown:
+            parser.error(f"unknown case IDs: {', '.join(sorted(unknown))}")
+        targets = [target for target in targets if target["id"] in args.case]
+    for target in targets:
+        case_id = target["id"]
+        if not case_id or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in case_id):
+            parser.error("case IDs must be lowercase filename-safe names")
+    if len({target["id"] for target in targets}) != len(targets):
+        parser.error("case IDs must be unique")
+    asyncio.run(capture(targets, args.output))
+
+
+if __name__ == "__main__":
+    main()

@@ -84,6 +84,7 @@ class ScanConfig:
     browser_policy: BrowserPolicy = field(default_factory=BrowserPolicy)
     archive_policy: ArchivePolicy = field(default_factory=ArchivePolicy)
     cache_validation_enabled: bool = False
+    page_mode: bool = False
 
     def __post_init__(self) -> None:
         if not self.user_agent.strip():

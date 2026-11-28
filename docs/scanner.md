@@ -21,12 +21,18 @@ is in [`deploy/scanner-site`](../deploy/scanner-site/README.md).
 - resolves the submitted hostname, collects bounded public CNAME/NS/SOA metadata, and performs a
   TLS handshake when applicable;
 - checks A/CNAME/NS records for the conventional `tollbit.<domain>` name without requesting it;
-- fetches `robots.txt`, then honors the applicable policy before follow-up HTTP requests;
+- fetches `robots.txt` and checks the applicable policy before direct HTTP attempts, including redirects;
 - fetches at most one sitemap, the homepage, and `llms.txt` when policy permits;
 - limits requests, redirects, elapsed time, and response bytes;
 - does not authenticate, submit forms, bypass access controls, or follow sitemap entries;
 - keeps optional browser collection disabled unless an isolated worker and explicit limits are
   configured.
+
+Direct HTTP redirects are refused when the destination's robots permission is unknown; one
+origin's policy does not authorize another origin. Robots retrieval is the bootstrap exception,
+but still checks the cease list and destination safety. Browser requests also require known
+same-origin permission; denied assets can make rendering incomplete. Keep browser collection
+opt-in and small. See the [latest checks and limits](validation-2026-11-28.md).
 
 The checked-in smoke set is diagnostic and is not a research sample or ranking. Exact behavior and
 limits can change as detectors are validated; each released dataset must identify the collector and

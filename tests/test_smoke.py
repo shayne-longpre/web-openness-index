@@ -101,9 +101,9 @@ async def test_smoke_run_is_bounded_and_writes_individual_snapshots(tmp_path: Pa
     assert first.signals["crawler.robots_exists"].status == SignalStatus.COLLECTED
     assert first.signals["human.homepage_accessible"].status == SignalStatus.ERROR
     assert first.signals["metadata.llms_txt_exists"].status == SignalStatus.NO_EVIDENCE
-    assert first.signals["infrastructure.cdn"].status == SignalStatus.SKIPPED
-    assert first.signals["preservation.cache_header_hints"].status == SignalStatus.SKIPPED
-    assert first.signals["preservation.cache_behavior"].status == SignalStatus.SKIPPED
+    assert first.signals["infrastructure.cdn"].status == SignalStatus.NOT_RECORDED
+    assert first.signals["preservation.cache_header_hints"].status == SignalStatus.NOT_RECORDED
+    assert first.signals["preservation.cache_behavior"].status == SignalStatus.NOT_RECORDED
 
 
 @pytest.mark.asyncio
@@ -143,11 +143,17 @@ def test_reports_are_machine_readable_and_human_readable(tmp_path: Path) -> None
     markdown = markdown_path.read_text(encoding="utf-8")
 
     assert run.completed_at.date().isoformat() in str(json_path)
-    assert payload["report_version"] == "0.3.0"
+    assert payload["report_version"] == "0.4.0"
     assert payload["run_id"] == run.run_id
     assert payload["domain_count"] == 1
     assert payload["request_count"] == 2
-    assert set(payload["status_counts"]) == {"collected", "no_evidence", "skipped", "error"}
+    assert set(payload["status_counts"]) == {
+        "collected",
+        "no_evidence",
+        "skipped",
+        "error",
+        "not_recorded",
+    }
     assert "## Diagnostic gaps" in markdown
     assert "## Selected findings" in markdown
     assert "## Access-condition findings" in markdown

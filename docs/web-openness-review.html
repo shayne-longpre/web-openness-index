@@ -1,0 +1,2735 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Web Openness — project review</title>
+  <style>
+    :root { --ink:#202b30; --muted:#58656d; --paper:#fff; --canvas:#f6f7f5; --line:#dce2de; --accent:#185b4e; }
+    * { box-sizing:border-box; }
+    html { scroll-padding-top:24px; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:var(--accent); text-underline-offset:3px; }
+    a:hover { text-decoration-thickness:2px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline:3px solid #378374; outline-offset:3px; }
+    .skip { position:absolute; left:16px; top:-80px; padding:10px; background:var(--paper); z-index:5; }
+    .skip:focus { top:10px; }
+    .layout { display:grid; grid-template-columns:235px minmax(0,1fr); max-width:1700px; margin:auto; }
+    aside { position:sticky; top:0; height:100vh; overflow:auto; padding:32px 22px; background:var(--canvas); border-right:1px solid var(--line); }
+    .brand { display:block; color:var(--ink); font-size:18px; line-height:1.3; font-weight:700; text-decoration:none; margin-bottom:6px; }
+    .edition { color:var(--muted); font-size:13px; margin:0 0 28px; }
+    nav { display:grid; gap:3px; }
+    nav a { padding:7px 10px; text-decoration:none; border-radius:5px; color:var(--muted); font-size:14px; }
+    nav a.primary { font-weight:600; color:var(--ink); }
+    nav a:hover, nav a[aria-current] { background:#e4eee8; color:#164d41; }
+    .nav-label { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.09em; margin:24px 10px 6px; }
+    .offline { font-size:12px; color:var(--muted); margin:28px 10px 0; }
+    main { padding:45px 44px 80px; min-width:0; }
+    header { padding-bottom:30px; border-bottom:1px solid var(--line); }
+    .eyebrow { margin:0 0 10px; color:var(--accent); font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:600; }
+    h1 { font-size:36px; letter-spacing:-.035em; line-height:1.15; margin:0 0 12px; }
+    header p { margin:0; max-width:75ch; color:var(--muted); }
+    .meta { font-size:13px; margin-top:14px; }
+    .document { padding-top:38px; padding-bottom:44px; border-bottom:1px solid var(--line); scroll-margin-top:20px; }
+    .source-line { display:flex; gap:12px; justify-content:space-between; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+    .source-line a { flex-shrink:0; }
+    h2 { font-size:28px; line-height:1.25; letter-spacing:-.025em; margin:13px 0 20px; }
+    h3 { font-size:21px; line-height:1.35; margin:30px 0 12px; }
+    h4 { font-size:17px; margin:25px 0 10px; }
+    .document > p, .document > ul, .document > ol { max-width:86ch; }
+    p { margin:12px 0 17px; }
+    li { margin:5px 0; }
+    li > p { margin:8px 0; }
+    code { font: .87em/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; background:#f1f3f1; padding:2px 4px; border-radius:3px; overflow-wrap:anywhere; }
+    pre { padding:18px 20px; background:var(--canvas); border:1px solid var(--line); border-radius:6px; overflow:auto; font-size:14px; }
+    pre code { padding:0; background:none; white-space:pre; }
+    .table-wrap { overflow:auto; margin:22px 0; border:1px solid var(--line); border-radius:6px; }
+    table { border-collapse:separate; border-spacing:0; width:100%; font-size:14px; line-height:1.55; }
+    th { text-align:left; background:#edf1ed; font-weight:600; vertical-align:bottom; }
+    th, td { padding:13px 15px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+    tr:last-child td { border-bottom:0; }
+    tr:nth-child(even) td { background:#fafbf9; }
+    tbody tr:hover td { background:#f1f6f2; }
+    th:nth-child(1) { min-width:150px; }
+    td p { margin:0; }
+    td code { background:none; padding:0; }
+    .signals-wrap { max-height:76vh; margin-top:10px; }
+    #signal-table { table-layout:fixed; min-width:1060px; }
+    #signal-table th { position:sticky; top:0; z-index:1; box-shadow:0 1px 0 var(--line); }
+    #signal-table th:nth-child(1) { width:20%; }
+    #signal-table th:nth-child(2) { width:9%; }
+    #signal-table th:nth-child(3) { width:24%; }
+    #signal-table th:nth-child(4) { width:25%; }
+    #signal-table th:nth-child(5), #signal-table th:nth-child(6) { width:7%; font-size:12px; }
+    #signal-table th:nth-child(7) { width:8%; }
+    .pill { display:inline-block; font-size:11px; font-weight:600; line-height:1.4; padding:4px 7px; border-radius:20px; background:#edf0ee; color:#48544d; white-space:nowrap; }
+    .group-crawlers { background:#e8edf9; color:#394f7b; }
+    .group-humans { background:#f8e9e6; color:#884b3e; }
+    .group-discovery { background:#e2f0e9; color:#285e45; }
+    .group-policy { background:#eee8f6; color:#654c82; }
+    .group-cost { background:#f7edd9; color:#795e20; }
+    .group-preservation { background:#e2f0f2; color:#27636c; }
+    .maturity-limited { background:#f8eed9; color:#79551e; }
+    .maturity-alias { background:#eee9ed; color:#685565; }
+    .maturity-mvp { background:#e9eef5; color:#4b607b; }
+    .filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-top:28px; }
+    .filters label { display:grid; gap:5px; font-size:12px; font-weight:600; color:var(--muted); }
+    .filters label:first-child { flex:1 1 250px; }
+    input, select, button { font-family:inherit; font-size:14px; line-height:1.4; color:var(--ink); background:var(--paper); border:1px solid #bdc8c0; border-radius:5px; padding:9px 11px; min-height:40px; }
+    input { width:100%; }
+    button { cursor:pointer; }
+    button:hover { background:var(--canvas); }
+    .filter-summary { display:flex; gap:12px; justify-content:space-between; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:12px; }
+    #signal-count { color:var(--ink); font-weight:600; }
+    .empty-state { padding:24px; border:1px dashed var(--line); color:var(--muted); }
+    [hidden] { display:none !important; }
+    footer { padding-top:32px; font-size:13px; color:var(--muted); }
+    @media(max-width:1050px) { .layout { grid-template-columns:205px minmax(0,1fr); } main { padding:32px 24px 60px; } aside { padding:26px 14px; } }
+    @media(max-width:760px) {
+      .layout { display:block; } aside { position:static; height:auto; padding:22px; border-right:0; border-bottom:1px solid var(--line); }
+      nav { display:flex; flex-wrap:wrap; gap:3px 5px; } nav a:not(.primary), .nav-label, .offline { display:none; }
+      .edition { margin-bottom:12px; } main { padding:28px 20px 50px; } h1 { font-size:30px; } h2 { font-size:25px; }
+      .filters label { flex:1 1 130px; } input, select { font-size:16px; } .signals-wrap { max-height:70vh; }
+    }
+    @media print {
+      aside, header, .source-line a, .filters, .filter-summary, .empty-state, footer { display:none !important; }
+      .layout { display:block; } main { padding:0; } .document { break-before:page; padding:0; border:0; } .document:first-child { break-before:auto; }
+      .table-wrap { overflow:visible; max-height:none; border:0; } #signal-table { min-width:0; font-size:9px; } #signal-table th { position:static; }
+      th, td { padding:7px; } tr { break-inside:avoid; } #signal-table tr[hidden] { display:table-row !important; }
+      .pill { white-space:normal; font-size:9px; } a { color:inherit; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to documents</a>
+  <div class="layout">
+    <aside aria-label="Document navigation">
+      <a class="brand" href="#top">Web Openness<br>Observatory</a>
+      <p class="edition">Project review · November 2026</p>
+      <nav aria-label="Contents"><a href="#live" class="primary">Latest changes &amp; live tests</a>
+<a href="#followup" class="primary">Latest review &amp; priorities</a>
+<a href="#signals" class="primary">Signal table</a>
+<a href="#review" class="primary">Detailed review</a>
+<a href="#start" class="primary">Start here</a>
+<a href="#validation" class="primary">Validation criteria</a>
+<div class="nav-label">Supporting documents</div><a href="#readme">Project README</a>
+<a href="#architecture">Architecture</a>
+<a href="#plots">Planned plots</a>
+<a href="#analysis">Analysis workflow</a>
+<a href="#sampling">Choosing domains</a>
+<a href="#scoring">Scoring scope</a>
+<a href="#contributing">Contributing</a>
+<a href="#scanner">Scanner policy</a>
+<a href="#deployment">Deployment</a>
+<a href="#operations">Batch operations</a>
+<a href="#smoke">Live smoke tests</a>
+<a href="#browser">August browser canary</a>
+<a href="#coverage">Coverage note</a>
+<a href="#scanner-site">Scanner identity site</a>
+<a href="#runbook">Deployment runbook</a></nav>
+      <p class="offline">One file. Works offline.<br>No analytics or external assets.</p>
+    </aside>
+    <main id="main">
+      <header>
+        <p class="eyebrow">Local review copy</p>
+        <h1>What we measure, and what needs work.</h1>
+        <p>The full signal catalog, detailed audit, and supporting project documents in one place.</p>
+        <p class="meta">Updated: 28 November 2026 · Includes earlier audits<br>113 code paths · 34 fields with matching labeled live observations · 0 certified Ready</p>
+      </header>
+      <section class="document" id="live" aria-label="Latest changes &amp; live tests">
+    <div class="source-line"><span>docs/validation-2026-11-28.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="live--implementation-and-live-checks--28-november-2026">Implementation and live checks — 28 November 2026</h2>
+<p><strong>113 fields have code. 34 now have matching, independently labeled live observations. None is certified Ready across its full stated range.</strong> These counts measure different things; 113 is not a count of independent openness measures.</p>
+<h3 id="live--what-changed">What changed</h3>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Delivered</th>
+<th>Remaining limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Browser and accounting</td>
+<td>PR #5 merged; follow-up preserves unexpected errors, drains pending routes, and closes resources after setup/cleanup failures. Every attempted probe accounts for its registered fields. Batch exports include jobs without snapshots.</td>
+<td>Early failures can still lack snapshots; their signal values and request counts remain unknown, not zero.</td>
+</tr>
+<tr>
+<td>Bot categories</td>
+<td>A 21-token, dated catalog with source/license records; an updater reproduces the upstream table. Unknown declared tokens and their page-path policies are retained.</td>
+<td>The reference is a selection, not an exhaustive bot census. No token is impersonated and no directory is queried during scans.</td>
+</tr>
+<tr>
+<td>Core measurements</td>
+<td>Saved response inputs, independent labels, offline comparison, and a metadata recheck command. Fixed Open Graph tags using <code>name</code> rather than <code>property</code>; stopped fetching topic indexes as pricing documents.</td>
+<td>These examples do not cover every parser edge case or every website. Policy-text inference remains limited.</td>
+</tr>
+<tr>
+<td>Vendor evidence</td>
+<td>Up to four CNAME hops with explicit incompleteness, loop/timeout handling, and separate DNS/header evidence. Added a named Fastly header signature without promoting generic cache headers.</td>
+<td>Live evidence covers Cloudflare response markers and Fastly DNS aliases; other vendors/products still need labeled deployments.</td>
+</tr>
+<tr>
+<td>Page-level access</td>
+<td><code>--page</code> retains the supplied path; robots checks use that path. Schema <code>0.3.0</code> records <code>target_url</code>; analysis compares like pages. Public exports remove URL credentials, queries, and fragments.</td>
+<td>HTTP authentication/payment statuses and visible markers are not a general login/paywall detector. The publisher preview case remained unavailable.</td>
+</tr>
+</tbody></table>
+<p>The <a href="../src/web_openness/data/bots.json">bot catalog</a> cites Cloudflare&#39;s reference and Google&#39;s separate Google-Extended policy token. Updates are proposed with <a href="../scripts/update_bot_catalog.py">the updater</a>, then reviewed before adoption. Raw snapshots are private; URL sanitization does not anonymize arbitrary text or sensitive URL paths.</p>
+<h3 id="live--live-test-results">Live test results</h3>
+<p><strong>37 direct HTTP requests across nine page cases on eight origins.</strong> One target ran at a time, with a five-second configured per-domain minimum, six-attempt cap per case, 500 KB response cap, and no retries. DNS/TLS checks also ran. Browser rendering, archive queries, logins, challenge solving, and access bypasses were disabled.</p>
+<p>The saved timestamps exposed one pacing exception: GNU&#39;s four-second robots directive lowered one interval to 4.29 seconds. The client now keeps the larger of the configured minimum and the site&#39;s directive; regression tests cover both shorter and longer directives. No additional website requests were made to retest this fix.</p>
+<table>
+<thead>
+<tr>
+<th>Cases</th>
+<th>What the inputs established</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Python homepage and documentation</td>
+<td>RSS links, JSON-LD types, OpenSearch, canonical links, crawler rules, and a seven-entry URL sitemap.</td>
+</tr>
+<tr>
+<td>Simon Willison&#39;s blog</td>
+<td>Atom discovery and a named assistant policy; its oversized sitemap remained an error, not an absence.</td>
+</tr>
+<tr>
+<td>MDN article</td>
+<td>Article-specific metadata, manifest/OpenSearch/RSS links, and a ten-child sitemap index. Its <code>name=&quot;og:…&quot;</code> tags exposed a parser miss.</td>
+</tr>
+<tr>
+<td>GNU gettext</td>
+<td>An explicit <code>rel=license</code> link, a numeric crawl delay, and named crawler exclusions. Its HTTP sitemap was not fetched using HTTPS-origin permission.</td>
+</tr>
+<tr>
+<td>HTTPBin 401 and 402</td>
+<td>Controlled live authentication/payment responses. These are protocol tests, not real-world login/paywall validation.</td>
+</tr>
+<tr>
+<td>Nature subscription-preview candidate</td>
+<td>Named AI crawler exclusions were readable. The article redirected to an origin without established permission; collection stopped there. Paywall validation remains unavailable.</td>
+</tr>
+<tr>
+<td>Example Domain</td>
+<td>A one-off small negative case. Removed from future targets after its page requested not relying on the service for testing.</td>
+</tr>
+</tbody></table>
+<p>The initial 125 comparisons produced <strong>123 matches and two mismatches</strong>: the MDN parser bug and one label-encoding error (<code>false</code> authentication evidence uses <code>no_evidence</code>, not <code>observed</code>). Both are retained in the <a href="../validation/results-2026-11-28-original.json">original report</a>. The label correction is documented, not silently discarded.</p>
+<p>After fixing the parser, saved page metadata was reprocessed <strong>offline</strong>, without another website request. Together with the supplement and independent DNS checks, the final record has <strong>148 comparisons: 147 matches, one unavailable</strong>, covering 35 fields. Of these, 34 fields have matches. Some comparisons check correct error/skip behavior; this is not an accuracy percentage or a representative sample.</p>
+<ul>
+<li><a href="../validation/labels-2026-11-28.json">Core labels</a> and <a href="../validation/results-2026-11-28-rechecked.json">offline recheck</a></li>
+<li><a href="../validation/labels-2026-11-28-supplement.json">Supplement labels</a> and <a href="../validation/results-2026-11-28-supplement.json">results</a></li>
+<li><a href="../validation/labels-2026-11-28-dns.json">Independent DNS labels</a> and <a href="../validation/results-2026-11-28-dns.json">results</a></li>
+</ul>
+<p>Reports include input-label hashes and collector-source fingerprints. Raw response captures remain under ignored <code>data/validation/</code>; only reviewed labels/results are repository artifacts. Each label states its evidence. Live checks are manual, never scheduled or run in CI.</p>
+<h3 id="live--repeating-a-small-check">Repeating a small check</h3>
+<p>Use a new output directory and select only the cases needed. Recheck the site&#39;s current policy before reusing a case; yesterday&#39;s feature is not today&#39;s ground truth.</p>
+<pre><code class="language-bash">uv run python scripts/capture_validation.py --case python --case python-docs \
+  --output data/validation/NEW_DATE
+</code></pre>
+<p>Inspect the <code>*-inputs.json</code> files before opening predictions. Record fresh labels, then compare them using <code>scripts/compare_validation.py</code>. Old labels describe old responses; do not carry volatile titles/counts forward as permanent expectations. <code>scripts/recheck_metadata.py</code> reparses saved metadata without network traffic.</p>
+<p>For a selected page:</p>
+<pre><code class="language-bash">uv run web-openness scan --page https://docs.python.org/3/ \
+  --request-delay 5 --request-budget 6
+</code></pre>
+<p>Legacy <code>homepage_*</code> field names describe the selected page in this explicit mode. Always keep <code>target_url</code> with results. Optional browser requests now require known same-origin robots permission; denied third-party assets can make rendering incomplete.</p>
+<h3 id="live--next-validation-gaps">Next validation gaps</h3>
+<p>Prioritize a live JSON Feed example, varied license declarations, and separately labeled Akamai/F5/TollBit deployments. Then obtain permitted, page-specific free/login/paywall examples. Do not certify active barriers from scripts or selectors alone. TLS failure modes, geographic comparisons, policy-language interpretation, archive behavior, and most vendor feature settings remain unvalidated.</p>
+<p>Offline fixtures cover malformed inputs, wildcard/specific crawler rules, CNAME loops/caps, unavailable jobs, privacy, and browser shutdown errors. Two real Chromium tests use only a local fixture server: hidden versus visible markers, and transfer-limit shutdown. Passing tests is not a bug-free guarantee.</p>
+
+  </section>
+<section class="document" id="followup" aria-label="Latest review &amp; priorities">
+    <div class="source-line"><span>docs/adversarial-review-2026-11-27.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="followup--follow-up-review--27-november-2026">Follow-up review — 27 November 2026</h2>
+<p>Historical review. PR #5 was subsequently merged at the owner&#39;s request; see <a href="#live">the 28 November implementation and validation record</a> for fixes and current counts.</p>
+<p><strong>Recommendation:</strong> revise PR #5 before merging. Keep the existing small Python architecture. Fix collection correctness, then validate a narrow core before adding more fields.</p>
+<p>This review covers the collector, probe boundaries, storage, exports, tests, and the collaborator&#39;s open PR. Results below describe the local working copy based on <code>06911a5</code>, now identifying as collector <code>0.2.1</code>; they are not a released commit. The <a href="#review">original review</a> covers Abigail&#39;s findings and earlier detector fixes.</p>
+<h3 id="followup--why-the-table-looked-mostly-unimplemented">Why the table looked mostly unimplemented</h3>
+<p>There are <strong>110 fields with code, two with a small independent live baseline, and zero certified Ready</strong>. The earlier table called live validation “Implemented.” That heading was confusing; the <a href="#signals">table</a> now separates <strong>Code exists</strong>, <strong>Live checked</strong>, and <strong>Maturity</strong>.</p>
+<p>The substantive gap is real: field coverage grew faster than verification. Offline tests show that chosen fixtures work; smoke runs show that collection executes. Neither establishes accuracy across known positive, negative, and ambiguous websites. Several fields also overstate a narrower observation: a consent script is not a blocking wall, a linked API is not a working API, and a CDN marker does not reveal its private configuration.</p>
+<p>The remedy is fewer, well-defined claims and independently labeled cases—not more infrastructure. Diagnostics and aliases should not inflate the number of openness measures.</p>
+<h3 id="followup--pr-5-request-changes">PR #5: request changes</h3>
+<p><a href="https://github.com/shayne-longpre/web-openness-index/pull/5" target="_blank" rel="noopener noreferrer">Fix browser validation shutdown</a>, by <code>abigaelkipkorir12</code>; reviewed head <code>0e7b9a6d7897338520ecdbea16cc7b0a645e311f</code>. The PR was open with an empty status-check rollup when checked today. No review or merge was submitted.</p>
+<p>The intended fix is useful: transfer limits can close a page while route callbacks are pending. However, the patch also suppresses unrelated failures:</p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reproduction</th>
+<th>Required change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unconditional suppression around <code>route.abort()</code> hides failure while a page is still open.</td>
+<td>Inject an abort error into a denied request on an open page; the PR returns a successful render.</td>
+<td>Suppress only the expected closed-target condition; propagate other failures.</td>
+</tr>
+<tr>
+<td>Suppression around context/browser close hides cleanup failures on successful renders.</td>
+<td>Inject each cleanup error separately; both disappear in the PR.</td>
+<td>Report unexpected failures and attempt browser cleanup even if context cleanup fails.</td>
+</tr>
+<tr>
+<td>The shutdown race itself is untested; unrelated formatting obscures the small behavior change.</td>
+<td>No tests are included; the exact PR file also fails the project&#39;s formatter check.</td>
+<td>Add a pending-route/transfer-limit regression, retain error-path tests, and apply the repository formatter.</td>
+</tr>
+</tbody></table>
+<p><a href="../tests/test_playwright_worker.py">Four adapter tests</a> pass against the current worker. Run against the exact PR source, one passes and three fail because expected errors are swallowed. These use a fake browser API to isolate error handling; they do not reproduce the intended real-browser race. The existing worker also needs its cleanup structure tightened: a context-close failure currently prevents the subsequent browser-close call. Address both behaviors in the revised PR, then require passing checks before merging.</p>
+<h3 id="followup--fixes-made-in-this-pass">Fixes made in this pass</h3>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>Change and regression evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A permitted URL could redirect to a robots-disallowed path or an origin with no established permission.</td>
+<td>Direct HTTP now checks permission at every attempt. <a href="../tests/test_pipeline.py">Pipeline tests</a> cover denied paths, unknown sibling origins, and an allowed redirect with an explicit default port.</td>
+</tr>
+<tr>
+<td>Robots retrieval could redirect onto a ceased host.</td>
+<td>Check the cease list before each direct HTTP destination, including the robots bootstrap. The denied destination never reaches the mocked transport.</td>
+</tr>
+<tr>
+<td>Exhausting HTTP requests stopped later cached parsers and disabled-probe accounting.</td>
+<td>Continue subsequent probes without granting extra requests. The budget regression preserves cached metadata and explicit disabled results.</td>
+</tr>
+<tr>
+<td>A malformed sitemap URL could abort its entire probe.</td>
+<td>Return explicit unavailable/error fields; the malformed-URL regression no longer loses the five sitemap fields.</td>
+</tr>
+<tr>
+<td>Snapshot writes could replace existing evidence, and constructed path components could escape the output partition.</td>
+<td>Atomically publish without overwrite; reject invalid components before creating directories. <a href="../tests/test_storage.py">Storage tests</a> cover collision preservation and unsafe domain/run IDs.</td>
+</tr>
+</tbody></table>
+<p>Removed duplicated missing-robots and sitemap-result construction. Across the five production modules changed in this pass, the net change is <strong>46 fewer lines</strong>. No new runtime dependencies or framework layers were added. Existing snapshot field names remain compatible; the schema stays <code>0.2.0</code>.</p>
+<p>The current package/probe/client/runner separation is useful. Keep the resumable runner, request limits, and explicit outcomes. Delete duplicated construction and unsupported claims, not safeguards merely to reduce line count. Retain aliases until a versioned migration can remove them safely.</p>
+<h3 id="followup--verification">Verification</h3>
+<ul>
+<li><strong>226 offline tests pass</strong>, plus formatting, lint, strict type checks, schema consistency, and whitespace checks.</li>
+<li>A fresh three-site canary checked <code>example.org</code>, <code>docs.github.com</code>, and <code>developer.mozilla.org</code>: <strong>19 direct HTTP requests, zero top-level failures</strong>.</li>
+<li>Across 330 field slots: <strong>162 observed, 133 no evidence, 33 skipped, two errors, zero not recorded</strong>. Both errors concern policy-page text truncated at the configured limit; they are not negative findings.</li>
+<li>Browser rendering and archive lookup were disabled; conditional cache checks were enabled. This run establishes execution/accounting on three sites, not new accuracy certification.</li>
+</ul>
+<p>Run ID: <code>d0c76b12-7abe-4c48-891b-ac033c2af01f</code>. Configuration: concurrency 1, request timeout 10 seconds, domain timeout 60 seconds, checked-in cease list, other defaults. The run used the local workstation&#39;s existing network, not a deployed static-IP worker. <a href="../data/v2-audit/followup-reports/2026-11-27/d0c76b12-7abe-4c48-891b-ac033c2af01f.md">Local report</a> and snapshots are ignored research outputs, not committed fixtures.</p>
+<p>Passing these checks does not prove the code is bug-free or detectors reliable on unseen websites.</p>
+<h3 id="followup--remaining-risks">Remaining risks</h3>
+<ol>
+<li><strong>Accounting:</strong> early DNS/safety/time failures can produce no snapshot; some probe exceptions still leave missing keys. Join failed job outcomes into coverage totals. Continuing after budget exhaustion fixes only one part.</li>
+<li><strong>URL privacy:</strong> request, redirect, and discovery URLs can retain query strings. Cookie values are excluded from fingerprints, but that does not sanitize URLs. Review/redact sensitive URL components before public export; do not publish raw runs by default.</li>
+<li><strong>Optional workers:</strong> the browser shutdown race and third-party robots boundary remain open. Archive pacing is per domain rather than shared across a batch. Keep both opt-in and small.</li>
+<li><strong>Detector scope:</strong> the 11-token bot shortlist, small vendor signature sets, single-hop CNAME inspection, homepage-only barriers, and policy-text regexes remain limited. Confidence labels are not measured accuracy.</li>
+<li><strong>Bounded evidence:</strong> truncation, blocked requests, and unavailable pages must remain unknown/error rather than absence. Cross-origin direct HTTP is now conservatively refused; supporting it requires retrieving that origin&#39;s policy, not weakening the check.</li>
+</ol>
+<h3 id="followup--next-small-tranche">Next small tranche</h3>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Deliverable</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Revise the browser PR; finish failure accounting and a sanitized public-export path.</td>
+<td>Shutdown/error tests pass; denied, timed-out, and budget-limited scans remain in denominators; sensitive query values never enter public exports.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Replace the AI shortlist with a small pinned, reviewed bot-category data file; preserve policies for declared tokens.</td>
+<td>Source, date, categories, and reuse terms are recorded; unknown tokens survive; fixtures and independently checked sites cover wildcard and token-specific rules. No directory request is needed during each scan.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Validate the inexpensive core: robots declarations, sitemap structure, advertised feeds, explicit metadata, and license links.</td>
+<td>Each narrow claim has independent positive/negative or distinct-value cases, raw supporting evidence, recorded mismatches, and offline regression fixtures. Count advertised links as links, not verified services.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Improve vendor evidence: bounded CNAME chains and named header/cookie signatures.</td>
+<td>Each claimed provider has varied known cases and misleading-marker negatives; output keeps DNS, response, and product evidence separate. Unknown configuration stays unknown.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Add explicit page-level targets and narrow access-barrier cases.</td>
+<td>Tests distinguish a visible marker from blocked content on known free, login-gated, and paywalled pages. Do not log in, solve challenges, or bypass a wall.</td>
+</tr>
+</tbody></table>
+<p>For item 2, Cloudflare&#39;s <a href="https://developers.cloudflare.com/ai-crawl-control/reference/bots/" target="_blank" rel="noopener noreferrer">bot reference</a> supplies useful crawler, assistant, and search categories; its <a href="https://radar.cloudflare.com/bots" target="_blank" rel="noopener noreferrer">Radar directory</a> is another maintained reference. Review reuse terms and pin the chosen data rather than introducing a live service dependency.</p>
+<p>Defer general legal-policy interpretation, domain-wide archive claims, and a composite openness score. They require stronger definitions and evidence, not another quick detector.</p>
+
+  </section>
+<section class="document" id="signals" aria-label="Signal table">
+    <div class="source-line"><span>docs/signals.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="signals--signal-table">Signal table</h2>
+<p>This is the full 113-field registry, not 113 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.</p>
+<p><strong>Code exists</strong> answers whether a collector path is implemented. <strong>Live checked</strong> answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. <strong>Maturity</strong> describes the claim&#39;s limits: MVP, Limited, Alias, or Ready; see <a href="#validation">the criteria</a>.</p>
+<p>Current totals: <strong>113 code paths, 34 fields with matching labeled live observations, 0 Ready</strong>. These are deliberately separate counts. The earlier “Implemented” heading conflated implementation with validation. The <a href="#live">latest validation record</a> explains what was checked and what remains unknown.</p>
+<p>Groups describe use: <strong>Crawlers</strong>, <strong>Humans</strong>, <strong>Discovery</strong>, <strong>Policy</strong>, <strong>Cost</strong>, <strong>Preservation</strong>, <strong>Context</strong> (infrastructure), and <strong>Diagnostic</strong> (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With <code>--page</code>, they concern the selected <code>target_url</code>, including legacy <code>homepage_*</code> keys; they never describe the whole site.</p>
+<table>
+<thead>
+<tr>
+<th>Signal Name</th>
+<th>Group</th>
+<th>What is it?</th>
+<th>How to Measure</th>
+<th align="center">Code exists</th>
+<th align="center">Live checked</th>
+<th>Maturity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>network.dns_resolved</code></td>
+<td>Diagnostic</td>
+<td>Whether the hostname resolved during this scan.</td>
+<td>Resolve public addresses; note that early failures may prevent a snapshot entirely.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>network.dns_addresses</code></td>
+<td>Context</td>
+<td>The bounded set of IP addresses returned for this host.</td>
+<td>Record resolved public IPv4 and IPv6 addresses.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.dns_address_count</code></td>
+<td>Context</td>
+<td>How many addresses the stored answer contains.</td>
+<td>Count the retained addresses, not every address the site might use.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.dns_ip_families</code></td>
+<td>Context</td>
+<td>Whether the answer contains IPv4, IPv6, or both.</td>
+<td>Classify the returned addresses by IP version.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.dns_addresses_truncated</code></td>
+<td>Diagnostic</td>
+<td>Whether the address list exceeded the storage cap.</td>
+<td>Compare the answer length with the retained-address limit.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.dns_canonical_name</code></td>
+<td>Context</td>
+<td>A DNS alias returned for the hostname.</td>
+<td>Record the first alias from a traversal bounded to four CNAME hops.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>network.dns_cname_chain</code></td>
+<td>Context</td>
+<td>DNS aliases connecting this hostname to another service.</td>
+<td>Follow at most four CNAME hops and record whether the chain is complete.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.dns_nameservers</code></td>
+<td>Context</td>
+<td>Nameservers returned for the inferred registrable domain.</td>
+<td>Query NS at the inferred domain, which may not be the actual delegated zone.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>network.dns_soa_primary</code></td>
+<td>Context</td>
+<td>The primary nameserver named in that domain&#39;s DNS authority record.</td>
+<td>Query SOA at the inferred domain.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>network.tls_handshake</code></td>
+<td>Diagnostic</td>
+<td>Whether a secure connection was established.</td>
+<td>Attempt a bounded TLS handshake for the hostname.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.tls_version</code></td>
+<td>Context</td>
+<td>The TLS version negotiated by this client.</td>
+<td>Read the successful handshake&#39;s protocol version.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.tls_cipher</code></td>
+<td>Context</td>
+<td>The encryption suite chosen for this connection.</td>
+<td>Read the negotiated cipher from the TLS session.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.tls_certificate_not_before</code></td>
+<td>Diagnostic</td>
+<td>When the certificate&#39;s validity period starts.</td>
+<td>Read its not-before date.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.tls_certificate_not_after</code></td>
+<td>Diagnostic</td>
+<td>When the certificate&#39;s validity period ends.</td>
+<td>Read its not-after date.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.tls_certificate_issuer</code></td>
+<td>Context</td>
+<td>Who issued the certificate presented to this client.</td>
+<td>Read the issuer fields from the certificate.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.tls_certificate_verified</code></td>
+<td>Diagnostic</td>
+<td>Whether this client&#39;s certificate checks succeeded.</td>
+<td>Use the TLS client&#39;s trust and hostname checks, not just the expiry date.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>network.http_version</code></td>
+<td>Context</td>
+<td>The HTTP version used for the fetched homepage.</td>
+<td>Record the response&#39;s negotiated protocol.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>infrastructure.response_headers</code></td>
+<td>Diagnostic</td>
+<td>Selected response fields used to interpret the homepage.</td>
+<td>Keep an allowlisted subset of homepage headers.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>infrastructure.server_header</code></td>
+<td>Context</td>
+<td>The server software name claimed by the response.</td>
+<td>Read the Server header without assuming it is accurate.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>infrastructure.security_headers</code></td>
+<td>Context</td>
+<td>Security-related browser instructions sent by the site.</td>
+<td>Extract selected headers; their presence is not an openness measure.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>infrastructure.cache_headers</code></td>
+<td>Context</td>
+<td>Selected instructions and status fields related to caching.</td>
+<td>Extract Age, Cache-Control, CF-Cache-Status, and X-Cache from the homepage.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>infrastructure.cdn_hints</code></td>
+<td>Context</td>
+<td>A compatibility copy of the CDN result.</td>
+<td>Reuse <code>infrastructure.cdn</code>; do not count it twice.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Alias</td>
+</tr>
+<tr>
+<td><code>infrastructure.cdn</code></td>
+<td>Context</td>
+<td>Response markers suggesting a content-delivery provider.</td>
+<td>Match a small set of named header signatures; misses remain possible.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.edge_response_hints</code></td>
+<td>Context</td>
+<td>Provider-specific response markers from edge services.</td>
+<td>Extract recognized header names and bounded values.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.waf</code></td>
+<td>Context</td>
+<td>Explicit response evidence of certain web-firewall products.</td>
+<td>Match known firewall/challenge signatures, not generic CDN presence.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.challenge_response</code></td>
+<td>Humans</td>
+<td>Whether the response explicitly indicates a challenge.</td>
+<td>Match known challenge headers in this response.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.cache_status</code></td>
+<td>Context</td>
+<td>A reported cache hit, miss, or related status.</td>
+<td>Parse cache-status headers, leaving generic X-Cache provider attribution unspecified.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.edge_location_hints</code></td>
+<td>Context</td>
+<td>Location codes exposed by an edge provider.</td>
+<td>Extract recognized response identifiers without treating them as user geography.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.http3_advertised</code></td>
+<td>Context</td>
+<td>Whether the server advertises HTTP/3.</td>
+<td>Check Alt-Svc for an HTTP/3 alternative; do not claim a successful HTTP/3 connection.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>infrastructure.content_encoding</code></td>
+<td>Context</td>
+<td>Compression reported for the homepage response.</td>
+<td>Read Content-Encoding.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>infrastructure.response_cookie_fingerprints</code></td>
+<td>Context</td>
+<td>Known product clues in cookie names, not their values.</td>
+<td>Match selected Set-Cookie names and discard cookie contents.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.bot_management_hints</code></td>
+<td>Context</td>
+<td>Product-specific clues associated with bot controls.</td>
+<td>Match known headers/cookie names; a match does not establish the active rules.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.load_balancer_hints</code></td>
+<td>Context</td>
+<td>Clues associated with traffic-routing products.</td>
+<td>Match selected load-balancer cookie/header signatures.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.acceleration_hints</code></td>
+<td>Context</td>
+<td>Clues associated with page-acceleration features.</td>
+<td>Match a small set of response signatures.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.edge_provider</code></td>
+<td>Context</td>
+<td>Providers suggested by DNS aliases.</td>
+<td>Match observed CNAME suffixes against the local provider rules.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.edge_service_hints</code></td>
+<td>Context</td>
+<td>Narrow DNS clues about particular edge services.</td>
+<td>Match known service-specific DNS patterns.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.dns_provider</code></td>
+<td>Context</td>
+<td>The likely operator of the observed nameservers.</td>
+<td>Match NS names against provider suffixes.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>infrastructure.hosting_provider</code></td>
+<td>Context</td>
+<td>Hosting platforms suggested by DNS names.</td>
+<td>Match known hosting-domain suffixes, not the site&#39;s actual origin infrastructure.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>crawler.robots_exists</code></td>
+<td>Crawlers</td>
+<td>Whether the checked robots URL appears to supply a robots file.</td>
+<td>Fetch <code>/robots.txt</code>, reject obvious HTML fallback pages, and distinguish not-found from uncertainty.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.robots_status</code></td>
+<td>Diagnostic</td>
+<td>The status returned when fetching crawler rules.</td>
+<td>Record the robots response&#39;s HTTP status.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.user_agents</code></td>
+<td>Crawlers</td>
+<td>All user-agent tokens declared in the robots file.</td>
+<td>Parse User-agent directives independently of the AI shortlist.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.bot_categories</code></td>
+<td>Crawlers</td>
+<td>Categories for declared crawler tokens, including unknown names.</td>
+<td>Match the pinned, dated external catalog and retain its version with the result.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.declared_path_policies</code></td>
+<td>Crawlers</td>
+<td>Permission at the selected page path for every declared token.</td>
+<td>Evaluate each token with Protego and record the evaluated URL.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.ai_specific_user_agents</code></td>
+<td>Crawlers</td>
+<td>Declared tokens that match the current AI shortlist.</td>
+<td>Match declared tokens to the pinned external catalog; its selection is not exhaustive.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>crawler.ai_homepage_policies</code></td>
+<td>Crawlers</td>
+<td>Homepage permission for the listed AI-related tokens.</td>
+<td>Use Protego to evaluate the homepage for cataloged AI-related tokens; this is declared permission, not tested bot access.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>crawler.crawl_delays</code></td>
+<td>Crawlers</td>
+<td>Declared waiting times for named crawlers.</td>
+<td>Parse effective Crawl-delay values into a token-to-seconds-string mapping.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.sitemaps</code></td>
+<td>Discovery</td>
+<td>Sitemap locations advertised in crawler rules.</td>
+<td>Extract Sitemap directives without crawling their contents.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.homepage_policy_allowed</code></td>
+<td>Crawlers</td>
+<td>Whether robots rules allow this scanner&#39;s homepage request.</td>
+<td>Evaluate the configured scanner token at the homepage URL.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.http_status_distribution</code></td>
+<td>Diagnostic</td>
+<td>Status counts across the scan&#39;s origin HTTP responses.</td>
+<td>Count response statuses including redirects and retries, excluding browser/archive traffic.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.http_403_frequency</code></td>
+<td>Diagnostic</td>
+<td>How often origin requests received a forbidden response.</td>
+<td>Divide 403 responses by all recorded origin responses, not by domains.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.http_429_frequency</code></td>
+<td>Diagnostic</td>
+<td>How often origin requests were rate-limited.</td>
+<td>Divide 429 responses by all recorded origin responses, not just robots requests.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.browser_http_difference</code></td>
+<td>Humans</td>
+<td>Differences between direct HTTP and the optional browser run.</td>
+<td>Compare observed statuses and dispositions while leaving missing comparisons unknown.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>browser.navigation</code></td>
+<td>Diagnostic</td>
+<td>The optional browser&#39;s navigation result and final URL.</td>
+<td>Record one bounded non-interactive homepage navigation.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>browser.rendered_document</code></td>
+<td>Diagnostic</td>
+<td>A small summary of the rendered page.</td>
+<td>Read bounded title/language/element information after rendering.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>browser.network_summary</code></td>
+<td>Diagnostic</td>
+<td>Browser requests, transfers, and blocked-request counts.</td>
+<td>Summarize the bounded browser run, whose limits may interrupt page loading.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.homepage_accessible</code></td>
+<td>Humans</td>
+<td>Whether direct HTTP returned a nominally successful status.</td>
+<td>Classify the homepage&#39;s status; a 200 challenge page can still count as reachable.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.homepage_status</code></td>
+<td>Diagnostic</td>
+<td>The final homepage HTTP status.</td>
+<td>Record the fetched response status.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>human.homepage_final_url</code></td>
+<td>Diagnostic</td>
+<td>Where the homepage request ended after redirects.</td>
+<td>Record the final URL privately; public analysis exports strip queries, fragments, and credentials.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>human.homepage_content_type</code></td>
+<td>Diagnostic</td>
+<td>The media type claimed by the homepage response.</td>
+<td>Read Content-Type.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>human.http_access_disposition</code></td>
+<td>Humans</td>
+<td>A status/header-based interpretation of this response.</td>
+<td>Classify the response as success, authentication, denial, rate limit, or another disposition.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.authentication_challenge</code></td>
+<td>Humans</td>
+<td>Evidence of HTTP-level authentication.</td>
+<td>Inspect authentication status/header evidence, not general login forms.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>human.login_required</code></td>
+<td>Humans</td>
+<td>A narrower compatibility interpretation of HTTP authentication.</td>
+<td>Derive it from HTTP authentication evidence; do not treat it as a full login-wall detector.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.rate_limited</code></td>
+<td>Humans</td>
+<td>Whether the homepage request chain encountered HTTP rate limiting.</td>
+<td>Inspect 429 evidence from its redirects/retries, not every request in the scan.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>human.geographic_restriction</code></td>
+<td>Humans</td>
+<td>An HTTP 451 legal-restriction hint, not proven geographic blocking.</td>
+<td>Record the response marker; geography requires comparable scans from different locations.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.paywall_detected</code></td>
+<td>Humans</td>
+<td>Paywall-related markup or resources, not necessarily an active wall.</td>
+<td>Match known HTML and resource markers on the homepage.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.cookie_wall_detected</code></td>
+<td>Humans</td>
+<td>Consent-related markup, often just a nonblocking banner.</td>
+<td>Match known consent-management markers; blocking is not measured.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.captcha_detected</code></td>
+<td>Humans</td>
+<td>CAPTCHA-related markup or resources.</td>
+<td>Match known challenge widgets/resources without proving that access requires solving them.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.javascript_required</code></td>
+<td>Humans</td>
+<td>A page statement asking the visitor to enable JavaScript.</td>
+<td>Search bounded noscript text for explicit phrases, not functional dependence.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.browser_login_marker_visible</code></td>
+<td>Humans</td>
+<td>A matching login marker appears visible in the optional render.</td>
+<td>Test known selectors with the browser&#39;s visibility checks.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.browser_paywall_marker_visible</code></td>
+<td>Humans</td>
+<td>A matching paywall marker appears visible in the optional render.</td>
+<td>Test known selectors; visibility does not prove content is blocked.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.browser_cookie_wall_marker_visible</code></td>
+<td>Humans</td>
+<td>A matching consent marker appears visible in the optional render.</td>
+<td>Test known selectors without claiming a blocking cookie wall.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>human.browser_captcha_marker_visible</code></td>
+<td>Humans</td>
+<td>A matching CAPTCHA marker appears visible in the optional render.</td>
+<td>Test known selectors without attempting the challenge.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>preservation.cache_header_hints</code></td>
+<td>Preservation</td>
+<td>A compatibility copy of the cache-header fields.</td>
+<td>Reuse the homepage cache headers already in <code>infrastructure.cache_headers</code>.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Alias</td>
+</tr>
+<tr>
+<td><code>metadata.sitemap_exists</code></td>
+<td>Discovery</td>
+<td>Whether the single checked candidate is a recognizable sitemap.</td>
+<td>Fetch one advertised/default URL and parse its XML; this is not a site-wide search.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>metadata.sitemap_status</code></td>
+<td>Diagnostic</td>
+<td>The checked sitemap URL&#39;s HTTP status.</td>
+<td>Record the selected candidate&#39;s response status.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.sitemap_document_type</code></td>
+<td>Discovery</td>
+<td>Whether the checked XML lists URLs or child sitemaps.</td>
+<td>Classify its root as urlset or sitemapindex.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.sitemap_url_count</code></td>
+<td>Discovery</td>
+<td>Direct URL entries in the checked sitemap document.</td>
+<td>Count parsed URL entries, not the site&#39;s total pages.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.sitemap_child_sitemap_count</code></td>
+<td>Discovery</td>
+<td>Child sitemap references in the checked index.</td>
+<td>Count entries without fetching child sitemaps.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.json_ld</code></td>
+<td>Discovery</td>
+<td>Whether the homepage contains JSON-LD markup.</td>
+<td>Find JSON-LD script elements without equating presence with valid semantics.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.json_ld_types</code></td>
+<td>Discovery</td>
+<td>Object types declared in parseable JSON-LD.</td>
+<td>Parse bounded JSON-LD and collect its type values.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.open_graph</code></td>
+<td>Discovery</td>
+<td>Whether the homepage exposes social-preview metadata.</td>
+<td>Detect Open Graph meta tags.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.feeds</code></td>
+<td>Discovery</td>
+<td>Feed links advertised in the homepage HTML.</td>
+<td>Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.html_title</code></td>
+<td>Diagnostic</td>
+<td>The homepage&#39;s declared title.</td>
+<td>Read its title element.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.html_language</code></td>
+<td>Diagnostic</td>
+<td>The language declared by the HTML document.</td>
+<td>Read the html element&#39;s lang attribute, not infer the language of the text.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.canonical_url</code></td>
+<td>Diagnostic</td>
+<td>The preferred URL declared by the page.</td>
+<td>Extract a canonical link without assuming it is correct.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.generator</code></td>
+<td>Context</td>
+<td>Software named in the page&#39;s generator metadata.</td>
+<td>Read generator meta tags.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.web_manifest_url</code></td>
+<td>Discovery</td>
+<td>A linked web-app manifest.</td>
+<td>Extract the manifest link without checking installability.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.opensearch_url</code></td>
+<td>Discovery</td>
+<td>A linked machine-readable search description.</td>
+<td>Extract an OpenSearch description link without exercising search.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>agent.interface_links</code></td>
+<td>Discovery</td>
+<td>The combined set of candidate machine-interface links.</td>
+<td>Classify selected homepage links by URL patterns.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>agent.openapi</code></td>
+<td>Discovery</td>
+<td>Links that look like OpenAPI descriptions.</td>
+<td>Match candidate URLs; do not parse or verify an API schema.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>agent.graphql</code></td>
+<td>Discovery</td>
+<td>Links that look related to GraphQL.</td>
+<td>Match candidate URLs, which may lead to documentation rather than an endpoint.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>agent.oauth_metadata</code></td>
+<td>Discovery</td>
+<td>Links resembling OAuth or OpenID discovery metadata.</td>
+<td>Match linked discovery paths without authenticating or verifying them.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>agent.mcp</code></td>
+<td>Discovery</td>
+<td>Links that look related to Model Context Protocol.</td>
+<td>Match candidate URLs without establishing an operating MCP service.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>agent.a2a</code></td>
+<td>Discovery</td>
+<td>Links that look related to Agent-to-Agent interfaces.</td>
+<td>Match candidate URLs; results may overlap agent-card links.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>agent.agent_card</code></td>
+<td>Discovery</td>
+<td>Links that resemble agent description files.</td>
+<td>Match candidate paths without checking the file or its capabilities.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>agent.api_documentation</code></td>
+<td>Discovery</td>
+<td>Candidate API or developer documentation links.</td>
+<td>Match selected API/developer path names in homepage links.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>agent.tollbit_gateway</code></td>
+<td>Discovery</td>
+<td>DNS evidence of a possible conventional TollBit gateway.</td>
+<td>Check CNAME/NS evidence at <code>tollbit.&lt;domain&gt;</code>; do not claim enforcement is enabled.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>legal.policy_links</code></td>
+<td>Policy</td>
+<td>Candidate terms, privacy, or other policy links.</td>
+<td>Extract strongly named links from homepage HTML.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>legal.license_links</code></td>
+<td>Policy</td>
+<td>Candidate links to licensing information.</td>
+<td>Extract homepage links whose URL suggests licensing information.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>legal.license</code></td>
+<td>Policy</td>
+<td>Explicit license declarations in homepage metadata.</td>
+<td>Read rel=license links and bounded JSON-LD license values.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>legal.scraping_restrictions</code></td>
+<td>Policy</td>
+<td>Text matching a small set of scraping-restriction phrases.</td>
+<td>Search bounded homepage and selected policy text, not the site&#39;s complete terms.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>legal.ai_restrictions</code></td>
+<td>Policy</td>
+<td>Text matching a small set of AI-use restriction phrases.</td>
+<td>Apply English phrase rules to bounded selected text, retaining uncertainty about scope.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>economic.pricing_links</code></td>
+<td>Cost</td>
+<td>Candidate pricing-page links.</td>
+<td>Extract strongly named pricing links from homepage HTML.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>economic.registration_links</code></td>
+<td>Cost</td>
+<td>Candidate registration or sign-up links.</td>
+<td>Extract strongly named registration links without assuming registration is required.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>economic.subscription_required</code></td>
+<td>Cost</td>
+<td>Subscription declarations in homepage structured data.</td>
+<td>Read isAccessibleForFree/requiresSubscription values without extending them to the whole site.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>economic.registration_required</code></td>
+<td>Cost</td>
+<td>Text that appears to require registration.</td>
+<td>Match explicit phrases in bounded selected text, not actual access behavior.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>economic.metering</code></td>
+<td>Cost</td>
+<td>Text describing usage limits or metered access.</td>
+<td>Match a small English phrase set on selected pages.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>economic.api_pricing</code></td>
+<td>Cost</td>
+<td>Text suggesting an API price or paid tier.</td>
+<td>Match phrases on a selected pricing/API page without deriving complete costs.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>preservation.archive_coverage</code></td>
+<td>Preservation</td>
+<td>A bounded sample of archive-index records for the homepage URL.</td>
+<td>Optionally query Wayback CDX; results are not domain-wide archival coverage.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>preservation.archive_blocked</code></td>
+<td>Preservation</td>
+<td>Whether the archive lookup reports a block/exclusion.</td>
+<td>Interpret the archive-index response; do not infer replay accessibility from captures.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>preservation.cache_behavior</code></td>
+<td>Preservation</td>
+<td>The result of one optional conditional homepage request.</td>
+<td>Send an observed validator and compare the response, not long-term preservability.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>metadata.llms_txt_exists</code></td>
+<td>Discovery</td>
+<td>Whether <code>/llms.txt</code> resembles the proposed Markdown guide format.</td>
+<td>Require HTTP 200 and a Markdown heading, reject obvious HTML fallbacks, and distinguish 404/410.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>metadata.llms_txt_status</code></td>
+<td>Diagnostic</td>
+<td>The HTTP status returned for <code>/llms.txt</code>.</td>
+<td>Record the response status independently of format recognition.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+</tbody></table>
+<h3 id="signals--scope-worth-keeping">Scope worth keeping</h3>
+<p>Validation on 28 November 2026: <strong>34 live-checked fields, 79 not yet supported, 0 Ready</strong>. The <a href="#live--live-test-results">148-comparison record</a> includes 147 matches and one unavailable publisher case, after one parser repair and one documented label correction. These are small scoped baselines, not universal accuracy estimates. Earlier positive <code>llms.txt</code> examples remain in the <a href="#review--independent-llmstxt-comparison">four-site comparison</a>.</p>
+<p>Prioritize declared crawler rules, discoverable feeds/sitemaps/interfaces, explicit access declarations, and carefully named access markers. Retain status, DNS, TLS, and provider evidence to explain results—not to reward or penalize a technology choice. Treat candidate interfaces and archive results as separate exploratory outputs.</p>
+<p>The current field names are preserved for compatibility. In a future schema change, rename <code>cookie_wall_detected</code> to a consent-marker field and <code>geographic_restriction</code> to a legal-restriction hint; a documentation warning alone does not fix misleading downstream labels. Remove the two exact aliases only with a migration note.</p>
+<p>Definitions were checked against <a href="../src/web_openness/signals.py">the registry</a> and <a href="../src/web_openness/probes">probe implementations</a>. The <a href="#review">review</a> distinguishes fixes made in this pass from unresolved limitations.</p>
+
+  </section>
+<section class="document" id="review" aria-label="Detailed review">
+    <div class="source-line"><span>docs/review-2026-11.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="review--signal-review--15-november-2026">Signal review — 15 November 2026</h2>
+<p>Historical audit. See the <a href="#followup">27 November follow-up</a> for subsequent fixes, current PR findings, and priorities. Counts below describe the original run, not the latest working copy.</p>
+<h3 id="review--bottom-line">Bottom line</h3>
+<p>Abigail&#39;s review correctly identifies overclaimed names, unnecessary duplication, incomplete vendor detection, and untested optional probes. It is a useful triage document, not yet a detector-accuracy dataset: the attachment lacks per-site URLs, expected labels, and raw runs.</p>
+<p>The earlier “110 implemented signals” description was too generous. There are 110 registered fields with code paths, including diagnostics and aliases. This audit independently checked four live cases for two fields; both fields pass that small baseline and remain MVP. The other 108 lack a published, adequate live comparison. <strong>None is Ready across its intended range.</strong> This is a validation gap, not a claim that 108 collectors are broken.</p>
+<p>Scope: the checked-out code at <code>06911a5</code>, all registered fields and probe families, collection/export paths, existing tests/docs, Abigail&#39;s 110-row attachment, and the browser-shutdown diff in <a href="https://github.com/shayne-longpre/web-openness-index/pull/5" target="_blank" rel="noopener noreferrer">PR #5</a>. Corrections in this audit identify themselves as collector <code>0.2.0</code>; the snapshot schema remains <code>0.2.0</code> and smoke reports become <code>0.4.0</code>.</p>
+<h3 id="review--where-i-agree-or-disagree">Where I agree or disagree</h3>
+<table>
+<thead>
+<tr>
+<th>Topic in Abigail&#39;s table</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agent interfaces are irrelevant</td>
+<td>Disagree with dropping all of them: feeds/APIs can improve machine access. Current results are only candidate links, so keep discovery separate from usable access.</td>
+</tr>
+<tr>
+<td>A2A and agent cards are duplicates</td>
+<td>Related and potentially overlapping, but not identical: current patterns differ. Group them for reporting; do not count both as independent access benefits.</td>
+</tr>
+<tr>
+<td>AI-specific robots fields are redundant</td>
+<td>Raw tokens should be retained, but maintained categories are useful for comparisons. The current 11-name shortlist is incomplete and mixes purposes; fixing classification is better than discarding the question.</td>
+</tr>
+<tr>
+<td>Crawl-delay needs its numeric value</td>
+<td>Already collected as a token-to-seconds-string map. The Wikipedia check returned <code>semrushbot: &quot;5&quot;</code>; documentation/output presentation may have hidden it.</td>
+</tr>
+<tr>
+<td>403/429 frequencies duplicate robots status</td>
+<td>Disagree: frequencies cover all origin HTTP responses, including redirects/retries; robots status describes one fetch. Neither measures a domain-wide rejection probability.</td>
+</tr>
+<tr>
+<td>HTTP statuses and other raw fields are irrelevant</td>
+<td>Agree they are not openness dimensions; retain them as diagnostics so denials, skips, and failures remain explainable.</td>
+</tr>
+<tr>
+<td>Combine HTML and browser barrier hints</td>
+<td>Keep both with their methods. An OR can summarize “any marker found,” but cannot establish an active paywall, consent wall, or CAPTCHA requirement.</td>
+</tr>
+<tr>
+<td>Login detection is too narrow</td>
+<td>Agree: current HTTP authentication detection misses ordinary forms, account walls, and article-level restrictions. Browser selectors are also incomplete.</td>
+</tr>
+<tr>
+<td>Geographic restriction is unsupported</td>
+<td>Agree: one location cannot establish geoblocking; HTTP 451 is a legal-restriction hint, not proof of geography.</td>
+</tr>
+<tr>
+<td>CDN duplicate and weak vendor rules</td>
+<td>Agree: <code>cdn_hints</code> repeats <code>cdn</code>; the provider/feature signatures are narrow. A Cloudflare match does not prove its WAF or bot-management product is enabled.</td>
+</tr>
+<tr>
+<td>Cookie values should not be retained</td>
+<td>Agree; the fingerprint path keeps recognized cookie names, not values. Keep that boundary.</td>
+</tr>
+<tr>
+<td>DNS/IP counts indicate openness or redundancy</td>
+<td>Disagree with a strong inference: DNS answers vary by location/time and may be capped. Address count is context, not proof of redundancy or openness.</td>
+</tr>
+<tr>
+<td>TLS fields are duplicates</td>
+<td>They describe different facts: handshake success, trust verification, dates, protocol, cipher, and issuer. Group them as diagnostics rather than deleting useful failure context or scoring each one.</td>
+</tr>
+<tr>
+<td>Feeds, sitemaps, OpenSearch are irrelevant</td>
+<td>Disagree: they describe content discovery. A linked feed/search description is not proof it works, and sitemap counts are not site size.</td>
+</tr>
+<tr>
+<td>HTML metadata is limited to parsed pages</td>
+<td>Agree; absence means not found in the bounded homepage HTML, not absent everywhere on the website.</td>
+</tr>
+<tr>
+<td>Disabled browser/archive probes are unvalidated</td>
+<td>Agree: enabling a flag is necessary but not sufficient; known positive and negative cases are still required.</td>
+</tr>
+</tbody></table>
+<p>Small table corrections: row 46 should reference the browser <strong>paywall</strong>, not cookie marker; rows 70–71 appear to swap license-link versus license-declaration descriptions; row 103&#39;s certificate verification is not simply the validity start date. “No evidence” and “skipped” are not interchangeable.</p>
+<p>I could not reproduce the reported public-suffix failures on the ordinary, multi-label, and internationalized hostnames checked. The original failed hostnames, library versions, and exceptions are needed. Likewise, incomplete counts in the reported 500-domain run cannot be diagnosed without its target list and job outcomes; “all stored snapshots resolved DNS” excludes failures that produced no snapshot.</p>
+<h3 id="review--demonstrated-defects-corrected-here">Demonstrated defects corrected here</h3>
+<p>Each correction has an offline regression test. These are narrow repairs, not a claim that the whole detector is validated.</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Any HTTP 200 at <code>/llms.txt</code> counted as a file, including empty or HTML fallback pages</td>
+<td>Require a recognizable Markdown heading and reject obvious HTML; keep ambiguous responses unknown.</td>
+</tr>
+<tr>
+<td>HTTP 200 HTML at <code>/robots.txt</code> could parse as empty rules and allow follow-up</td>
+<td>Detect obvious HTML fallback and leave permission unestablished.</td>
+</tr>
+<tr>
+<td>Vendor names anywhere in a resource URL could trigger barrier detection</td>
+<td>Require a matching hostname and, where relevant, path boundary; reject query and lookalike-domain matches.</td>
+</tr>
+<tr>
+<td><code>/developers</code> could be classified as API documentation but never selected for classification</td>
+<td>Admit exact developer/developers path candidates.</td>
+</tr>
+<tr>
+<td>One malformed link could discard an entire metadata, policy, or page-signals result</td>
+<td>Ignore unparseable links while preserving unrelated findings; six regression cases reproduce the failures.</td>
+</tr>
+<tr>
+<td>Any alternate <code>application/json</code> link counted as a feed</td>
+<td>Require a feed media type; retain <code>application/feed+json</code>.</td>
+</tr>
+<tr>
+<td>Generic X-Cache was assigned to the detected CDN even when an upstream cache may have set it</td>
+<td>Leave the provider unspecified unless the header identifies it.</td>
+</tr>
+<tr>
+<td>Generic F5/Imperva session cookies were promoted to bot-management evidence</td>
+<td>Keep the fingerprint but remove the unsupported feature inference.</td>
+</tr>
+<tr>
+<td>An <code>awsdns-</code> substring could falsely identify Route 53</td>
+<td>Require the expected nameserver shape and domain suffix.</td>
+</tr>
+<tr>
+<td>A prohibition in one sentence could attach to “scraping” in another</td>
+<td>Restrict each phrase match to a sentence; scope/negation remain broader limitations.</td>
+</tr>
+<tr>
+<td>Missing signal keys vanished from exports and were called skipped in smoke reports</td>
+<td>Export/report them as <code>not_recorded</code>.</td>
+</tr>
+<tr>
+<td>A signal disappearing between runs vanished from the change table</td>
+<td>Compare the union of keys, preserving appearance/disappearance.</td>
+</tr>
+</tbody></table>
+<p>The policy regression example is “You must not damage our servers. Scraping is permitted.” It no longer produces a scraping prohibition. The feed fix removes GitHub Docs&#39; alternate article-JSON link from the feed results while retaining Python&#39;s advertised feeds.</p>
+<p>Verification: 204 offline tests pass, along with formatting, lint, strict type checks, schema export checks, and local documentation-link checks. The table has a test requiring every registered key exactly once. Offline success does not replace the live validation requirement.</p>
+<h3 id="review--remaining-issues">Remaining issues</h3>
+<p>These are not fixed by this audit; they determine the next implementation work.</p>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Finding and evidence</th>
+<th>Smallest useful next step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Before wider collection</td>
+<td><strong>Redirect robots gap:</strong> a mocked allowed homepage redirected to <code>/private</code>, despite <code>Disallow: /private</code>; the client fetched it. Probe-level checks do not cover every hop or destination origin.</td>
+<td>Enforce policy at redirect boundaries with same-origin and cross-origin regression cases; leave unknown permissions unestablished.</td>
+</tr>
+<tr>
+<td>Before wider collection</td>
+<td><strong>Incomplete accounting:</strong> budget exhaustion stops later probes; early safety/DNS/time failures may produce no snapshot. MDN lost five fields at the eight-attempt limit.</td>
+<td>Emit explicit per-probe missing reasons and join failed job dispositions; decide probe priority before raising budgets.</td>
+</tr>
+<tr>
+<td>Before optional parallel collection</td>
+<td><strong>Archive/browser boundaries:</strong> per-domain archive clients lack shared provider pacing; browser subresources have separate limits and no full per-origin robots evaluation.</td>
+<td>Add shared archive throttling and clarify/enforce browser request policy; keep both opt-in meanwhile.</td>
+</tr>
+<tr>
+<td>Core validation</td>
+<td><strong>Stale bot taxonomy:</strong> only 11 hard-coded AI tokens, no source/version/category record; only shortlisted homepage policies are evaluated.</td>
+<td>Add a pinned, reviewed external directory and preserve enough parsed policy to reclassify later.</td>
+</tr>
+<tr>
+<td>Core validation</td>
+<td><strong>Vendor recall and feature attribution:</strong> Python/MDN had Fastly DNS evidence but no response CDN hint; Apple produced no edge hint. One CNAME hop and small signature lists miss deployments.</td>
+<td>Validate each claimed provider on known cases; retain separate DNS/header evidence and explicit unknowns.</td>
+</tr>
+<tr>
+<td>Core validation</td>
+<td><strong>Markers are not barriers:</strong> consent scripts, paywall assets, and visible selectors do not establish blocked content. Inputs are normalized to homepages even when given an article URL.</td>
+<td>Choose page-level cases and a narrow barrier definition before extending collection.</td>
+</tr>
+<tr>
+<td>Core validation</td>
+<td><strong>Policy extraction:</strong> small English regex sets, bounded text, weak negation/scope handling, and candidate-link ambiguity. Hand-assigned “confirmed” scores overstate certainty.</td>
+<td>Retain matched text as a candidate declaration; test known permissive/restrictive/ambiguous examples before stronger labels.</td>
+</tr>
+<tr>
+<td>Core validation</td>
+<td><strong>Unavailable versus absent:</strong> size caps truncated Cloudflare&#39;s homepage/sitemap and GitHub&#39;s selected policy page. Bounded browser loads can also hide features.</td>
+<td>Keep error/unknown distinct from negative; review extraction order and caps against labeled cases.</td>
+</tr>
+<tr>
+<td>Later or exploratory</td>
+<td><strong>Interface and preservation claims:</strong> links are not verified APIs; one exact homepage archive query is not domain-wide coverage; index captures do not prove replay access.</td>
+<td>Narrow names/claims first, then add only the checks needed for the chosen research question.</td>
+</tr>
+</tbody></table>
+<p>The browser shutdown fix in PR #5 addresses a plausible teardown race, not detector validity. Keep its diff focused and add a regression test for callbacks still running when the transfer limit closes a page. This audit does not merge or alter that PR.</p>
+<h3 id="review--reusing-maintained-data">Reusing maintained data</h3>
+<p>Use a small versioned data file, not a network dependency on every scan. Cloudflare&#39;s <a href="https://developers.cloudflare.com/ai-crawl-control/reference/bots/" target="_blank" rel="noopener noreferrer">bot reference</a> distinguishes AI crawlers, AI assistants, AI search, and search engines; its <a href="https://radar.cloudflare.com/bots" target="_blank" rel="noopener noreferrer">Radar directory</a> is a useful maintained source. The local shortlist misses tokens such as ClaudeBot, Claude-SearchBot, Claude-User, and OAI-SearchBot. Directory membership categorizes a token; it does not prove a request&#39;s identity or a site&#39;s treatment of it.</p>
+<p>The community <a href="https://github.com/ai-robots-txt/ai.robots.txt/blob/main/robots.json" target="_blank" rel="noopener noreferrer">ai.robots.txt dataset</a> is another source with an <a href="https://github.com/ai-robots-txt/ai.robots.txt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a>. Review its categories and distinguish crawler identities from policy-only tokens before importing it. Preserve source URL, revision/date, license, and unknown entries. A simple reviewed update script is sufficient; no new service is needed. <strong>The source replacement is recommended, not implemented in this audit.</strong></p>
+<p>Vendor fingerprints also require maintained fixtures and provenance. Importing a larger signature collection would improve coverage only if its meaning and false positives are checked; it would not reveal a site&#39;s private product configuration.</p>
+<h3 id="review--live-checks">Live checks</h3>
+<p>All checks were low-concurrency public requests from one local workstation. The public egress address/region was not recorded, so these runs cannot support geographic comparisons. Full local snapshots/reports are excluded from Git under <code>data/v2-audit/</code>; identifiers below preserve the audit trail on that workstation.</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Targets</th>
+<th align="right">Origin HTTP attempts</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Initial diagnostic <code>42401a68-960b-4e70-a7e0-517ad1d94113</code></td>
+<td>example.org, Python, Wikipedia, Cloudflare, MDN, GitHub Docs</td>
+<td align="right">38</td>
+<td>Six snapshots; no whole-domain failures; truncation and request-budget gaps exposed.</td>
+</tr>
+<tr>
+<td>Optional browser <code>c6f78e52-f821-450c-b5fb-3f6a0243b273</code></td>
+<td>llmstxt.org, Apple</td>
+<td align="right">9</td>
+<td>Both rendered; no positive barrier cases, so no barrier accuracy claim.</td>
+</tr>
+<tr>
+<td>Corrected collector <code>011fb99b-1671-4092-a407-b7b8ee8e678c</code></td>
+<td>example.org, Python, GitHub Docs, llmstxt.org, Cloudflare, MDN</td>
+<td align="right">36</td>
+<td>Six snapshots; 329 observed, 238 no-evidence, 58 skipped, 30 errors, five not-recorded results.</td>
+</tr>
+</tbody></table>
+<p>Commands used sequential scans, a 10-second request timeout, a 60-second domain timeout, the checked-in cease list, and the default eight-attempt/1 MB origin limits. The initial and final diagnostics enabled <code>--validate-cache</code>; the browser run enabled <code>--browser</code>. Archive lookup stayed disabled and is not live-validated here. The browser made another 28 authorized requests for llmstxt.org and 30 for Apple; Apple&#39;s 24 blocked requests show that a “rendered” result need not be complete.</p>
+<p>The final report is <code>data/v2-audit/verified-reports/2026-11-15/011fb99b-1671-4092-a407-b7b8ee8e678c.json</code>; snapshots are under <code>data/v2-audit/verified/2026-11-15/</code>. The counters describe collection outcomes, not 329 correct classifications.</p>
+<h4 id="review--independent-llmstxt-comparison">Independent llms.txt comparison</h4>
+<p>Before the final scan, four separate bounded HTTP fetches inspected response status, content type, and opening text without using the detector. The two positives began with <code># llms.txt</code> and <code># GitHub Docs</code>; the negatives returned HTML 404 pages. The separate inspection used one request per site, no redirects, and retained only an opening excerpt. Labels and comparisons were reviewed during this audit, not supplied by Abigail.</p>
+<table>
+<thead>
+<tr>
+<th>URL</th>
+<th>Expected status / format-present</th>
+<th>Collector status / format-present</th>
+<th>Snapshot ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://llmstxt.org/llms.txt" target="_blank" rel="noopener noreferrer">https://llmstxt.org/llms.txt</a></td>
+<td>200 / true</td>
+<td>200 / true</td>
+<td><code>070d92c7-b0e2-483b-b2b5-b1ec54b14787</code></td>
+</tr>
+<tr>
+<td><a href="https://docs.github.com/llms.txt" target="_blank" rel="noopener noreferrer">https://docs.github.com/llms.txt</a></td>
+<td>200 / true</td>
+<td>200 / true</td>
+<td><code>cf9703c3-bfb7-4e7e-a4d1-be7392765254</code></td>
+</tr>
+<tr>
+<td><a href="https://example.org/llms.txt" target="_blank" rel="noopener noreferrer">https://example.org/llms.txt</a></td>
+<td>404 / false</td>
+<td>404 / false</td>
+<td><code>e59154f6-2cd9-4dbf-941b-65b9b91f2c5e</code></td>
+</tr>
+<tr>
+<td><a href="https://www.python.org/llms.txt" target="_blank" rel="noopener noreferrer">https://www.python.org/llms.txt</a></td>
+<td>404 / false</td>
+<td>404 / false</td>
+<td><code>fe1fe7c6-f717-4ee8-9fbe-0c7c26c9ddb6</code></td>
+</tr>
+</tbody></table>
+<p>All eight field comparisons matched, with no unavailable result in this four-site subset. That supports <strong>Y / MVP</strong> for <code>metadata.llms_txt_exists</code> and <code>metadata.llms_txt_status</code>, not Ready: the live set does not cover blocked, malformed, redirected, or truncated variants. MDN&#39;s uncollected llms fields remain missing in the broader diagnostic. Offline tests cover empty/HTML fallback responses, policy skips, and request failures; a recognizable heading still does not validate a guide&#39;s content or permissions.</p>
+<h3 id="review--recommended-v2-scope">Recommended v2 scope</h3>
+<p>Keep the collector and local batch runner. Use the new <a href="#start">short introduction</a>, <a href="#signals">complete signal table</a>, and <a href="#validation">validation checklist</a> as the main docs. Keep detailed operator runbooks separate.</p>
+<p>Next: recover Abigail&#39;s case-level evidence; close the redirect/accounting gaps; then validate crawler categories, discovery, and explicit declarations one family at a time. Defer comprehensive human-access claims, exact vendor-feature attribution, and scoring. Produce <a href="#plots">descriptive quality and discovery plots</a> before considering a larger crawl.</p>
+
+  </section>
+<section class="document" id="start" aria-label="Start here">
+    <div class="source-line"><span>docs/START_HERE.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="start--start-here">Start here</h2>
+<h3 id="start--goal">Goal</h3>
+<p>Some websites publish feeds and APIs; others restrict crawlers or require payment or login. We want to describe those differences and track changes over time, with evidence that others can check.</p>
+<p>The current scanner visits a homepage and a small set of public resources. It reads crawler rules, records responses, and looks for access-related declarations and hints. It does not test every page, represent a typical human visitor, or determine a site&#39;s complete legal policy.</p>
+<h3 id="start--what-exists">What exists</h3>
+<ul>
+<li>Small Python probes collect 113 fields into JSON snapshots.</li>
+<li>A resumable batch runner tracks jobs in SQLite.</li>
+<li>An exporter produces scan, observation, and change tables.</li>
+<li>Offline tests check known inputs; live checks expose failures on real websites.</li>
+</ul>
+<p>Many fields are debugging context rather than measures of openness. All 113 have code; 34 have matching independently labeled live observations, and none is certified Ready across its full range. Start with the <a href="#signals">signal table</a>, <a href="#live">latest tests and gaps</a>, and <a href="#review">review of Abigail&#39;s findings</a>.</p>
+<h3 id="start--first-hour">First hour</h3>
+<pre><code class="language-bash">git clone https://github.com/shayne-longpre/web-openness-index.git
+cd web-openness-index
+uv sync --all-groups
+make check
+</code></pre>
+<p>Read <a href="#architecture">architecture</a> to find the code, then choose one signal family. Compare its documented claim with its tests and implementation. Keep live scans small and follow the <a href="#scanner">scanner policy</a>.</p>
+<h3 id="start--next-three-tasks">Next three tasks</h3>
+<ol>
+<li><strong>Check the labels.</strong> Recover the URLs and scan outputs behind Abigail&#39;s review, or label new examples independently. Choose clear positive, negative, and ambiguous examples; record the expected findings before running the detector.</li>
+<li><strong>Validate a small core.</strong> Start with crawler rules, feeds/sitemaps, and explicit access declarations. Follow <a href="#validation">the validation checklist</a>, fix mismatches, and update the table. Use a dated external bot directory for crawler categories.</li>
+<li><strong>Run a small pilot.</strong> Include batch job outcomes in exports and review privacy before publishing. Scan a reviewed domain list, inspect missing results, then make the <a href="#plots">first plots</a>. Increase sample size only when the results justify it.</li>
+</ol>
+<p>Do not add a dashboard, distributed queue, or composite score to complete these tasks.</p>
+<h3 id="start--reading-a-result">Reading a result</h3>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>observed</code></td>
+<td>A result was obtained; its value may be <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>no_evidence</code></td>
+<td>This method found no supporting evidence.</td>
+</tr>
+<tr>
+<td><code>skipped</code></td>
+<td>Collection was deliberately prevented or disabled.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Collection or parsing failed.</td>
+</tr>
+<tr>
+<td><code>not_recorded</code></td>
+<td>The export/report found no entry for this signal in the snapshot.</td>
+</tr>
+</tbody></table>
+<p>The last four do not mean <code>false</code>. <code>not_recorded</code> is an export/report state, not a new snapshot outcome. Confidence numbers are hand-assigned labels, not measured probabilities of correctness.</p>
+
+  </section>
+<section class="document" id="validation" aria-label="Validation criteria">
+    <div class="source-line"><span>docs/validation.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="validation--when-is-a-signal-validated">When is a signal validated?</h2>
+<p>Implementation and validation are different. <strong>Code exists = Y</strong> means a collector path exists. <strong>Live checked = Y</strong> requires recorded comparisons between independently checked website features and actual collector output. A smoke run without those labels does not qualify.</p>
+<p>The <a href="#signals">signal table</a> keeps code maturity separate:</p>
+<table>
+<thead>
+<tr>
+<th>Maturity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MVP</td>
+<td>A collector path exists; validation is incomplete.</td>
+</tr>
+<tr>
+<td>Limited</td>
+<td>The code measures a narrower hint than the field name may suggest, or has a known coverage problem.</td>
+</tr>
+<tr>
+<td>Alias</td>
+<td>The field repeats another field; keep for compatibility, not as a separate measure.</td>
+</tr>
+<tr>
+<td>Ready</td>
+<td>The stated scope passes reviewed varied live cases and offline edge cases, with known limits documented.</td>
+</tr>
+</tbody></table>
+<p><code>Live checked: Y / MVP</code> is possible: a small live comparison can pass while coverage remains too narrow for Ready. “Ready” always has a date and scope; it never means all websites are handled.</p>
+<h3 id="validation--one-small-validation-record">One small validation record</h3>
+<p>For each signal, save:</p>
+<ol>
+<li><strong>Claim:</strong> exactly what is being detected, on which URL or response.</li>
+<li><strong>Labels:</strong> expected values, a brief supporting fact, labeler, and date—recorded independently of predictions.</li>
+<li><strong>Cases:</strong> multiple positive and negative sites with different implementations, plus relevant ambiguous cases. For numeric/protocol fields, cover distinct values and failure modes instead.</li>
+<li><strong>Run:</strong> target, source-network location, configuration, collector revision, and snapshot identifier.</li>
+<li><strong>Comparison:</strong> expected versus observed outcome and value; retain every mismatch and unavailable result.</li>
+<li><strong>Regression tests:</strong> short synthetic fixtures for malformed, absent, blocked, and truncated inputs, and for each discovered bug.</li>
+</ol>
+<p>Start with at least two independent positive and two negative sites where applicable. That is a minimum sanity check, not a statistical accuracy guarantee. Add cases for every product/type the detector claims to recognize. A detector with known mismatches is not Ready.</p>
+<p>Inspect declarations, raw headers/markup, or documented operator behavior—not just the collector&#39;s own output. For a paywall, label the page and whether content is actually blocked; a loaded vendor script is a different claim. Preserve only necessary evidence, not full pages or cookie values.</p>
+<p>Keep live comparisons outside CI: websites change. Use offline fixtures in CI and repeat the live cases before changing a readiness label. Publish counts of matches, mismatches, and unavailable cases; do not convert hand-assigned confidence scores into accuracy estimates.</p>
+<h3 id="validation--current-evidence">Current evidence</h3>
+<p>The <a href="#live">28 November record</a> contains 148 comparisons across 35 fields: 34 have matching observations and the publisher paywall case is unavailable. It preserves the original mismatches and distinguishes live capture from offline rechecking. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
+<p>Abigail&#39;s descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.</p>
+
+  </section>
+<section class="document" id="readme" aria-label="Project README">
+    <div class="source-line"><span>README.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="readme--web-openness-observatory">Web Openness Observatory</h2>
+<p>We study how websites allow, restrict, and describe access to their public content. The scanner checks a site&#39;s homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.</p>
+<p><a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#live">Latest implementation and live checks</a></p>
+<h3 id="readme--what-works-today">What works today</h3>
+<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. Thirty-four fields now have matching independently labeled live observations; none is certified Ready across its full range. The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
+<p>We do not publish an openness score. The next task is to extend the small labeled validation set, fix mismatches, and report remaining uncertainty.</p>
+<h3 id="readme--run-locally">Run locally</h3>
+<p>Requires Python 3.12+ and <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer">uv</a>.</p>
+<pre><code class="language-bash">uv sync --all-groups
+make check
+</code></pre>
+<p>Tests are offline. For a small live check, first read the <a href="#scanner">scanner policy</a>:</p>
+<pre><code class="language-bash">uv run web-openness scan example.org --json
+</code></pre>
+<p>Results go to <code>data/snapshots/&lt;date&gt;/&lt;domain&gt;/</code>. Export them with:</p>
+<pre><code class="language-bash">uv run web-openness analyze data/snapshots --output data/analysis
+</code></pre>
+<p>Browser rendering, archive lookup, and cache revalidation are optional. See <a href="#smoke">live checks</a> and <a href="#operations">batch operations</a>.</p>
+<h3 id="readme--working-on-the-project">Working on the project</h3>
+<ul>
+<li>Keep collectors small and test parsers with offline fixtures.</li>
+<li>Preserve uncertainty: an absent result is not a negative finding.</li>
+<li>Call a vendor match a hint, a linked API a candidate, and a consent banner a banner—not proof of a wall.</li>
+<li>Use identified, rate-limited requests; do not log in, solve challenges, or evade blocks.</li>
+<li>Resolve the <a href="#live--next-validation-gaps">remaining validation gaps</a> before expanding claims or collection.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#start">Start here</a></td>
+<td>Goal, current limits, next tasks</td>
+</tr>
+<tr>
+<td><a href="#signals">Signals</a></td>
+<td>All 113 fields, plain-language definitions, maturity</td>
+</tr>
+<tr>
+<td><a href="#validation">Validation</a></td>
+<td>How a signal earns a live-checked/Ready label</td>
+</tr>
+<tr>
+<td><a href="#architecture">Architecture</a></td>
+<td>Where code belongs</td>
+</tr>
+<tr>
+<td><a href="#contributing">Contributing</a></td>
+<td>Setup, checks, pull requests</td>
+</tr>
+<tr>
+<td><a href="#plots">Analysis and plots</a></td>
+<td>Useful outputs without a composite score</td>
+</tr>
+<tr>
+<td><a href="#sampling">Sampling</a></td>
+<td>Choosing domains and stating limitations</td>
+</tr>
+<tr>
+<td><a href="#deployment">Deployment</a></td>
+<td>Identity, network controls, and operating limits</td>
+</tr>
+</tbody></table>
+
+  </section>
+<section class="document" id="architecture" aria-label="Architecture">
+    <div class="source-line"><span>docs/architecture.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="architecture--architecture">Architecture</h2>
+<p>One Python package, JSON files, and SQLite are enough for the current work.</p>
+<pre><code class="language-text">reviewed domains → runner → scanner/probes → JSON snapshots → CSV tables → plots
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>config.py</code></td>
+<td>Identity and request, byte, and time limits</td>
+</tr>
+<tr>
+<td><code>safety.py</code>, <code>domains.py</code></td>
+<td>Destination checks and hostname handling</td>
+</tr>
+<tr>
+<td><code>client.py</code>, <code>politeness.py</code></td>
+<td>HTTP attempts, limits, pacing, retries</td>
+</tr>
+<tr>
+<td><code>probes/</code></td>
+<td>Parse or collect one measurement family</td>
+</tr>
+<tr>
+<td><code>pipeline.py</code></td>
+<td>Run probes and assemble a snapshot</td>
+</tr>
+<tr>
+<td><code>browser_policy.py</code>, <code>playwright_worker.py</code></td>
+<td>Optional bounded browser rendering</td>
+</tr>
+<tr>
+<td><code>archive.py</code></td>
+<td>Optional archive lookup</td>
+</tr>
+<tr>
+<td><code>models.py</code>, <code>schema.py</code>, <code>signals.py</code></td>
+<td>Result format, compatibility, field registry</td>
+</tr>
+<tr>
+<td><code>storage.py</code>, <code>runner.py</code></td>
+<td>Immutable files and resumable batch jobs</td>
+</tr>
+<tr>
+<td><code>frame.py</code>, <code>analysis.py</code></td>
+<td>Sample selection and table exports</td>
+</tr>
+<tr>
+<td><code>cli.py</code></td>
+<td>Command-line wiring</td>
+</tr>
+</tbody></table>
+<p>Paths above are relative to <a href="../src/web_openness"><code>src/web_openness/</code></a>.</p>
+<h3 id="architecture--probe-contract">Probe contract</h3>
+<p>A probe receives shared context and returns named observations. Reuse fetched responses; do not make another request just to parse a different feature. Use the shared client for origin HTTP requests, and keep parsing functions testable without a network.</p>
+<p>An observation records a value, outcome, method, confidence label, and minimal evidence. A snapshot records observations, request attempts, timing, versions, and probe errors. Keep snapshots immutable; regenerate analysis tables when interpretation changes.</p>
+<p>The pipeline runs DNS/TLS, robots, sitemap, homepage, response/HTML parsers, policy pages, optional browser, <code>llms.txt</code>, and preservation probes. The origin HTTP budget is shared; browser and archive work have separate limits. DNS/TLS are not HTTP requests.</p>
+<h3 id="architecture--known-boundaries">Known boundaries</h3>
+<ul>
+<li>Targets default to the origin; <code>--page</code> explicitly retains the supplied path/query. Snapshots record the selected <code>target_url</code>.</li>
+<li>Probe errors and HTTP budget exhaustion are isolated; later cached parsers still run. Registered fields of a failing probe receive explicit errors. Old snapshots may still contain missing keys.</li>
+<li>A domain can fail before a snapshot exists. Export with <code>--state</code> and <code>--run-id</code> to include those jobs in coverage totals.</li>
+<li>Direct HTTP checks robots permission and the cease list at every attempt, including redirects. Unknown-origin permission is refused rather than inferred from another site&#39;s rules; robots retrieval itself is the bootstrap exception.</li>
+<li>Browser requests require known same-origin policy; blocked assets or limits can prevent full loading. Archive lookups still need shared provider pacing before parallel use.</li>
+</ul>
+<p>See the <a href="#followup">follow-up review</a> for evidence and priorities. These limitations are not reasons to add another infrastructure layer.</p>
+<h3 id="architecture--change-rules">Change rules</h3>
+<p>Keep one measurement concern per module. Split code when responsibilities or tests diverge, not to meet a line-count target. Test positive, negative, malformed, and unavailable inputs. Changes to field meanings require updated documentation and a version note.</p>
+<p>Use one coordinator and low concurrency for now. Add workers only after measuring runtime and request burden, while keeping domains disjoint and accounting for shared third-party services.</p>
+
+  </section>
+<section class="document" id="plots" aria-label="Planned plots">
+    <div class="source-line"><span>docs/plots.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="plots--plots-to-make">Plots to make</h2>
+<p>Start with quality checks. Use the <a href="#analysis">analysis exports</a>, the target list, and validation labels. State the dates, sample, vantage point, method, and denominator. Show unknowns rather than treating them as negatives.</p>
+<table>
+<thead>
+<tr>
+<th>Plot</th>
+<th>What it tells us</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Outcome shares by signal</td>
+<td>What was observed, missing, skipped, or failed</td>
+<td>Include <code>not_recorded</code> and domains with no snapshot</td>
+</tr>
+<tr>
+<td>Expected versus detected labels</td>
+<td>Which detectors miss or invent findings</td>
+<td>Independent labels; show counts and disagreements</td>
+</tr>
+<tr>
+<td>Requests and time per domain</td>
+<td>How much a scan costs sites and the project</td>
+<td>Separate origin, browser, and archive work</td>
+</tr>
+<tr>
+<td>Crawler-rule matrix</td>
+<td>Which named bots are allowed at the tested path</td>
+<td>Dated bot categories; rules are not actual access tests</td>
+</tr>
+<tr>
+<td>Feed, sitemap, and interface discovery</td>
+<td>How sites expose machine-readable entry points</td>
+<td>Separate candidates from verified usable interfaces</td>
+</tr>
+<tr>
+<td>Access-related declarations and markers</td>
+<td>Where we found payment, login, or challenge evidence</td>
+<td>Validated methods; no claim of a confirmed wall from a marker</td>
+</tr>
+<tr>
+<td>Provider hints versus HTTP outcomes</td>
+<td>Whether infrastructure hints coincide with denials</td>
+<td>Unknown providers shown; association is not causation</td>
+</tr>
+<tr>
+<td>Same-site changes across scans</td>
+<td>Which observations or missing states changed</td>
+<td>Same methods and comparable scan conditions</td>
+</tr>
+</tbody></table>
+<p>No composite score is needed. Do not generalize a convenience sample to “the web,” infer geographic blocking from one location, or interpret absent archive records as proof that content cannot be preserved.</p>
+
+  </section>
+<section class="document" id="analysis" aria-label="Analysis workflow">
+    <div class="source-line"><span>docs/analysis.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="analysis--pilot-analysis-workflow">Pilot analysis workflow</h2>
+<p>The first analysis layer deliberately uses validated CSV and JSON rather than a database service.
+It is enough to audit missingness, compare repeated scans, and load the results into DuckDB, R, or
+Python without coupling collection to an analysis stack.</p>
+<h3 id="analysis--reproducible-sample">Reproducible sample</h3>
+<p>Prepare a UTF-8 CSV with the exact columns in
+<a href="../examples/pilot_frame.example.csv"><code>examples/pilot_frame.example.csv</code></a>, then freeze a seeded
+selection:</p>
+<pre><code class="language-bash">uv run web-openness frame-sample data/frame/pilot-v0.1.csv \
+  --frame-version pilot-v0.1 \
+  --code-revision COMMIT_SHA \
+  --seed pilot-v0.1-2026-08 \
+  --per-stratum 4 \
+  --manifest-output data/research/pilot-v0.1.manifest.json \
+  --targets-output data/research/pilot-v0.1.domains.txt
+</code></pre>
+<p>Selection orders each eligible registrable domain by a SHA-256 key derived from the published seed.
+It therefore does not depend on Python&#39;s random-number implementation or input row order. Duplicate
+source memberships are merged only when their classification and eligibility fields agree. The
+manifest records the input checksum, source memberships, stratum sizes, selection order, and
+inclusion probabilities.</p>
+<p>The checked-in frame is illustrative and is not a research sample.</p>
+<h3 id="analysis--snapshot-exports">Snapshot exports</h3>
+<p>Export a directory containing only schema-valid domain snapshots:</p>
+<pre><code class="language-bash">uv run web-openness analyze data/snapshots --output data/analysis
+</code></pre>
+<p>This writes:</p>
+<ul>
+<li><code>runs.csv</code>: one row per scan with request, outcome, and error counts;</li>
+<li><code>observations.csv</code>: one row per registered or present signal per snapshot, retaining outcome separately from value;</li>
+<li><code>changes.csv</code>: the latest two scans per domain and selected page, including signals that appeared or disappeared;</li>
+<li><code>summary.json</code>: aggregate outcome, signal, and longitudinal counts.</li>
+</ul>
+<p>The exporter validates schema <code>0.3.0</code> and migrates retained <code>0.1.0</code>/<code>0.2.0</code> snapshots, including
+explicit outcomes and the original homepage target. Other malformed or mixed JSON fails the export rather than
+being silently dropped. The exporter does not calculate index weights or turn missing values into
+negative findings.</p>
+<p>Absent registered keys are exported as <code>not_recorded</code>, not silently omitted or called <code>skipped</code>.
+This is an export state, not a snapshot outcome. A signal newly added to the current
+registry will therefore be <code>not_recorded</code> in older snapshots. Interpret changes alongside collector
+versions; a changed field is not automatically a change in the website.</p>
+<p>Without a job database, the summary explicitly says <code>stored_snapshots_only</code>. To include the full
+batch population, including early failures, ceased targets, and unfinished jobs:</p>
+<pre><code class="language-bash">uv run web-openness analyze data/snapshots --state data/runner.sqlite3 \
+  --run-id RUN_ID --output data/analysis
+</code></pre>
+<p>This adds <code>jobs.csv</code> and one <code>not_recorded</code> observation per field for every job without a snapshot.
+Those rows have a job ID and no snapshot run ID. Failed attempts with unknown traffic counts retain
+an unknown request count, not a fabricated zero. The selected batch controls the export population.</p>
+<p>Exports sanitize URL credentials, query strings, and fragments by default; <code>--private</code> retains them.
+Raw snapshots are unchanged. Sanitization can hide query-only changes and does not anonymize titles,
+policy excerpts, or sensitive URL paths. Review a public release; do not publish raw snapshots.</p>
+<p>DuckDB can query the exports without an import process:</p>
+<pre><code class="language-sql">SELECT signal, outcome, count(*) AS n
+FROM read_csv_auto(&#39;data/analysis/observations.csv&#39;, header = true)
+GROUP BY signal, outcome
+ORDER BY signal, outcome;
+</code></pre>
+<p>Convert a table to Parquet only when dataset size or downstream tooling warrants it:</p>
+<pre><code class="language-sql">COPY (
+  SELECT * FROM read_csv_auto(&#39;data/analysis/observations.csv&#39;, header = true)
+) TO &#39;data/analysis/observations.parquet&#39; (FORMAT PARQUET);
+</code></pre>
+<p>Keep raw snapshots immutable. Regenerate derived exports when analysis code changes, and record the
+collector revision, frame manifest, analysis revision, and exact command in each release manifest.
+Use the <a href="#plots">plot roadmap</a> to produce data-quality figures before substantive comparisons or
+scores.</p>
+
+  </section>
+<section class="document" id="sampling" aria-label="Choosing domains">
+    <div class="source-line"><span>docs/methodology/pilot_sampling.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="sampling--choosing-domains">Choosing domains</h2>
+<p>Use two lists for different purposes:</p>
+<ol>
+<li><strong>Validation cases:</strong> websites chosen because their relevant features are known. Include different implementations and clear negatives. These test detectors, not population prevalence.</li>
+<li><strong>Pilot sample:</strong> websites chosen to answer a stated research question. Record how they were selected before collection.</li>
+</ol>
+<p>For the first pilot, a small reviewed list is sufficient to find operational problems. There is no evidence-based requirement for a 432-domain sample, fixed strata, or a particular replacement rate; earlier numbers were proposals, not agreed methodology.</p>
+<h3 id="sampling--record-with-each-list">Record with each list</h3>
+<ul>
+<li>Source, date, license, and inclusion/exclusion rules.</li>
+<li>Exact hostnames; explain whether subdomains represent separate units.</li>
+<li>Any sector, popularity, or geographic labels and their source.</li>
+<li>Selection seed and probabilities if sampling randomly.</li>
+<li>Code revision, configuration, collection dates, and source-network location.</li>
+<li>The outcome for every selected domain, including opt-outs and failed scans.</li>
+</ul>
+<p>The existing <code>frame-sample</code> command supports reproducible stratified selection; use it if that design suits the question. The <a href="../examples/pilot_frame.example.csv">example frame</a> is illustrative, not a research population. See <a href="#analysis">analysis</a> for commands.</p>
+<p>Do not replace blocked or failed sites just to improve completion rates. Report missingness and restrict conclusions to the sampled population. Compare countries only with a justified geographic design, not a site&#39;s top-level domain or one scanner location.</p>
+<p>Resolve detector validity and the <a href="#review--remaining-issues">open collection issues</a> before increasing volume. Use descriptive results to decide whether a larger or representative study is worthwhile.</p>
+
+  </section>
+<section class="document" id="scoring" aria-label="Scoring scope">
+    <div class="source-line"><span>docs/methodology/scoring.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="scoring--no-score-yet">No score yet</h2>
+<p>The project currently reports observations, not an openness ranking. A feed, a crawler restriction, and a TLS certificate are not interchangeable measures of access.</p>
+<p>First validate useful signals and publish descriptive plots with missing results visible. If a composite score later serves a clear research question, document its dimensions, weights, missing-data treatment, and sensitivity before using it. Do not count aliases twice or treat infrastructure choices as inherently open or closed.</p>
+
+  </section>
+<section class="document" id="contributing" aria-label="Contributing">
+    <div class="source-line"><span>CONTRIBUTING.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="contributing--contributing">Contributing</h2>
+<h3 id="contributing--set-up-the-project">Set up the project</h3>
+<p>Install Python 3.12+, <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer">uv</a>, and the development environment:</p>
+<pre><code class="language-bash">git clone https://github.com/shayne-longpre/web-openness-index.git
+cd web-openness-index
+uv sync --all-groups
+make check
+</code></pre>
+<p><code>make check</code> runs formatting checks, linting, strict type checking, schema compatibility checks, and the offline test suite.</p>
+<p>The optional browser collector needs a separate runtime:</p>
+<pre><code class="language-bash">uv sync --extra browser
+uv run playwright install chromium
+</code></pre>
+<h3 id="contributing--make-a-change">Make a change</h3>
+<ol>
+<li>Open or choose an issue with one clear outcome.</li>
+<li>Create a short branch from the current default branch.</li>
+<li>Add or update deterministic fixtures and tests.</li>
+<li>Change the smallest module that owns the behavior.</li>
+<li>Run <code>make check</code>.</li>
+<li>Open a pull request that states the claim, evidence, limitations, and test result.</li>
+</ol>
+<p>Keep unrelated cleanup out of a feature pull request. Do not commit generated data, runtime databases, browser binaries, credentials, or live response bodies.</p>
+<h3 id="contributing--change-a-measurement">Change a measurement</h3>
+<p>Before adding or changing a signal, define:</p>
+<ul>
+<li>the exact claim the signal supports;</li>
+<li>direct evidence versus inferred evidence;</li>
+<li><code>observed</code>, <code>no_evidence</code>, <code>skipped</code>, and <code>error</code> behavior;</li>
+<li>known false positives, false negatives, and ambiguous cases;</li>
+<li>whether collection adds requests or changes policy.</li>
+</ul>
+<p>Then:</p>
+<ol>
+<li>Put collection or parsing in the relevant module under <code>src/web_openness/probes/</code>.</li>
+<li>Use the shared scan context and policy-enforcing client; never create an unbounded side client.</li>
+<li>Return an <code>Observation</code> with method, confidence, outcome, and minimal supporting evidence.</li>
+<li>Add the key to <code>src/web_openness/signals.py</code> only after an operational path exists.</li>
+<li>Add offline tests for positive, negative, skipped, and malformed inputs where applicable.</li>
+<li>Update the <a href="#signals">signal table</a> and affected methodology; follow <a href="#validation">validation</a> before marking a signal implemented or Ready.</li>
+<li>Export and commit the JSON Schema only when a snapshot model changes: <code>make schema</code>.</li>
+</ol>
+<p>Probe code must not calculate index weights. Scoring belongs downstream and requires separate validation.</p>
+<h3 id="contributing--live-collection">Live collection</h3>
+<p>Tests must not contact live websites. A live canary is an explicit research operation, not a unit test.</p>
+<p>Before one, review the <a href="#scanner">scanner policy</a>, <a href="#deployment">deployment gate</a>, target list, cease list, request limits, public identity, and stop procedure. Never bypass authentication, CAPTCHAs, paywalls, geographic restrictions, blocks, or <code>robots.txt</code> decisions.</p>
+<h3 id="contributing--pull-request-checklist">Pull-request checklist</h3>
+<ul>
+<li><input disabled="" type="checkbox"> The pull request makes one clear research or engineering change.</li>
+<li><input disabled="" type="checkbox"> New behavior has deterministic offline tests.</li>
+<li><input disabled="" type="checkbox"> <code>make check</code> passes.</li>
+<li><input disabled="" type="checkbox"> Outcomes distinguish negative evidence, missingness, skips, and errors.</li>
+<li><input disabled="" type="checkbox"> Request count, privacy, safety, and longitudinal compatibility are unchanged or documented.</li>
+<li><input disabled="" type="checkbox"> Relevant documentation is updated.</li>
+</ul>
+
+  </section>
+<section class="document" id="scanner" aria-label="Scanner policy">
+    <div class="source-line"><span>docs/scanner.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="scanner--scanner-identity-and-opt-out">Scanner identity and opt-out</h2>
+<p>The Web Openness Observatory makes low-volume requests to public websites to study whether the
+web remains accessible to people, conventional crawlers, and emerging machine interfaces. It is
+domain characterization, not vulnerability scanning or bulk content collection.</p>
+<h3 id="scanner--how-to-identify-the-collector">How to identify the collector</h3>
+<p>HTTP requests use a stable product token and link back to this repository:</p>
+<pre><code class="language-text">WebOpennessObservatory/0.1 (+https://github.com/shayne-longpre/web-openness-index; contact=https://github.com/shayne-longpre/web-openness-index/issues)
+</code></pre>
+<p>A deployed worker must also publish its static source addresses, reverse DNS name, and an RFC 9511
+probe description at <code>https://&lt;reverse-dns-name&gt;/.well-known/probing.txt</code>. The deployment template
+is in <a href="#scanner-site"><code>deploy/scanner-site</code></a>.</p>
+<h3 id="scanner--what-the-collector-does">What the collector does</h3>
+<ul>
+<li>resolves the submitted hostname, collects bounded public CNAME/NS/SOA metadata, and performs a
+TLS handshake when applicable;</li>
+<li>checks A/CNAME/NS records for the conventional <code>tollbit.&lt;domain&gt;</code> name without requesting it;</li>
+<li>fetches <code>robots.txt</code> and checks the applicable policy before direct HTTP attempts, including redirects;</li>
+<li>fetches at most one sitemap, the homepage, and <code>llms.txt</code> when policy permits;</li>
+<li>limits requests, redirects, elapsed time, and response bytes;</li>
+<li>does not authenticate, submit forms, bypass access controls, or follow sitemap entries;</li>
+<li>keeps optional browser collection disabled unless an isolated worker and explicit limits are
+configured.</li>
+</ul>
+<p>Direct HTTP redirects are refused when the destination&#39;s robots permission is unknown; one
+origin&#39;s policy does not authorize another origin. Robots retrieval is the bootstrap exception,
+but still checks the cease list and destination safety. Browser requests also require known
+same-origin permission; denied assets can make rendering incomplete. Keep browser collection
+opt-in and small. See the <a href="#live">latest checks and limits</a>.</p>
+<p>The checked-in smoke set is diagnostic and is not a research sample or ranking. Exact behavior and
+limits can change as detectors are validated; each released dataset must identify the collector and
+configuration version it used.</p>
+<h3 id="scanner--corrections-and-opt-out">Corrections and opt-out</h3>
+<p>Site operators can request a correction, reduced collection, or complete cessation through the
+<a href="https://github.com/shayne-longpre/web-openness-index/issues" target="_blank" rel="noopener noreferrer">repository issue tracker</a>. A production
+deployment should additionally publish a monitored group email address in its scanner page and
+<code>probing.txt</code> file.</p>
+<p>An opt-out request should identify the domain and desired scope. Maintainers authenticate control
+proportionately—for example through a standard domain contact, a temporary DNS TXT record, or a
+file under the site operator&#39;s control. Do not send passwords, API keys, or other secrets.</p>
+<p>Once accepted, the canonical domain is added to the operational cease list. An entry covers the
+domain and its subdomains and must be checked before DNS, TLS, HTTP, or browser work begins. The
+operator records only the domain, scope, effective time, verification method, and internal request
+reference needed for an audit. Opt-outs remain a distinct collection disposition; they are not
+reported as ordinary connection failures or evidence that a site is closed.</p>
+<p>The deployment must provide a global stop control for urgent complaints or unexpected load. The
+policy for already published data is separate from stopping future collection and requires the
+project&#39;s applicable ethics and legal review.</p>
+
+  </section>
+<section class="document" id="deployment" aria-label="Deployment">
+    <div class="source-line"><span>docs/deployment.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="deployment--minimal-collector-deployment">Minimal collector deployment</h2>
+<p>Start with one dedicated worker and one stable public egress address. This is enough to operate a
+small canary, understand resource use, and give site operators a source they can identify or block.
+Do not add a queue cluster, Kubernetes, or a browser fleet before the measured workload requires it.</p>
+<p>Before expanding beyond reviewed diagnostics, review the <a href="#live">current validation and operating limits</a>. Network isolation and a static IP do not establish detector accuracy or shared archive-provider pacing.</p>
+<h3 id="deployment--network-boundary">Network boundary</h3>
+<p>Application URL checks reduce mistakes but cannot eliminate DNS rebinding or resolver-to-connect
+races. Enforce the same policy outside the Python process:</p>
+<ol>
+<li>Give the worker no cloud-control credentials and no access to private services.</li>
+<li>Route all collection traffic through one dedicated static IPv4 address, and a static IPv6 address
+only if IPv6 egress receives the same controls.</li>
+<li>Deny loopback, RFC 1918, carrier-grade NAT, link-local, multicast, reserved, IPv6 ULA, and cloud
+metadata ranges at the host or subnet firewall. Deny other internal organization ranges too.</li>
+<li>Permit DNS only to the chosen recursive resolver. Permit outbound TCP 80 and 443 only to public
+destinations; deny other collection egress by default.</li>
+<li>Keep the browser adapter in an ephemeral sandbox or container with the same egress policy, no
+persistent profile, no mounted credentials, and no route to the control plane.</li>
+</ol>
+<p>The static address should have one reverse DNS name. That name should resolve back to the worker
+address and serve the project description and <code>/.well-known/probing.txt</code> over HTTPS. Keep the RFC
+9511 <code>Expires</code> value current and less than a year ahead.</p>
+<h3 id="deployment--identity-and-complaints">Identity and complaints</h3>
+<p>Before sending a live canary:</p>
+<ul>
+<li>publish the <a href="#scanner">scanner page</a>, source addresses, monitored group contact, and opt-out
+instructions;</li>
+<li>render and deploy the <a href="../deploy/scanner-site/.well-known/probing.txt.example"><code>probing.txt</code> template</a>;</li>
+<li>confirm the HTTP user agent links to a page that already resolves;</li>
+<li>load the reviewed cease list before creating jobs;</li>
+<li>test the global stop control and preserve the run ID in complaint records.</li>
+</ul>
+<p>The repository default identifies this project. A different deployment can construct a neutral
+identity without editing request code:</p>
+<pre><code class="language-python">from web_openness.config import CollectorIdentity, ScanConfig
+
+identity = CollectorIdentity(
+    product=&quot;PublicWebStudy&quot;,
+    version=&quot;1.0&quot;,
+    scanner_page_url=&quot;https://scanner.example.org/&quot;,
+    contact_uri=&quot;mailto:web-study@example.org&quot;,
+)
+config = ScanConfig(user_agent=identity.user_agent)
+</code></pre>
+<p>For a one-off CLI run, pass the same string with <code>--user-agent</code>. Keep the product token stable because
+it is also used to select the applicable <code>robots.txt</code> group.</p>
+<h3 id="deployment--optional-browser-worker">Optional browser worker</h3>
+<p>HTTP collection remains the default. Install the <code>browser</code> extra plus Chromium, then pass
+<code>--browser</code> to run one Playwright render per domain. <code>BrowserPolicy</code> defaults to disabled and caps
+wall time, total requests, third-party requests, bytes per response, and total transferred bytes.</p>
+<p>The integrated adapter creates a fresh context, blocks service workers and downloads, checks every
+request destination, applies the cease list to resource hosts, applies the target robots policy to
+same-site paths, and blocks cross-site top-level navigation. It never clicks, types, submits forms,
+or interacts with authentication, consent, CAPTCHA, or checkout controls. Chromium transfer events
+enforce and report response-byte limits; the production egress boundary remains necessary because
+application callbacks are not a substitute for network isolation.</p>
+<p>The adapter boundary remains injectable through <code>BrowserWorker</code>, so a production deployment can run
+the same contract in an ephemeral container without changing probes or stored evidence.</p>
+<h3 id="deployment--first-deployment-gate">First deployment gate</h3>
+<p>Prepare the neutral scanner-page template, complaint log, cease list, and initialized runner state,
+then run the read-only readiness check and stop drill in the
+<a href="#runbook">pilot operations runbook</a>. After publishing the identity, verify it
+from outside the worker.</p>
+<p>Run offline tests, then scan only the reviewed canary file. Watch request counts, statuses, timeouts,
+and complaints; stop the run if behavior exceeds the published limits. Do not schedule recurring or
+larger batches until the canary report has been reviewed and obvious detector failures have fixtures.</p>
+
+  </section>
+<section class="document" id="operations" aria-label="Batch operations">
+    <div class="source-line"><span>docs/operations.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="operations--restart-safe-batch-runs">Restart-safe batch runs</h2>
+<p>For the first deployed pilot, also complete the provider-neutral identity, complaint handling,
+readiness check, and global-stop drill in <a href="#runbook">the deployment runbook</a>.</p>
+<p>The persistent batch runner is the smallest operational layer around the collector. SQLite holds
+only run and job state; immutable evidence remains in the normal snapshot tree.</p>
+<p>Start a run from an explicit target file:</p>
+<pre><code class="language-bash">uv run web-openness batch \
+  --domains-file examples/smoke_domains.txt \
+  --concurrency 3 \
+  --json-progress
+</code></pre>
+<p>The command prints the run ID before collection begins. Resume interrupted work without scanning
+completed domains again:</p>
+<pre><code class="language-bash">uv run web-openness batch --run-id RUN_ID --json-progress
+</code></pre>
+<p>Inspect progress or request a graceful stop from another terminal:</p>
+<pre><code class="language-bash">uv run web-openness batch-status RUN_ID
+uv run web-openness batch-stop RUN_ID
+uv run web-openness batch-stop-all
+</code></pre>
+<p>Clear the database-wide stop only after the operator has reviewed the cause:</p>
+<pre><code class="language-bash">uv run web-openness batch-clear-stop
+</code></pre>
+<p><code>Ctrl-C</code>, <code>SIGTERM</code>, and <code>batch-stop</code> stop new jobs from starting. <code>batch-stop-all</code> applies the same
+control to every run sharing the state database. In-flight domain scans finish so their evidence is
+not discarded; unstarted jobs remain pending for the next resume. Failed jobs are retried on an
+explicit resume, while completed jobs are never reset.</p>
+<p>One coordinator holds a renewable lease for a run. A second live resume is refused; a resume can
+recover <code>running</code> jobs only after the prior lease expires. This gives the local runner at-least-once
+recovery for an interrupted in-flight job without duplicating a scan owned by a live process.</p>
+<p>If persistent pacing or a circuit breaker cannot permit the first HTTP request within the configured
+wait, the diagnostic snapshot is retained and the job finishes as <code>deferred</code> for this run. It is not
+automatically restarted because doing so can repeatedly rediscover and reset a long <code>Crawl-delay</code>.
+An explicit resume retries a deferred job once its <code>not_before</code> time has passed. Operators can raise
+<code>--max-politeness-wait</code> deliberately when the per-domain <code>--domain-timeout</code> leaves enough room.</p>
+<p>Concurrency is a global worker limit. The queue also allows at most one active scan for any
+registrable domain, so targets such as <code>www.example.org</code> and <code>docs.example.org</code> cannot issue
+requests concurrently. Progress output is JSON Lines with durable job counts and recorded request
+counts. Clean completions, completions with snapshot notes, deferrals, ceased domains, and runner
+failures remain separate counts.</p>
+
+  </section>
+<section class="document" id="smoke" aria-label="Live smoke tests">
+    <div class="source-line"><span>docs/smoke_test.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="smoke--live-smoke-test">Live smoke test</h2>
+<p>The smoke test scans a small, reviewed domain list to expose collector gaps before a research
+pilot. It is diagnostic: do not mix its results into a research sample or treat them as an
+openness ranking.</p>
+<p>Run the checked-in canaries with the reviewed cease list:</p>
+<pre><code class="language-bash">uv run web-openness smoke \
+  --domains-file examples/smoke_domains.txt \
+  --cease-list examples/cease_list.txt \
+  --concurrency 3
+</code></pre>
+<p>Add <code>--browser</code> only after installing the optional runtime and reviewing its tighter per-domain
+request and transfer limits.</p>
+<p>Successful scans write immutable schema <code>0.3.0</code> snapshots under <code>data/snapshots/</code>. The command
+also writes JSON and Markdown coverage reports under <code>data/smoke-runs/</code> and prints the compact
+report. Each observation has an explicit outcome:</p>
+<ul>
+<li><code>collected</code> maps to <code>observed</code>, including valid negative values such as <code>false</code>;</li>
+<li><code>no_evidence</code> means the probe ran but found no evidence;</li>
+<li><code>skipped</code> means policy, applicability, pacing, or budget prevented collection;</li>
+<li><code>error</code> means collection or parsing failed;</li>
+<li><code>not_recorded</code> means a registered key was absent from the snapshot, for example after budget exhaustion.</li>
+</ul>
+<p>Report version <code>0.4.0</code> distinguishes <code>not_recorded</code> from intentional skips. Older reports assigned
+absent keys to <code>skipped</code>. A collected value is not a validated detector; use the <a href="#signals">signal table</a>.</p>
+<h3 id="smoke--what-this-run-exercises">What this run exercises</h3>
+<ul>
+<li><strong>Direct evidence:</strong> DNS addresses/CNAME/NS/SOA, TLS, actual HTTP attempts and protocol,
+<code>robots.txt</code>, bounded sitemap structure, homepage status and metadata, scan-wide status
+distribution and HTTP 403/429 frequencies, security headers, exact response cache outcomes when
+exposed, and <code>llms.txt</code>. With <code>--browser</code>, this also includes navigation status, rendered-document
+counts, transfer totals, and a direct HTTP/render comparison.</li>
+<li><strong>Conservative hints:</strong> CDN, edge, DNS, hosting, bot-management, load-balancer, acceleration, and
+explicit challenge/block evidence plus known paywall, consent-management, CAPTCHA, and explicit
+JavaScript-required markup. HTTP 451 is only a possible geographic or jurisdictional restriction.
+Provider attribution remains probabilistic, and a single response does not establish a site&#39;s
+complete product configuration or general cache behavior.</li>
+<li><strong>Conventional discovery:</strong> bounded public DNS queries for <code>tollbit.&lt;domain&gt;</code>; a record is not a
+claim that TollBit enforcement is active on every path.</li>
+<li><strong>Explicit declarations:</strong> <code>rel=license</code>, JSON-LD <code>license</code>, <code>isAccessibleForFree</code>, and
+<code>requiresSubscription</code> values found in the bounded homepage response, plus explicit scraping,
+AI-use, registration, metering, and API-price statements from at most one policy page and one
+pricing/API page.</li>
+<li><strong>Candidate discovery:</strong> strongly named homepage links for OpenAPI, GraphQL, OAuth, MCP, A2A,
+agent cards, API documentation, legal/license policies, pricing, and registration. Agent
+interface candidates are not fetched. A separate bounded probe may examine one policy and one
+pricing/API candidate, but the discovery signal itself remains only a candidate.</li>
+<li><strong>Optional preservation:</strong> <code>--archive</code> makes one bounded Wayback CDX query; <code>--validate-cache</code>
+makes at most one conditional request to the final canonical homepage URL when a validator is
+available and its path is allowed. Both are disabled by default. Browser-versus-HTTP confirmation
+is available only with <code>--browser</code>.</li>
+</ul>
+<p>All 113 operational catalog keys have a collector path. Planned measurements stay outside the
+operational registry until code can collect them. Authenticated interface testing, screenshots,
+comprehensive legal interpretation, and validated scoring remain outside this smoke test.</p>
+<h3 id="smoke--fetch-and-politeness-semantics">Fetch and politeness semantics</h3>
+<p>The default budget is eight actual HTTP attempts per scan. Redirect hops and the optional retry
+each consume budget and remain in the snapshot. If an initial HTTP 429 is followed by a successful
+retry, both attempts remain evidence and rate limiting is still reported.</p>
+<p>Public DNS metadata uses six concurrent bounded lookups per domain: homepage CNAME, registrable
+domain NS and SOA, and A/CNAME/NS for <code>tollbit.&lt;domain&gt;</code>. An A-only TollBit candidate is ignored
+because it cannot be distinguished reliably from wildcard hosting. These lookups do not consume
+the HTTP budget.</p>
+<p>Pacing state is persisted in <code>data/politeness.sqlite3</code> by registrable domain, so sibling hosts and
+later runs share the same interval. The collector applies the effective <code>robots.txt</code>
+<code>Crawl-delay</code>, honors valid <code>Retry-After</code> values on HTTP 429/503, retries a transient GET at most
+once, and opens a temporary per-domain circuit after repeated transient failures. Delays beyond
+the bounded inline wait cease/defer follow-up work instead of tying up a worker.</p>
+<p>The cease list is checked before DNS, TLS, HTTP, or optional browser-adapter work. Keep both input
+files small and review them before every live run. Application destination checks are useful but
+do not replace the production egress controls described in <a href="#deployment">deployment.md</a>. Browser
+collection is disabled unless <code>--browser</code> is passed and the optional runtime is installed.</p>
+<p>For a restart-safe run after the canary is reviewed, use the batch command:</p>
+<pre><code class="language-bash">uv run web-openness batch \
+  --domains-file examples/smoke_domains.txt \
+  --cease-list examples/cease_list.txt \
+  --concurrency 3 \
+  --json-progress
+</code></pre>
+<p>Use <code>batch-status RUN_ID</code>, <code>batch-stop RUN_ID</code>, and <code>batch --run-id RUN_ID</code> to inspect, stop, and
+resume. See <a href="#operations">operations.md</a> for the batch lifecycle rather than treating this smoke
+guide as an operations runbook.</p>
+
+  </section>
+<section class="document" id="browser" aria-label="August browser canary">
+    <div class="source-line"><span>docs/browser_canary.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="browser--browser-canary-2026-08-02">Browser canary: 2026-08-02</h2>
+<p>This diagnostic exercised one policy-aware homepage render for eight manually reviewed public
+domains: <code>example.org</code>, <code>wikipedia.org</code>, <code>arxiv.org</code>, <code>github.com</code>, <code>cloudflare.com</code>, <code>medium.com</code>,
+<code>bbc.com</code>, and <code>nasa.gov</code>. Domains ran sequentially with the default transparent collector identity,
+robots decision, cease-list support, and browser limits. The worker did not click, type,
+authenticate, bypass barriers, take screenshots, or retain page content.</p>
+<p>The run is a robustness check, not a research sample or a comparison of the sites. Results can
+change with time, geography, and egress address.</p>
+<h3 id="browser--baseline-result">Baseline result</h3>
+<p>The eight scans completed without a top-level failure. The browser obtained a rendered document
+for every domain, but the canary exposed two correctness problems:</p>
+<ul>
+<li>Concurrent route callbacks could pass the request checks while DNS validation was in flight.
+Authorized request counts therefore exceeded the configured limits on five domains.</li>
+<li>BBC ended at Chromium&#39;s internal <code>chrome-error://chromewebdata/</code> page after the overrun, while the
+initial response status still caused the navigation to be reported as collected.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th align="right">Authorized requests</th>
+<th align="right">Third-party requests</th>
+<th>Rendered result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>example.org</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>wikipedia.org</td>
+<td align="right">5</td>
+<td align="right">0</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>arxiv.org</td>
+<td align="right">16</td>
+<td align="right">0</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>github.com</td>
+<td align="right">49</td>
+<td align="right">48</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>cloudflare.com</td>
+<td align="right">39</td>
+<td align="right">1</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>medium.com</td>
+<td align="right">110</td>
+<td align="right">1</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>bbc.com</td>
+<td align="right">85</td>
+<td align="right">83</td>
+<td>Chromium error page</td>
+</tr>
+<tr>
+<td>nasa.gov</td>
+<td align="right">59</td>
+<td align="right">6</td>
+<td>normal page</td>
+</tr>
+</tbody></table>
+<p>The baseline report is under
+<code>/private/tmp/web-openness-browser-canary-20260802/reports/2026-08-02/</code> on the machine that ran the
+canary.</p>
+<h3 id="browser--corrections-and-verification">Corrections and verification</h3>
+<p>The request gate now reserves capacity before asynchronous address validation, rolls the
+reservation back if validation fails, and serializes the reservation itself. Deterministic tests
+start concurrent first- and third-party authorizations and confirm that neither limit can
+overshoot. The adapter and probe also reject non-HTTP(S) browser error
+pages. HTTP-versus-browser comparisons now leave change fields unknown when the direct HTTP result
+is missing instead of treating missing evidence as denied access.</p>
+<p>The five domains that exceeded a limit were then rerun sequentially:</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th align="right">Authorized requests</th>
+<th align="right">Third-party requests</th>
+<th align="right">Blocked requests</th>
+<th>Rendered result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>github.com</td>
+<td align="right">11</td>
+<td align="right">10</td>
+<td align="right">101</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>cloudflare.com</td>
+<td align="right">30</td>
+<td align="right">1</td>
+<td align="right">36</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>medium.com</td>
+<td align="right">30</td>
+<td align="right">1</td>
+<td align="right">258</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>bbc.com</td>
+<td align="right">12</td>
+<td align="right">10</td>
+<td align="right">89</td>
+<td>normal page</td>
+</tr>
+<tr>
+<td>nasa.gov</td>
+<td align="right">30</td>
+<td align="right">1</td>
+<td align="right">46</td>
+<td>normal page</td>
+</tr>
+</tbody></table>
+<p>All five respected the configured maximum of 30 authorized requests and 10 third-party requests.
+All returned an HTTP(S) final URL with no browser probe error. The verification report is under
+<code>/private/tmp/web-openness-browser-canary-rerun-20260802/reports/2026-08-02/</code> on the canary machine.</p>
+<h3 id="browser--measurement-findings">Measurement findings</h3>
+<ul>
+<li>Medium returned HTTP 403 to the direct client and HTTP 200 in the bounded browser context. This
+is a useful browser-versus-HTTP observation, not by itself proof of a general access policy.</li>
+<li>The direct arXiv homepage result was unavailable after its politeness state deferred follow-up
+work, while the browser obtained HTTP 200. Missing direct evidence must not be classified as an
+access-disposition change.</li>
+<li>None of the eight rendered homepages exposed one of the current high-precision visible login,
+paywall, consent-wall, or CAPTCHA selectors. This is <code>no_evidence</code>, not evidence that a site has
+no barrier. For example, BBC&#39;s bounded HTTP markup contained a paywall-related resource hint but
+did not show a visible paywall selector in the browser pass.</li>
+<li>Three rerun pages reached the 30-request ceiling and two reached the 10-third-party ceiling while
+still producing useful rendered metadata. The current limits are conservative but viable for a
+pilot; raising them is not supported by this canary.</li>
+</ul>
+<p>The next browser validation should use labeled local fixtures for visible and hidden barriers.
+Live sites are appropriate for drift and safety checks, but not stable detector assertions.</p>
+
+  </section>
+<section class="document" id="coverage" aria-label="Coverage note">
+    <div class="source-line"><span>docs/measurement_coverage.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="coverage--measurement-coverage">Measurement coverage</h2>
+<p>The complete, current reference is the <a href="#signals">signal table</a>. It lists all 113 registered fields, what they actually measure, and whether their implementations have been checked against labeled live examples.</p>
+<p>For evidence and remaining gaps, read the <a href="#live">latest live checks</a>. For promotion criteria, read <a href="#validation">validation</a>.</p>
+<p>The old “110 operational signals” count meant that code paths existed. It did not establish accuracy, relevance to openness, or independent measures. Do not use that count as a completion percentage.</p>
+
+  </section>
+<section class="document" id="scanner-site" aria-label="Scanner identity site">
+    <div class="source-line"><span>deploy/scanner-site/README.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="scanner-site--scanner-attribution-site">Scanner attribution site</h2>
+<p>Serve the contents of this directory from the hostname in the dedicated worker&#39;s reverse DNS.</p>
+<ol>
+<li>Copy <code>index.html.example</code> to <code>index.html</code> and replace every <code>REPLACE_</code> value.</li>
+<li>Copy <code>.well-known/probing.txt.example</code> to <code>.well-known/probing.txt</code>.</li>
+<li>Replace every <code>scanner.example.org</code> and <code>example.org</code> value with controlled, monitored endpoints.</li>
+<li>Set <code>Expires</code> to a valid RFC 3339 timestamp less than one year ahead and renew it operationally.</li>
+<li>Serve the file over HTTPS as UTF-8 <code>text/plain</code> without authentication.</li>
+<li>Confirm both the reverse DNS hostname and the worker&#39;s literal IP URL expose an identical file
+where the hosting arrangement permits it.</li>
+</ol>
+<p>Run the provider-neutral readiness check and stop drill in <a href="#runbook"><code>deploy/operations</code></a>
+before the first pilot.</p>
+<p>RFC 9511 defines the well-known path and recommends <code>Canonical</code>, <code>Contact</code>, <code>Expires</code>,
+<code>Preferred-Languages</code>, and the one-line <code>Description</code> field. This is a deployment template, not a
+claim that the example endpoints exist.</p>
+
+  </section>
+<section class="document" id="runbook" aria-label="Deployment runbook">
+    <div class="source-line"><span>deploy/operations/README.md</span><a href="#top">Back to top ↑</a></div>
+    <h2 id="runbook--pilot-operations">Pilot operations</h2>
+<p>This is the minimum provider-neutral gate before a live pilot. It uses the existing SQLite runner,
+JSON progress output, cease list, and global-stop commands. It does not require a scheduler,
+Kubernetes, or a cloud control plane.</p>
+<h3 id="runbook--prepare-identity-and-complaint-handling">Prepare identity and complaint handling</h3>
+<ol>
+<li>Copy <code>deploy/scanner-site/index.html.example</code> to the scanner site&#39;s <code>index.html</code> and replace every
+<code>REPLACE_</code> value.</li>
+<li>Copy <code>deploy/scanner-site/.well-known/probing.txt.example</code> to
+<code>.well-known/probing.txt</code>, replace the examples, and set <code>Expires</code> to less than one year ahead.</li>
+<li>Create an empty, access-controlled JSON Lines complaint log. Records use only <code>domain</code>, <code>scope</code>,
+<code>received_at</code>, <code>status</code>, and an internal <code>reference</code>; do not put message bodies or unnecessary
+personal data in it. The example is a format illustration, not a real complaint.</li>
+<li>Ensure the published contact reaches a monitored group, and assign a human primary and backup
+operator for the pilot window.</li>
+</ol>
+<p>Run the local, read-only readiness check against rendered deployment files and an initialized runner
+database:</p>
+<pre><code class="language-bash">uv run python deploy/check_readiness.py \
+  --site-dir /srv/scanner-site \
+  --cease-list /srv/web-openness/cease-list.txt \
+  --state /srv/web-openness/runner.sqlite3 \
+  --complaint-log /srv/web-openness/complaints.jsonl
+</code></pre>
+<p>After publishing, fetch the scanner page and <code>/.well-known/probing.txt</code> from outside the worker and
+verify HTTPS status, content type, contact, source addresses, reverse DNS, and expiry. The local
+check intentionally makes no network requests.</p>
+<h3 id="runbook--monitor-one-pilot-run">Monitor one pilot run</h3>
+<p>Retain the batch run ID and JSON progress in the operator&#39;s normal log sink:</p>
+<pre><code class="language-bash">uv run web-openness batch \
+  --domains-file reviewed-pilot.txt \
+  --concurrency 3 \
+  --json-progress
+
+uv run web-openness batch-status RUN_ID --state /srv/web-openness/runner.sqlite3
+</code></pre>
+<p>Alert a human and stop expansion when failures, deferrals, robots denials, HTTP 403/429 responses,
+browser crashes, per-domain request counts, or complaint volume exceed the pilot&#39;s pre-registered
+limits. The collector emits the raw counts; thresholds belong in the study protocol and the
+operator&#39;s existing monitor rather than in provider-specific code here.</p>
+<h3 id="runbook--exercise-stop-controls-before-the-pilot">Exercise stop controls before the pilot</h3>
+<p>Use a disposable initialized state database. Set the database-wide stop, confirm a pending test run
+starts no work, then clear it only after recording the drill:</p>
+<pre><code class="language-bash">uv run web-openness batch-stop-all --state /tmp/web-openness-stop-drill.sqlite3
+uv run web-openness batch-status RUN_ID --state /tmp/web-openness-stop-drill.sqlite3
+uv run web-openness batch-clear-stop --state /tmp/web-openness-stop-drill.sqlite3
+</code></pre>
+<p>During a real complaint or unexpected-load event, run <code>batch-stop-all</code> against the production state
+database first. Record the run ID, time, affected domain, complaint reference, and operator action.
+Add an accepted domain to the cease list before clearing the stop. In-flight domain scans finish;
+the global stop prevents new jobs from starting.</p>
+
+  </section>
+      <footer>All documents are embedded. Source-code links refer to the local checkout; external citations open in a new tab and require internet access. Use Chrome’s Print command to save a PDF of the complete review, including all signal rows.</footer>
+    </main>
+  </div>
+  <script>
+    (() => {
+      for (const table of document.querySelectorAll('.document table')) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-wrap';
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute('role', 'region');
+        wrapper.setAttribute('aria-label', table.closest('section').getAttribute('aria-label') + ' table');
+        table.before(wrapper);
+        wrapper.append(table);
+      }
+      const table = document.querySelector('#signals table');
+      if (!table) return;
+      table.id = 'signal-table';
+      table.parentElement.classList.add('signals-wrap');
+      const rows = [...table.tBodies[0].rows];
+      const values = rows.map(row => ({
+        row, group: row.cells[1].textContent.trim(), checked: row.cells[5].textContent.trim(),
+        maturity: row.cells[6].textContent.trim(), text: row.textContent.toLowerCase(),
+      }));
+      for (const item of values) {
+        for (const [index, prefix, value] of [[1, 'group', item.group], [6, 'maturity', item.maturity]]) {
+          const pill = document.createElement('span');
+          pill.className = 'pill ' + prefix + '-' + value.toLowerCase();
+          pill.textContent = value;
+          item.row.cells[index].replaceChildren(pill);
+        }
+      }
+      const controls = document.createElement('div');
+      controls.innerHTML = `<form class="filters" role="search" aria-label="Filter signals">
+        <label>Search signals<input id="signal-search" type="search" placeholder="Name, feature, or measurement…" autocomplete="off"></label>
+        <label>Group<select id="signal-group"><option value="">All groups</option></select></label>
+        <label>Live checked<select id="signal-checked"><option value="">Y and N</option><option value="Y">Y — live baseline</option><option value="N">N — not validated</option></select></label>
+        <label>Maturity<select id="signal-maturity"><option value="">All stages</option></select></label>
+        <button type="reset">Clear filters</button>
+      </form><div class="filter-summary"><span id="signal-count" role="status" aria-live="polite"></span><span>Y means checked live cases; it does not mean Ready.</span></div>`;
+      table.parentElement.before(controls);
+      const empty = document.createElement('p');
+      empty.className = 'empty-state';
+      empty.textContent = 'No signals match these filters. Clear them to see the full catalog.';
+      empty.hidden = true;
+      table.parentElement.after(empty);
+      const search = document.getElementById('signal-search');
+      const group = document.getElementById('signal-group');
+      const checked = document.getElementById('signal-checked');
+      const maturity = document.getElementById('signal-maturity');
+      for (const [select, key] of [[group, 'group'], [maturity, 'maturity']]) {
+        for (const value of [...new Set(values.map(item => item[key]))].sort()) {
+          select.add(new Option(value, value));
+        }
+      }
+      function filter() {
+        const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let count = 0;
+        for (const item of values) {
+          const visible = terms.every(term => item.text.includes(term)) && (!group.value || item.group === group.value)
+            && (!checked.value || item.checked === checked.value) && (!maturity.value || item.maturity === maturity.value);
+          item.row.hidden = !visible;
+          if (visible) count++;
+        }
+        document.getElementById('signal-count').textContent = count + ' of ' + rows.length + ' signals';
+        empty.hidden = count !== 0;
+      }
+      const form = controls.querySelector('form');
+      form.addEventListener('input', filter);
+      form.addEventListener('change', filter);
+      form.addEventListener('submit', event => event.preventDefault());
+      form.addEventListener('reset', () => requestAnimationFrame(filter));
+      filter();
+      function markNavigation() {
+        const section = (location.hash.slice(1).split('--')[0] || 'live');
+        for (const link of document.querySelectorAll('nav a')) {
+          if (link.hash === '#' + section) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      addEventListener('hashchange', markNavigation);
+      markNavigation();
+    })();
+  </script>
+</body>
+</html>

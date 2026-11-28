@@ -202,3 +202,31 @@ async def test_successful_retry_preserves_429_measurement_evidence() -> None:
     assert [record.status_code for record in result.attempts] == [429, 200]
     assert rate_limited.value is True
     assert [item.http_status for item in rate_limited.evidence] == [429]
+
+
+@pytest.mark.asyncio
+async def test_generic_cache_header_cannot_be_attributed_to_outer_cdn() -> None:
+    values = await ResponseProbe().collect(
+        _context(
+            200,
+            {
+                "cf-ray": "abc-SFO",
+                "x-cache": "HIT from origin-cache",
+            },
+        )
+    )
+    assert values["infrastructure.cache_status"].value == [
+        {"provider": "unspecified", "status": "HIT from origin-cache"}
+    ]
+
+
+@pytest.mark.asyncio
+async def test_security_session_cookies_do_not_prove_bot_management() -> None:
+    values = await ResponseProbe().collect(
+        _context(
+            200,
+            {},
+            cookie_names=("TS012abc", "incap_ses_123", "__cf_bm"),
+        )
+    )
+    assert values["infrastructure.bot_management_hints"].value == ["cloudflare"]

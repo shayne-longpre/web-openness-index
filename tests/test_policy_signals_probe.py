@@ -21,7 +21,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 def _homepage_result(html: str, *, truncated: bool = False) -> FetchResult:
     record = RequestRecord(
         requested_url="https://example.org/",
-        final_url="https://www.example.org/",
+        final_url="https://example.org/",
         started_at=datetime.now(UTC),
         elapsed_ms=1,
         status_code=200,
@@ -55,7 +55,7 @@ def _context(config: ScanConfig, client: SiteClient, html: str) -> ProbeContext:
             "homepage_html": html,
             "homepage_response": result,
             "homepage_evidence": Evidence(
-                source_url="https://www.example.org/",
+                source_url="https://example.org/",
                 observed_at=result.evidence.started_at,
                 http_status=200,
             ),
@@ -78,6 +78,24 @@ def test_text_analysis_requires_explicit_declarations() -> None:
     assert not findings.registration_not_required
     assert not findings.metering
     assert not findings.api_pricing
+
+
+def test_prohibition_does_not_cross_into_a_different_sentence() -> None:
+    findings = analyze_public_text(
+        "You must not damage our servers. Scraping is permitted.",
+        "https://example.org/terms",
+    )
+    assert not findings.scraping
+    allowed = analyze_public_text("You must not scrape this website.", "https://example.org/terms")
+    assert allowed.scraping
+
+
+def test_bad_policy_link_does_not_discard_valid_candidates() -> None:
+    candidates = discover_candidates(
+        '<a href="https://[broken/terms">Terms</a><a href="/terms">Terms</a>',
+        "https://www.example.org/",
+    )
+    assert [candidate.url for candidate in candidates] == ["https://www.example.org/terms"]
 
 
 def test_candidate_discovery_is_same_site_and_does_not_treat_signup_as_evidence() -> None:
@@ -199,3 +217,15 @@ async def test_positive_finding_survives_truncated_source() -> None:
 
     assert values["legal.scraping_restrictions"].outcome == ObservationOutcome.OBSERVED
     assert values["legal.ai_restrictions"].outcome == ObservationOutcome.ERROR
+
+
+def test_topic_indexes_are_not_fetched_as_pricing_or_policy_documents() -> None:
+    html = (
+        '<a href="/tags/llm-pricing/">llm-pricing</a>'
+        '<a href="/category/privacy/">Privacy news</a>'
+        '<a href="https://example.org">Home</a>'
+        '<a href="/pricing">Pricing</a>'
+    )
+    assert [item.url for item in discover_candidates(html, "https://example.org")] == [
+        "https://example.org/pricing"
+    ]

@@ -1,4 +1,5 @@
 import asyncio
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Protocol
@@ -13,11 +14,13 @@ from web_openness.probes.base import ProbeContext, observation
 
 MAX_DNS_NAMES = 32
 MAX_DNS_ERROR_CHARS = 256
+MAX_CNAME_HOPS = 4
 
 
 @dataclass(frozen=True, slots=True)
 class DNSMetadataInspection:
     canonical_name: str | None = None
+    canonical_chain: tuple[str, ...] = ()
     nameservers: tuple[str, ...] = ()
     soa_primary: str | None = None
     tollbit_hostname: str | None = None
@@ -59,7 +62,7 @@ class SystemDNSMetadataResolver:
             tollbit_ns,
             tollbit_a,
         ) = await asyncio.gather(
-            _query(resolver, hostname, "CNAME", timeout_seconds),
+            _cname_chain(resolver, hostname, timeout_seconds),
             _query(resolver, root_domain, "NS", timeout_seconds),
             _query(resolver, root_domain, "SOA", timeout_seconds),
             _query(resolver, tollbit_hostname, "CNAME", timeout_seconds),
@@ -67,7 +70,10 @@ class SystemDNSMetadataResolver:
             _query(resolver, tollbit_hostname, "A", timeout_seconds),
         )
         errors: dict[str, str] = {}
-        _store_error(errors, "canonical_name", canonical.error)
+        chain, chain_error = canonical
+        _store_error(errors, "canonical_chain", chain_error)
+        if not chain:
+            _store_error(errors, "canonical_name", chain_error)
         _store_error(errors, "nameservers", nameservers.error)
         _store_error(errors, "soa_primary", soa.error)
         tollbit_errors = tuple(
@@ -84,7 +90,8 @@ class SystemDNSMetadataResolver:
             errors["tollbit"] = "; ".join(tollbit_errors)[:MAX_DNS_ERROR_CHARS]
 
         return DNSMetadataInspection(
-            canonical_name=_first(canonical.values),
+            canonical_name=_first(chain),
+            canonical_chain=chain,
             nameservers=nameservers.values,
             soa_primary=_first(soa.values),
             tollbit_hostname=tollbit_hostname,
@@ -132,10 +139,13 @@ class DNSMetadataProbe:
             )
 
         evidence = _evidence(context.origin)
-        edge_providers = _provider_hints(result.canonical_name, EDGE_PROVIDER_SUFFIXES)
+        chain = result.canonical_chain or (
+            (result.canonical_name,) if result.canonical_name else ()
+        )
+        edge_providers = _provider_hints(chain, EDGE_PROVIDER_SUFFIXES)
         dns_providers = _provider_hints(result.nameservers, DNS_PROVIDER_SUFFIXES)
-        hosting_providers = _provider_hints(result.canonical_name, HOSTING_PROVIDER_SUFFIXES)
-        edge_services = _edge_service_hints(result.canonical_name)
+        hosting_providers = _provider_hints(chain, HOSTING_PROVIDER_SUFFIXES)
+        edge_services = sorted({hint for name in chain for hint in _edge_service_hints(name)})
         tollbit_gateway = None
         if result.tollbit_record_types:
             tollbit_gateway = {
@@ -145,6 +155,18 @@ class DNSMetadataProbe:
             }
 
         return {
+            "network.dns_cname_chain": observation(
+                {
+                    "names": list(chain),
+                    "complete": not bool(
+                        {"canonical_name", "canonical_chain"} & result.errors.keys()
+                    ),
+                },
+                confidence=Confidence.CONFIRMED,
+                score=1.0,
+                method=f"public CNAME traversal; at most {MAX_CNAME_HOPS} hops",
+                evidence=evidence,
+            ),
             "network.dns_canonical_name": _direct_observation(
                 result.canonical_name,
                 field="canonical_name",
@@ -168,13 +190,15 @@ class DNSMetadataProbe:
             ),
             "infrastructure.edge_provider": _derived_observation(
                 edge_providers,
-                errored="canonical_name" in result.errors,
+                errored=not edge_providers
+                and bool({"canonical_name", "canonical_chain"} & result.errors.keys()),
                 method="provider-specific suffix in the public CNAME chain",
                 evidence=evidence,
             ),
             "infrastructure.edge_service_hints": _derived_observation(
                 edge_services,
-                errored="canonical_name" in result.errors,
+                errored=not edge_services
+                and bool({"canonical_name", "canonical_chain"} & result.errors.keys()),
                 method="service-specific public edge hostname suffix",
                 evidence=evidence,
             ),
@@ -186,7 +210,8 @@ class DNSMetadataProbe:
             ),
             "infrastructure.hosting_provider": _derived_observation(
                 hosting_providers,
-                errored="canonical_name" in result.errors,
+                errored=not hosting_providers
+                and bool({"canonical_name", "canonical_chain"} & result.errors.keys()),
                 method="provider-specific suffix in the public CNAME chain",
                 evidence=evidence,
             ),
@@ -234,6 +259,29 @@ HOSTING_PROVIDER_SUFFIXES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("wordpress_com", ("wordpress.com",)),
     ("wordpress_vip", ("go-vip.net", "go-vip.co")),
 )
+
+
+async def _cname_chain(
+    resolver: dns.asyncresolver.Resolver,
+    hostname: str,
+    timeout_seconds: float,
+) -> tuple[tuple[str, ...], str | None]:
+    names: list[str] = []
+    seen = {hostname.lower().rstrip(".")}
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            for _ in range(MAX_CNAME_HOPS):
+                answer = await _query(resolver, hostname, "CNAME", timeout_seconds)
+                if answer.error or not answer.values:
+                    return tuple(names), answer.error
+                hostname = answer.values[0]
+                if hostname in seen:
+                    return tuple(names), "CNAME loop"
+                seen.add(hostname)
+                names.append(hostname)
+    except TimeoutError:
+        return tuple(names), "CNAME traversal timed out"
+    return tuple(names), "CNAME hop limit reached; chain may continue"
 
 
 async def _query(
@@ -297,8 +345,8 @@ def _provider_hints(
 def _matches_provider(name: str, suffixes: tuple[str, ...]) -> bool:
     normalized = name.lower().rstrip(".")
     return any(
-        suffix in normalized
-        if suffix.endswith("-")
+        bool(re.search(r"(?:^|\.)awsdns-\d+\.(?:com|net|org|co\.uk)$", normalized))
+        if suffix == "awsdns-"
         else (normalized == suffix or normalized.endswith(f".{suffix}"))
         for suffix in suffixes
     )
@@ -399,6 +447,7 @@ def _unknown_dns_metadata(
         )
         for key in (
             "network.dns_canonical_name",
+            "network.dns_cname_chain",
             "network.dns_nameservers",
             "network.dns_soa_primary",
             "infrastructure.edge_provider",

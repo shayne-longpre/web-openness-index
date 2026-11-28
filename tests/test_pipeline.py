@@ -12,6 +12,7 @@ from web_openness.probes import (
     HomepageProbe,
     MetadataProbe,
     PageSignalsProbe,
+    PreservationProbe,
     RobotsProbe,
     SitemapProbe,
     WellKnownProbe,
@@ -293,7 +294,7 @@ async def test_llms_txt_distinguishes_presence_absence_and_inconclusive_status(
         if request.url.path == "/robots.txt":
             return httpx.Response(404, request=request)
         assert request.url.path == "/llms.txt"
-        return httpx.Response(status, request=request)
+        return httpx.Response(status, text="# Example\n\n> Documentation index", request=request)
 
     scanner = Scanner(
         ScanConfig(request_delay_seconds=0),
@@ -305,6 +306,42 @@ async def test_llms_txt_distinguishes_presence_absence_and_inconclusive_status(
     assert snapshot.observations["metadata.llms_txt_exists"].value is expected
     assert snapshot.observations["metadata.llms_txt_exists"].outcome == outcome
     assert snapshot.observations["metadata.llms_txt_status"].value == status
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("body", ["", "<html><body>Not found</body></html>", "Access denied"])
+async def test_llms_txt_http_200_is_not_enough_to_establish_presence(body: str) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, text=body)
+
+    scanner = Scanner(
+        ScanConfig(request_delay_seconds=0),
+        probes=(RobotsProbe(), WellKnownProbe()),
+        transport=httpx.MockTransport(handler),
+    )
+    snapshot = await scanner.scan("example.org")
+    assert snapshot.observations["metadata.llms_txt_exists"].value is None
+    assert (
+        snapshot.observations["metadata.llms_txt_exists"].outcome == ObservationOutcome.NO_EVIDENCE
+    )
+
+
+@pytest.mark.asyncio
+async def test_html_robots_response_does_not_grant_followup_permission() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/robots.txt"
+        return httpx.Response(200, text="<!doctype html><html>Access denied</html>")
+
+    scanner = Scanner(
+        ScanConfig(request_delay_seconds=0),
+        probes=(RobotsProbe(), HomepageProbe()),
+        transport=httpx.MockTransport(handler),
+    )
+    snapshot = await scanner.scan("example.org")
+    assert snapshot.observations["crawler.robots_exists"].value is None
+    assert snapshot.observations["human.homepage_accessible"].outcome == ObservationOutcome.SKIPPED
 
 
 @pytest.mark.asyncio
@@ -325,6 +362,97 @@ async def test_scan_status_summary_survives_request_budget_exhaustion() -> None:
     assert snapshot.observations["crawler.http_429_frequency"].value["rate"] == 0.0
     assert snapshot.errors[0].probe == "homepage"
     assert "request budget" in snapshot.errors[0].message
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("destination", ["/private", "https://other.example.org/public"])
+async def test_redirect_cannot_leave_known_robots_permission(destination: str) -> None:
+    paths: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        paths.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow: /private\n")
+        if request.url.path == "/":
+            return httpx.Response(302, headers={"location": destination})
+        return httpx.Response(200, text="must not be fetched")
+
+    snapshot = await Scanner(
+        ScanConfig(request_delay_seconds=0),
+        probes=(RobotsProbe(), HomepageProbe()),
+        transport=httpx.MockTransport(handler),
+    ).scan("example.org")
+    assert paths == ["/robots.txt", "/"]
+    assert snapshot.observations["human.homepage_accessible"].outcome == ObservationOutcome.ERROR
+    assert snapshot.requests[-1].status_code == 302
+
+
+@pytest.mark.asyncio
+async def test_allowed_same_origin_redirect_still_collects_homepage() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow: /private\n")
+        if request.url.path == "/":
+            return httpx.Response(302, headers={"location": "https://example.org:443/public"})
+        assert request.url.path == "/public"
+        return httpx.Response(
+            200, headers={"content-type": "text/html"}, text="<title>Public</title>"
+        )
+
+    snapshot = await Scanner(
+        ScanConfig(request_delay_seconds=0),
+        probes=(RobotsProbe(), HomepageProbe(), MetadataProbe()),
+        transport=httpx.MockTransport(handler),
+    ).scan("example.org")
+    assert snapshot.observations["metadata.html_title"].value == "Public"
+    assert snapshot.request_count == 3
+
+
+@pytest.mark.asyncio
+async def test_robots_redirect_cannot_reach_ceased_host(tmp_path: Path) -> None:
+    cease_list = tmp_path / "cease.txt"
+    cease_list.write_text("other.example.org\n")
+    hosts: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        hosts.append(request.url.host)
+        if request.url.host == "example.org":
+            return httpx.Response(302, headers={"location": "https://other.example.org/robots.txt"})
+        return httpx.Response(404)
+
+    await Scanner(
+        ScanConfig(request_delay_seconds=0, cease_list_path=cease_list),
+        probes=(RobotsProbe(),),
+        transport=httpx.MockTransport(handler),
+    ).scan("example.org")
+    assert hosts == ["example.org"]
+
+
+@pytest.mark.asyncio
+async def test_budget_exhaustion_does_not_discard_later_cached_or_disabled_results() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(
+            200, headers={"content-type": "text/html"}, text="<title>Kept</title>"
+        )
+
+    snapshot = await Scanner(
+        ScanConfig(request_delay_seconds=0, request_budget=2),
+        probes=(
+            RobotsProbe(),
+            HomepageProbe(),
+            WellKnownProbe(),
+            MetadataProbe(),
+            PreservationProbe(),
+        ),
+        transport=httpx.MockTransport(handler),
+    ).scan("example.org")
+    assert snapshot.request_count == 2
+    assert snapshot.observations["metadata.html_title"].value == "Kept"
+    assert (
+        snapshot.observations["preservation.archive_coverage"].outcome == ObservationOutcome.SKIPPED
+    )
 
 
 @pytest.mark.asyncio
@@ -365,6 +493,7 @@ async def test_scan_outcome_exposes_typed_pacing_deferral() -> None:
         name = "forced_deferral"
 
         async def collect(self, context: ProbeContext) -> dict[str, Observation]:
+            context.shared["robots_allows_followup"] = True
             await context.client.set_domain_delay(context.origin, 30)
             result = await context.client.get(context.origin)
             assert result.error is not None

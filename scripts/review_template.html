@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Web Openness — project review</title>
+  <style>
+    :root { --ink:#202b30; --muted:#58656d; --paper:#fff; --canvas:#f6f7f5; --line:#dce2de; --accent:#185b4e; }
+    * { box-sizing:border-box; }
+    html { scroll-padding-top:24px; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:var(--accent); text-underline-offset:3px; }
+    a:hover { text-decoration-thickness:2px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline:3px solid #378374; outline-offset:3px; }
+    .skip { position:absolute; left:16px; top:-80px; padding:10px; background:var(--paper); z-index:5; }
+    .skip:focus { top:10px; }
+    .layout { display:grid; grid-template-columns:235px minmax(0,1fr); max-width:1700px; margin:auto; }
+    aside { position:sticky; top:0; height:100vh; overflow:auto; padding:32px 22px; background:var(--canvas); border-right:1px solid var(--line); }
+    .brand { display:block; color:var(--ink); font-size:18px; line-height:1.3; font-weight:700; text-decoration:none; margin-bottom:6px; }
+    .edition { color:var(--muted); font-size:13px; margin:0 0 28px; }
+    nav { display:grid; gap:3px; }
+    nav a { padding:7px 10px; text-decoration:none; border-radius:5px; color:var(--muted); font-size:14px; }
+    nav a.primary { font-weight:600; color:var(--ink); }
+    nav a:hover, nav a[aria-current] { background:#e4eee8; color:#164d41; }
+    .nav-label { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.09em; margin:24px 10px 6px; }
+    .offline { font-size:12px; color:var(--muted); margin:28px 10px 0; }
+    main { padding:45px 44px 80px; min-width:0; }
+    header { padding-bottom:30px; border-bottom:1px solid var(--line); }
+    .eyebrow { margin:0 0 10px; color:var(--accent); font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:600; }
+    h1 { font-size:36px; letter-spacing:-.035em; line-height:1.15; margin:0 0 12px; }
+    header p { margin:0; max-width:75ch; color:var(--muted); }
+    .meta { font-size:13px; margin-top:14px; }
+    .document { padding-top:38px; padding-bottom:44px; border-bottom:1px solid var(--line); scroll-margin-top:20px; }
+    .source-line { display:flex; gap:12px; justify-content:space-between; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+    .source-line a { flex-shrink:0; }
+    h2 { font-size:28px; line-height:1.25; letter-spacing:-.025em; margin:13px 0 20px; }
+    h3 { font-size:21px; line-height:1.35; margin:30px 0 12px; }
+    h4 { font-size:17px; margin:25px 0 10px; }
+    .document > p, .document > ul, .document > ol { max-width:86ch; }
+    p { margin:12px 0 17px; }
+    li { margin:5px 0; }
+    li > p { margin:8px 0; }
+    code { font: .87em/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; background:#f1f3f1; padding:2px 4px; border-radius:3px; overflow-wrap:anywhere; }
+    pre { padding:18px 20px; background:var(--canvas); border:1px solid var(--line); border-radius:6px; overflow:auto; font-size:14px; }
+    pre code { padding:0; background:none; white-space:pre; }
+    .table-wrap { overflow:auto; margin:22px 0; border:1px solid var(--line); border-radius:6px; }
+    table { border-collapse:separate; border-spacing:0; width:100%; font-size:14px; line-height:1.55; }
+    th { text-align:left; background:#edf1ed; font-weight:600; vertical-align:bottom; }
+    th, td { padding:13px 15px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+    tr:last-child td { border-bottom:0; }
+    tr:nth-child(even) td { background:#fafbf9; }
+    tbody tr:hover td { background:#f1f6f2; }
+    th:nth-child(1) { min-width:150px; }
+    td p { margin:0; }
+    td code { background:none; padding:0; }
+    .signals-wrap { max-height:76vh; margin-top:10px; }
+    #signal-table { table-layout:fixed; min-width:1060px; }
+    #signal-table th { position:sticky; top:0; z-index:1; box-shadow:0 1px 0 var(--line); }
+    #signal-table th:nth-child(1) { width:20%; }
+    #signal-table th:nth-child(2) { width:9%; }
+    #signal-table th:nth-child(3) { width:24%; }
+    #signal-table th:nth-child(4) { width:25%; }
+    #signal-table th:nth-child(5), #signal-table th:nth-child(6) { width:7%; font-size:12px; }
+    #signal-table th:nth-child(7) { width:8%; }
+    .pill { display:inline-block; font-size:11px; font-weight:600; line-height:1.4; padding:4px 7px; border-radius:20px; background:#edf0ee; color:#48544d; white-space:nowrap; }
+    .group-crawlers { background:#e8edf9; color:#394f7b; }
+    .group-humans { background:#f8e9e6; color:#884b3e; }
+    .group-discovery { background:#e2f0e9; color:#285e45; }
+    .group-policy { background:#eee8f6; color:#654c82; }
+    .group-cost { background:#f7edd9; color:#795e20; }
+    .group-preservation { background:#e2f0f2; color:#27636c; }
+    .maturity-limited { background:#f8eed9; color:#79551e; }
+    .maturity-alias { background:#eee9ed; color:#685565; }
+    .maturity-mvp { background:#e9eef5; color:#4b607b; }
+    .filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-top:28px; }
+    .filters label { display:grid; gap:5px; font-size:12px; font-weight:600; color:var(--muted); }
+    .filters label:first-child { flex:1 1 250px; }
+    input, select, button { font-family:inherit; font-size:14px; line-height:1.4; color:var(--ink); background:var(--paper); border:1px solid #bdc8c0; border-radius:5px; padding:9px 11px; min-height:40px; }
+    input { width:100%; }
+    button { cursor:pointer; }
+    button:hover { background:var(--canvas); }
+    .filter-summary { display:flex; gap:12px; justify-content:space-between; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:12px; }
+    #signal-count { color:var(--ink); font-weight:600; }
+    .empty-state { padding:24px; border:1px dashed var(--line); color:var(--muted); }
+    [hidden] { display:none !important; }
+    footer { padding-top:32px; font-size:13px; color:var(--muted); }
+    @media(max-width:1050px) { .layout { grid-template-columns:205px minmax(0,1fr); } main { padding:32px 24px 60px; } aside { padding:26px 14px; } }
+    @media(max-width:760px) {
+      .layout { display:block; } aside { position:static; height:auto; padding:22px; border-right:0; border-bottom:1px solid var(--line); }
+      nav { display:flex; flex-wrap:wrap; gap:3px 5px; } nav a:not(.primary), .nav-label, .offline { display:none; }
+      .edition { margin-bottom:12px; } main { padding:28px 20px 50px; } h1 { font-size:30px; } h2 { font-size:25px; }
+      .filters label { flex:1 1 130px; } input, select { font-size:16px; } .signals-wrap { max-height:70vh; }
+    }
+    @media print {
+      aside, header, .source-line a, .filters, .filter-summary, .empty-state, footer { display:none !important; }
+      .layout { display:block; } main { padding:0; } .document { break-before:page; padding:0; border:0; } .document:first-child { break-before:auto; }
+      .table-wrap { overflow:visible; max-height:none; border:0; } #signal-table { min-width:0; font-size:9px; } #signal-table th { position:static; }
+      th, td { padding:7px; } tr { break-inside:avoid; } #signal-table tr[hidden] { display:table-row !important; }
+      .pill { white-space:normal; font-size:9px; } a { color:inherit; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to documents</a>
+  <div class="layout">
+    <aside aria-label="Document navigation">
+      <a class="brand" href="#top">Web Openness<br>Observatory</a>
+      <p class="edition">Project review · November 2026</p>
+      <nav aria-label="Contents"><!-- NAVIGATION --></nav>
+      <p class="offline">One file. Works offline.<br>No analytics or external assets.</p>
+    </aside>
+    <main id="main">
+      <header>
+        <p class="eyebrow">Local review copy</p>
+        <h1>What we measure, and what needs work.</h1>
+        <p>The full signal catalog, detailed audit, and supporting project documents in one place.</p>
+        <p class="meta">Updated: 28 November 2026 · Includes earlier audits<br>113 code paths · 34 fields with matching labeled live observations · 0 certified Ready</p>
+      </header>
+      <!-- DOCUMENTS -->
+      <footer>All documents are embedded. Source-code links refer to the local checkout; external citations open in a new tab and require internet access. Use Chrome’s Print command to save a PDF of the complete review, including all signal rows.</footer>
+    </main>
+  </div>
+  <script>
+    (() => {
+      for (const table of document.querySelectorAll('.document table')) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-wrap';
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute('role', 'region');
+        wrapper.setAttribute('aria-label', table.closest('section').getAttribute('aria-label') + ' table');
+        table.before(wrapper);
+        wrapper.append(table);
+      }
+      const table = document.querySelector('#signals table');
+      if (!table) return;
+      table.id = 'signal-table';
+      table.parentElement.classList.add('signals-wrap');
+      const rows = [...table.tBodies[0].rows];
+      const values = rows.map(row => ({
+        row, group: row.cells[1].textContent.trim(), checked: row.cells[5].textContent.trim(),
+        maturity: row.cells[6].textContent.trim(), text: row.textContent.toLowerCase(),
+      }));
+      for (const item of values) {
+        for (const [index, prefix, value] of [[1, 'group', item.group], [6, 'maturity', item.maturity]]) {
+          const pill = document.createElement('span');
+          pill.className = 'pill ' + prefix + '-' + value.toLowerCase();
+          pill.textContent = value;
+          item.row.cells[index].replaceChildren(pill);
+        }
+      }
+      const controls = document.createElement('div');
+      controls.innerHTML = `<form class="filters" role="search" aria-label="Filter signals">
+        <label>Search signals<input id="signal-search" type="search" placeholder="Name, feature, or measurement…" autocomplete="off"></label>
+        <label>Group<select id="signal-group"><option value="">All groups</option></select></label>
+        <label>Live checked<select id="signal-checked"><option value="">Y and N</option><option value="Y">Y — live baseline</option><option value="N">N — not validated</option></select></label>
+        <label>Maturity<select id="signal-maturity"><option value="">All stages</option></select></label>
+        <button type="reset">Clear filters</button>
+      </form><div class="filter-summary"><span id="signal-count" role="status" aria-live="polite"></span><span>Y means checked live cases; it does not mean Ready.</span></div>`;
+      table.parentElement.before(controls);
+      const empty = document.createElement('p');
+      empty.className = 'empty-state';
+      empty.textContent = 'No signals match these filters. Clear them to see the full catalog.';
+      empty.hidden = true;
+      table.parentElement.after(empty);
+      const search = document.getElementById('signal-search');
+      const group = document.getElementById('signal-group');
+      const checked = document.getElementById('signal-checked');
+      const maturity = document.getElementById('signal-maturity');
+      for (const [select, key] of [[group, 'group'], [maturity, 'maturity']]) {
+        for (const value of [...new Set(values.map(item => item[key]))].sort()) {
+          select.add(new Option(value, value));
+        }
+      }
+      function filter() {
+        const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let count = 0;
+        for (const item of values) {
+          const visible = terms.every(term => item.text.includes(term)) && (!group.value || item.group === group.value)
+            && (!checked.value || item.checked === checked.value) && (!maturity.value || item.maturity === maturity.value);
+          item.row.hidden = !visible;
+          if (visible) count++;
+        }
+        document.getElementById('signal-count').textContent = count + ' of ' + rows.length + ' signals';
+        empty.hidden = count !== 0;
+      }
+      const form = controls.querySelector('form');
+      form.addEventListener('input', filter);
+      form.addEventListener('change', filter);
+      form.addEventListener('submit', event => event.preventDefault());
+      form.addEventListener('reset', () => requestAnimationFrame(filter));
+      filter();
+      function markNavigation() {
+        const section = (location.hash.slice(1).split('--')[0] || 'live');
+        for (const link of document.querySelectorAll('nav a')) {
+          if (link.hash === '#' + section) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      addEventListener('hashchange', markNavigation);
+      markNavigation();
+    })();
+  </script>
+</body>
+</html>

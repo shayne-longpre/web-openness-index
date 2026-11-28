@@ -14,7 +14,13 @@ from web_openness.client import RequestBudgetExceeded, SiteClient
 from web_openness.config import ScanConfig
 from web_openness.domains import canonical_hostname
 from web_openness.governance import CeaseList
-from web_openness.models import DomainSnapshot, Observation, ProbeError
+from web_openness.models import (
+    Confidence,
+    DomainSnapshot,
+    Observation,
+    ObservationOutcome,
+    ProbeError,
+)
 from web_openness.probes import (
     BrowserProbe,
     DNSMetadataProbe,
@@ -29,9 +35,11 @@ from web_openness.probes import (
     SitemapProbe,
     WellKnownProbe,
 )
-from web_openness.probes.base import Probe, ProbeContext
+from web_openness.probes.base import Probe, ProbeContext, observation
 from web_openness.probes.http_attempts import summarize_http_attempts
+from web_openness.probes.robots import policy_allows
 from web_openness.safety import validate_public_url
+from web_openness.signals import PROBE_SIGNALS
 
 DEFAULT_PROBES: tuple[Probe, ...] = (
     NetworkProbe(),
@@ -79,6 +87,17 @@ def normalize_target(target: str) -> tuple[str, str]:
         host = f"{host}:{parsed.port}"
     origin_parts = SplitResult(parsed.scheme, host, "", "", "")
     return hostname, urlunsplit(origin_parts).rstrip("/")
+
+
+def page_target(target: str) -> str:
+    """Retain an explicitly requested page path/query; fragments are not sent."""
+    _, origin = normalize_target(target)
+    parsed = urlsplit(target.strip() if "://" in target else f"https://{target.strip()}")
+    return str(
+        httpx.URL(origin + (parsed.path or "/")).copy_with(
+            query=parsed.query.encode() if parsed.query else None
+        )
+    )
 
 
 class Scanner:
@@ -141,12 +160,28 @@ class Scanner:
                 config=self.config,
                 client=client,
                 shared={"cease_list": cease_list},
+                target_url=page_target(target) if self.config.page_mode else f"{origin}/",
             )
             if self.browser_worker is not None:
                 context.shared["browser_worker"] = self.browser_worker
             if self.archive_client is not None:
                 context.shared["archive_client"] = self.archive_client
+            checking_robots = False
+
+            def request_allowed(url: str) -> bool:
+                try:
+                    hostname = urlsplit(url).hostname
+                    if hostname is None or cease_list.blocks(hostname):
+                        return False
+                except ValueError:
+                    return False
+                # Only the robots bootstrap can run without established robots permission.
+                return checking_robots or policy_allows(context, url)
+
+            client.request_allowed = request_allowed
             for probe in self.probes:
+                checking_robots = probe.name == "robots"
+                failure = "probe omitted a registered field"
                 try:
                     probe_observations = await probe.collect(context)
                     overlap = observations.keys() & probe_observations.keys()
@@ -155,12 +190,22 @@ class Scanner:
                         raise ValueError(f"probe emitted duplicate observations: {duplicate}")
                     observations.update(probe_observations)
                 except RequestBudgetExceeded as exc:
+                    failure = str(exc)
                     context.errors.append(ProbeError(probe=probe.name, message=str(exc)))
-                    break
                 except Exception as exc:  # Keep one detector from invalidating a scan.
+                    failure = f"{type(exc).__name__}: {exc}"
                     context.errors.append(
                         ProbeError(probe=probe.name, message=f"{type(exc).__name__}: {exc}")
                     )
+                for key in PROBE_SIGNALS.get(probe.name, ()):
+                    if key not in observations:
+                        observations[key] = observation(
+                            None,
+                            confidence=Confidence.UNKNOWN,
+                            score=0.0,
+                            method=f"{probe.name}: {failure}",
+                            outcome=ObservationOutcome.ERROR,
+                        )
 
             attempt_observations = summarize_http_attempts(client.records)
             overlap = observations.keys() & attempt_observations.keys()
@@ -174,6 +219,7 @@ class Scanner:
                 run_id=str(uuid4()),
                 domain=domain,
                 origin=origin,
+                target_url=context.page_url,
                 started_at=started_at,
                 completed_at=completed_at,
                 collector_version=__version__,

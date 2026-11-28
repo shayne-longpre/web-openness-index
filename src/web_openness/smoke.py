@@ -14,7 +14,7 @@ from web_openness.pipeline import Scanner
 from web_openness.signals import SIGNAL_KEYS
 from web_openness.storage import write_snapshot
 
-SMOKE_REPORT_VERSION = "0.3.0"
+SMOKE_REPORT_VERSION = "0.4.0"
 
 
 class SignalStatus(StrEnum):
@@ -22,6 +22,7 @@ class SignalStatus(StrEnum):
     NO_EVIDENCE = "no_evidence"
     SKIPPED = "skipped"
     ERROR = "error"
+    NOT_RECORDED = "not_recorded"
 
 
 ScanCallable = Callable[[str], Awaitable[DomainSnapshot]]
@@ -172,9 +173,9 @@ def render_markdown(run: SmokeRun) -> str:
         "",
         "## Domain results",
         "",
-        "| Domain | Requests | Collected | No evidence | Skipped | Signal errors | "
+        "| Domain | Requests | Collected | No evidence | Skipped | Signal errors | Not recorded | "
         "Scan notes | Snapshot |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     ]
     for domain in run.domains:
         domain_counts = Counter(signal.status for signal in domain.signals.values())
@@ -185,7 +186,8 @@ def render_markdown(run: SmokeRun) -> str:
             f"{domain_counts[SignalStatus.COLLECTED]} | "
             f"{domain_counts[SignalStatus.NO_EVIDENCE]} | "
             f"{domain_counts[SignalStatus.SKIPPED]} | "
-            f"{domain_counts[SignalStatus.ERROR]} | {_display_errors(domain.errors)} | "
+            f"{domain_counts[SignalStatus.ERROR]} | "
+            f"{domain_counts[SignalStatus.NOT_RECORDED]} | {_display_errors(domain.errors)} | "
             f"{snapshot} |"
         )
 
@@ -325,6 +327,7 @@ def render_markdown(run: SmokeRun) -> str:
     no_evidence = _key_status_counts(run, SignalStatus.NO_EVIDENCE)
     skipped = _key_status_counts(run, SignalStatus.SKIPPED)
     errors = _key_status_counts(run, SignalStatus.ERROR)
+    not_recorded = _key_status_counts(run, SignalStatus.NOT_RECORDED)
     lines.extend(
         [
             "",
@@ -333,6 +336,7 @@ def render_markdown(run: SmokeRun) -> str:
             f"- No evidence: {_format_key_counts(no_evidence, len(run.domains))}",
             f"- Skipped: {_format_key_counts(skipped, len(run.domains))}",
             f"- Errors: {_format_key_counts(errors, len(run.domains))}",
+            f"- Not recorded: {_format_key_counts(not_recorded, len(run.domains))}",
             "",
         ]
     )
@@ -349,7 +353,9 @@ def _domain_result(target: str, snapshot: DomainSnapshot, path: Path) -> DomainR
         if observation is not None:
             signals[key] = _classify_observation(observation)
         else:
-            signals[key] = SignalResult(SignalStatus.SKIPPED)
+            signals[key] = SignalResult(
+                SignalStatus.NOT_RECORDED, method="key absent from snapshot"
+            )
 
     return DomainResult(
         target=target,

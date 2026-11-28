@@ -1,0 +1,44 @@
+{
+  "version": "2026-11-28",
+  "sources": [
+    {
+      "name": "Cloudflare bot reference",
+      "url": "https://developers.cloudflare.com/ai-crawl-control/reference/bots/",
+      "revision": "3fb9c7cc96f7df391657ce8de0c891e426aa6841",
+      "license": "CC-BY-4.0",
+      "license_url": "https://github.com/cloudflare/cloudflare-docs/blob/3fb9c7cc96f7df391657ce8de0c891e426aa6841/LICENSE",
+      "changes": "Selected token/category facts; lowercased tokens and normalized category labels. No detection IDs copied."
+    },
+    {
+      "name": "Google common crawlers",
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers#google-extended",
+      "revision": "page updated 2026-11-24; checked 2026-11-28",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Added Google-Extended as a policy token, not a request identity."
+    }
+  ],
+  "tokens": {
+    "amazonbot": "ai_crawler",
+    "applebot": "ai_search",
+    "bingbot": "search_engine",
+    "bytespider": "ai_crawler",
+    "ccbot": "ai_crawler",
+    "chatgpt-user": "ai_assistant",
+    "claude-searchbot": "ai_search",
+    "claude-user": "ai_assistant",
+    "claudebot": "ai_crawler",
+    "duckassistbot": "ai_assistant",
+    "facebookbot": "ai_crawler",
+    "google-cloudvertexbot": "ai_crawler",
+    "google-extended": "policy_token",
+    "googlebot": "search_engine",
+    "gptbot": "ai_crawler",
+    "meta-externalagent": "ai_crawler",
+    "meta-externalfetcher": "ai_assistant",
+    "mistralai-user": "ai_assistant",
+    "oai-searchbot": "ai_search",
+    "perplexity-user": "ai_assistant",
+    "perplexitybot": "ai_search"
+  }
+}

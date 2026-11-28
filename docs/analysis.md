@@ -39,14 +39,35 @@ uv run web-openness analyze data/snapshots --output data/analysis
 This writes:
 
 - `runs.csv`: one row per scan with request, outcome, and error counts;
-- `observations.csv`: one row per domain-signal result, retaining outcome separately from value;
-- `changes.csv`: the latest two scans per repeated domain and whether each shared signal changed;
+- `observations.csv`: one row per registered or present signal per snapshot, retaining outcome separately from value;
+- `changes.csv`: the latest two scans per domain and selected page, including signals that appeared or disappeared;
 - `summary.json`: aggregate outcome, signal, and longitudinal counts.
 
-The exporter validates current snapshots and explicitly migrates retained schema `0.1.0` confidence
-states into the `0.2.0` outcome field. Other malformed or mixed JSON fails the export rather than
+The exporter validates schema `0.3.0` and migrates retained `0.1.0`/`0.2.0` snapshots, including
+explicit outcomes and the original homepage target. Other malformed or mixed JSON fails the export rather than
 being silently dropped. The exporter does not calculate index weights or turn missing values into
 negative findings.
+
+Absent registered keys are exported as `not_recorded`, not silently omitted or called `skipped`.
+This is an export state, not a snapshot outcome. A signal newly added to the current
+registry will therefore be `not_recorded` in older snapshots. Interpret changes alongside collector
+versions; a changed field is not automatically a change in the website.
+
+Without a job database, the summary explicitly says `stored_snapshots_only`. To include the full
+batch population, including early failures, ceased targets, and unfinished jobs:
+
+```bash
+uv run web-openness analyze data/snapshots --state data/runner.sqlite3 \
+  --run-id RUN_ID --output data/analysis
+```
+
+This adds `jobs.csv` and one `not_recorded` observation per field for every job without a snapshot.
+Those rows have a job ID and no snapshot run ID. Failed attempts with unknown traffic counts retain
+an unknown request count, not a fabricated zero. The selected batch controls the export population.
+
+Exports sanitize URL credentials, query strings, and fragments by default; `--private` retains them.
+Raw snapshots are unchanged. Sanitization can hide query-only changes and does not anonymize titles,
+policy excerpts, or sensitive URL paths. Review a public release; do not publish raw snapshots.
 
 DuckDB can query the exports without an import process:
 

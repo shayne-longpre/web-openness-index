@@ -34,6 +34,17 @@ def test_parse_sitemap_enforces_its_own_byte_limit() -> None:
 
 
 @pytest.mark.asyncio
+async def test_malformed_sitemap_url_returns_fields_instead_of_crashing() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/robots.txt"
+        return httpx.Response(200, text="User-agent: *\nSitemap: https://[broken/map.xml\n")
+
+    snapshot = await _scanner(httpx.MockTransport(handler)).scan("example.org")
+    assert snapshot.observations["metadata.sitemap_exists"].value is None
+    assert snapshot.observations["metadata.sitemap_exists"].outcome.value == "error"
+
+
+@pytest.mark.asyncio
 async def test_declared_urlset_is_fetched_once_and_counted_without_crawling() -> None:
     requested_paths: list[str] = []
 

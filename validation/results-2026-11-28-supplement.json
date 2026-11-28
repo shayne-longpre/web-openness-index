@@ -1,0 +1,246 @@
+{
+  "labels_sha256": "9784f6eea2eadb92a5889eebaf9bd515e572dcae9653639179562d0dbd77aa47",
+  "capture_code_sha256": "2a5172c68165cde57a46308e7c6c4889d7c1247b56f86fbbbe72b8a104ad8057",
+  "mode": "live_capture",
+  "counts": {
+    "match": 16,
+    "unavailable": 1
+  },
+  "signal_count": 11,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "gnu",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "*": "4"
+      },
+      "value_path": [],
+      "evidence": "Wildcard group explicitly declares Crawl-delay: 4. The scanner's configured five-second minimum remains higher.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "*": "4"
+      },
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "academicbotrtu"
+      ],
+      "evidence": "The named AcademicBotRTU group disallows /; this token was evaluated, not impersonated.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Wildcard rules do not disallow /software/gettext/.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "gnu",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "gnu",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "gettext - GNU Project - Free Software Foundation",
+      "value_path": [],
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields.",
+      "actual_outcome": "observed",
+      "actual_value": "gettext - GNU Project - Free Software Foundation",
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "gnu",
+      "signal": "legal.license",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "http://creativecommons.org/licenses/by-nd/4.0/"
+      ],
+      "value_path": [],
+      "evidence": "The page has an explicit rel=license anchor to the CC BY-ND 4.0 URL; the linked license was not fetched.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "http://creativecommons.org/licenses/by-nd/4.0/"
+      ],
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "gnu",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots advertises an HTTP sitemap, but permission is known only for this HTTPS origin; no sitemap request was sent.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "eb9469cb-9dda-4745-a149-55f1f094ef98"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "82f1681a-7a85-4a95-94b6-88b44f82c373"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "82f1681a-7a85-4a95-94b6-88b44f82c373"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.ai_homepage_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "gptbot"
+      ],
+      "evidence": "The GPTBot group explicitly disallows /.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "82f1681a-7a85-4a95-94b6-88b44f82c373"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.ai_homepage_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "claudebot"
+      ],
+      "evidence": "The ClaudeBot group explicitly disallows /.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "82f1681a-7a85-4a95-94b6-88b44f82c373"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "ai_crawler",
+      "value_path": [
+        "tokens",
+        "claudebot"
+      ],
+      "evidence": "ClaudeBot is declared and categorized as AI Crawler in the pinned source.",
+      "actual_outcome": "observed",
+      "actual_value": "ai_crawler",
+      "result": "match",
+      "snapshot_run_id": "82f1681a-7a85-4a95-94b6-88b44f82c373"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "unknown",
+      "value_path": [
+        "tokens",
+        "anthropic-ai"
+      ],
+      "evidence": "The legacy anthropic-ai token is preserved but not in the current reference.",
+      "actual_outcome": "observed",
+      "actual_value": "unknown",
+      "result": "match",
+      "snapshot_run_id": "82f1681a-7a85-4a95-94b6-88b44f82c373"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "chatgpt-user"
+      ],
+      "evidence": "ChatGPT-User explicitly disallows /, including this article.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "82f1681a-7a85-4a95-94b6-88b44f82c373"
+    },
+    {
+      "case": "nature",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Candidate expectation from the publisher's public subscription-preview page (https://www.nature.com/articles/500386a). Local collection could not establish permission at the redirected origin, so this case must remain unavailable, not a validated paywall.",
+      "actual_outcome": "error",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "82f1681a-7a85-4a95-94b6-88b44f82c373"
+    }
+  ]
+}

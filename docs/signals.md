@@ -1,0 +1,135 @@
+# Signal table
+
+This is the full 113-field registry, not 113 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.
+
+**Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
+
+Current totals: **113 code paths, 34 fields with matching labeled live observations, 0 Ready**. These are deliberately separate counts. The earlier “Implemented” heading conflated implementation with validation. The [latest validation record](validation-2026-11-28.md) explains what was checked and what remains unknown.
+
+Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
+
+| Signal Name | Group | What is it? | How to Measure | Code exists | Live checked | Maturity |
+| --- | --- | --- | --- | :---: | :---: | --- |
+| `network.dns_resolved` | Diagnostic | Whether the hostname resolved during this scan. | Resolve public addresses; note that early failures may prevent a snapshot entirely. | Y | N | Limited |
+| `network.dns_addresses` | Context | The bounded set of IP addresses returned for this host. | Record resolved public IPv4 and IPv6 addresses. | Y | N | MVP |
+| `network.dns_address_count` | Context | How many addresses the stored answer contains. | Count the retained addresses, not every address the site might use. | Y | N | MVP |
+| `network.dns_ip_families` | Context | Whether the answer contains IPv4, IPv6, or both. | Classify the returned addresses by IP version. | Y | N | MVP |
+| `network.dns_addresses_truncated` | Diagnostic | Whether the address list exceeded the storage cap. | Compare the answer length with the retained-address limit. | Y | N | MVP |
+| `network.dns_canonical_name` | Context | A DNS alias returned for the hostname. | Record the first alias from a traversal bounded to four CNAME hops. | Y | Y | Limited |
+| `network.dns_cname_chain` | Context | DNS aliases connecting this hostname to another service. | Follow at most four CNAME hops and record whether the chain is complete. | Y | Y | MVP |
+| `network.dns_nameservers` | Context | Nameservers returned for the inferred registrable domain. | Query NS at the inferred domain, which may not be the actual delegated zone. | Y | N | Limited |
+| `network.dns_soa_primary` | Context | The primary nameserver named in that domain's DNS authority record. | Query SOA at the inferred domain. | Y | N | Limited |
+| `network.tls_handshake` | Diagnostic | Whether a secure connection was established. | Attempt a bounded TLS handshake for the hostname. | Y | N | MVP |
+| `network.tls_version` | Context | The TLS version negotiated by this client. | Read the successful handshake's protocol version. | Y | N | MVP |
+| `network.tls_cipher` | Context | The encryption suite chosen for this connection. | Read the negotiated cipher from the TLS session. | Y | N | MVP |
+| `network.tls_certificate_not_before` | Diagnostic | When the certificate's validity period starts. | Read its not-before date. | Y | N | MVP |
+| `network.tls_certificate_not_after` | Diagnostic | When the certificate's validity period ends. | Read its not-after date. | Y | N | MVP |
+| `network.tls_certificate_issuer` | Context | Who issued the certificate presented to this client. | Read the issuer fields from the certificate. | Y | N | MVP |
+| `network.tls_certificate_verified` | Diagnostic | Whether this client's certificate checks succeeded. | Use the TLS client's trust and hostname checks, not just the expiry date. | Y | N | MVP |
+| `network.http_version` | Context | The HTTP version used for the fetched homepage. | Record the response's negotiated protocol. | Y | N | MVP |
+| `infrastructure.response_headers` | Diagnostic | Selected response fields used to interpret the homepage. | Keep an allowlisted subset of homepage headers. | Y | N | MVP |
+| `infrastructure.server_header` | Context | The server software name claimed by the response. | Read the Server header without assuming it is accurate. | Y | N | MVP |
+| `infrastructure.security_headers` | Context | Security-related browser instructions sent by the site. | Extract selected headers; their presence is not an openness measure. | Y | N | MVP |
+| `infrastructure.cache_headers` | Context | Selected instructions and status fields related to caching. | Extract Age, Cache-Control, CF-Cache-Status, and X-Cache from the homepage. | Y | N | MVP |
+| `infrastructure.cdn_hints` | Context | A compatibility copy of the CDN result. | Reuse `infrastructure.cdn`; do not count it twice. | Y | N | Alias |
+| `infrastructure.cdn` | Context | Response markers suggesting a content-delivery provider. | Match a small set of named header signatures; misses remain possible. | Y | Y | Limited |
+| `infrastructure.edge_response_hints` | Context | Provider-specific response markers from edge services. | Extract recognized header names and bounded values. | Y | N | Limited |
+| `infrastructure.waf` | Context | Explicit response evidence of certain web-firewall products. | Match known firewall/challenge signatures, not generic CDN presence. | Y | N | Limited |
+| `infrastructure.challenge_response` | Humans | Whether the response explicitly indicates a challenge. | Match known challenge headers in this response. | Y | N | Limited |
+| `infrastructure.cache_status` | Context | A reported cache hit, miss, or related status. | Parse cache-status headers, leaving generic X-Cache provider attribution unspecified. | Y | N | Limited |
+| `infrastructure.edge_location_hints` | Context | Location codes exposed by an edge provider. | Extract recognized response identifiers without treating them as user geography. | Y | N | Limited |
+| `infrastructure.http3_advertised` | Context | Whether the server advertises HTTP/3. | Check Alt-Svc for an HTTP/3 alternative; do not claim a successful HTTP/3 connection. | Y | N | MVP |
+| `infrastructure.content_encoding` | Context | Compression reported for the homepage response. | Read Content-Encoding. | Y | N | MVP |
+| `infrastructure.response_cookie_fingerprints` | Context | Known product clues in cookie names, not their values. | Match selected Set-Cookie names and discard cookie contents. | Y | N | Limited |
+| `infrastructure.bot_management_hints` | Context | Product-specific clues associated with bot controls. | Match known headers/cookie names; a match does not establish the active rules. | Y | N | Limited |
+| `infrastructure.load_balancer_hints` | Context | Clues associated with traffic-routing products. | Match selected load-balancer cookie/header signatures. | Y | N | Limited |
+| `infrastructure.acceleration_hints` | Context | Clues associated with page-acceleration features. | Match a small set of response signatures. | Y | N | Limited |
+| `infrastructure.edge_provider` | Context | Providers suggested by DNS aliases. | Match observed CNAME suffixes against the local provider rules. | Y | Y | Limited |
+| `infrastructure.edge_service_hints` | Context | Narrow DNS clues about particular edge services. | Match known service-specific DNS patterns. | Y | N | Limited |
+| `infrastructure.dns_provider` | Context | The likely operator of the observed nameservers. | Match NS names against provider suffixes. | Y | N | Limited |
+| `infrastructure.hosting_provider` | Context | Hosting platforms suggested by DNS names. | Match known hosting-domain suffixes, not the site's actual origin infrastructure. | Y | N | Limited |
+| `crawler.robots_exists` | Crawlers | Whether the checked robots URL appears to supply a robots file. | Fetch `/robots.txt`, reject obvious HTML fallback pages, and distinguish not-found from uncertainty. | Y | Y | MVP |
+| `crawler.robots_status` | Diagnostic | The status returned when fetching crawler rules. | Record the robots response's HTTP status. | Y | Y | MVP |
+| `crawler.user_agents` | Crawlers | All user-agent tokens declared in the robots file. | Parse User-agent directives independently of the AI shortlist. | Y | Y | MVP |
+| `crawler.bot_categories` | Crawlers | Categories for declared crawler tokens, including unknown names. | Match the pinned, dated external catalog and retain its version with the result. | Y | Y | MVP |
+| `crawler.declared_path_policies` | Crawlers | Permission at the selected page path for every declared token. | Evaluate each token with Protego and record the evaluated URL. | Y | Y | MVP |
+| `crawler.ai_specific_user_agents` | Crawlers | Declared tokens that match the current AI shortlist. | Match declared tokens to the pinned external catalog; its selection is not exhaustive. | Y | Y | Limited |
+| `crawler.ai_homepage_policies` | Crawlers | Homepage permission for the listed AI-related tokens. | Use Protego to evaluate the homepage for cataloged AI-related tokens; this is declared permission, not tested bot access. | Y | Y | Limited |
+| `crawler.crawl_delays` | Crawlers | Declared waiting times for named crawlers. | Parse effective Crawl-delay values into a token-to-seconds-string mapping. | Y | Y | MVP |
+| `crawler.sitemaps` | Discovery | Sitemap locations advertised in crawler rules. | Extract Sitemap directives without crawling their contents. | Y | N | MVP |
+| `crawler.homepage_policy_allowed` | Crawlers | Whether robots rules allow this scanner's homepage request. | Evaluate the configured scanner token at the homepage URL. | Y | N | MVP |
+| `crawler.http_status_distribution` | Diagnostic | Status counts across the scan's origin HTTP responses. | Count response statuses including redirects and retries, excluding browser/archive traffic. | Y | N | MVP |
+| `crawler.http_403_frequency` | Diagnostic | How often origin requests received a forbidden response. | Divide 403 responses by all recorded origin responses, not by domains. | Y | N | MVP |
+| `crawler.http_429_frequency` | Diagnostic | How often origin requests were rate-limited. | Divide 429 responses by all recorded origin responses, not just robots requests. | Y | N | MVP |
+| `crawler.browser_http_difference` | Humans | Differences between direct HTTP and the optional browser run. | Compare observed statuses and dispositions while leaving missing comparisons unknown. | Y | N | Limited |
+| `browser.navigation` | Diagnostic | The optional browser's navigation result and final URL. | Record one bounded non-interactive homepage navigation. | Y | N | MVP |
+| `browser.rendered_document` | Diagnostic | A small summary of the rendered page. | Read bounded title/language/element information after rendering. | Y | N | MVP |
+| `browser.network_summary` | Diagnostic | Browser requests, transfers, and blocked-request counts. | Summarize the bounded browser run, whose limits may interrupt page loading. | Y | N | Limited |
+| `human.homepage_accessible` | Humans | Whether direct HTTP returned a nominally successful status. | Classify the homepage's status; a 200 challenge page can still count as reachable. | Y | Y | Limited |
+| `human.homepage_status` | Diagnostic | The final homepage HTTP status. | Record the fetched response status. | Y | Y | MVP |
+| `human.homepage_final_url` | Diagnostic | Where the homepage request ended after redirects. | Record the final URL privately; public analysis exports strip queries, fragments, and credentials. | Y | N | MVP |
+| `human.homepage_content_type` | Diagnostic | The media type claimed by the homepage response. | Read Content-Type. | Y | N | MVP |
+| `human.http_access_disposition` | Humans | A status/header-based interpretation of this response. | Classify the response as success, authentication, denial, rate limit, or another disposition. | Y | Y | Limited |
+| `human.authentication_challenge` | Humans | Evidence of HTTP-level authentication. | Inspect authentication status/header evidence, not general login forms. | Y | Y | MVP |
+| `human.login_required` | Humans | A narrower compatibility interpretation of HTTP authentication. | Derive it from HTTP authentication evidence; do not treat it as a full login-wall detector. | Y | N | Limited |
+| `human.rate_limited` | Humans | Whether the homepage request chain encountered HTTP rate limiting. | Inspect 429 evidence from its redirects/retries, not every request in the scan. | Y | N | MVP |
+| `human.geographic_restriction` | Humans | An HTTP 451 legal-restriction hint, not proven geographic blocking. | Record the response marker; geography requires comparable scans from different locations. | Y | N | Limited |
+| `human.paywall_detected` | Humans | Paywall-related markup or resources, not necessarily an active wall. | Match known HTML and resource markers on the homepage. | Y | N | Limited |
+| `human.cookie_wall_detected` | Humans | Consent-related markup, often just a nonblocking banner. | Match known consent-management markers; blocking is not measured. | Y | N | Limited |
+| `human.captcha_detected` | Humans | CAPTCHA-related markup or resources. | Match known challenge widgets/resources without proving that access requires solving them. | Y | N | Limited |
+| `human.javascript_required` | Humans | A page statement asking the visitor to enable JavaScript. | Search bounded noscript text for explicit phrases, not functional dependence. | Y | N | Limited |
+| `human.browser_login_marker_visible` | Humans | A matching login marker appears visible in the optional render. | Test known selectors with the browser's visibility checks. | Y | N | Limited |
+| `human.browser_paywall_marker_visible` | Humans | A matching paywall marker appears visible in the optional render. | Test known selectors; visibility does not prove content is blocked. | Y | N | Limited |
+| `human.browser_cookie_wall_marker_visible` | Humans | A matching consent marker appears visible in the optional render. | Test known selectors without claiming a blocking cookie wall. | Y | N | Limited |
+| `human.browser_captcha_marker_visible` | Humans | A matching CAPTCHA marker appears visible in the optional render. | Test known selectors without attempting the challenge. | Y | N | Limited |
+| `preservation.cache_header_hints` | Preservation | A compatibility copy of the cache-header fields. | Reuse the homepage cache headers already in `infrastructure.cache_headers`. | Y | N | Alias |
+| `metadata.sitemap_exists` | Discovery | Whether the single checked candidate is a recognizable sitemap. | Fetch one advertised/default URL and parse its XML; this is not a site-wide search. | Y | Y | Limited |
+| `metadata.sitemap_status` | Diagnostic | The checked sitemap URL's HTTP status. | Record the selected candidate's response status. | Y | Y | MVP |
+| `metadata.sitemap_document_type` | Discovery | Whether the checked XML lists URLs or child sitemaps. | Classify its root as urlset or sitemapindex. | Y | Y | MVP |
+| `metadata.sitemap_url_count` | Discovery | Direct URL entries in the checked sitemap document. | Count parsed URL entries, not the site's total pages. | Y | Y | MVP |
+| `metadata.sitemap_child_sitemap_count` | Discovery | Child sitemap references in the checked index. | Count entries without fetching child sitemaps. | Y | Y | MVP |
+| `metadata.json_ld` | Discovery | Whether the homepage contains JSON-LD markup. | Find JSON-LD script elements without equating presence with valid semantics. | Y | Y | MVP |
+| `metadata.json_ld_types` | Discovery | Object types declared in parseable JSON-LD. | Parse bounded JSON-LD and collect its type values. | Y | Y | MVP |
+| `metadata.open_graph` | Discovery | Whether the homepage exposes social-preview metadata. | Detect Open Graph meta tags. | Y | Y | MVP |
+| `metadata.feeds` | Discovery | Feed links advertised in the homepage HTML. | Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them. | Y | Y | MVP |
+| `metadata.html_title` | Diagnostic | The homepage's declared title. | Read its title element. | Y | Y | MVP |
+| `metadata.html_language` | Diagnostic | The language declared by the HTML document. | Read the html element's lang attribute, not infer the language of the text. | Y | Y | MVP |
+| `metadata.canonical_url` | Diagnostic | The preferred URL declared by the page. | Extract a canonical link without assuming it is correct. | Y | Y | MVP |
+| `metadata.generator` | Context | Software named in the page's generator metadata. | Read generator meta tags. | Y | N | MVP |
+| `metadata.web_manifest_url` | Discovery | A linked web-app manifest. | Extract the manifest link without checking installability. | Y | Y | MVP |
+| `metadata.opensearch_url` | Discovery | A linked machine-readable search description. | Extract an OpenSearch description link without exercising search. | Y | Y | MVP |
+| `agent.interface_links` | Discovery | The combined set of candidate machine-interface links. | Classify selected homepage links by URL patterns. | Y | N | Limited |
+| `agent.openapi` | Discovery | Links that look like OpenAPI descriptions. | Match candidate URLs; do not parse or verify an API schema. | Y | N | Limited |
+| `agent.graphql` | Discovery | Links that look related to GraphQL. | Match candidate URLs, which may lead to documentation rather than an endpoint. | Y | N | Limited |
+| `agent.oauth_metadata` | Discovery | Links resembling OAuth or OpenID discovery metadata. | Match linked discovery paths without authenticating or verifying them. | Y | N | Limited |
+| `agent.mcp` | Discovery | Links that look related to Model Context Protocol. | Match candidate URLs without establishing an operating MCP service. | Y | N | Limited |
+| `agent.a2a` | Discovery | Links that look related to Agent-to-Agent interfaces. | Match candidate URLs; results may overlap agent-card links. | Y | N | Limited |
+| `agent.agent_card` | Discovery | Links that resemble agent description files. | Match candidate paths without checking the file or its capabilities. | Y | N | Limited |
+| `agent.api_documentation` | Discovery | Candidate API or developer documentation links. | Match selected API/developer path names in homepage links. | Y | N | Limited |
+| `agent.tollbit_gateway` | Discovery | DNS evidence of a possible conventional TollBit gateway. | Check CNAME/NS evidence at `tollbit.<domain>`; do not claim enforcement is enabled. | Y | N | Limited |
+| `legal.policy_links` | Policy | Candidate terms, privacy, or other policy links. | Extract strongly named links from homepage HTML. | Y | N | MVP |
+| `legal.license_links` | Policy | Candidate links to licensing information. | Extract homepage links whose URL suggests licensing information. | Y | Y | MVP |
+| `legal.license` | Policy | Explicit license declarations in homepage metadata. | Read rel=license links and bounded JSON-LD license values. | Y | Y | MVP |
+| `legal.scraping_restrictions` | Policy | Text matching a small set of scraping-restriction phrases. | Search bounded homepage and selected policy text, not the site's complete terms. | Y | N | Limited |
+| `legal.ai_restrictions` | Policy | Text matching a small set of AI-use restriction phrases. | Apply English phrase rules to bounded selected text, retaining uncertainty about scope. | Y | N | Limited |
+| `economic.pricing_links` | Cost | Candidate pricing-page links. | Extract strongly named pricing links from homepage HTML. | Y | N | MVP |
+| `economic.registration_links` | Cost | Candidate registration or sign-up links. | Extract strongly named registration links without assuming registration is required. | Y | N | MVP |
+| `economic.subscription_required` | Cost | Subscription declarations in homepage structured data. | Read isAccessibleForFree/requiresSubscription values without extending them to the whole site. | Y | N | Limited |
+| `economic.registration_required` | Cost | Text that appears to require registration. | Match explicit phrases in bounded selected text, not actual access behavior. | Y | N | Limited |
+| `economic.metering` | Cost | Text describing usage limits or metered access. | Match a small English phrase set on selected pages. | Y | N | Limited |
+| `economic.api_pricing` | Cost | Text suggesting an API price or paid tier. | Match phrases on a selected pricing/API page without deriving complete costs. | Y | N | Limited |
+| `preservation.archive_coverage` | Preservation | A bounded sample of archive-index records for the homepage URL. | Optionally query Wayback CDX; results are not domain-wide archival coverage. | Y | N | Limited |
+| `preservation.archive_blocked` | Preservation | Whether the archive lookup reports a block/exclusion. | Interpret the archive-index response; do not infer replay accessibility from captures. | Y | N | Limited |
+| `preservation.cache_behavior` | Preservation | The result of one optional conditional homepage request. | Send an observed validator and compare the response, not long-term preservability. | Y | N | Limited |
+| `metadata.llms_txt_exists` | Discovery | Whether `/llms.txt` resembles the proposed Markdown guide format. | Require HTTP 200 and a Markdown heading, reject obvious HTML fallbacks, and distinguish 404/410. | Y | Y | MVP |
+| `metadata.llms_txt_status` | Diagnostic | The HTTP status returned for `/llms.txt`. | Record the response status independently of format recognition. | Y | Y | MVP |
+
+## Scope worth keeping
+
+Validation on 28 November 2026: **34 live-checked fields, 79 not yet supported, 0 Ready**. The [148-comparison record](validation-2026-11-28.md#live-test-results) includes 147 matches and one unavailable publisher case, after one parser repair and one documented label correction. These are small scoped baselines, not universal accuracy estimates. Earlier positive `llms.txt` examples remain in the [four-site comparison](review-2026-11.md#independent-llmstxt-comparison).
+
+Prioritize declared crawler rules, discoverable feeds/sitemaps/interfaces, explicit access declarations, and carefully named access markers. Retain status, DNS, TLS, and provider evidence to explain results—not to reward or penalize a technology choice. Treat candidate interfaces and archive results as separate exploratory outputs.
+
+The current field names are preserved for compatibility. In a future schema change, rename `cookie_wall_detected` to a consent-marker field and `geographic_restriction` to a legal-restriction hint; a documentation warning alone does not fix misleading downstream labels. Remove the two exact aliases only with a migration note.
+
+Definitions were checked against [the registry](../src/web_openness/signals.py) and [probe implementations](../src/web_openness/probes/). The [review](review-2026-11.md) distinguishes fixes made in this pass from unresolved limitations.

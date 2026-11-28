@@ -1,96 +1,47 @@
-# Start here: intern guide
+# Start here
 
-## The project in one minute
+## Goal
 
-The public web is not equally accessible to every visitor. A page may load for a person but reject a crawler, require JavaScript, expose an API, prohibit automated use in its terms, or be absent from public archives.
+Some websites publish feeds and APIs; others restrict crawlers or require payment or login. We want to describe those differences and track changes over time, with evidence that others can check.
 
-This project measures those conditions on a reproducible sample of domains. It stores the evidence behind each finding, repeats the same measurements over time, and compares patterns across sectors, regions, and popularity bands.
+The current scanner visits a homepage and a small set of public resources. It reads crawler rules, records responses, and looks for access-related declarations and hints. It does not test every page, represent a typical human visitor, or determine a site's complete legal policy.
 
-The collector characterizes public interfaces. It does not log in, solve CAPTCHAs, bypass paywalls, evade blocks, or collect a site's content corpus.
+## What exists
 
-## What exists now
+- Small Python probes collect 113 fields into JSON snapshots.
+- A resumable batch runner tracks jobs in SQLite.
+- An exporter produces scan, observation, and change tables.
+- Offline tests check known inputs; live checks expose failures on real websites.
 
-- A policy-aware scanner records 110 technical and policy signals in ten families.
-- Every HTTP attempt is bounded and auditable; `robots.txt`, pacing, request limits, and cease-list entries affect execution.
-- Results are immutable, schema-versioned JSON snapshots.
-- A SQLite batch runner can stop, resume, and preserve progress.
-- A deterministic sampler creates an auditable domain-selection manifest.
-- An exporter produces `runs.csv`, `observations.csv`, `changes.csv`, and `summary.json`.
-- Offline tests cover parsers, safety rules, collection, batching, schema compatibility, sampling, and analysis.
+Many fields are debugging context rather than measures of openness. All 113 have code; 34 have matching independently labeled live observations, and none is certified Ready across its full range. Start with the [signal table](signals.md), [latest tests and gaps](validation-2026-11-28.md), and [review of Abigail's findings](review-2026-11.md).
 
-This is a strong collection prototype, not a finished index. Some findings are direct facts; others are conservative hints or candidate links. The next scientific task is to establish where each detector is accurate enough to support analysis.
-
-## How one scan works
-
-```mermaid
-flowchart LR
-    target["Reviewed domain"] --> safety["Normalize and check destination"]
-    safety --> policy["DNS, TLS, and robots policy"]
-    policy --> probes["Bounded HTTP probes"]
-    probes --> optional["Optional browser or archive checks"]
-    optional --> snapshot["Immutable evidence snapshot"]
-    snapshot --> export["Validated analysis tables"]
-    export --> figures["Diagnostics and research figures"]
-```
-
-The probes are small modules under `src/web_openness/probes/`. They share a client that enforces destination safety, request budgets, pacing, redirects, retries, and response-size limits. A probe emits observations; it does not assign index weights.
-
-## How to read an observation
-
-Each signal has a value, method, confidence, evidence, and one outcome:
-
-| Outcome | Meaning |
-| --- | --- |
-| `observed` | The probe obtained an interpretable result. The value may validly be `false`. |
-| `no_evidence` | The probe ran but did not find the specified evidence. |
-| `skipped` | Policy, budget, applicability, or pacing prevented collection. |
-| `error` | Collection or parsing failed. |
-
-Never convert the last three outcomes to `false`. That would make missing data look like an open or closed website.
-
-## Your first hour
+## First hour
 
 ```bash
 git clone https://github.com/shayne-longpre/web-openness-index.git
 cd web-openness-index
 uv sync --all-groups
 make check
-uv run web-openness --help
 ```
 
-Then read, in order:
+Read [architecture](architecture.md) to find the code, then choose one signal family. Compare its documented claim with its tests and implementation. Keep live scans small and follow the [scanner policy](scanner.md).
 
-1. [Measurement coverage](measurement_coverage.md): what the 110 signals mean and where they are weak.
-2. [Architecture](architecture.md): how the modules and data flow fit together.
-3. [Pilot sampling](methodology/pilot_sampling.md): what population the study can describe.
-4. [Contributing](../CONTRIBUTING.md): how to make a small, testable change.
+## Next three tasks
 
-Do not begin with a large live scan. Unit tests are offline; live collection requires a reviewed target list, cease list, published scanner identity, and the [deployment gate](deployment.md).
+1. **Check the labels.** Recover the URLs and scan outputs behind Abigail's review, or label new examples independently. Choose clear positive, negative, and ambiguous examples; record the expected findings before running the detector.
+2. **Validate a small core.** Start with crawler rules, feeds/sitemaps, and explicit access declarations. Follow [the validation checklist](validation.md), fix mismatches, and update the table. Use a dated external bot directory for crawler categories.
+3. **Run a small pilot.** Include batch job outcomes in exports and review privacy before publishing. Scan a reviewed domain list, inspect missing results, then make the [first plots](plots.md). Increase sample size only when the results justify it.
 
-## Work plan
+Do not add a dashboard, distributed queue, or composite score to complete these tasks.
 
-1. **Validate detectors.** Build labeled positive, negative, and ambiguous fixtures for one signal family. Report precision, recall, and abstention rather than tuning on the research sample.
-2. **Freeze the pilot frame.** Document frame sources, licenses, deduplication, sector/geography labels, popularity bands, inclusion probabilities, and the selection seed.
-3. **Run a 24–36 domain canary.** Check safety controls, requests per domain, 403/429 rates, schema validity, runtime, missingness, and obvious detector errors.
-4. **Run the 432-domain pilot.** Preserve the exact code revision, configuration, target manifest, logs, snapshots, and collection disposition for every domain.
-5. **Audit data quality.** Measure detector accuracy, missingness by stratum, repeatability, operational cost, and sensitivity to collector changes.
-6. **Produce descriptive figures.** Begin with coverage and failure plots, then substantive comparisons. Follow the [plot roadmap](plots.md).
-7. **Decide whether scoring is justified.** Only validated signals with sufficient coverage enter the preregistered [scoring method](methodology/scoring.md).
-8. **Scale only when needed.** Add workers or storage services when pilot measurements show a bottleneck; keep the same scanner and snapshot contracts.
+## Reading a result
 
-## A good first contribution
+| Outcome | Meaning |
+| --- | --- |
+| `observed` | A result was obtained; its value may be `false`. |
+| `no_evidence` | This method found no supporting evidence. |
+| `skipped` | Collection was deliberately prevented or disabled. |
+| `error` | Collection or parsing failed. |
+| `not_recorded` | The export/report found no entry for this signal in the snapshot. |
 
-Choose one narrow detector family, such as `robots.txt` AI-agent rules, paywall markup, CDN hints, or policy-language extraction. Collect public examples for understanding, then encode only short synthetic or permission-safe fixtures in tests. Label clear positives, clear negatives, and ambiguous cases before changing the detector. Submit one pull request containing the fixtures, expected outcomes, detector change if needed, and a short accuracy/limitations note.
-
-This task teaches the evidence model and improves research validity without requiring a live crawl.
-
-## Collaboration standard
-
-- Make one conceptual change per pull request.
-- Explain the research claim before editing its detector.
-- Keep tests offline and deterministic.
-- Preserve uncertain cases as uncertain.
-- Do not store response bodies, cookies, credentials, or personal data unless a reviewed protocol requires them.
-- Ask before changing the signal registry, schema, sampling rules, or collection policy; those changes affect comparability.
-
-When in doubt, prefer a smaller claim with visible evidence.
+The last four do not mean `false`. `not_recorded` is an export/report state, not a new snapshot outcome. Confidence numbers are hand-assigned labels, not measured probabilities of correctness.

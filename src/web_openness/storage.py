@@ -10,6 +10,9 @@ def write_snapshot(snapshot: DomainSnapshot, root: Path) -> Path:
 
     date_partition = snapshot.completed_at.date().isoformat()
     safe_domain = snapshot.domain.replace(":", "_")
+    for component in (safe_domain, snapshot.run_id):
+        if component in {"", ".", ".."} or Path(component).name != component or "\\" in component:
+            raise ValueError("snapshot domain and run_id must each be a single path component")
     destination = root / date_partition / safe_domain / f"{snapshot.run_id}.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     payload = f"{snapshot.model_dump_json(indent=2)}\n"
@@ -26,8 +29,8 @@ def write_snapshot(snapshot: DomainSnapshot, root: Path) -> Path:
             handle.write(payload)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary_path, destination)
-    except BaseException:
+        # Publish atomically without replacing an existing immutable snapshot.
+        os.link(temporary_path, destination)
+    finally:
         temporary_path.unlink(missing_ok=True)
-        raise
     return destination
