@@ -180,6 +180,7 @@
 <p>The <a href="../src/web_openness/data/bots.json">bot catalog</a> cites Cloudflare&#39;s reference and Google&#39;s separate Google-Extended policy token. Updates are proposed with <a href="../scripts/update_bot_catalog.py">the updater</a>, then reviewed before adoption. Raw snapshots are private; URL sanitization does not anonymize arbitrary text or sensitive URL paths.</p>
 <h3 id="live--live-test-results">Live test results</h3>
 <p><strong>37 direct HTTP requests across nine page cases on eight origins.</strong> One target ran at a time, with a five-second configured per-domain minimum, six-attempt cap per case, 500 KB response cap, and no retries. DNS/TLS checks also ran. Browser rendering, archive queries, logins, challenge solving, and access bypasses were disabled.</p>
+<p>The saved timestamps exposed one pacing exception: GNU&#39;s four-second robots directive lowered one interval to 4.29 seconds. The client now keeps the larger of the configured minimum and the site&#39;s directive; regression tests cover both shorter and longer directives. No additional website requests were made to retest this fix.</p>
 <table>
 <thead>
 <tr>

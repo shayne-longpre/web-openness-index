@@ -18,6 +18,8 @@ The [bot catalog](../src/web_openness/data/bots.json) cites Cloudflare's referen
 
 **37 direct HTTP requests across nine page cases on eight origins.** One target ran at a time, with a five-second configured per-domain minimum, six-attempt cap per case, 500 KB response cap, and no retries. DNS/TLS checks also ran. Browser rendering, archive queries, logins, challenge solving, and access bypasses were disabled.
 
+The saved timestamps exposed one pacing exception: GNU's four-second robots directive lowered one interval to 4.29 seconds. The client now keeps the larger of the configured minimum and the site's directive; regression tests cover both shorter and longer directives. No additional website requests were made to retest this fix.
+
 | Cases | What the inputs established |
 | --- | --- |
 | Python homepage and documentation | RSS links, JSON-LD types, OpenSearch, canonical links, crawler rules, and a seven-entry URL sitemap. |

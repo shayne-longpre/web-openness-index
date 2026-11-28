@@ -236,6 +236,28 @@ async def test_large_robots_crawl_delay_ceases_followup_requests() -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("robots_delay,expected", [(4, 5), (8, 8)])
+async def test_robots_delay_cannot_lower_configured_request_spacing(
+    robots_delay: float, expected: float
+) -> None:
+    clock = FakeClock()
+    store = SQLitePolitenessStore(":memory:", clock=clock)
+    try:
+        async with SiteClient(
+            ScanConfig(request_delay_seconds=5),
+            transport=httpx.MockTransport(lambda _: httpx.Response(200)),
+            politeness_store=store,
+        ) as client:
+            await client.set_domain_delay("https://example.org/", robots_delay)
+            reservation = await store.reserve(
+                "example.org", interval_seconds=5, max_wait_seconds=10
+            )
+    finally:
+        await store.close()
+    assert reservation.wait_seconds == expected
+
+
+@pytest.mark.asyncio
 async def test_missing_robots_file_resets_persisted_delay_to_base() -> None:
     clock = FakeClock()
     store = SQLitePolitenessStore(":memory:", clock=clock)
