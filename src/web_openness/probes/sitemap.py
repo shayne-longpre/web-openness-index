@@ -7,6 +7,7 @@ from web_openness.probes.base import ProbeContext, evidence_from_fetch, observat
 from web_openness.probes.robots import policy_allows
 
 MAX_SITEMAP_XML_BYTES = 1_000_000
+SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 EXISTS_KEY = "metadata.sitemap_exists"
 STATUS_KEY = "metadata.sitemap_status"
@@ -36,26 +37,34 @@ def parse_sitemap(body: bytes) -> ParsedSitemap:
             f"sitemap response exceeded the {MAX_SITEMAP_XML_BYTES}-byte parser limit"
         )
 
-    normalized = body.lower()
-    if b"<!doctype" in normalized or b"<!entity" in normalized:
+    # Sitemaps use UTF-8. Decode before checking declarations so UTF-16 cannot
+    # conceal an entity/doctype from a byte-substring guard.
+    try:
+        text = body.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise SitemapParseError("sitemap must use UTF-8") from exc
+    normalized = text.lower()
+    if "\0" in text or "<!doctype" in normalized or "<!entity" in normalized:
         raise SitemapParseError("sitemap XML declarations are not permitted")
 
     try:
-        root = ET.fromstring(body)
+        root = ET.fromstring(text)
     except ET.ParseError as exc:
         raise SitemapParseError("sitemap response was malformed XML") from exc
 
-    document_type = _local_name(root.tag)
+    namespace, _, document_type = root.tag.rpartition("}")
+    if namespace not in {"", "{" + SITEMAP_NAMESPACE}:
+        raise SitemapParseError("unsupported sitemap namespace")
     if document_type not in {"urlset", "sitemapindex"}:
         raise SitemapParseError(f"unsupported sitemap root element: {document_type or '<empty>'}")
 
     url_count = 0
     child_sitemap_count = 0
     for child in root:
-        child_name = _local_name(child.tag)
-        if document_type == "urlset" and child_name == "url":
+        prefix = namespace + "}" if namespace else ""
+        if document_type == "urlset" and child.tag == prefix + "url":
             url_count += 1
-        elif document_type == "sitemapindex" and child_name == "sitemap":
+        elif document_type == "sitemapindex" and child.tag == prefix + "sitemap":
             child_sitemap_count += 1
 
     return ParsedSitemap(
@@ -63,12 +72,6 @@ def parse_sitemap(body: bytes) -> ParsedSitemap:
         url_count=url_count,
         child_sitemap_count=child_sitemap_count,
     )
-
-
-def _local_name(tag: object) -> str:
-    if not isinstance(tag, str):
-        return ""
-    return tag.rsplit("}", maxsplit=1)[-1].lower()
 
 
 def _candidate_url(context: ProbeContext) -> str:
@@ -173,7 +176,7 @@ class SitemapProbe:
                 method="sitemap returned an inconclusive status",
                 evidence=evidence,
                 status=status,
-                outcome=ObservationOutcome.NO_EVIDENCE,
+                outcome=ObservationOutcome.ERROR,
             )
 
         if result.truncated:

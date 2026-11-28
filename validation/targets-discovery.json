@@ -1,0 +1,3 @@
+[
+  {"id": "http-html", "url": "https://httpbin.org/html", "purpose": "One controlled HTML response with no language attribute; no form or login interaction."}
+]

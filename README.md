@@ -2,11 +2,13 @@
 
 We study how websites allow, restrict, and describe access to their public content. The scanner checks a site's homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.
 
-[Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Ready signals and test coverage](docs/readiness-core.md)
+[Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Latest validation](docs/readiness-discovery.md)
+
+For a nontechnical overview, open [the progress page](docs/web-openness-review.html) from your local checkout in a browser. It includes searchable questions, possible answers, access types, tests, and all supporting documents. GitHub displays its source; download the HTML to view it.
 
 ## What works today
 
-The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. Thirty-five fields have matching live comparisons; four are [Ready for defined extraction scopes](docs/readiness-core.md). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. Thirty-six fields have matching live comparisons; fourteen are Ready for defined extraction scopes ([first four](docs/readiness-core.md), [next ten](docs/readiness-discovery.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
 
 We do not publish an openness score. The next task is to extend the small labeled validation set, fix mismatches, and report remaining uncertainty.
 
@@ -40,7 +42,7 @@ Browser rendering, archive lookup, and cache revalidation are optional. See [liv
 - Preserve uncertainty: an absent result is not a negative finding.
 - Call a vendor match a hint, a linked API a candidate, and a consent banner a banner—not proof of a wall.
 - Use identified, rate-limited requests; do not log in, solve challenges, or evade blocks.
-- Resolve the [remaining validation gaps](docs/readiness-core.md#next) before expanding claims or collection.
+- Resolve the [remaining validation gaps](docs/readiness-discovery.md#next) before expanding claims or collection.
 
 | Document | Purpose |
 | --- | --- |

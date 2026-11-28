@@ -16,7 +16,7 @@ import pytest
 from web_openness.analysis import export_analysis
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
-from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe
+from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe, SitemapProbe
 from web_openness.safety import URLSafetyError
 from web_openness.schema import load_domain_snapshot_json
 from web_openness.storage import write_snapshot
@@ -206,3 +206,99 @@ async def test_incomplete_collection_never_becomes_negative_metadata(
         assert requests == ["/robots.txt", "/page", "/page"]
     else:
         assert requests == ["/robots.txt", "/page"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["urlset", "sitemapindex", "truncated", "forbidden"])
+async def test_real_sitemap_fetch_and_policy(
+    site: tuple[str, dict[str, Reply], list[str]], kind: str, tmp_path: Path
+) -> None:
+    origin, replies, requests = site
+    replies["/robots.txt"] = (
+        200,
+        {"Content-Type": "text/plain"},
+        (f"\ufeffUser-agent: *\nDisallow: /private\nSitemap: {origin}/map.xml\n").encode(),
+    )
+    root = "sitemapindex" if kind == "sitemapindex" else "urlset"
+    child = "sitemap" if root == "sitemapindex" else "url"
+    body = f'<{root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><{child}><loc>{origin}/private</loc></{child}></{root}>'.encode()
+    if kind == "truncated":
+        body += b" " * 1000
+    replies["/map.xml"] = (
+        (403 if kind == "forbidden" else 200),
+        {"Content-Type": "application/xml", "Content-Encoding": "gzip"},
+        gzip.compress(body),
+    )
+    snapshot = await Scanner(
+        ScanConfig(
+            request_delay_seconds=0,
+            politeness_db_path=None,
+            transient_retry_limit=0,
+            max_response_bytes=300 if kind == "truncated" else 10000,
+        ),
+        probes=(RobotsProbe(), SitemapProbe()),
+    ).scan(origin)
+    assert requests == ["/robots.txt", "/map.xml"]  # Never fetch the entry or any child map.
+    assert snapshot.observations["crawler.user_agents"].value == ["*"]
+    exists = snapshot.observations["metadata.sitemap_exists"]
+    assert (exists.value, exists.outcome.value) == (
+        (None, "error") if kind in {"forbidden", "truncated"} else (True, "observed")
+    )
+    if kind in {"urlset", "sitemapindex"}:
+        assert snapshot.observations["metadata.sitemap_document_type"].value == kind
+        assert snapshot.observations["metadata.sitemap_url_count"].value == (
+            1 if kind == "urlset" else 0
+        )
+        assert snapshot.observations["metadata.sitemap_child_sitemap_count"].value == (
+            1 if kind == "sitemapindex" else 0
+        )
+    path = write_snapshot(snapshot, tmp_path / "snapshots")
+    assert load_domain_snapshot_json(path.read_text()).model_dump() == snapshot.model_dump()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "status,body,limit,outcome,tokens",
+    [
+        (200, b"User-agent: *\nAllow: /", 1000, "observed", ["*"]),
+        (404, b"Missing", 1000, "observed", []),
+        (410, b"Gone", 1000, "observed", []),
+        (403, b"Forbidden", 1000, "no_evidence", None),
+        (429, b"Slow down", 1000, "no_evidence", None),
+        (500, b"Error", 1000, "no_evidence", None),
+        (200, b"<html>Fallback</html>", 1000, "no_evidence", None),
+        (200, b"User-agent: *\n" + b" " * 200, 100, "error", None),
+        (0, b"", 1000, "error", None),
+    ],
+)
+async def test_real_robots_status_and_unavailable_declarations(
+    site: tuple[str, dict[str, Reply], list[str]],
+    status: int,
+    body: bytes,
+    limit: int,
+    outcome: str,
+    tokens: list[str] | None,
+) -> None:
+    origin, replies, requests = site
+    replies["/robots.txt"] = status, {"Content-Type": "text/plain"}, body
+    snapshot = await Scanner(
+        ScanConfig(
+            request_delay_seconds=0,
+            politeness_db_path=None,
+            transient_retry_limit=0,
+            max_response_bytes=limit,
+        ),
+        probes=(RobotsProbe(),),
+    ).scan(origin)
+    actual_status = snapshot.observations["crawler.robots_status"]
+    assert (actual_status.value, actual_status.outcome.value) == (
+        (status, "observed") if status else (None, "error")
+    )
+    names = snapshot.observations["crawler.user_agents"]
+    assert (names.value, names.outcome.value) == (tokens, outcome)
+    for key in ("crawler.sitemaps", "crawler.declared_path_policies"):
+        finding = snapshot.observations[key]
+        assert finding.outcome.value == outcome
+        if tokens is None:
+            assert finding.value is None  # Unknown is not an empty declaration.
+    assert requests == ["/robots.txt"]

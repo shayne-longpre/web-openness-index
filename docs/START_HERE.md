@@ -13,7 +13,7 @@ The current scanner visits a homepage and a small set of public resources. It re
 - An exporter produces scan, observation, and change tables.
 - Offline tests check known inputs; live checks expose failures on real websites.
 
-Many fields are debugging context rather than measures of openness. All 113 have code; 35 have matching live comparisons, and four are Ready for defined extraction scopes. Start with the [signal table](signals.md), [test coverage and remaining gaps](readiness-core.md), and [review of Abigail's findings](review-2026-11.md).
+Many fields are debugging context rather than measures of openness. All 113 have code; 36 have matching live comparisons, and fourteen are Ready for defined extraction scopes. Start with the [readable progress page](web-openness-review.html), [latest test coverage](readiness-discovery.md), and [review of Abigail's findings](review-2026-11.md).
 
 ## First hour
 
@@ -29,7 +29,7 @@ Read [architecture](architecture.md) to find the code, then choose one signal fa
 ## Next three tasks
 
 1. **Check the labels.** Recover the URLs and scan outputs behind Abigail's review, or label new examples independently. Choose clear positive, negative, and ambiguous examples; record the expected findings before running the detector.
-2. **Extend the validated core.** Fill the missing JSON Feed and language cases, then validate sitemap structures. Follow [the validation checklist](validation.md), fix mismatches, and update the table; do not promote a field solely because unit tests pass.
+2. **Extend the validated core.** Find a page advertising a typed JSON Feed, then validate exact response headers and structured declarations. Follow [the validation checklist](validation.md), fix mismatches, and update the table; do not promote a field solely because unit tests pass.
 3. **Run a small pilot.** Include batch job outcomes in exports and review privacy before publishing. Scan a reviewed domain list, inspect missing results, then make the [first plots](plots.md). Increase sample size only when the results justify it.
 
 Do not add a dashboard, distributed queue, or composite score to complete these tasks.

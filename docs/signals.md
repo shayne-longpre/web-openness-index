@@ -4,7 +4,7 @@ This is the full 113-field registry, not 113 independent measures of openness. N
 
 **Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **113 code paths, 35 fields with matching live comparisons, 4 Ready**. These are separate counts. The [Ready scopes and test matrix](readiness-core.md) define exactly what the four fields establish and what remains unknown.
+Current totals: **113 code paths, 36 fields with matching live comparisons, 14 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [latest ten scopes](readiness-discovery.md) and [first four scopes](readiness-core.md).
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
@@ -49,14 +49,14 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `infrastructure.dns_provider` | Context | The likely operator of the observed nameservers. | Match NS names against provider suffixes. | Y | N | Limited |
 | `infrastructure.hosting_provider` | Context | Hosting platforms suggested by DNS names. | Match known hosting-domain suffixes, not the site's actual origin infrastructure. | Y | N | Limited |
 | `crawler.robots_exists` | Crawlers | Whether the checked robots URL appears to supply a robots file. | Fetch `/robots.txt`, reject obvious HTML fallback pages, and distinguish not-found from uncertainty. | Y | Y | MVP |
-| `crawler.robots_status` | Diagnostic | The status returned when fetching crawler rules. | Record the robots response's HTTP status. | Y | Y | MVP |
-| `crawler.user_agents` | Crawlers | All user-agent tokens declared in the robots file. | Parse User-agent directives independently of the AI shortlist. | Y | Y | MVP |
+| `crawler.robots_status` | Diagnostic | The status returned when fetching crawler rules. | Record the robots response's HTTP status. | Y | Y | Ready |
+| `crawler.user_agents` | Crawlers | All user-agent tokens declared in the robots file. | Parse User-agent directives independently of the AI shortlist. | Y | Y | Ready |
 | `crawler.bot_categories` | Crawlers | Categories for declared crawler tokens, including unknown names. | Match the pinned, dated external catalog and retain its version with the result. | Y | Y | MVP |
-| `crawler.declared_path_policies` | Crawlers | Permission at the selected page path for every declared token. | Evaluate each token with Protego and record the evaluated URL. | Y | Y | MVP |
+| `crawler.declared_path_policies` | Crawlers | Permission at the selected page path for every declared token. | Evaluate each token with Protego and record the evaluated URL. | Y | Y | Ready |
 | `crawler.ai_specific_user_agents` | Crawlers | Declared tokens that match the current AI shortlist. | Match declared tokens to the pinned external catalog; its selection is not exhaustive. | Y | Y | Limited |
 | `crawler.ai_homepage_policies` | Crawlers | Homepage permission for the listed AI-related tokens. | Use Protego to evaluate the homepage for cataloged AI-related tokens; this is declared permission, not tested bot access. | Y | Y | Limited |
 | `crawler.crawl_delays` | Crawlers | Declared waiting times for named crawlers. | Parse effective Crawl-delay values into a token-to-seconds-string mapping. | Y | Y | MVP |
-| `crawler.sitemaps` | Discovery | Sitemap locations advertised in crawler rules. | Extract Sitemap directives without crawling their contents. | Y | N | MVP |
+| `crawler.sitemaps` | Discovery | Sitemap locations advertised in crawler rules. | Extract Sitemap directives without crawling their contents. | Y | Y | Ready |
 | `crawler.homepage_policy_allowed` | Crawlers | Whether robots rules allow this scanner's homepage request. | Evaluate the configured scanner token at the homepage URL. | Y | N | MVP |
 | `crawler.http_status_distribution` | Diagnostic | Status counts across the scan's origin HTTP responses. | Count response statuses including redirects and retries, excluding browser/archive traffic. | Y | N | MVP |
 | `crawler.http_403_frequency` | Diagnostic | How often origin requests received a forbidden response. | Divide 403 responses by all recorded origin responses, not by domains. | Y | N | MVP |
@@ -83,17 +83,17 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `human.browser_cookie_wall_marker_visible` | Humans | A matching consent marker appears visible in the optional render. | Test known selectors without claiming a blocking cookie wall. | Y | N | Limited |
 | `human.browser_captcha_marker_visible` | Humans | A matching CAPTCHA marker appears visible in the optional render. | Test known selectors without attempting the challenge. | Y | N | Limited |
 | `preservation.cache_header_hints` | Preservation | A compatibility copy of the cache-header fields. | Reuse the homepage cache headers already in `infrastructure.cache_headers`. | Y | N | Alias |
-| `metadata.sitemap_exists` | Discovery | Whether the single checked candidate is a recognizable sitemap. | Fetch one advertised/default URL and parse its XML; this is not a site-wide search. | Y | Y | Limited |
-| `metadata.sitemap_status` | Diagnostic | The checked sitemap URL's HTTP status. | Record the selected candidate's response status. | Y | Y | MVP |
-| `metadata.sitemap_document_type` | Discovery | Whether the checked XML lists URLs or child sitemaps. | Classify its root as urlset or sitemapindex. | Y | Y | MVP |
-| `metadata.sitemap_url_count` | Discovery | Direct URL entries in the checked sitemap document. | Count parsed URL entries, not the site's total pages. | Y | Y | MVP |
-| `metadata.sitemap_child_sitemap_count` | Discovery | Child sitemap references in the checked index. | Count entries without fetching child sitemaps. | Y | Y | MVP |
+| `metadata.sitemap_exists` | Discovery | Whether the single checked candidate is a recognizable sitemap. | Fetch one advertised/default URL and parse its XML; this is not a site-wide search or full schema validation. | Y | Y | Ready |
+| `metadata.sitemap_status` | Diagnostic | The checked sitemap URL's HTTP status. | Record the selected candidate's response status. | Y | Y | Ready |
+| `metadata.sitemap_document_type` | Discovery | Whether the checked XML lists URLs or child sitemaps. | Classify its root as urlset or sitemapindex. | Y | Y | Ready |
+| `metadata.sitemap_url_count` | Discovery | Direct URL entries in the checked sitemap document. | Count parsed URL entries, not the site's total pages. | Y | Y | Ready |
+| `metadata.sitemap_child_sitemap_count` | Discovery | Child sitemap references in the checked index. | Count entries without fetching child sitemaps. | Y | Y | Ready |
 | `metadata.json_ld` | Discovery | Whether the homepage contains JSON-LD markup. | Find JSON-LD script elements without equating presence with valid semantics. | Y | Y | MVP |
 | `metadata.json_ld_types` | Discovery | Object types declared in parseable JSON-LD. | Parse bounded JSON-LD and collect its type values. | Y | Y | MVP |
 | `metadata.open_graph` | Discovery | Whether fetched HTML contains an Open Graph meta-tag marker. | Detect og:* name/property tags outside inert content; do not certify a complete preview. | Y | Y | Ready |
 | `metadata.feeds` | Discovery | Feed links advertised in the homepage HTML. | Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them. | Y | Y | MVP |
 | `metadata.html_title` | Diagnostic | The homepage's declared title. | Read its title element. | Y | Y | MVP |
-| `metadata.html_language` | Diagnostic | The language declared by the HTML document. | Read the html element's lang attribute, not infer the language of the text. | Y | Y | MVP |
+| `metadata.html_language` | Diagnostic | The language declared by the HTML document. | Read the first html element's lang attribute, not infer the language of the text. | Y | Y | Ready |
 | `metadata.canonical_url` | Diagnostic | One unambiguous canonical URL declared in fetched HTML. | Resolve HTML link declarations against the document base; conflicts or incomplete input remain unknown. | Y | Y | Ready |
 | `metadata.generator` | Context | Software named in the page's generator metadata. | Read generator meta tags. | Y | N | MVP |
 | `metadata.web_manifest_url` | Discovery | A linked web-app manifest. | Extract the manifest link without checking installability. | Y | Y | MVP |

@@ -16,13 +16,17 @@ import httpx
 
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner, normalize_target
-from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe
+from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe, SitemapProbe
+from web_openness.probes.base import Probe
 from web_openness.storage import write_snapshot
 from web_openness.validation import collector_fingerprint
 
 
-async def replay(captures: list[Path], labels: Path, output: Path) -> None:
-    selected = {row["case"] for row in json.loads(labels.read_text())["labels"]}
+async def replay(
+    captures: list[Path], labels: Path, output: Path, *, discovery_only: bool = False
+) -> None:
+    expected = json.loads(labels.read_text())["labels"]
+    selected = {row["case"] for row in expected}
     sources = [
         case
         for path in captures
@@ -33,7 +37,7 @@ async def replay(captures: list[Path], labels: Path, output: Path) -> None:
         raise ValueError("each labeled case must occur in exactly one supplied capture")
     output.mkdir(parents=True, exist_ok=False)
     manifest: dict[str, Any] = {
-        "mode": "offline_http_replay",
+        "mode": "offline_discovery_replay" if discovery_only else "offline_http_replay",
         "live_requests": 0,
         "code_sha256": collector_fingerprint(),
         "source_captures": [str(p) for p in captures],
@@ -41,9 +45,24 @@ async def replay(captures: list[Path], labels: Path, output: Path) -> None:
     }
     for case in sources:
         _, origin = normalize_target(case["target"])
-        urls = {f"{origin}/robots.txt", case["target"]}
+        rows = json.loads(Path(case["inputs"]).read_text())
+        urls = {f"{origin}/robots.txt"}
+        probes: list[Probe] = [RobotsProbe()]
+        if discovery_only:
+            if any(
+                row["case"] == case["id"] and row["signal"].startswith("metadata.sitemap_")
+                for row in expected
+            ):
+                # Use the recorded request target, not a filename guess such as /sitemap.xml.
+                saved = json.loads(Path(case["snapshot"]).read_text())
+                evidence = saved["observations"]["metadata.sitemap_status"]["evidence"]
+                urls.update(item["source_url"] for item in evidence)
+                probes.append(SitemapProbe())
+        else:
+            urls.add(case["target"])
+            probes.extend((HomepageProbe(), MetadataProbe()))
         responses = {}
-        for row in json.loads(Path(case["inputs"]).read_text()):
+        for row in rows:
             if row["requested_url"] not in urls:
                 continue
             body = row["text"].encode("utf-8")
@@ -74,7 +93,7 @@ async def replay(captures: list[Path], labels: Path, output: Path) -> None:
 
         snapshot = await Scanner(
             ScanConfig(page_mode=True, request_delay_seconds=0, transient_retry_limit=0),
-            probes=(RobotsProbe(), HomepageProbe(), MetadataProbe()),
+            probes=probes,
             transport=httpx.MockTransport(respond),
         ).scan(case["target"])
         manifest["cases"].append(
@@ -94,10 +113,15 @@ def main() -> None:
     parser.add_argument("captures", nargs="+", type=Path)
     parser.add_argument("--labels", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument(
+        "--discovery-only",
+        action="store_true",
+        help="replay robots and captured sitemap responses only",
+    )
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to(Path("data/validation").resolve()):
         parser.error("private replay output must stay under ignored data/validation/")
-    asyncio.run(replay(args.captures, args.labels, args.output))
+    asyncio.run(replay(args.captures, args.labels, args.output, discovery_only=args.discovery_only))
 
 
 if __name__ == "__main__":

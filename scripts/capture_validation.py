@@ -21,13 +21,19 @@ from web_openness.storage import write_snapshot
 from web_openness.validation import collector_fingerprint
 
 
-async def capture(targets: list[dict[str, str]], output: Path, *, page_only: bool = False) -> None:
+async def capture(
+    targets: list[dict[str, str]],
+    output: Path,
+    *,
+    page_only: bool = False,
+    robots_only: bool = False,
+) -> None:
     if not 1 <= len(targets) <= 8:
         raise ValueError("this laptop capture accepts one to eight explicit targets")
     output.mkdir(parents=True, exist_ok=False)
     config = ScanConfig(
         page_mode=True,
-        request_budget=3 if page_only else 6,
+        request_budget=2 if robots_only else 3 if page_only else 6,
         request_delay_seconds=5,
         max_politeness_wait_seconds=10,
         timeout_seconds=10,
@@ -48,6 +54,7 @@ async def capture(targets: list[dict[str, str]], output: Path, *, page_only: boo
             "browser": False,
             "archive": False,
             "page_only": page_only,
+            "robots_only": robots_only,
         },
         "cases": [],
     }
@@ -85,11 +92,14 @@ async def capture(targets: list[dict[str, str]], output: Path, *, page_only: boo
         )
         try:
             with patch.object(SiteClient, "get", record):
-                scanner = (
-                    Scanner(config, probes=(RobotsProbe(), HomepageProbe(), MetadataProbe()))
-                    if page_only
-                    else Scanner(config)
-                )
+                if robots_only:
+                    scanner = Scanner(config, probes=(RobotsProbe(),))
+                elif page_only:
+                    scanner = Scanner(
+                        config, probes=(RobotsProbe(), HomepageProbe(), MetadataProbe())
+                    )
+                else:
+                    scanner = Scanner(config)
                 snapshot = await scanner.scan(target["url"])
             case["snapshot"] = str(write_snapshot(snapshot, output / "snapshots"))
             case["request_count"] = snapshot.request_count
@@ -115,8 +125,12 @@ def main() -> None:
         "--output", type=Path, required=True, help="new private directory under data/validation/"
     )
     parser.add_argument("--case", action="append", help="only these case IDs")
-    parser.add_argument(
+    profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument(
         "--page-only", action="store_true", help="robots + page only; no DNS/TLS probes"
+    )
+    profiles.add_argument(
+        "--robots-only", action="store_true", help="only crawler declarations; no page fetch"
     )
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to(Path("data/validation").resolve()):
@@ -133,7 +147,9 @@ def main() -> None:
             parser.error("case IDs must be lowercase filename-safe names")
     if len({target["id"] for target in targets}) != len(targets):
         parser.error("case IDs must be unique")
-    asyncio.run(capture(targets, args.output, page_only=args.page_only))
+    asyncio.run(
+        capture(targets, args.output, page_only=args.page_only, robots_only=args.robots_only)
+    )
 
 
 if __name__ == "__main__":

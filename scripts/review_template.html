@@ -5,201 +5,250 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-  <title>Web Openness — project review</title>
+  <title>Web Openness — measurement & progress</title>
   <style>
-    :root { --ink:#202b30; --muted:#58656d; --paper:#fff; --canvas:#f6f7f5; --line:#dce2de; --accent:#185b4e; }
+    :root { --ink:#203b39; --muted:#586a66; --paper:#fffefa; --canvas:#f2f3ed; --line:#d8dfd7; --accent:#176757; }
     * { box-sizing:border-box; }
     html { scroll-padding-top:24px; }
-    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    body { margin:0; color:var(--ink); background:var(--canvas); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
     a { color:var(--accent); text-underline-offset:3px; }
     a:hover { text-decoration-thickness:2px; }
-    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline:3px solid #378374; outline-offset:3px; }
-    .skip { position:absolute; left:16px; top:-80px; padding:10px; background:var(--paper); z-index:5; }
+    :focus-visible { outline:3px solid #287c6b; outline-offset:3px; }
+    .skip { position:absolute; left:16px; top:-80px; padding:10px; background:white; z-index:5; }
     .skip:focus { top:10px; }
-    .layout { display:grid; grid-template-columns:235px minmax(0,1fr); max-width:1700px; margin:auto; }
-    aside { position:sticky; top:0; height:100vh; overflow:auto; padding:32px 22px; background:var(--canvas); border-right:1px solid var(--line); }
-    .brand { display:block; color:var(--ink); font-size:18px; line-height:1.3; font-weight:700; text-decoration:none; margin-bottom:6px; }
-    .edition { color:var(--muted); font-size:13px; margin:0 0 28px; }
-    nav { display:grid; gap:3px; }
-    nav a { padding:7px 10px; text-decoration:none; border-radius:5px; color:var(--muted); font-size:14px; }
-    nav a.primary { font-weight:600; color:var(--ink); }
-    nav a:hover, nav a[aria-current] { background:#e4eee8; color:#164d41; }
-    .nav-label { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.09em; margin:24px 10px 6px; }
-    .offline { font-size:12px; color:var(--muted); margin:28px 10px 0; }
-    main { padding:45px 44px 80px; min-width:0; }
-    header { padding-bottom:30px; border-bottom:1px solid var(--line); }
-    .eyebrow { margin:0 0 10px; color:var(--accent); font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:600; }
-    h1 { font-size:36px; letter-spacing:-.035em; line-height:1.15; margin:0 0 12px; }
-    header p { margin:0; max-width:75ch; color:var(--muted); }
-    .meta { font-size:13px; margin-top:14px; }
-    .document { padding-top:38px; padding-bottom:44px; border-bottom:1px solid var(--line); scroll-margin-top:20px; }
-    .source-line { display:flex; gap:12px; justify-content:space-between; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
-    .source-line a { flex-shrink:0; }
-    h2 { font-size:28px; line-height:1.25; letter-spacing:-.025em; margin:13px 0 20px; }
-    h3 { font-size:21px; line-height:1.35; margin:30px 0 12px; }
-    h4 { font-size:17px; margin:25px 0 10px; }
-    .document > p, .document > ul, .document > ol { max-width:86ch; }
-    p { margin:12px 0 17px; }
-    li { margin:5px 0; }
-    li > p { margin:8px 0; }
-    code { font: .87em/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; background:#f1f3f1; padding:2px 4px; border-radius:3px; overflow-wrap:anywhere; }
-    pre { padding:18px 20px; background:var(--canvas); border:1px solid var(--line); border-radius:6px; overflow:auto; font-size:14px; }
-    pre code { padding:0; background:none; white-space:pre; }
-    .table-wrap { overflow:auto; margin:22px 0; border:1px solid var(--line); border-radius:6px; }
-    table { border-collapse:separate; border-spacing:0; width:100%; font-size:14px; line-height:1.55; }
-    th { text-align:left; background:#edf1ed; font-weight:600; vertical-align:bottom; }
-    th, td { padding:13px 15px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
-    tr:last-child td { border-bottom:0; }
-    tr:nth-child(even) td { background:#fafbf9; }
-    tbody tr:hover td { background:#f1f6f2; }
-    th:nth-child(1) { min-width:150px; }
-    td p { margin:0; }
-    td code { background:none; padding:0; }
-    .signals-wrap { max-height:76vh; margin-top:10px; }
-    #signal-table { table-layout:fixed; min-width:1060px; }
-    #signal-table th { position:sticky; top:0; z-index:1; box-shadow:0 1px 0 var(--line); }
-    #signal-table th:nth-child(1) { width:20%; }
-    #signal-table th:nth-child(2) { width:9%; }
-    #signal-table th:nth-child(3) { width:24%; }
-    #signal-table th:nth-child(4) { width:25%; }
-    #signal-table th:nth-child(5), #signal-table th:nth-child(6) { width:7%; font-size:12px; }
-    #signal-table th:nth-child(7) { width:8%; }
-    .pill { display:inline-block; font-size:11px; font-weight:600; line-height:1.4; padding:4px 7px; border-radius:20px; background:#edf0ee; color:#48544d; white-space:nowrap; }
-    .group-crawlers { background:#e8edf9; color:#394f7b; }
-    .group-humans { background:#f8e9e6; color:#884b3e; }
-    .group-discovery { background:#e2f0e9; color:#285e45; }
-    .group-policy { background:#eee8f6; color:#654c82; }
-    .group-cost { background:#f7edd9; color:#795e20; }
-    .group-preservation { background:#e2f0f2; color:#27636c; }
-    .maturity-limited { background:#f8eed9; color:#79551e; }
-    .maturity-alias { background:#eee9ed; color:#685565; }
-    .maturity-mvp { background:#e9eef5; color:#4b607b; }
-    .filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-top:28px; }
-    .filters label { display:grid; gap:5px; font-size:12px; font-weight:600; color:var(--muted); }
-    .filters label:first-child { flex:1 1 250px; }
-    input, select, button { font-family:inherit; font-size:14px; line-height:1.4; color:var(--ink); background:var(--paper); border:1px solid #bdc8c0; border-radius:5px; padding:9px 11px; min-height:40px; }
-    input { width:100%; }
+    .topbar { display:flex; justify-content:space-between; gap:16px; align-items:center; padding:20px max(24px,calc((100% - 1240px)/2)); border-bottom:1px solid var(--line); background:var(--paper); }
+    .brand { font-size:15px; font-weight:750; text-decoration:none; color:var(--ink); letter-spacing:-.02em; }
+    nav { display:flex; gap:22px; font-size:13px; }
+    nav a { text-decoration:none; }
+    main { max-width:1288px; margin:auto; padding:48px 24px 64px; }
+    header { max-width:920px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); font-size:11px; font-weight:750; letter-spacing:.12em; text-transform:uppercase; margin:0 0 12px; }
+    h1 { font-size:clamp(32px,4.2vw,52px); line-height:1.13; letter-spacing:-.045em; margin:0 0 20px; max-width:19ch; }
+    .intro { max-width:70ch; font-size:18px; color:var(--muted); margin:0; }
+    h2 { font-size:27px; line-height:1.25; letter-spacing:-.025em; margin:0 0 12px; }
+    h3 { font-size:19px; line-height:1.35; margin:26px 0 10px; }
+    p { margin:10px 0 16px; }
+    .small, small, .note { font-size:12px; color:var(--muted); }
+    .note { font-size:13px; max-width:100ch; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); border-radius:10px; background:var(--paper); overflow:hidden; }
+    .stats>div { padding:24px 28px; border-right:1px solid var(--line); }
+    .stats>div:last-child { border:0; background:#e6efe7; }
+    .stats strong { display:block; font-size:42px; line-height:1.1; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+    .stats span { display:block; margin:9px 0 3px; font-size:15px; font-weight:650; }
+    .stats small { display:block; }
+    .progress { display:flex; height:7px; gap:3px; overflow:hidden; border-radius:4px; margin:18px 0 10px; }
+    .progress-key { display:flex; flex-wrap:wrap; gap:8px; }
+    .pill { display:inline-block; font-size:11px; font-weight:650; line-height:1.4; padding:4px 8px; border-radius:5px; white-space:nowrap; background:#e9eeea; color:#435750; }
+    .mvp { background:#e1e7eb; color:#425968; }
+    .testing { background:#f7e8c8; color:#705323; }
+    .complete { background:#d2e6d9; color:#215f43; }
+    .reference { background:#e8e3e9; color:#67536b; }
+    .access-human { background:#f3e0d7; color:#754b37; }
+    .access-crawler { background:#e1e8f2; color:#3b567e; }
+    .access-ai-search { background:#dceae9; color:#2e615d; }
+    .access-ai-training { background:#eae2f2; color:#614579; }
+    .access-agent { background:#f2e6cd; color:#715521; }
+    .access-archive { background:#e4ebd5; color:#51622f; }
+    .access-context { background:#e8e9e5; color:#555d51; }
+    .milestones { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:24px 0 0; }
+    .milestones b { font-size:13px; }
+    .milestones p { font-size:13px; color:var(--muted); margin:5px 0; }
+    .section { margin-top:48px; }
+    .section-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .section-head a { font-size:13px; }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
+    table { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; line-height:1.5; }
+    th, td { padding:13px 16px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+    thead th { background:#e9ede6; font-size:11px; text-transform:uppercase; letter-spacing:.045em; vertical-align:bottom; }
+    tbody th { font-weight:600; }
+    tbody tr:last-child>* { border-bottom:0; }
+    .number { text-align:right; font-variant-numeric:tabular-nums; }
+    .access-matrix td:nth-child(2) { width:48%; }
+    .access-matrix tbody tr:last-child { background:#f4f5f0; }
+    .filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin:22px 0 10px; }
+    .filters label { display:grid; gap:5px; font-size:12px; font-weight:650; }
+    .filters label:first-child { flex:1 1 260px; }
+    input, select, button { font-family:inherit; font-size:14px; color:var(--ink); background:var(--paper); border:1px solid #aebfb4; border-radius:5px; padding:10px 12px; min-height:42px; }
     button { cursor:pointer; }
-    button:hover { background:var(--canvas); }
-    .filter-summary { display:flex; gap:12px; justify-content:space-between; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:12px; }
-    #signal-count { color:var(--ink); font-weight:600; }
-    .empty-state { padding:24px; border:1px dashed var(--line); color:var(--muted); }
+    button:hover { background:#e9ede6; }
+    .filter-summary { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 12px; font-size:12px; color:var(--muted); }
+    #signal-count { font-weight:650; color:var(--ink); }
+    .catalog-wrap { max-height:74vh; }
+    #catalog-table { table-layout:fixed; }
+    #catalog-table thead th { position:sticky; top:0; z-index:1; box-shadow:0 1px 0 var(--line); }
+    #catalog-table th:nth-child(1) { width:34%; }
+    #catalog-table th:nth-child(2) { width:23%; }
+    #catalog-table th:nth-child(3) { width:29%; }
+    #catalog-table th:nth-child(4) { width:14%; }
+    #catalog-table tbody tr:hover { background:#f7f8f2; }
+    .access-pills .pill { margin:0 2px 5px 0; }
+    td small { display:block; margin-top:5px; font-size:10px; }
+    summary { cursor:pointer; }
+    .field summary { font-weight:650; font-size:14px; line-height:1.45; }
+    .field>div { margin-top:12px; font-size:12px; }
+    .field p { margin:8px 0; }
+    .field-key { font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; font-size:10px; }
+    .kind { display:block; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.06em; margin-top:6px; }
+    .caution { color:#77541f; }
+    .legend { display:flex; flex-wrap:wrap; gap:8px 22px; font-size:12px; color:var(--muted); margin:16px 0; }
+    .legend b { color:var(--ink); }
+    .callout { border-left:3px solid #91ad98; padding:12px 18px; background:#e9eee4; font-size:13px; margin:20px 0; }
+    .test-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin:22px 0; }
+    .test-grid>div { border-top:2px solid #a4b7a7; padding-top:14px; }
+    .test-grid h3 { font-size:16px; margin:0 0 10px; }
+    .test-grid p { font-size:14px; color:var(--muted); }
+    .document { border-top:1px solid var(--line); background:var(--paper); }
+    .document:last-child { border-bottom:1px solid var(--line); }
+    .document>summary { padding:17px 20px; font-size:14px; font-weight:650; }
+    .document[open]>summary { background:#e8eee5; }
+    .document-body { padding:18px 24px 32px; }
+    .document-body h2 { margin-top:20px; }
+    .document-body p, .document-body ul, .document-body ol { max-width:92ch; font-size:14px; }
+    .document-body .table-wrap { margin:20px 0; }
+    .document-body table { min-width:700px; }
+    .source-line { font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
+    code { font:.85em/1.5 ui-monospace,SFMono-Regular,monospace; background:#edf0e9; padding:2px 4px; border-radius:3px; overflow-wrap:anywhere; }
+    pre { overflow:auto; padding:16px; background:#edf0e9; border-radius:5px; }
+    pre code { padding:0; background:none; }
+    li { margin:6px 0; }
+    footer { margin-top:30px; font-size:12px; color:var(--muted); }
+    #empty-state { padding:20px; border:1px dashed var(--line); }
     [hidden] { display:none !important; }
-    footer { padding-top:32px; font-size:13px; color:var(--muted); }
-    @media(max-width:1050px) { .layout { grid-template-columns:205px minmax(0,1fr); } main { padding:32px 24px 60px; } aside { padding:26px 14px; } }
     @media(max-width:760px) {
-      .layout { display:block; } aside { position:static; height:auto; padding:22px; border-right:0; border-bottom:1px solid var(--line); }
-      nav { display:flex; flex-wrap:wrap; gap:3px 5px; } nav a:not(.primary), .nav-label, .offline { display:none; }
-      .edition { margin-bottom:12px; } main { padding:28px 20px 50px; } h1 { font-size:30px; } h2 { font-size:25px; }
-      .filters label { flex:1 1 130px; } input, select { font-size:16px; } .signals-wrap { max-height:70vh; }
+      .topbar { display:block; padding:18px 20px; } nav { gap:18px; margin-top:12px; }
+      main { padding:30px 18px 45px; } h1 { font-size:36px; } .intro { font-size:16px; }
+      .stats>div { padding:17px 12px; } .stats strong { font-size:33px; } .stats span { font-size:12px; } .stats small { font-size:10px; }
+      .milestones { gap:14px; } .milestones p { font-size:12px; }
+      h2 { font-size:24px; } .section { margin-top:36px; } .filters label { flex:1 1 140px; }
+      input, select { font-size:16px; width:100%; } .filters button { flex:1; }
+      .access-matrix { min-width:650px; } .test-grid { grid-template-columns:1fr; gap:8px; }
+      #catalog-table, #catalog-table tbody, #catalog-table tr, #catalog-table td { display:block; width:100%; }
+      #catalog-table thead { display:none; } #catalog-table tr { padding:15px; border-bottom:1px solid var(--line); }
+      #catalog-table td { border:0; padding:5px 0; } #catalog-table td:not(:first-child):before { content:attr(data-label); display:block; font-size:10px; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+      .catalog-wrap { max-height:78vh; } .document-body { padding:12px 16px 24px; }
     }
     @media print {
-      aside, header, .source-line a, .filters, .filter-summary, .empty-state, footer { display:none !important; }
-      .layout { display:block; } main { padding:0; } .document { break-before:page; padding:0; border:0; } .document:first-child { break-before:auto; }
-      .table-wrap { overflow:visible; max-height:none; border:0; } #signal-table { min-width:0; font-size:9px; } #signal-table th { position:static; }
-      th, td { padding:7px; } tr { break-inside:avoid; } #signal-table tr[hidden] { display:table-row !important; }
-      .pill { white-space:normal; font-size:9px; } a { color:inherit; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; }
+      body { background:white; } main { padding:0; max-width:none; } .topbar, .filters, .filter-summary, #empty-state { display:none; }
+      .table-wrap { overflow:visible; max-height:none; border:0; } .document-body table { min-width:0; }
+      #catalog-table tr[hidden] { display:table-row !important; } #catalog-table thead th { position:static; }
+      th, td { padding:6px; font-size:10px; } .pill { white-space:normal; font-size:9px; } tr { break-inside:avoid; }
+      .document { break-before:page; } a { color:inherit; } pre, pre code { white-space:pre-wrap; }
     }
   </style>
 </head>
 <body id="top">
-  <a class="skip" href="#main">Skip to documents</a>
-  <div class="layout">
-    <aside aria-label="Document navigation">
-      <a class="brand" href="#top">Web Openness<br>Observatory</a>
-      <p class="edition">Project review · November 2026</p>
-      <nav aria-label="Contents"><!-- NAVIGATION --></nav>
-      <p class="offline">One file. Works offline.<br>No analytics or external assets.</p>
-    </aside>
-    <main id="main">
-      <header>
-        <p class="eyebrow">Local review copy</p>
-        <h1>What we measure, and what needs work.</h1>
-        <p>The full signal catalog, detailed audit, and supporting project documents in one place.</p>
-        <p class="meta">Updated: 28 November 2026 · Includes earlier audits<br>113 code paths · 35 fields with matching live comparisons · 4 Ready within defined scopes</p>
-      </header>
+  <a class="skip" href="#main">Skip to overview</a>
+  <div class="topbar"><a class="brand" href="#top">WEB OPENNESS OBSERVATORY</a><nav aria-label="Contents"><a href="#access">Access types</a><a href="#catalog">Fields</a><a href="#tests">Tests</a><a href="#documents">Evidence & docs</a></nav></div>
+  <main id="main">
+    <header><p class="eyebrow">Measurement & progress · 28 November 2026</p><h1>How open is the web—to whom?</h1>
+      <p class="intro">We record what websites say about access, what our requests receive, and what tools they advertise. We keep these separate: a stated rule, a successful response and a product clue do not mean the same thing.</p>
+    </header>
+    <!-- STATS -->
+    <div class="milestones">
+      <div><b>01 · MVP</b><p>Code exists. No matching, inspected real-site baseline yet.</p></div>
+      <div><b>02 · Testing</b><p>Real examples match, but the range of cases is not complete.</p></div>
+      <div><b>03 · Complete</b><p>Defined scope passes varied real examples and failure tests. Technical docs call this “Ready.”</p></div>
+    </div>
+    <p class="note">Progress measures implementation—not how open the web is. Complete is a bounded claim, not a guarantee for every website. Reference fields repeat another output and do not count as new measures.</p>
+
+    <section class="section" id="access" aria-labelledby="access-title">
+      <div class="section-head"><h2 id="access-title">Different access, different questions.</h2><a href="#validation">How we decide what is Complete →</a></div>
+      <p class="note">Tags describe who a field is relevant to. We use our identified scanner—not a set of disguised bots. Reading an AI rule does not test whether AI traffic is actually blocked.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Access types and implementation coverage"><table class="access-matrix"><thead><tr><th>Relevant to</th><th>What that means</th><th class="number">Complete</th><th class="number">Testing</th><th class="number">MVP</th><th class="number">Fields</th></tr></thead><tbody><!-- ACCESS MATRIX --></tbody></table></div>
+      <p class="small">Fields can have several access tags, so rows overlap and must not be added together. Totals include reference copies where present. Shared context is not another visitor type.</p>
+    </section>
+
+    <section class="section" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-head"><h2 id="catalog-title">What do we actually measure?</h2><a href="#latest">What changed in this batch →</a></div>
+      <p class="note">Each row is one saved field. Open a question for its method, technical key and evidence. Possible answers describe the field's range—not the results of a particular website.</p>
+      <div class="legend"><span><b>Declaration</b> · what the site says</span><span><b>Observation</b> · what this scan received</span><span><b>Hint</b> · a clue, not proof</span><span><b>Context</b> · helps interpret results</span></div>
+      <form class="filters" role="search" aria-label="Filter fields">
+        <label>Find a question<input id="signal-search" type="search" placeholder="Try: sitemap, paywall, language…" autocomplete="off"></label>
+        <label>Relevant access<select id="signal-access"><option value="">All access types</option><!-- ACCESS OPTIONS --></select></label>
+        <label>Progress<select id="signal-stage"><option value="">All stages</option><option>MVP</option><option>Testing</option><option>Complete</option><option>Reference</option></select></label>
+        <button type="reset">Clear filters</button>
+      </form>
+      <div class="filter-summary"><span id="signal-count" role="status" aria-live="polite"></span><span>Read “none seen” as a bounded search, not proof of absence.</span></div>
+      <div class="table-wrap catalog-wrap" tabindex="0" role="region" aria-label="Searchable field catalog"><table id="catalog-table"><thead><tr><th>Question & evidence type</th><th>Relevant access</th><th>Possible answers</th><th>Progress</th></tr></thead><tbody><!-- CATALOG --></tbody></table></div>
+      <p id="empty-state" hidden>No fields match. Clear the filters to see all questions.</p>
+      <div class="callout"><b>Unknown is not “no.”</b> A blocked, skipped, truncated or failed check stays unavailable. “Not seen” means no evidence in the checked material. A recorded false value or zero count is a different result.</div>
+    </section>
+
+    <section class="section" id="tests" aria-labelledby="tests-title">
+      <div class="section-head"><h2 id="tests-title">The tests, without the jargon.</h2><a href="#latest--which-websites-and-why">Exact websites & what each checks →</a></div>
+      <div class="test-grid">
+        <div><h3>1. Give it known examples.</h3><p>Like checking a reader with flashcards: “allow,” “deny,” missing, broken, and lookalike inputs. The expected answers are written explicitly.</p></div>
+        <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
+        <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
+      </div>
+      <p class="note"><b>Subjects:</b> Python and its docs, MDN, Daring Fireball, Nature's robots/sitemap, GNU, JSON Feed and HTTPBin. Earlier evidence includes Simon Willison and saved Example Domain responses. This batch added Sitemaps.org's robots file and HTTPBin's HTML fixture.</p>
+      <div class="callout"><b>Only three new website requests this batch.</b> One robots file at Sitemaps.org; robots.txt and one page at HTTPBin, five seconds apart. Everything else reused saved evidence or ran locally. No login, challenge solving, bot impersonation or bulk crawl.</div>
+      <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
+    </section>
+
+    <section class="section" id="documents" aria-labelledby="documents-title">
+      <h2 id="documents-title">Evidence when you need it.</h2><p class="note">The latest scope report comes first. Older audits are preserved as history, not current totals. Everything below is embedded in this file.</p>
       <!-- DOCUMENTS -->
-      <footer>All documents are embedded. Source-code links refer to the local checkout; external citations open in a new tab and require internet access. Use Chrome’s Print command to save a PDF of the complete review, including all signal rows.</footer>
-    </main>
-  </div>
+    </section>
+    <footer>Works offline. No analytics, external assets or runtime dependencies. <a href="https://github.com/shayne-longpre/web-openness-index" target="_blank" rel="noopener noreferrer">Project on GitHub</a> · Source and evidence-file links refer to the local checkout. Print includes all fields and documents.</footer>
+  </main>
   <script>
     (() => {
-      for (const table of document.querySelectorAll('.document table')) {
+      const table = document.getElementById('catalog-table');
+      const rows = [...table.tBodies[0].rows].map(row => ({ row, text: row.textContent.toLowerCase(), access: row.dataset.access.split(' '), stage: row.dataset.stage }));
+      if (!rows.length) {
+        const notice = document.createElement('p');
+        notice.className = 'callout';
+        notice.innerHTML = 'This is the build template, not the report. <a href="../docs/web-openness-review.html">Open the complete progress page →</a>';
+        document.querySelector('header').after(notice);
+      }
+      const search = document.getElementById('signal-search');
+      const access = document.getElementById('signal-access');
+      const stage = document.getElementById('signal-stage');
+      const form = document.querySelector('.filters');
+      function filter() {
+        const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let count = 0;
+        for (const item of rows) {
+          const visible = terms.every(term => item.text.includes(term)) && (!access.value || item.access.includes(access.value)) && (!stage.value || item.stage === stage.value);
+          item.row.hidden = !visible;
+          if (visible) count++;
+        }
+        document.getElementById('signal-count').textContent = count + ' of ' + rows.length + ' fields';
+        document.getElementById('empty-state').hidden = count !== 0;
+      }
+      form.addEventListener('input', filter);
+      form.addEventListener('change', filter);
+      form.addEventListener('submit', event => event.preventDefault());
+      form.addEventListener('reset', () => { search.value = access.value = stage.value = ''; filter(); });
+      filter();
+      for (const docTable of document.querySelectorAll('.document table')) {
         const wrapper = document.createElement('div');
         wrapper.className = 'table-wrap';
         wrapper.tabIndex = 0;
         wrapper.setAttribute('role', 'region');
-        wrapper.setAttribute('aria-label', table.closest('section').getAttribute('aria-label') + ' table');
-        table.before(wrapper);
-        wrapper.append(table);
+        wrapper.setAttribute('aria-label', docTable.closest('.document').querySelector('summary').textContent + ' table');
+        docTable.before(wrapper);
+        wrapper.append(docTable);
       }
-      const table = document.querySelector('#signals table');
-      if (!table) return;
-      table.id = 'signal-table';
-      table.parentElement.classList.add('signals-wrap');
-      const rows = [...table.tBodies[0].rows];
-      const values = rows.map(row => ({
-        row, group: row.cells[1].textContent.trim(), checked: row.cells[5].textContent.trim(),
-        maturity: row.cells[6].textContent.trim(), text: row.textContent.toLowerCase(),
-      }));
-      for (const item of values) {
-        for (const [index, prefix, value] of [[1, 'group', item.group], [6, 'maturity', item.maturity]]) {
-          const pill = document.createElement('span');
-          pill.className = 'pill ' + prefix + '-' + value.toLowerCase();
-          pill.textContent = value;
-          item.row.cells[index].replaceChildren(pill);
+      function revealAnchor() {
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const target = document.getElementById(id);
+        if (!target) return;
+        for (let node = target; node; node = node.parentElement) {
+          if (node.tagName === 'DETAILS') node.open = true;
         }
+        target.scrollIntoView({ block:'start' });
       }
-      const controls = document.createElement('div');
-      controls.innerHTML = `<form class="filters" role="search" aria-label="Filter signals">
-        <label>Search signals<input id="signal-search" type="search" placeholder="Name, feature, or measurement…" autocomplete="off"></label>
-        <label>Group<select id="signal-group"><option value="">All groups</option></select></label>
-        <label>Live checked<select id="signal-checked"><option value="">Y and N</option><option value="Y">Y — live baseline</option><option value="N">N — not validated</option></select></label>
-        <label>Maturity<select id="signal-maturity"><option value="">All stages</option></select></label>
-        <button type="reset">Clear filters</button>
-      </form><div class="filter-summary"><span id="signal-count" role="status" aria-live="polite"></span><span>Y means checked live cases; it does not mean Ready.</span></div>`;
-      table.parentElement.before(controls);
-      const empty = document.createElement('p');
-      empty.className = 'empty-state';
-      empty.textContent = 'No signals match these filters. Clear them to see the full catalog.';
-      empty.hidden = true;
-      table.parentElement.after(empty);
-      const search = document.getElementById('signal-search');
-      const group = document.getElementById('signal-group');
-      const checked = document.getElementById('signal-checked');
-      const maturity = document.getElementById('signal-maturity');
-      for (const [select, key] of [[group, 'group'], [maturity, 'maturity']]) {
-        for (const value of [...new Set(values.map(item => item[key]))].sort()) {
-          select.add(new Option(value, value));
-        }
-      }
-      function filter() {
-        const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        let count = 0;
-        for (const item of values) {
-          const visible = terms.every(term => item.text.includes(term)) && (!group.value || item.group === group.value)
-            && (!checked.value || item.checked === checked.value) && (!maturity.value || item.maturity === maturity.value);
-          item.row.hidden = !visible;
-          if (visible) count++;
-        }
-        document.getElementById('signal-count').textContent = count + ' of ' + rows.length + ' signals';
-        empty.hidden = count !== 0;
-      }
-      const form = controls.querySelector('form');
-      form.addEventListener('input', filter);
-      form.addEventListener('change', filter);
-      form.addEventListener('submit', event => event.preventDefault());
-      form.addEventListener('reset', () => requestAnimationFrame(filter));
-      filter();
-      function markNavigation() {
-        const section = (location.hash.slice(1).split('--')[0] || 'live');
-        for (const link of document.querySelectorAll('nav a')) {
-          if (link.hash === '#' + section) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        }
-      }
-      addEventListener('hashchange', markNavigation);
-      markNavigation();
+      window.addEventListener('hashchange', revealAnchor);
+      if (location.hash) revealAnchor();
+      let closedBeforePrint = [];
+      window.addEventListener('beforeprint', () => {
+        closedBeforePrint = [...document.querySelectorAll('details:not([open])')];
+        closedBeforePrint.forEach(node => { node.open = true; });
+      });
+      window.addEventListener('afterprint', () => closedBeforePrint.forEach(node => { node.open = false; }));
     })();
   </script>
 </body>
