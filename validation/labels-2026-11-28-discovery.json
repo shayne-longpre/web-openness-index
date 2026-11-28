@@ -1,0 +1,534 @@
+{
+  "date": "2026-11-28",
+  "labeler": "Review author; raw-input inspection, not a second independent human annotation",
+  "method": "Expectations use retained response bodies and independently counted XML nodes; fresh sitemaps-site capture fetched robots only. No sitemap entries or child maps were fetched.",
+  "labels": [
+    {
+      "case": "example",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "The saved robots request returned 404; no declarations were available."
+    },
+    {
+      "case": "example",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "The saved robots request returned 404; no declarations were available."
+    },
+    {
+      "case": "example",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "The saved robots request returned 404; no declarations were available."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Inspected six distinct User-agent lines; no Sitemap directive."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*",
+        "httrack",
+        "krugle",
+        "msiecrawler",
+        "nutch",
+        "puf"
+      ],
+      "value_path": [],
+      "evidence": "Inspected six distinct User-agent lines; no Sitemap directive."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Inspected six distinct User-agent lines; no Sitemap directive."
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact docs sitemap URL."
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact docs sitemap URL."
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://docs.python.org/sitemap.xml"
+      ],
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact docs sitemap URL."
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact MDN sitemap URL."
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact MDN sitemap URL."
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://developer.mozilla.org/sitemap.xml"
+      ],
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact MDN sitemap URL."
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Public protocol fixture robots file declares a wildcard but no sitemap."
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Public protocol fixture robots file declares a wildcard but no sitemap."
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Public protocol fixture robots file declares a wildcard but no sitemap."
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Saved file has a PerplexityBot group disallowing all paths; no Sitemap directive."
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "perplexitybot"
+      ],
+      "value_path": [],
+      "evidence": "Saved file has a PerplexityBot group disallowing all paths; no Sitemap directive."
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Saved file has a PerplexityBot group disallowing all paths; no Sitemap directive."
+    },
+    {
+      "case": "sitemaps-site",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Fresh file contains only the Sitemap line; there is no User-agent group."
+    },
+    {
+      "case": "sitemaps-site",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Fresh file contains only the Sitemap line; there is no User-agent group."
+    },
+    {
+      "case": "sitemaps-site",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://www.sitemaps.org/sitemap.xml"
+      ],
+      "value_path": [],
+      "evidence": "Fresh file contains only the Sitemap line; there is no User-agent group."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "urlset",
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "observed",
+      "expected_value": 7,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "observed",
+      "expected_value": 0,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "sitemapindex",
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "observed",
+      "expected_value": 0,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "observed",
+      "expected_value": 10,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "urlset",
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "observed",
+      "expected_value": 12,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "observed",
+      "expected_value": 0,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "httrack"
+      ],
+      "evidence": "HTTrack shares a group with Disallow: /; selected path is /."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "krugle"
+      ],
+      "evidence": "Krugle allows / and denies only two other subpaths."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Wildcard group denies two subpaths, not /."
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Wildcard rules deny old documentation paths, not /3/."
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Wildcard exclusions do not match /en-US/docs/Web/HTTP."
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "perplexitybot"
+      ],
+      "evidence": "PerplexityBot explicitly has Disallow: /."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "gptbot"
+      ],
+      "evidence": "GPTBot belongs to the explicitly disallowed group; evaluated the selected article path without requesting it."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "chatgpt-user"
+      ],
+      "evidence": "ChatGPT-User is explicitly excluded by the site's named group."
+    },
+    {
+      "case": "sitemaps-site",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [
+        "tokens"
+      ],
+      "evidence": "No User-agent lines: the per-declared-token map is empty, not a guessed wildcard policy."
+    }
+  ]
+}

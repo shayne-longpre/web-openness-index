@@ -1,0 +1,800 @@
+{
+  "labels_sha256": "62d696c3f2201bc600e012d239c2a452f6344c4b580451076ee48d3bab213279",
+  "capture_code_sha256": "3bcfa8af89b7ff056cc8dc0b23b394b192f299087c7daba844aafc68208bba60",
+  "mode": "offline_discovery_replay",
+  "counts": {
+    "match": 60
+  },
+  "signal_count": 9,
+  "case_count": 8,
+  "results": [
+    {
+      "case": "example",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "The saved robots request returned 404; no declarations were available.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "279e0dca-5f3f-47a9-944b-3e2c2394fb70"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "The saved robots request returned 404; no declarations were available.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "279e0dca-5f3f-47a9-944b-3e2c2394fb70"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "The saved robots request returned 404; no declarations were available.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "279e0dca-5f3f-47a9-944b-3e2c2394fb70"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Inspected six distinct User-agent lines; no Sitemap directive.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*",
+        "httrack",
+        "krugle",
+        "msiecrawler",
+        "nutch",
+        "puf"
+      ],
+      "value_path": [],
+      "evidence": "Inspected six distinct User-agent lines; no Sitemap directive.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*",
+        "httrack",
+        "krugle",
+        "msiecrawler",
+        "nutch",
+        "puf"
+      ],
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Inspected six distinct User-agent lines; no Sitemap directive.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact docs sitemap URL.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact docs sitemap URL.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*"
+      ],
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://docs.python.org/sitemap.xml"
+      ],
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact docs sitemap URL.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://docs.python.org/sitemap.xml"
+      ],
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact MDN sitemap URL.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact MDN sitemap URL.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*"
+      ],
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://developer.mozilla.org/sitemap.xml"
+      ],
+      "value_path": [],
+      "evidence": "Saved file declares a wildcard and the exact MDN sitemap URL.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://developer.mozilla.org/sitemap.xml"
+      ],
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Public protocol fixture robots file declares a wildcard but no sitemap.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "0950922f-53d9-44ee-a646-955777aa4bd6"
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Public protocol fixture robots file declares a wildcard but no sitemap.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*"
+      ],
+      "result": "match",
+      "snapshot_run_id": "0950922f-53d9-44ee-a646-955777aa4bd6"
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Public protocol fixture robots file declares a wildcard but no sitemap.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "0950922f-53d9-44ee-a646-955777aa4bd6"
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Saved file has a PerplexityBot group disallowing all paths; no Sitemap directive.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "889f983f-2964-4490-98d4-c33cd17bdd78"
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "perplexitybot"
+      ],
+      "value_path": [],
+      "evidence": "Saved file has a PerplexityBot group disallowing all paths; no Sitemap directive.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "perplexitybot"
+      ],
+      "result": "match",
+      "snapshot_run_id": "889f983f-2964-4490-98d4-c33cd17bdd78"
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Saved file has a PerplexityBot group disallowing all paths; no Sitemap directive.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "889f983f-2964-4490-98d4-c33cd17bdd78"
+    },
+    {
+      "case": "sitemaps-site",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Fresh file contains only the Sitemap line; there is no User-agent group.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "06f9a3bf-edfd-400a-b4b4-3aa40835c0fb"
+    },
+    {
+      "case": "sitemaps-site",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Fresh file contains only the Sitemap line; there is no User-agent group.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "06f9a3bf-edfd-400a-b4b4-3aa40835c0fb"
+    },
+    {
+      "case": "sitemaps-site",
+      "signal": "crawler.sitemaps",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://www.sitemaps.org/sitemap.xml"
+      ],
+      "value_path": [],
+      "evidence": "Fresh file contains only the Sitemap line; there is no User-agent group.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://www.sitemaps.org/sitemap.xml"
+      ],
+      "result": "match",
+      "snapshot_run_id": "06f9a3bf-edfd-400a-b4b4-3aa40835c0fb"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "279e0dca-5f3f-47a9-944b-3e2c2394fb70"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "279e0dca-5f3f-47a9-944b-3e2c2394fb70"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "279e0dca-5f3f-47a9-944b-3e2c2394fb70"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "279e0dca-5f3f-47a9-944b-3e2c2394fb70"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "279e0dca-5f3f-47a9-944b-3e2c2394fb70"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "0950922f-53d9-44ee-a646-955777aa4bd6"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "0950922f-53d9-44ee-a646-955777aa4bd6"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "0950922f-53d9-44ee-a646-955777aa4bd6"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "0950922f-53d9-44ee-a646-955777aa4bd6"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved selected sitemap request returned 404; this establishes absence only at that URL.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "0950922f-53d9-44ee-a646-955777aa4bd6"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "urlset",
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": "urlset",
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "observed",
+      "expected_value": 7,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 7,
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "observed",
+      "expected_value": 0,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 7 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 0,
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "sitemapindex",
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": "sitemapindex",
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "observed",
+      "expected_value": 0,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 0,
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "observed",
+      "expected_value": 10,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: sitemapindex, 0 URL entries and 10 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 10,
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "d044983e-5511-4985-8964-59a1924bb070"
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "d044983e-5511-4985-8964-59a1924bb070"
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "urlset",
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": "urlset",
+      "result": "match",
+      "snapshot_run_id": "d044983e-5511-4985-8964-59a1924bb070"
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "observed",
+      "expected_value": 12,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 12,
+      "result": "match",
+      "snapshot_run_id": "d044983e-5511-4985-8964-59a1924bb070"
+    },
+    {
+      "case": "nature",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "observed",
+      "expected_value": 0,
+      "value_path": [],
+      "evidence": "Inspected saved XML and independently counted direct children with a separate DOM parser: urlset, 12 URL entries and 0 sitemap entries. This does not count the site's pages.",
+      "actual_outcome": "observed",
+      "actual_value": 0,
+      "result": "match",
+      "snapshot_run_id": "d044983e-5511-4985-8964-59a1924bb070"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "httrack"
+      ],
+      "evidence": "HTTrack shares a group with Disallow: /; selected path is /.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "krugle"
+      ],
+      "evidence": "Krugle allows / and denies only two other subpaths.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Wildcard group denies two subpaths, not /.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "00c3a5db-4051-4a0a-993b-9e5237f73706"
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Wildcard rules deny old documentation paths, not /3/.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "a2a71b95-e2d4-4610-a7df-7672697927b8"
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Wildcard exclusions do not match /en-US/docs/Web/HTTP.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "0acce7df-c18b-43f7-b02e-4fd2dc891bda"
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "perplexitybot"
+      ],
+      "evidence": "PerplexityBot explicitly has Disallow: /.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "889f983f-2964-4490-98d4-c33cd17bdd78"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "gptbot"
+      ],
+      "evidence": "GPTBot belongs to the explicitly disallowed group; evaluated the selected article path without requesting it.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "d044983e-5511-4985-8964-59a1924bb070"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "chatgpt-user"
+      ],
+      "evidence": "ChatGPT-User is explicitly excluded by the site's named group.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "d044983e-5511-4985-8964-59a1924bb070"
+    },
+    {
+      "case": "sitemaps-site",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [
+        "tokens"
+      ],
+      "evidence": "No User-agent lines: the per-declared-token map is empty, not a guessed wildcard policy.",
+      "actual_outcome": "observed",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "06f9a3bf-edfd-400a-b4b4-3aa40835c0fb"
+    }
+  ]
+}

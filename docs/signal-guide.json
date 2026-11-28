@@ -1,0 +1,1036 @@
+{
+  "access_types": {
+    "human": "People",
+    "crawler": "General crawlers",
+    "ai-search": "AI search",
+    "ai-training": "AI training",
+    "agent": "Agents",
+    "archive": "Archives",
+    "context": "Shared context"
+  },
+  "fields": {
+    "network.dns_resolved": {
+      "label": "Can the site's address be found?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Yes / no; failed collection stays unknown"
+    },
+    "network.dns_addresses": {
+      "label": "Which network addresses did we find?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "A list of IPv4 / IPv6 addresses"
+    },
+    "network.dns_address_count": {
+      "label": "How many network addresses were returned?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "A whole-number count, within the storage limit"
+    },
+    "network.dns_ip_families": {
+      "label": "Which address formats are supported?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "IPv4 / IPv6 / both / neither seen"
+    },
+    "network.dns_addresses_truncated": {
+      "label": "Did the address list hit our limit?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Yes / no"
+    },
+    "network.dns_canonical_name": {
+      "label": "Does the address point to another hostname?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "First alias hostname / none"
+    },
+    "network.dns_cname_chain": {
+      "label": "Which aliases lead to the service?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Ordered hostnames + complete / incomplete"
+    },
+    "network.dns_nameservers": {
+      "label": "Who answers address lookups?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Nameserver hostnames / none found"
+    },
+    "network.dns_soa_primary": {
+      "label": "Which server is named as the DNS authority?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "A hostname / none found"
+    },
+    "network.tls_handshake": {
+      "label": "Could we establish an encrypted connection?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Succeeded / failed"
+    },
+    "network.tls_version": {
+      "label": "Which encryption protocol was used?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Negotiated TLS version, such as TLS 1.3"
+    },
+    "network.tls_cipher": {
+      "label": "Which encryption suite was selected?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Negotiated cipher name"
+    },
+    "network.tls_certificate_not_before": {
+      "label": "When did this certificate become valid?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Date and time"
+    },
+    "network.tls_certificate_not_after": {
+      "label": "When does this certificate expire?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Date and time"
+    },
+    "network.tls_certificate_issuer": {
+      "label": "Who issued the site's certificate?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Issuer name fields"
+    },
+    "network.tls_certificate_verified": {
+      "label": "Did certificate checks pass?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Yes / no; not just an expiry check"
+    },
+    "network.http_version": {
+      "label": "Which web protocol handled the request?",
+      "access": [
+        "context"
+      ],
+      "kind": "Context",
+      "answers": "Client-reported HTTP version, such as HTTP/2"
+    },
+    "infrastructure.response_headers": {
+      "label": "What response instructions did the site send?",
+      "access": [
+        "context"
+      ],
+      "kind": "Observation",
+      "answers": "Selected header names and values"
+    },
+    "infrastructure.server_header": {
+      "label": "What server software does the site claim?",
+      "access": [
+        "context"
+      ],
+      "kind": "Observation",
+      "answers": "Reported software string / not sent"
+    },
+    "infrastructure.security_headers": {
+      "label": "Which browser-security headers were present?",
+      "access": [
+        "context"
+      ],
+      "kind": "Observation",
+      "answers": "A list drawn from six tracked header types"
+    },
+    "infrastructure.cache_headers": {
+      "label": "What caching instructions were sent?",
+      "access": [
+        "context"
+      ],
+      "kind": "Observation",
+      "answers": "Age, Cache-Control, CF-Cache-Status and X-Cache values, when present"
+    },
+    "infrastructure.cdn_hints": {
+      "label": "CDN clues — compatibility copy",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Same values as the CDN field; do not count twice"
+    },
+    "infrastructure.cdn": {
+      "label": "Which delivery network is suggested?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Cloudflare / CloudFront / Akamai / Fastly clues; multiple or none"
+    },
+    "infrastructure.edge_response_hints": {
+      "label": "Which edge-service providers left clues?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Named provider clues, including CDN, Sucuri, Imperva or F5"
+    },
+    "infrastructure.waf": {
+      "label": "Is there an explicit firewall-product clue?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Cloudflare challenge / Sucuri block / no recognized clue"
+    },
+    "infrastructure.challenge_response": {
+      "label": "Did a header announce a challenge or block?",
+      "access": [
+        "human",
+        "crawler",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Cloudflare challenge / Sucuri block / none seen"
+    },
+    "infrastructure.cache_status": {
+      "label": "Was this response reportedly cached?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Provider + reported cache status; values may vary"
+    },
+    "infrastructure.edge_location_hints": {
+      "label": "Did a provider expose a location code?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Provider-to-code mapping; not the visitor's location"
+    },
+    "infrastructure.http3_advertised": {
+      "label": "Does the server advertise HTTP/3?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Advertised / not observed; no HTTP/3 connection test"
+    },
+    "infrastructure.content_encoding": {
+      "label": "How was the response compressed?",
+      "access": [
+        "context"
+      ],
+      "kind": "Observation",
+      "answers": "Reported encoding, such as gzip or br / not sent"
+    },
+    "infrastructure.response_cookie_fingerprints": {
+      "label": "Do cookie names suggest a product?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Recognized product/name markers / none; never cookie values"
+    },
+    "infrastructure.bot_management_hints": {
+      "label": "Are there clues of bot-control software?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Cloudflare / Akamai / DataDome clues / none seen"
+    },
+    "infrastructure.load_balancer_hints": {
+      "label": "Are there clues of traffic-routing software?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Cloudflare / F5 clues / none seen"
+    },
+    "infrastructure.acceleration_hints": {
+      "label": "Are there clues of page acceleration?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "F5 BIG-IP clue / none seen"
+    },
+    "infrastructure.edge_provider": {
+      "label": "Which delivery providers do DNS aliases suggest?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Provider names matched from known suffixes / none"
+    },
+    "infrastructure.edge_service_hints": {
+      "label": "Do DNS names suggest particular edge services?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Recognized service names / none"
+    },
+    "infrastructure.dns_provider": {
+      "label": "Which DNS operator is suggested?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Provider names matched from nameserver suffixes / none"
+    },
+    "infrastructure.hosting_provider": {
+      "label": "Which hosting platform is suggested?",
+      "access": [
+        "context"
+      ],
+      "kind": "Hint",
+      "answers": "Platform names matched from DNS suffixes / none"
+    },
+    "crawler.robots_exists": {
+      "label": "Is a crawler-rules file available?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent",
+        "archive"
+      ],
+      "kind": "Observation",
+      "answers": "Recognized response / not found / inconclusive"
+    },
+    "crawler.robots_status": {
+      "label": "What happened when we requested crawler rules?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent",
+        "archive"
+      ],
+      "kind": "Observation",
+      "answers": "HTTP status: success, missing, denied, rate-limited or error"
+    },
+    "crawler.user_agents": {
+      "label": "Which bots are named in the rules?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent",
+        "archive"
+      ],
+      "kind": "Declaration",
+      "answers": "Named tokens / wildcard (*) / no tokens"
+    },
+    "crawler.bot_categories": {
+      "label": "What kinds of bots are named?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "AI crawler / AI search / AI assistant / search engine / policy token / unknown / wildcard"
+    },
+    "crawler.declared_path_policies": {
+      "label": "What do the rules say for each named bot?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent",
+        "archive"
+      ],
+      "kind": "Declaration",
+      "answers": "Allowed / disallowed for each declared token at this page"
+    },
+    "crawler.ai_specific_user_agents": {
+      "label": "Which named bots match our AI catalog?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Matched token list / no matches; catalog is not exhaustive"
+    },
+    "crawler.ai_homepage_policies": {
+      "label": "What rules apply to selected AI bots?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Allowed / disallowed at the homepage for each catalog token"
+    },
+    "crawler.crawl_delays": {
+      "label": "What waiting times do the rules request?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent",
+        "archive"
+      ],
+      "kind": "Declaration",
+      "answers": "Bot token → seconds / no stated delay"
+    },
+    "crawler.sitemaps": {
+      "label": "Where do the crawler rules point to page lists?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent",
+        "archive"
+      ],
+      "kind": "Declaration",
+      "answers": "Declared sitemap URLs / none"
+    },
+    "crawler.homepage_policy_allowed": {
+      "label": "Do the rules allow our scanner at the homepage?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Allowed / disallowed; permission for our named scanner only"
+    },
+    "crawler.http_status_distribution": {
+      "label": "What responses did the scan receive?",
+      "access": [
+        "crawler"
+      ],
+      "kind": "Observation",
+      "answers": "Counts by HTTP status; includes redirects and retries"
+    },
+    "crawler.http_403_frequency": {
+      "label": "How often did requests get a forbidden response?",
+      "access": [
+        "crawler"
+      ],
+      "kind": "Observation",
+      "answers": "403 count / response count / fraction; unknown with no responses"
+    },
+    "crawler.http_429_frequency": {
+      "label": "How often did requests get a rate-limit response?",
+      "access": [
+        "crawler"
+      ],
+      "kind": "Observation",
+      "answers": "429 count / response count / fraction; unknown with no responses"
+    },
+    "crawler.browser_http_difference": {
+      "label": "Did a browser and direct request differ?",
+      "access": [
+        "crawler"
+      ],
+      "kind": "Observation",
+      "answers": "Both response summaries + same / different; optional"
+    },
+    "browser.navigation": {
+      "label": "Where did the optional browser visit end?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Final URL, status and nominal reachability"
+    },
+    "browser.rendered_document": {
+      "label": "What did the browser-rendered page contain?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Title, document length and visible-text length"
+    },
+    "browser.network_summary": {
+      "label": "How much did the browser request?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Request, third-party, blocked-request and byte counts"
+    },
+    "human.homepage_accessible": {
+      "label": "Did the page return a nominally successful status?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Yes / no; a challenge page can still return success"
+    },
+    "human.homepage_status": {
+      "label": "What happened when we requested the page?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "HTTP status: success, redirect, login, payment, denial or error"
+    },
+    "human.homepage_final_url": {
+      "label": "Where did the request end after redirects?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Final URL; public exports remove URL secrets"
+    },
+    "human.homepage_content_type": {
+      "label": "What format does the response claim to be?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Header string, such as HTML, text or JSON / not sent"
+    },
+    "human.http_access_disposition": {
+      "label": "What does the response status suggest about access?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Reachable / authentication / payment / forbidden / rate limit / legal restriction / other client error / server error / other"
+    },
+    "human.authentication_challenge": {
+      "label": "Did the response request HTTP authentication?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "HTTP authentication evidence / none; not a general login detector"
+    },
+    "human.login_required": {
+      "label": "Was an HTTP login challenge seen?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Challenge seen / none seen; form-based login is not tested"
+    },
+    "human.rate_limited": {
+      "label": "Did the page's request chain encounter rate limiting?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "429 seen / not seen"
+    },
+    "human.geographic_restriction": {
+      "label": "Did we see an HTTP legal-restriction response?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "451 seen / not seen; geographic blocking is unproven"
+    },
+    "human.paywall_detected": {
+      "label": "Are there signs of a paywall?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Known markup, resource or structured-data markers / none seen"
+    },
+    "human.cookie_wall_detected": {
+      "label": "Are there signs of a cookie-consent interface?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Known consent markers / none seen; may be a nonblocking banner"
+    },
+    "human.captcha_detected": {
+      "label": "Are there signs of a CAPTCHA?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Known CAPTCHA markers / none seen; challenge may be inactive"
+    },
+    "human.javascript_required": {
+      "label": "Does the page ask visitors to enable JavaScript?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Explicit noscript instruction / none seen"
+    },
+    "human.browser_login_marker_visible": {
+      "label": "Is a known login marker visible in the browser?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching visible selectors / none; not proof login is required"
+    },
+    "human.browser_paywall_marker_visible": {
+      "label": "Is a known paywall marker visible in the browser?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching visible selectors / none; not proof content is blocked"
+    },
+    "human.browser_cookie_wall_marker_visible": {
+      "label": "Is a consent interface visible in the browser?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching visible selectors / none; not proof it blocks access"
+    },
+    "human.browser_captcha_marker_visible": {
+      "label": "Is a CAPTCHA marker visible in the browser?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching visible selectors / none; no challenge is solved"
+    },
+    "metadata.sitemap_exists": {
+      "label": "Is the checked page-list file recognizable?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Recognized XML sitemap / 404 or 410 absence / unknown"
+    },
+    "metadata.sitemap_status": {
+      "label": "What happened when we requested the page list?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "HTTP status for this one sitemap candidate"
+    },
+    "metadata.sitemap_document_type": {
+      "label": "Does this file list pages or other sitemaps?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Page list (urlset) / sitemap index / absent / unknown"
+    },
+    "metadata.sitemap_url_count": {
+      "label": "How many direct page entries are in this file?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Whole-number count, including zero; not site-wide page count"
+    },
+    "metadata.sitemap_child_sitemap_count": {
+      "label": "How many child sitemaps does this index list?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Observation",
+      "answers": "Whole-number count, including zero; child files are not fetched"
+    },
+    "metadata.json_ld": {
+      "label": "Is structured-data markup present?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "JSON-LD script marker present / not seen"
+    },
+    "metadata.json_ld_types": {
+      "label": "What objects does the structured data describe?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Declared type names, such as Article or Organization / none / parse failure"
+    },
+    "metadata.open_graph": {
+      "label": "Are social-preview metadata markers present?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Recognized Open Graph marker / not seen"
+    },
+    "metadata.feeds": {
+      "label": "Does the page advertise a subscription feed?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "RSS / Atom / typed JSON Feed URLs / none; targets not verified"
+    },
+    "metadata.html_title": {
+      "label": "What title does the page declare?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Title text / no title"
+    },
+    "metadata.html_language": {
+      "label": "What language does the page declare?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Language tag, such as en or fr / no root-language attribute"
+    },
+    "metadata.canonical_url": {
+      "label": "Which URL does the page name as its preferred copy?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "One resolved URL / no declaration / conflict or invalid input"
+    },
+    "metadata.generator": {
+      "label": "What publishing software does the page name?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Generator text / not declared"
+    },
+    "metadata.web_manifest_url": {
+      "label": "Does the page link to a web-app description?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Manifest URL / no link; installability not checked"
+    },
+    "metadata.opensearch_url": {
+      "label": "Does the page advertise a machine-readable search tool?",
+      "access": [
+        "crawler",
+        "ai-search",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "OpenSearch-description URL / no link; search not exercised"
+    },
+    "metadata.llms_txt_exists": {
+      "label": "Is an AI-oriented site guide recognizable?",
+      "access": [
+        "agent",
+        "ai-search"
+      ],
+      "kind": "Observation",
+      "answers": "Markdown-like guide / not found / inconclusive; not an access grant"
+    },
+    "metadata.llms_txt_status": {
+      "label": "What happened when we requested the AI-oriented guide?",
+      "access": [
+        "agent",
+        "ai-search"
+      ],
+      "kind": "Observation",
+      "answers": "HTTP status for /llms.txt"
+    },
+    "agent.interface_links": {
+      "label": "Are machine-interface links advertised?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate links with relation, type and source tag / none"
+    },
+    "agent.openapi": {
+      "label": "Are there links that look like API specifications?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate OpenAPI or Swagger URLs / none"
+    },
+    "agent.graphql": {
+      "label": "Are there links that look related to GraphQL?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate URLs / none; may be documentation"
+    },
+    "agent.oauth_metadata": {
+      "label": "Are authentication-discovery links advertised?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate OAuth/OpenID URLs / none"
+    },
+    "agent.mcp": {
+      "label": "Are there links that look like MCP interfaces?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate Model Context Protocol URLs / none; no connection test"
+    },
+    "agent.a2a": {
+      "label": "Are there links that look like agent-to-agent interfaces?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate Agent-to-Agent URLs / none"
+    },
+    "agent.agent_card": {
+      "label": "Are there links to an agent description?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate agent-card URLs / none; capabilities unverified"
+    },
+    "agent.api_documentation": {
+      "label": "Can we find developer documentation links?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate API/developer URLs / none"
+    },
+    "agent.tollbit_gateway": {
+      "label": "Is a conventional paid-access gateway suggested?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "TollBit DNS clue / none; active payment enforcement unproven"
+    },
+    "legal.policy_links": {
+      "label": "Where might the site's usage rules be?",
+      "access": [
+        "human",
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate terms/privacy/policy links / none"
+    },
+    "legal.license_links": {
+      "label": "Where might licensing information be?",
+      "access": [
+        "human",
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate license/copyright links / none"
+    },
+    "legal.license": {
+      "label": "What reuse license is explicitly declared?",
+      "access": [
+        "human",
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "License URLs/text from rel=license or JSON-LD / none"
+    },
+    "legal.scraping_restrictions": {
+      "label": "Does selected text mention scraping restrictions?",
+      "access": [
+        "human",
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching English restriction phrases / none; scope not interpreted"
+    },
+    "legal.ai_restrictions": {
+      "label": "Does selected text mention restrictions on AI use?",
+      "access": [
+        "human",
+        "crawler",
+        "ai-search",
+        "ai-training",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching English AI-use phrases / none; not a legal conclusion"
+    },
+    "economic.pricing_links": {
+      "label": "Where might prices or paid plans be listed?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate pricing/subscription links / none"
+    },
+    "economic.registration_links": {
+      "label": "Where might account sign-up be offered?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Candidate login/sign-up links / none; not proof it is required"
+    },
+    "economic.subscription_required": {
+      "label": "Does structured data declare a subscription requirement?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Any requirement declared / only false declarations / no declaration; mixed values count as required"
+    },
+    "economic.registration_required": {
+      "label": "Does selected text say an account is required?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching registration phrases / none"
+    },
+    "economic.metering": {
+      "label": "Does selected text describe usage limits?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching metering/quota phrases / none"
+    },
+    "economic.api_pricing": {
+      "label": "Does selected text describe API charges?",
+      "access": [
+        "human",
+        "agent"
+      ],
+      "kind": "Hint",
+      "answers": "Matching API-pricing phrases / none; no full cost calculation"
+    },
+    "preservation.cache_header_hints": {
+      "label": "Cache instructions — compatibility copy",
+      "access": [
+        "archive"
+      ],
+      "kind": "Context",
+      "answers": "Same values as cache_headers; do not count twice"
+    },
+    "preservation.archive_coverage": {
+      "label": "Does an archive index list saved copies?",
+      "access": [
+        "archive"
+      ],
+      "kind": "Observation",
+      "answers": "Bounded capture sample and dates / none / unavailable; optional"
+    },
+    "preservation.archive_blocked": {
+      "label": "Did the archive lookup report an exclusion?",
+      "access": [
+        "archive"
+      ],
+      "kind": "Observation",
+      "answers": "Reported block or exclusion / not reported / unavailable"
+    },
+    "preservation.cache_behavior": {
+      "label": "How did one conditional repeat request behave?",
+      "access": [
+        "archive"
+      ],
+      "kind": "Observation",
+      "answers": "Unchanged (304) / returned representation / other response / unavailable; optional"
+    }
+  }
+}

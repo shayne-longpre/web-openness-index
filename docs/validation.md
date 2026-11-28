@@ -13,6 +13,8 @@ The [signal table](signals.md) keeps code maturity separate:
 
 `Live checked: Y / MVP` is possible: a small live comparison can pass while coverage remains too narrow for Ready. “Ready” always has a date and scope; it never means all websites are handled.
 
+The [progress page](web-openness-review.html) translates these into **MVP** (no matching live baseline), **Testing** (matching baseline, coverage incomplete), and **Complete** (Ready within its published scope). **Reference** fields are duplicate outputs, not additional measurements. Limited is a scope warning, not a progress stage. Access-type tags show relevance, not which clients were impersonated or tested.
+
 ## One small validation record
 
 For each signal, save:
@@ -32,6 +34,6 @@ Keep live comparisons outside CI: websites change. Use offline fixtures in CI an
 
 ## Current evidence
 
-The [first Ready tranche](readiness-core.md) adds full collection-path tests, local wire tests and 66 matching comparisons across six fields. Four fields meet their scoped Ready criteria; two remain MVP because specific live cases are missing. Across records, 35 fields now have matching live evidence. The [earlier record](validation-2026-11-28.md) retains its mismatches and unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive `llms.txt` cases remain in the [original review](review-2026-11.md#live-checks).
+The [latest tranche](readiness-discovery.md) adds ten scoped Ready fields and 65 matching comparisons, mostly by replaying inspected saved responses without website traffic. Combined with the [first four](readiness-core.md), fourteen fields are Ready; 36 have matching live evidence. The [earlier record](validation-2026-11-28.md) retains its mismatches and unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive `llms.txt` cases remain in the [original review](review-2026-11.md#live-checks).
 
 Abigail's descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.

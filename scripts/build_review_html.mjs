@@ -9,11 +9,12 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
-  ['ready', 'Ready signals & test coverage', 'docs/readiness-core.md'],
-  ['live', 'Latest changes & live tests', 'docs/validation-2026-11-28.md'],
-  ['followup', 'Latest review & priorities', 'docs/adversarial-review-2026-11-27.md'],
-  ['signals', 'Signal table', 'docs/signals.md'],
-  ['review', 'Detailed review', 'docs/review-2026-11.md'],
+  ['latest', 'Latest validation: ten more Complete fields', 'docs/readiness-discovery.md'],
+  ['ready', 'Earlier validation: the first four Complete fields', 'docs/readiness-core.md'],
+  ['live', 'Earlier live-test record', 'docs/validation-2026-11-28.md'],
+  ['followup', 'Earlier code review & priorities', 'docs/adversarial-review-2026-11-27.md'],
+  ['signals', 'Technical registry: all field keys', 'docs/signals.md'],
+  ['review', "Review of Abigail’s findings", 'docs/review-2026-11.md'],
   ['start', 'Start here', 'docs/START_HERE.md'],
   ['validation', 'Validation criteria', 'docs/validation.md'],
   ['readme', 'Project README', 'README.md'],
@@ -72,17 +73,77 @@ const articles = documents.map(doc => {
     html({ text }) { return escape(text); },
   }});
   const body = parser.parse(readFileSync(doc.absolute, 'utf8'));
-  return `<section class="document" id="${doc.id}" aria-label="${escape(doc.label)}">
-    <div class="source-line"><span>${escape(doc.path)}</span><a href="#top">Back to top ↑</a></div>
+  return `<details class="document" id="${doc.id}">
+    <summary>${escape(doc.label)}</summary><div class="document-body">
+    <div class="source-line">${escape(doc.path)} · <a href="#top">Back to top ↑</a></div>
     ${body}
-  </section>`;
+    </div></details>`;
 }).join('\n');
-const navigation = documents.map((doc, index) =>
-  `${index === 7 ? '<div class="nav-label">Supporting documents</div>' : ''}`
-  + `<a href="#${doc.id}"${index < 7 ? ' class="primary"' : ''}>${escape(doc.label)}</a>`
-).join('\n');
+
+const guide = JSON.parse(readFileSync(resolve(root, 'docs/signal-guide.json'), 'utf8'));
+const registry = new Marked().lexer(readFileSync(resolve(root, 'docs/signals.md'), 'utf8'))
+  .find(token => token.type === 'table');
+const fields = registry.rows.map(row => {
+  const [rawKey, group, what, how, implemented, checked, maturity] = row.map(cell => cell.text);
+  const key = rawKey.replaceAll('`', '');
+  if (!guide.fields[key]) throw new Error(`Missing readable guide: ${key}`);
+  const stage = maturity === 'Alias' ? 'Reference' : maturity === 'Ready' ? 'Complete'
+    : checked === 'Y' ? 'Testing' : 'MVP';
+  return { key, group, what, how, implemented, checked, maturity, stage, ...guide.fields[key] };
+});
+if (new Set(fields.map(field => field.key)).size !== Object.keys(guide.fields).length) {
+  throw new Error('Registry and readable guide must have exactly the same keys');
+}
+const familyOrder = ['crawler', 'human', 'metadata', 'agent', 'legal', 'economic', 'preservation', 'browser', 'infrastructure', 'network'];
+fields.sort((a, b) => familyOrder.indexOf(a.key.split('.')[0]) - familyOrder.indexOf(b.key.split('.')[0]));
+const stages = ['MVP', 'Testing', 'Complete', 'Reference'];
+const counts = Object.fromEntries(stages.map(stage => [stage, fields.filter(f => f.stage === stage).length]));
+const badge = (text, type) => `<span class="pill ${escape(type)}">${escape(text)}</span>`;
+const stats = `<div class="stats">
+  <div><strong>${fields.length}</strong><span>fields with code</span><small>Includes context and ${counts.Reference} duplicates</small></div>
+  <div><strong>${fields.filter(f => f.checked === 'Y').length}</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
+  <div><strong>${counts.Complete}</strong><span>Complete within scope</span><small>Up from four in the previous tranche</small></div>
+</div><div class="progress" aria-label="Implementation progress">${stages.map(stage =>
+  `<span class="${stage.toLowerCase()}" style="flex:${counts[stage]}" title="${escape(stage)}: ${counts[stage]}"></span>`).join('')}</div>
+<div class="progress-key">${stages.map(stage => badge(`${counts[stage]} ${stage}`, stage.toLowerCase())).join('')}</div>`;
+
+const accessDefinitions = {
+  human: 'A person reading or using a page.',
+  crawler: 'Software collecting or indexing pages.',
+  'ai-search': 'Retrieving pages to answer a current question.',
+  'ai-training': 'Collecting material to train or update models.',
+  agent: 'Software using pages, tools or APIs to perform a task.',
+  archive: 'Saving copies for later access.',
+  context: 'Network, security and diagnostic facts—not access scores.',
+};
+const accessMatrix = Object.entries(guide.access_types).map(([key, label]) => {
+  const selected = fields.filter(field => field.access.includes(key));
+  return `<tr><th scope="row">${badge(label, 'access-' + key)}</th><td>${escape(accessDefinitions[key])}</td>
+    ${['Complete', 'Testing', 'MVP'].map(stage => `<td class="number">${selected.filter(f => f.stage === stage).length}</td>`).join('')}
+    <td class="number">${selected.length}</td></tr>`;
+}).join('');
+
+const catalog = fields.map(field => {
+  const scopeLink = ['human.homepage_status', 'human.homepage_content_type', 'metadata.canonical_url', 'metadata.open_graph'].includes(field.key) ? '#ready' : '#latest';
+  return `<tr data-access="${escape(field.access.join(' '))}" data-stage="${field.stage}" data-key="${escape(field.key)}">
+    <td data-label="Question"><details class="field"><summary>${escape(field.label)}</summary>
+      <div><p>${escape(field.what)}</p><p><b>How:</b> ${escape(field.how.replaceAll('`', ''))}</p>
+      <p><b>Code:</b> ${field.implemented === 'Y' ? 'Implemented' : 'Not implemented'}. <b>Real-site baseline:</b> ${field.checked === 'Y' ? 'Matching examples recorded' : 'Not validated'}.</p>
+      ${field.stage === 'Complete' ? `<p><a href="${scopeLink}">Read scope, test cases and evidence →</a></p>` : ''}
+      ${field.maturity === 'Limited' ? '<p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>' : ''}
+      <p class="field-key">${escape(field.key)} · ${escape(field.group)}</p></div></details>
+      <span class="kind">${escape(field.kind)}</span></td>
+    <td data-label="Relevant access" class="access-pills">${field.access.map(key => badge(guide.access_types[key], 'access-' + key)).join(' ')}</td>
+    <td data-label="Possible answers">${escape(field.answers)}</td>
+    <td data-label="Progress">${badge(field.stage, field.stage.toLowerCase())}${field.stage === 'Complete' ? '<small>Within stated scope</small>' : ''}${field.maturity === 'Limited' ? '<small>Scope caution</small>' : ''}</td>
+  </tr>`;
+}).join('\n');
+const accessOptions = Object.entries(guide.access_types).map(([key, label]) => `<option value="${key}">${escape(label)}</option>`).join('');
 const template = readFileSync(resolve(root, 'scripts/review_template.html'), 'utf8');
-const output = template.replace('<!-- NAVIGATION -->', navigation).replace('<!-- DOCUMENTS -->', articles);
+const output = template.replace('<!-- DOCUMENTS -->', articles).replace('<!-- STATS -->', stats)
+  .replace('<!-- ACCESS MATRIX -->', accessMatrix).replace('<!-- CATALOG -->', catalog)
+  .replace('<!-- ACCESS OPTIONS -->', accessOptions)
+  .replace(/[ \t]+$/gm, '');
 const destination = resolve(root, 'docs/web-openness-review.html');
 writeFileSync(destination, output);
 console.log(`Built ${documents.length} documents: ${destination} (${Buffer.byteLength(output)} bytes)`);

@@ -1,0 +1,72 @@
+{
+  "labels_sha256": "2ad87dac1d6f7e978cd93c65482816da568a5227a9a07c79a352c89e77dcacb0",
+  "capture_code_sha256": "3bcfa8af89b7ff056cc8dc0b23b394b192f299087c7daba844aafc68208bba60",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 5
+  },
+  "signal_count": 1,
+  "case_count": 5,
+  "results": [
+    {
+      "case": "python",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "value_path": [],
+      "evidence": "Root html lang=en",
+      "actual_outcome": "observed",
+      "actual_value": "en",
+      "result": "match",
+      "snapshot_run_id": "fc4817c7-bcda-4a0e-a34e-dfde1fe705eb"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en-US",
+      "value_path": [],
+      "evidence": "Root html lang=en-US",
+      "actual_outcome": "observed",
+      "actual_value": "en-US",
+      "result": "match",
+      "snapshot_run_id": "cbc15480-b3ad-4b65-a0c5-838dee1e2634"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "fr",
+      "value_path": [],
+      "evidence": "French page root html lang=fr",
+      "actual_outcome": "observed",
+      "actual_value": "fr",
+      "result": "match",
+      "snapshot_run_id": "75aaf97f-abb8-45ed-84ea-0d598a4e5096"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.html_language",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Root html has no lang; inspected the complete captured page.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "e19ff437-c76c-4c5d-a81a-49398ec34445"
+    },
+    {
+      "case": "http-html",
+      "signal": "metadata.html_language",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Fresh public HTML fixture starts with a plain html element, no lang, and contains no replacement root.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "a0897316-bd6e-4396-a30a-7bbdd9e41eea"
+    }
+  ]
+}

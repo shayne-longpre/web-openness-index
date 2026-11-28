@@ -1,5 +1,7 @@
 # First Ready signals — 28 November 2026
 
+Historical first tranche. The [next tranche](readiness-discovery.md) brings the current total to fourteen Ready fields; the counts below describe this earlier run.
+
 **Four fields are Ready for the narrow scopes below.** There are 113 collector fields; 35 now have matching live comparisons. Ready means the documented extraction works on reviewed varied cases, not that every website is supported or that a declaration is truthful.
 
 ## Scope and outcome coverage

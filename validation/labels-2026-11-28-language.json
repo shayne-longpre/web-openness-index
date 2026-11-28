@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-28",
+  "labeler": "Review author",
+  "method": "Explicit root-language declarations inspected in saved markup; the new HTTPBin page is a controlled public fixture, not a natural website design.",
+  "labels": [
+    {
+      "case": "python",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "Root html lang=en"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en-US",
+      "evidence": "Root html lang=en-US"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "fr",
+      "evidence": "French page root html lang=fr"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.html_language",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Root html has no lang; inspected the complete captured page."
+    },
+    {
+      "case": "http-html",
+      "signal": "metadata.html_language",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Fresh public HTML fixture starts with a plain html element, no lang, and contains no replacement root."
+    }
+  ]
+}

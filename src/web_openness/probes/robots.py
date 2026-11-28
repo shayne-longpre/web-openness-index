@@ -51,6 +51,7 @@ def _format_crawl_delay(delay: float) -> str:
 
 
 def parse_robots(text: str) -> ParsedRobots:
+    text = text.lstrip("\ufeff")
     policy = Protego.parse(text)
     user_agents = _declared_user_agents(text)
     crawl_delays = {
