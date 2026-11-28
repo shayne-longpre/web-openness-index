@@ -4,7 +4,7 @@ This is the full 113-field registry, not 113 independent measures of openness. N
 
 **Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **113 code paths, 34 fields with matching labeled live observations, 0 Ready**. These are deliberately separate counts. The earlier “Implemented” heading conflated implementation with validation. The [latest validation record](validation-2026-11-28.md) explains what was checked and what remains unknown.
+Current totals: **113 code paths, 35 fields with matching live comparisons, 4 Ready**. These are separate counts. The [Ready scopes and test matrix](readiness-core.md) define exactly what the four fields establish and what remains unknown.
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
@@ -66,9 +66,9 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `browser.rendered_document` | Diagnostic | A small summary of the rendered page. | Read bounded title/language/element information after rendering. | Y | N | MVP |
 | `browser.network_summary` | Diagnostic | Browser requests, transfers, and blocked-request counts. | Summarize the bounded browser run, whose limits may interrupt page loading. | Y | N | Limited |
 | `human.homepage_accessible` | Humans | Whether direct HTTP returned a nominally successful status. | Classify the homepage's status; a 200 challenge page can still count as reachable. | Y | Y | Limited |
-| `human.homepage_status` | Diagnostic | The final homepage HTTP status. | Record the fetched response status. | Y | Y | MVP |
+| `human.homepage_status` | Diagnostic | The final status of a completed page request, not proof of human access. | Record the status; retain error/skipped when collection cannot complete. | Y | Y | Ready |
 | `human.homepage_final_url` | Diagnostic | Where the homepage request ended after redirects. | Record the final URL privately; public analysis exports strip queries, fragments, and credentials. | Y | N | MVP |
-| `human.homepage_content_type` | Diagnostic | The media type claimed by the homepage response. | Read Content-Type. | Y | N | MVP |
+| `human.homepage_content_type` | Diagnostic | The response's Content-Type declaration, not a verified file format. | Record the bounded header string or its absence on a completed fetch. | Y | Y | Ready |
 | `human.http_access_disposition` | Humans | A status/header-based interpretation of this response. | Classify the response as success, authentication, denial, rate limit, or another disposition. | Y | Y | Limited |
 | `human.authentication_challenge` | Humans | Evidence of HTTP-level authentication. | Inspect authentication status/header evidence, not general login forms. | Y | Y | MVP |
 | `human.login_required` | Humans | A narrower compatibility interpretation of HTTP authentication. | Derive it from HTTP authentication evidence; do not treat it as a full login-wall detector. | Y | N | Limited |
@@ -90,11 +90,11 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `metadata.sitemap_child_sitemap_count` | Discovery | Child sitemap references in the checked index. | Count entries without fetching child sitemaps. | Y | Y | MVP |
 | `metadata.json_ld` | Discovery | Whether the homepage contains JSON-LD markup. | Find JSON-LD script elements without equating presence with valid semantics. | Y | Y | MVP |
 | `metadata.json_ld_types` | Discovery | Object types declared in parseable JSON-LD. | Parse bounded JSON-LD and collect its type values. | Y | Y | MVP |
-| `metadata.open_graph` | Discovery | Whether the homepage exposes social-preview metadata. | Detect Open Graph meta tags. | Y | Y | MVP |
+| `metadata.open_graph` | Discovery | Whether fetched HTML contains an Open Graph meta-tag marker. | Detect og:* name/property tags outside inert content; do not certify a complete preview. | Y | Y | Ready |
 | `metadata.feeds` | Discovery | Feed links advertised in the homepage HTML. | Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them. | Y | Y | MVP |
 | `metadata.html_title` | Diagnostic | The homepage's declared title. | Read its title element. | Y | Y | MVP |
 | `metadata.html_language` | Diagnostic | The language declared by the HTML document. | Read the html element's lang attribute, not infer the language of the text. | Y | Y | MVP |
-| `metadata.canonical_url` | Diagnostic | The preferred URL declared by the page. | Extract a canonical link without assuming it is correct. | Y | Y | MVP |
+| `metadata.canonical_url` | Diagnostic | One unambiguous canonical URL declared in fetched HTML. | Resolve HTML link declarations against the document base; conflicts or incomplete input remain unknown. | Y | Y | Ready |
 | `metadata.generator` | Context | Software named in the page's generator metadata. | Read generator meta tags. | Y | N | MVP |
 | `metadata.web_manifest_url` | Discovery | A linked web-app manifest. | Extract the manifest link without checking installability. | Y | Y | MVP |
 | `metadata.opensearch_url` | Discovery | A linked machine-readable search description. | Extract an OpenSearch description link without exercising search. | Y | Y | MVP |
@@ -126,7 +126,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 
 ## Scope worth keeping
 
-Validation on 28 November 2026: **34 live-checked fields, 79 not yet supported, 0 Ready**. The [148-comparison record](validation-2026-11-28.md#live-test-results) includes 147 matches and one unavailable publisher case, after one parser repair and one documented label correction. These are small scoped baselines, not universal accuracy estimates. Earlier positive `llms.txt` examples remain in the [four-site comparison](review-2026-11.md#independent-llmstxt-comparison).
+Validation on 28 November 2026: **35 live-checked fields, 78 without a matching baseline, 4 Ready**. The [latest tranche](readiness-core.md) defines Ready scopes and outcome coverage. The [earlier comparison record](validation-2026-11-28.md#live-test-results) retains mismatches and unavailable cases. These overlapping baselines are not universal accuracy estimates. Earlier positive `llms.txt` examples remain in the [four-site comparison](review-2026-11.md#independent-llmstxt-comparison).
 
 Prioritize declared crawler rules, discoverable feeds/sitemaps/interfaces, explicit access declarations, and carefully named access markers. Retain status, DNS, TLS, and provider evidence to explain results—not to reward or penalize a technology choice. Treat candidate interfaces and archive results as separate exploratory outputs.
 

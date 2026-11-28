@@ -1,0 +1,486 @@
+{
+  "date": "2026-11-28",
+  "labeler": "Review author; one inspection pass, not an independent human annotation study",
+  "method": "Expectations recorded from saved HTTP headers and markup before comparison. Eleven page cases; only daring/jsonfeed/gnu-fr are fresh captures in this tranche. Example Domain is replay-only and must not be fetched again.",
+  "labels": [
+    {
+      "case": "example",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "example",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html; charset=utf-8",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Small saved page: html lang=en; no typed feed, canonical, or Open Graph tags."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Small saved page: html lang=en; no typed feed, canonical, or Open Graph tags."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "Small saved page: html lang=en; no typed feed, canonical, or Open Graph tags."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Small saved page: html lang=en; no typed feed, canonical, or Open Graph tags."
+    },
+    {
+      "case": "python",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "python",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html; charset=utf-8",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://blog.python.org/feeds/posts/default?alt=rss",
+        "https://peps.python.org/peps.rss",
+        "https://pyfound.blogspot.com/feeds/posts/default?alt=rss",
+        "https://www.python.org/downloads/feed.rss",
+        "https://www.python.org/jobs/feed/rss/"
+      ],
+      "evidence": "Saved head declares five RSS alternates and property=og:* tags; html lang=en; no canonical link."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved head declares five RSS alternates and property=og:* tags; html lang=en; no canonical link."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "Saved head declares five RSS alternates and property=og:* tags; html lang=en; no canonical link."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved head declares five RSS alternates and property=og:* tags; html lang=en; no canonical link."
+    },
+    {
+      "case": "python-docs",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "python-docs",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Saved Sphinx page has an absolute canonical and property=og:* tags; html lang=en; no typed feed alternate."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/index.html",
+      "evidence": "Saved Sphinx page has an absolute canonical and property=og:* tags; html lang=en; no typed feed alternate."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "Saved Sphinx page has an absolute canonical and property=og:* tags; html lang=en; no typed feed alternate."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved Sphinx page has an absolute canonical and property=og:* tags; html lang=en; no typed feed alternate."
+    },
+    {
+      "case": "simon",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "simon",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html; charset=utf-8",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://simonwillison.net/atom/everything/"
+      ],
+      "evidence": "Saved head has a relative Atom alternate, absolute canonical, property=og:site_name; root lang=en-gb."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://simonwillison.net/",
+      "evidence": "Saved head has a relative Atom alternate, absolute canonical, property=og:site_name; root lang=en-gb."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en-gb",
+      "evidence": "Saved head has a relative Atom alternate, absolute canonical, property=og:site_name; root lang=en-gb."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved head has a relative Atom alternate, absolute canonical, property=og:site_name; root lang=en-gb."
+    },
+    {
+      "case": "mdn",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "mdn",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://developer.mozilla.org/en-US/blog/rss.xml"
+      ],
+      "evidence": "Saved article uses name=og:* rather than property, one RSS alternate, an absolute canonical, and lang=en-US."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+      "evidence": "Saved article uses name=og:* rather than property, one RSS alternate, an absolute canonical, and lang=en-US."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en-US",
+      "evidence": "Saved article uses name=og:* rather than property, one RSS alternate, an absolute canonical, and lang=en-US."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved article uses name=og:* rather than property, one RSS alternate, an absolute canonical, and lang=en-US."
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 401,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.feeds",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Captured 401 response has no Content-Type; no eligible successful HTML response. This is a public protocol fixture, not a real login wall."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Captured 401 response has no Content-Type; no eligible successful HTML response. This is a public protocol fixture, not a real login wall."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.html_language",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Captured 401 response has no Content-Type; no eligible successful HTML response. This is a public protocol fixture, not a real login wall."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Captured 401 response has no Content-Type; no eligible successful HTML response. This is a public protocol fixture, not a real login wall."
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 402,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.feeds",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Captured 402 response has no Content-Type; no eligible successful HTML response. This is a public protocol fixture, not a real paywall."
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Captured 402 response has no Content-Type; no eligible successful HTML response. This is a public protocol fixture, not a real paywall."
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.html_language",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Captured 402 response has no Content-Type; no eligible successful HTML response. This is a public protocol fixture, not a real paywall."
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Captured 402 response has no Content-Type; no eligible successful HTML response. This is a public protocol fixture, not a real paywall."
+    },
+    {
+      "case": "gnu",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "gnu",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "gnu",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Saved gettext page has lang=en; no typed alternate feed, canonical, or Open Graph tags."
+    },
+    {
+      "case": "gnu",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved gettext page has lang=en; no typed alternate feed, canonical, or Open Graph tags."
+    },
+    {
+      "case": "gnu",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "Saved gettext page has lang=en; no typed alternate feed, canonical, or Open Graph tags."
+    },
+    {
+      "case": "gnu",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Saved gettext page has lang=en; no typed alternate feed, canonical, or Open Graph tags."
+    },
+    {
+      "case": "daring",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "daring",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html; charset=UTF-8",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "daring",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://daringfireball.net/feeds/main"
+      ],
+      "evidence": "Fresh raw head advertises Atom and property=og:* tags, not an application/feed+json link; root lang=en; no canonical link."
+    },
+    {
+      "case": "daring",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Fresh raw head advertises Atom and property=og:* tags, not an application/feed+json link; root lang=en; no canonical link."
+    },
+    {
+      "case": "daring",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "Fresh raw head advertises Atom and property=og:* tags, not an application/feed+json link; root lang=en; no canonical link."
+    },
+    {
+      "case": "daring",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Fresh raw head advertises Atom and property=og:* tags, not an application/feed+json link; root lang=en; no canonical link."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html; charset=utf-8",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://www.jsonfeed.org/feed.xml",
+        "https://www.jsonfeed.org/podcast.xml"
+      ],
+      "evidence": "Fresh raw head has two RSS alternates and a canonical; html has no lang; no Open Graph or application/feed+json declaration."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://www.jsonfeed.org/",
+      "evidence": "Fresh raw head has two RSS alternates and a canonical; html has no lang; no Open Graph or application/feed+json declaration."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.html_language",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Fresh raw head has two RSS alternates and a canonical; html has no lang; no Open Graph or application/feed+json declaration."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Fresh raw head has two RSS alternates and a canonical; html has no lang; no Open Graph or application/feed+json declaration."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "human.homepage_content_type",
+      "expected_outcome": "observed",
+      "expected_value": "text/html",
+      "evidence": "Inspected the captured HTTP status and Content-Type header, not a collector prediction."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://planet.gnu.org/rss20.xml"
+      ],
+      "evidence": "Fresh raw page has html lang=fr and a Planet GNU RSS alternate; no canonical or Open Graph tags."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Fresh raw page has html lang=fr and a Planet GNU RSS alternate; no canonical or Open Graph tags."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "fr",
+      "evidence": "Fresh raw page has html lang=fr and a Planet GNU RSS alternate; no canonical or Open Graph tags."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Fresh raw page has html lang=fr and a Planet GNU RSS alternate; no canonical or Open Graph tags."
+    }
+  ]
+}

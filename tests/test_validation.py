@@ -69,9 +69,13 @@ def test_validation_rejects_duplicate_or_unknown_labels(tmp_path: Path) -> None:
         compare_labels(labels, capture)
 
 
-@pytest.mark.parametrize("script", ["capture_validation.py", "recheck_metadata.py"])
+@pytest.mark.parametrize(
+    "script", ["capture_validation.py", "recheck_metadata.py", "replay_validation.py"]
+)
 def test_private_validation_outputs_stay_in_ignored_directory(script: str, tmp_path: Path) -> None:
-    arguments = ["unused-capture.json"] if script == "recheck_metadata.py" else []
+    arguments = [] if script == "capture_validation.py" else ["unused-capture.json"]
+    if script == "replay_validation.py":
+        arguments += ["--labels", "unused-labels.json"]
     output = tmp_path / "not-ignored"
     result = subprocess.run(
         [sys.executable, f"scripts/{script}", *arguments, "--output", str(output)],

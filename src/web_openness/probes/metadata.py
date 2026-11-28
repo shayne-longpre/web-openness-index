@@ -39,18 +39,25 @@ DISCOVERY_MARKERS: dict[str, tuple[str, ...]] = {
 
 
 class MetadataHTMLParser(HTMLParser):
+    CDATA_CONTENT_ELEMENTS = (*HTMLParser.CDATA_CONTENT_ELEMENTS, "textarea")  # type: ignore[misc]
+
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.has_json_ld = False
         self.has_open_graph = False
         self.feeds: set[str] = set()
+        self.feed_overflow = False
+        self.base_href: str | None = None
         self.canonical_urls: list[str] = []
+        self.canonical_overflow = False
         self.manifest_urls: list[str] = []
         self.opensearch_urls: list[str] = []
         self.interface_links: list[dict[str, object]] = []
         self.page_links: list[dict[str, str]] = []
         self.json_ld_documents: list[str] = []
         self.html_language: str | None = None
+        self._html_seen = False
+        self._template_depth = 0
         self.generator: str | None = None
         self._title_parts: list[str] = []
         self._title_chars = 0
@@ -68,8 +75,15 @@ class MetadataHTMLParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
+        if tag == "template":
+            self._template_depth += 1
+        if self._template_depth or self._in_title:
+            return
         values = {key.lower(): value or "" for key, value in attrs}
-        if tag == "html" and not self.html_language:
+        if tag == "base" and "href" in values and self.base_href is None:
+            self.base_href = values["href"].strip()
+        if tag == "html" and not self._html_seen:
+            self._html_seen = True
             self.html_language = _bounded(values.get("lang"))
         if tag == "title" and not self._title_complete:
             self._in_title = True
@@ -91,6 +105,10 @@ class MetadataHTMLParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
+        if self._template_depth:
+            if tag == "template":
+                self._template_depth -= 1
+            return
         if tag == "title" and self._in_title:
             self._in_title = False
             self._title_complete = True
@@ -133,14 +151,20 @@ class MetadataHTMLParser(HTMLParser):
 
     def _record_link(self, values: dict[str, str], tag: str) -> None:
         rels = {part.lower() for part in values.get("rel", "").split()}
-        media_type = values.get("type", "").lower().split(";", maxsplit=1)[0]
+        media_type = values.get("type", "").lower().split(";", maxsplit=1)[0].strip()
         href = values.get("href", "").strip()
-        if not href:
+        if "href" not in values:
             return
         if "alternate" in rels and media_type in FEED_TYPES:
-            self.feeds.add(href)
-        if "canonical" in rels and len(self.canonical_urls) < MAX_DISCOVERED_LINKS:
-            self.canonical_urls.append(href)
+            if len(self.feeds) < MAX_DISCOVERED_LINKS:
+                self.feeds.add(href)
+            elif href not in self.feeds:
+                self.feed_overflow = True
+        if "canonical" in rels:
+            if len(self.canonical_urls) < MAX_DISCOVERED_LINKS:
+                self.canonical_urls.append(href)
+            else:
+                self.canonical_overflow = True
         if "manifest" in rels and len(self.manifest_urls) < MAX_DISCOVERED_LINKS:
             self.manifest_urls.append(href)
         if (
@@ -158,7 +182,7 @@ class MetadataHTMLParser(HTMLParser):
         if not href:
             return
         rels = {part.lower() for part in values.get("rel", "").split()}
-        media_type = values.get("type", "").lower().split(";", maxsplit=1)[0]
+        media_type = values.get("type", "").lower().split(";", maxsplit=1)[0].strip()
         if not _is_interface_candidate(href, rels, media_type):
             return
         self.interface_links.append(
@@ -191,10 +215,13 @@ class MetadataProbe:
         base_url = (
             response.final_url
             if isinstance(response, FetchResult) and response.final_url
-            else context.origin
+            else context.page_url
         )
+        if parser.base_href is not None:
+            base_url = _http_url(base_url, parser.base_href) or base_url
         feeds = _absolute_urls(base_url, parser.feeds)
-        canonical = _first_absolute_url(base_url, parser.canonical_urls)
+        canonicals = _absolute_urls(base_url, parser.canonical_urls)
+        canonical = canonicals[0] if len(canonicals) == 1 else None
         manifest = _first_absolute_url(base_url, parser.manifest_urls)
         opensearch = _first_absolute_url(base_url, parser.opensearch_urls)
         interface_links = _absolute_interface_links(base_url, parser.interface_links)
@@ -284,11 +311,35 @@ class MetadataProbe:
                 for key, links in discovery_links.items()
             },
         }
-        if isinstance(response, FetchResult) and response.truncated:
-            return mark_absences_inconclusive(
+        truncated = isinstance(response, FetchResult) and response.truncated
+        issues = {}
+        if parser.canonical_urls and (
+            len(canonicals) != 1
+            or parser.canonical_overflow
+            or any(_http_url(base_url, href) is None for href in parser.canonical_urls)
+        ):
+            issues["metadata.canonical_url"] = (
+                "canonical declaration was invalid, conflicting, or over the link limit"
+            )
+        if parser.feed_overflow or any(_http_url(base_url, href) is None for href in parser.feeds):
+            issues["metadata.feeds"] = (
+                "feed declarations exceeded the link limit or included an invalid URL"
+            )
+        if truncated:
+            issues.update(
+                {
+                    key: "truncated HTML cannot establish a complete or unambiguous link result"
+                    for key in ("metadata.feeds", "metadata.canonical_url")
+                }
+            )
+            observations = mark_absences_inconclusive(
                 observations,
                 method="homepage HTML was truncated; absence could not be established",
                 evidence=evidence,
+            )
+        for key, reason in issues.items():
+            observations[key] = observation(
+                None, confidence=Confidence.UNKNOWN, score=0, method=reason, evidence=evidence
             )
         return observations
 
@@ -538,6 +589,7 @@ def _http_url(base_url: str, value: str) -> str | None:
     try:
         resolved = urljoin(base_url, value)
         parsed = urlsplit(resolved)
+        _ = parsed.port  # Reject malformed port declarations without attempting a fetch.
     except ValueError:
         return None
     if (
@@ -545,6 +597,7 @@ def _http_url(base_url: str, value: str) -> str | None:
         and parsed.hostname is not None
         and parsed.username is None
         and parsed.password is None
+        and not any(character.isspace() for character in parsed.netloc)
     ):
         return resolved
     return None

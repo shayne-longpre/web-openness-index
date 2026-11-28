@@ -1,0 +1,5 @@
+[
+  {"id": "daring", "url": "https://daringfireball.net/", "purpose": "Atom and JSON Feed discovery; verify declarations, not feed contents."},
+  {"id": "jsonfeed", "url": "https://www.jsonfeed.org/", "purpose": "Second JSON Feed declaration candidate; inspect current response independently."},
+  {"id": "gnu-fr", "url": "https://www.gnu.org/home.fr.html", "purpose": "Non-English HTML language declaration and negative metadata cases."}
+]

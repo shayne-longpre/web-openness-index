@@ -1,0 +1,208 @@
+"""Real HTTP bytes through the scanner and exports; loopback only, no HTTP mocks."""
+
+import csv
+import gzip
+import json
+import os
+import threading
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
+import pytest
+
+from web_openness.analysis import export_analysis
+from web_openness.config import ScanConfig
+from web_openness.pipeline import Scanner
+from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe
+from web_openness.safety import URLSafetyError
+from web_openness.schema import load_domain_snapshot_json
+from web_openness.storage import write_snapshot
+
+pytestmark = pytest.mark.skipif(os.getenv("WOI_HTTP_TESTS") != "1", reason="opt-in loopback HTTP")
+Reply = tuple[int, dict[str, str], bytes]
+
+
+@pytest.fixture
+def site(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[str, dict[str, Reply], list[str]]]:
+    replies: dict[str, Reply] = {"/robots.txt": (404, {}, b"")}
+    requests: list[str] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self) -> None:
+            requests.append(self.path)
+            status, headers, body = replies.get(self.path, (500, {}, b"unexpected request"))
+            if status == 0:
+                self.close_connection = True
+                return
+            self.send_response(status)
+            for key, value in headers.items():
+                self.send_header(key, value)
+            if "Content-Length" not in headers:
+                self.send_header("Content-Length", str(len(body)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(body)
+            self.close_connection = True
+
+        def log_message(self, _format: str, *args: object) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    origin = f"http://127.0.0.1:{server.server_port}"
+
+    async def only_this_fixture(url: str | httpx.URL, **_kwargs: object) -> tuple[str, ...]:
+        parsed = urlsplit(str(url))
+        if parsed.scheme != "http" or parsed.netloc != urlsplit(origin).netloc:
+            raise URLSafetyError("test attempted to leave the loopback fixture")
+        return ("127.0.0.1",)
+
+    # Test-only, exact-origin exception. Production destination checks stay unchanged.
+    monkeypatch.setattr("web_openness.pipeline.validate_public_url", only_this_fixture)
+    monkeypatch.setattr("web_openness.client.validate_public_url", only_this_fixture)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield origin, replies, requests
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def scanner(*, max_redirects: int = 5, max_response_bytes: int = 500_000) -> Scanner:
+    return Scanner(
+        ScanConfig(
+            page_mode=True,
+            request_delay_seconds=0,
+            politeness_db_path=None,
+            transient_retry_limit=0,
+            max_redirects=max_redirects,
+            max_response_bytes=max_response_bytes,
+        ),
+        probes=(RobotsProbe(), HomepageProbe(), MetadataProbe()),
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "status", [200, 204, 301, 304, 401, 402, 403, 404, 410, 429, 451, 500, 503]
+)
+async def test_status_and_missing_or_present_content_type(
+    site: tuple[str, dict[str, Reply], list[str]], status: int
+) -> None:
+    origin, replies, requests = site
+    headers = {"Content-Type": "text/plain; charset=utf-8"} if status != 204 else {}
+    replies["/page"] = status, headers, b""
+    snapshot = await scanner().scan(origin + "/page")
+    assert snapshot.observations["human.homepage_status"].value == status
+    assert snapshot.observations["human.homepage_status"].outcome.value == "observed"
+    media_type = snapshot.observations["human.homepage_content_type"]
+    assert (media_type.value, media_type.outcome.value) == (
+        headers.get("Content-Type"),
+        "no_evidence" if status == 204 else "observed",
+    )
+    assert snapshot.observations["metadata.feeds"].outcome.value == "skipped"
+    assert requests == ["/robots.txt", "/page"]  # Includes no retries for 429/503.
+
+
+@pytest.mark.asyncio
+async def test_redirect_gzip_charset_snapshot_and_export(
+    site: tuple[str, dict[str, Reply], list[str]], tmp_path: Path
+) -> None:
+    origin, replies, requests = site
+    replies["/start"] = 302, {"Location": "/article/page"}, b""
+    body = (
+        '<html lang="fr"><base href="../assets/"><link rel="canonical" href="café">'
+        '<link rel="alternate" type="application/feed+json" href="feed.json">'
+        '<meta name="og:title" content="Café">'
+    ).encode("latin-1")
+    replies["/article/page"] = (
+        200,
+        {"Content-Type": "text/html; charset=iso-8859-1", "Content-Encoding": "gzip"},
+        gzip.compress(body),
+    )
+    snapshot = await scanner().scan(origin + "/start")
+    expected = {
+        "human.homepage_status": 200,
+        "human.homepage_content_type": "text/html; charset=iso-8859-1",
+        "metadata.feeds": [origin + "/assets/feed.json"],
+        "metadata.canonical_url": origin + "/assets/café",
+        "metadata.html_language": "fr",
+        "metadata.open_graph": True,
+    }
+    assert {key: snapshot.observations[key].value for key in expected} == expected
+    assert requests == ["/robots.txt", "/start", "/article/page"]
+    assert snapshot.request_count == 3
+    path = write_snapshot(snapshot, tmp_path / "snapshots")
+    loaded = load_domain_snapshot_json(path.read_text())
+    assert loaded.model_dump() == snapshot.model_dump()
+    output = export_analysis(tmp_path / "snapshots", tmp_path / "export")
+    with output.observations_path.open() as handle:
+        rows = {row["signal"]: row for row in csv.DictReader(handle)}
+    assert {key: json.loads(rows[key]["value_json"]) for key in expected} == expected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "robots-denied",
+        "path-redirect-denied",
+        "other-origin",
+        "redirect-loop",
+        "partial-body",
+        "no-response",
+        "body-limit",
+    ],
+)
+async def test_incomplete_collection_never_becomes_negative_metadata(
+    site: tuple[str, dict[str, Reply], list[str]], scenario: str
+) -> None:
+    origin, replies, requests = site
+    options: dict[str, int] = {}
+    replies["/page"] = 200, {"Content-Type": "text/html"}, b"<html>" + b" " * 300
+    if scenario in {"robots-denied", "path-redirect-denied"}:
+        path = "/page" if scenario == "robots-denied" else "/private"
+        replies["/robots.txt"] = 200, {}, f"User-agent: *\nDisallow: {path}\n".encode()
+        if scenario == "path-redirect-denied":
+            replies["/page"] = 302, {"Location": "/private"}, b""
+    elif scenario == "other-origin":
+        replies["/page"] = 302, {"Location": "https://must-not-contact.invalid/"}, b""
+    elif scenario == "redirect-loop":
+        replies["/page"] = 302, {"Location": "/page"}, b""
+        options["max_redirects"] = 1
+    elif scenario == "partial-body":
+        replies["/page"] = 200, {"Content-Type": "text/html", "Content-Length": "999"}, b"<html>"
+    elif scenario == "no-response":
+        replies["/page"] = 0, {}, b""
+    else:
+        options["max_response_bytes"] = 100
+    snapshot = await scanner(**options).scan(origin + "/page")
+    for key in ("feeds", "canonical_url", "html_language", "open_graph"):
+        actual = snapshot.observations[f"metadata.{key}"]
+        assert (actual.value, actual.outcome.value) == (
+            None,
+            "skipped" if scenario == "robots-denied" else "error",
+        )
+    status = snapshot.observations["human.homepage_status"]
+    content_type = snapshot.observations["human.homepage_content_type"]
+    if scenario == "body-limit":
+        assert (status.value, content_type.value) == (200, "text/html")
+    else:
+        assert status.value is content_type.value is None
+        assert (
+            status.outcome.value
+            == content_type.outcome.value
+            == ("skipped" if scenario == "robots-denied" else "error")
+        )
+    if scenario == "robots-denied":
+        assert requests == ["/robots.txt"]
+    elif scenario == "redirect-loop":
+        assert requests == ["/robots.txt", "/page", "/page"]
+    else:
+        assert requests == ["/robots.txt", "/page"]

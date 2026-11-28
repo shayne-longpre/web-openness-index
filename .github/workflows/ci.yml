@@ -28,6 +28,8 @@ jobs:
         run: uv run mypy src tests
       - name: Test
         run: uv run pytest
+      - name: Test HTTP collection against local fixtures only
+        run: WOI_HTTP_TESTS=1 uv run pytest tests/test_http_local.py
       - name: Install Chromium for local-fixture tests
         run: uv run playwright install --with-deps chromium
       - name: Test browser against local fixtures only

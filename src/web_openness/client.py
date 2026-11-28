@@ -83,7 +83,10 @@ class FetchResult:
 
     @property
     def text(self) -> str:
-        return self.body.decode("utf-8", errors="replace")
+        # aiter_bytes already decompressed the body; only forward charset metadata.
+        return httpx.Response(
+            200, headers={"content-type": self.headers.get("content-type", "")}, content=self.body
+        ).text
 
 
 @dataclass(frozen=True, slots=True)
