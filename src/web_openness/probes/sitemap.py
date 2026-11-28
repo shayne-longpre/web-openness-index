@@ -103,14 +103,17 @@ def _unknown_fields(
         Confidence.NO_EVIDENCE if outcome == ObservationOutcome.NO_EVIDENCE else Confidence.UNKNOWN
     )
     return {
-        EXISTS_KEY: observation(
-            None,
-            confidence=unknown_confidence,
-            score=0.0,
-            method=method,
-            evidence=evidence,
-            outcome=outcome,
-        ),
+        **{
+            key: observation(
+                None,
+                confidence=unknown_confidence,
+                score=0.0,
+                method=method,
+                evidence=evidence,
+                outcome=outcome,
+            )
+            for key in (EXISTS_KEY, DOCUMENT_TYPE_KEY, URL_COUNT_KEY, CHILD_SITEMAP_COUNT_KEY)
+        },
         STATUS_KEY: observation(
             status,
             confidence=status_confidence,
@@ -119,30 +122,6 @@ def _unknown_fields(
             evidence=evidence,
             outcome=ObservationOutcome.OBSERVED if status is not None else outcome,
         ),
-        DOCUMENT_TYPE_KEY: observation(
-            None,
-            confidence=unknown_confidence,
-            score=0.0,
-            method=method,
-            evidence=evidence,
-            outcome=outcome,
-        ),
-        URL_COUNT_KEY: observation(
-            None,
-            confidence=unknown_confidence,
-            score=0.0,
-            method=method,
-            evidence=evidence,
-            outcome=outcome,
-        ),
-        CHILD_SITEMAP_COUNT_KEY: observation(
-            None,
-            confidence=unknown_confidence,
-            score=0.0,
-            method=method,
-            evidence=evidence,
-            outcome=outcome,
-        ),
     }
 
 
@@ -150,8 +129,12 @@ class SitemapProbe:
     name = "sitemap"
 
     async def collect(self, context: ProbeContext) -> dict[str, Observation]:
-        url = _candidate_url(context)
-        if not _is_safe_http_url(url):
+        try:
+            url = _candidate_url(context)
+            valid = _is_safe_http_url(url)
+        except ValueError:
+            valid = False
+        if not valid:
             message = "robots.txt declared an invalid sitemap URL"
             context.errors.append(ProbeError(probe=self.name, message=message))
             return _unknown_fields(method=message)

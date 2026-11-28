@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION: Literal["0.2.0"] = "0.2.0"
+SCHEMA_VERSION: Literal["0.3.0"] = "0.3.0"
 
 
 class ContractModel(BaseModel):
@@ -84,10 +84,11 @@ class ProbeError(ContractModel):
 
 
 class DomainSnapshot(ContractModel):
-    schema_version: Literal["0.2.0"] = SCHEMA_VERSION
+    schema_version: Literal["0.3.0"] = SCHEMA_VERSION
     run_id: str
     domain: str
     origin: str
+    target_url: str | None = None
     started_at: datetime
     completed_at: datetime
     collector_version: str

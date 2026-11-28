@@ -1,12 +1,11 @@
 from typing import cast
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 
 from web_openness.browser_policy import (
     BrowserPolicyError,
     BrowserRender,
     BrowserWorker,
     run_browser_worker,
-    same_site,
 )
 from web_openness.client import FetchResult
 from web_openness.domains import canonical_hostname
@@ -56,7 +55,7 @@ class BrowserProbe:
                 outcome=ObservationOutcome.SKIPPED,
             )
 
-        target_url = urljoin(f"{context.origin}/", "/")
+        target_url = context.page_url
         worker = context.shared.get("browser_worker")
         if worker is None:
             from web_openness.playwright_worker import PlaywrightBrowserWorker
@@ -82,10 +81,10 @@ class BrowserProbe:
 
 
 def _url_allowed(context: ProbeContext, url: str) -> bool:
-    hostname = urlsplit(url).hostname
-    if hostname is None:
-        return False
     try:
+        hostname = urlsplit(url).hostname
+        if hostname is None:
+            return False
         normalized_host = canonical_hostname(hostname)
     except ValueError:
         return False
@@ -93,7 +92,7 @@ def _url_allowed(context: ProbeContext, url: str) -> bool:
     cease_list = context.shared.get("cease_list")
     if isinstance(cease_list, CeaseList) and cease_list.blocks(normalized_host):
         return False
-    return not same_site(context.origin, url) or policy_allows(context, url)
+    return policy_allows(context, url)
 
 
 def _browser_observations(

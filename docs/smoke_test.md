@@ -16,14 +16,18 @@ uv run web-openness smoke \
 Add `--browser` only after installing the optional runtime and reviewing its tighter per-domain
 request and transfer limits.
 
-Successful scans write immutable schema `0.2.0` snapshots under `data/snapshots/`. The command
+Successful scans write immutable schema `0.3.0` snapshots under `data/snapshots/`. The command
 also writes JSON and Markdown coverage reports under `data/smoke-runs/` and prints the compact
 report. Each observation has an explicit outcome:
 
 - `collected` maps to `observed`, including valid negative values such as `false`;
 - `no_evidence` means the probe ran but found no evidence;
 - `skipped` means policy, applicability, pacing, or budget prevented collection;
-- `error` means collection or parsing failed.
+- `error` means collection or parsing failed;
+- `not_recorded` means a registered key was absent from the snapshot, for example after budget exhaustion.
+
+Report version `0.4.0` distinguishes `not_recorded` from intentional skips. Older reports assigned
+absent keys to `skipped`. A collected value is not a validated detector; use the [signal table](signals.md).
 
 ## What this run exercises
 
@@ -52,7 +56,7 @@ report. Each observation has an explicit outcome:
   available and its path is allowed. Both are disabled by default. Browser-versus-HTTP confirmation
   is available only with `--browser`.
 
-All 110 operational catalog keys have a collector path. Planned measurements stay outside the
+All 113 operational catalog keys have a collector path. Planned measurements stay outside the
 operational registry until code can collect them. Authenticated interface testing, screenshots,
 comprehensive legal interpretation, and validated scoring remain outside this smoke test.
 

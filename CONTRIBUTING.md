@@ -48,7 +48,7 @@ Then:
 3. Return an `Observation` with method, confidence, outcome, and minimal supporting evidence.
 4. Add the key to `src/web_openness/signals.py` only after an operational path exists.
 5. Add offline tests for positive, negative, skipped, and malformed inputs where applicable.
-6. Update [measurement coverage](docs/measurement_coverage.md) and any affected methodology.
+6. Update the [signal table](docs/signals.md) and affected methodology; follow [validation](docs/validation.md) before marking a signal implemented or Ready.
 7. Export and commit the JSON Schema only when a snapshot model changes: `make schema`.
 
 Probe code must not calculate index weights. Scoring belongs downstream and requires separate validation.

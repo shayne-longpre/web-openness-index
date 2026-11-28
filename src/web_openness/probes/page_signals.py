@@ -148,10 +148,22 @@ class PageSignalsHTMLParser(HTMLParser):
                     self.markers[category].add(f"dom:{marker}")
 
     def _record_url_markers(self, value: str) -> None:
-        lowered = value.lower()
+        try:
+            parsed = urlsplit(value)
+            hostname = (parsed.hostname or "").lower().rstrip(".")
+        except ValueError:
+            return
+        if parsed.scheme not in {"", "http", "https"} or not hostname:
+            return
         for category, markers in URL_MARKERS.items():
             for marker in markers:
-                if marker in lowered:
+                host, _, path = marker.partition("/")
+                host_matches = hostname == host or hostname.endswith(f".{host}")
+                prefix = f"/{path}"
+                path_matches = (
+                    not path or parsed.path == prefix or parsed.path.startswith(f"{prefix}/")
+                )
+                if host_matches and path_matches:
                     self.markers[category].add(f"resource:{marker}")
 
 
@@ -336,8 +348,11 @@ def _schema_bool(value: object) -> bool | None:
 def _license_values(base_url: str, hrefs: list[str], declared: set[str]) -> list[str]:
     values = set(declared)
     for href in hrefs:
-        resolved = urljoin(base_url, href)
-        parsed = urlsplit(resolved)
+        try:
+            resolved = urljoin(base_url, href)
+            parsed = urlsplit(resolved)
+        except ValueError:
+            continue
         if (
             parsed.scheme in {"http", "https"}
             and parsed.hostname is not None

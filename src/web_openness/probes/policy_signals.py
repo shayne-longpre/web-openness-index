@@ -262,14 +262,18 @@ class _HomepageParser(HTMLParser):
             return
         href = self._anchor["href"]
         text = " ".join(self._anchor["text"].split())[:MAX_LINK_TEXT_CHARS]
-        haystack = " ".join((urlsplit(href).path, text)).lower()
+        self._anchor = None
+        try:
+            path = urlsplit(href).path
+        except ValueError:
+            return
+        haystack = " ".join((path, text)).lower()
         if (
             href
             and (_policy_score(haystack) or _economic_score(haystack))
             and len(self.links) < MAX_CANDIDATE_LINKS
         ):
             self.links.append((href, text))
-        self._anchor = None
 
     def handle_data(self, data: str) -> None:
         if self._anchor is None:
@@ -407,6 +411,14 @@ def discover_candidates(html: str, base_url: str) -> list[Candidate]:
     for href, text in parser.links:
         url = _same_site_http_url(base_url, href)
         if url is None:
+            continue
+        # Topic indexes discuss policies/prices; they are not the site's own terms or plans.
+        if urlsplit(url).path.lower().strip("/").split("/")[0] in {
+            "tag",
+            "tags",
+            "category",
+            "categories",
+        }:
             continue
         haystack = " ".join((urlsplit(url).path, text)).lower()
         policy_score = _policy_score(haystack)
@@ -580,9 +592,12 @@ def _supported_text_type(content_type: str) -> bool:
 
 
 def _same_site_http_url(base_url: str, href: str) -> str | None:
-    resolved = urljoin(base_url, href)
-    parsed = urlsplit(resolved)
-    base = urlsplit(base_url)
+    try:
+        resolved = urljoin(base_url, href)
+        parsed = urlsplit(resolved)
+        base = urlsplit(base_url)
+    except ValueError:
+        return None
     if (
         parsed.scheme not in {"http", "https"}
         or parsed.hostname is None
@@ -659,8 +674,9 @@ def _rule_matches(
     detail: bool = False,
 ) -> list[Declaration]:
     matches: list[Declaration] = []
+    sentences = re.split(r"(?<=[.!?;])\s+", text)
     for rule, pattern in patterns:
-        found = pattern.search(text)
+        found = next((match for sentence in sentences if (match := pattern.search(sentence))), None)
         if found is not None:
             value = " ".join(found.group(0).split())[:160] if detail else None
             matches.append(Declaration(source_url=source_url, rule=rule, detail=value))

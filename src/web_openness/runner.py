@@ -12,7 +12,7 @@ from web_openness.config import ScanConfig
 from web_openness.domains import registrable_domain
 from web_openness.governance import CollectionCeased
 from web_openness.models import DomainSnapshot
-from web_openness.pipeline import Scanner, normalize_target
+from web_openness.pipeline import Scanner, normalize_target, page_target
 from web_openness.pipeline import ScanOutcome as PipelineScanOutcome
 from web_openness.storage import write_snapshot
 
@@ -180,11 +180,13 @@ class RunStore:
         if column not in columns:
             self.connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
-    def create_run(self, targets: Iterable[str]) -> str:
+    def create_run(self, targets: Iterable[str], *, page_mode: bool = False) -> str:
         jobs: list[tuple[str, str]] = []
         seen: set[str] = set()
         for target in targets:
             hostname, origin = normalize_target(target)
+            if page_mode:
+                origin = page_target(target)
             if origin in seen:
                 continue
             seen.add(origin)

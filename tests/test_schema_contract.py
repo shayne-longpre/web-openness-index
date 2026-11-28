@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from pydantic import ValidationError
 
 from web_openness.models import (
@@ -57,6 +58,20 @@ def test_previous_contract_migrates_to_explicit_outcomes() -> None:
 
     assert snapshot.schema_version == SCHEMA_VERSION
     assert snapshot.observations["crawler.robots_exists"].outcome == ObservationOutcome.OBSERVED
+
+
+def test_v02_migration_records_homepage_scope() -> None:
+    path = PROJECT_ROOT / "tests/fixtures/domain_snapshot_v0.2.0.json"
+    snapshot = load_domain_snapshot_json(path.read_text())
+    assert snapshot.target_url == f"{snapshot.origin}/"
+
+
+def test_legacy_target_field_cannot_be_silently_overwritten() -> None:
+    path = PROJECT_ROOT / "tests/fixtures/domain_snapshot_v0.2.0.json"
+    value = json.loads(path.read_text())
+    value["target_url"] = "https://example.org/article"
+    with pytest.raises(ValueError, match="unexpected target_url"):
+        load_domain_snapshot_json(json.dumps(value))
 
 
 def test_observation_outcome_and_confidence_cannot_conflict() -> None:

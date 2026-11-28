@@ -158,3 +158,34 @@ async def test_unavailable_homepage_marks_page_signals_skipped() -> None:
     assert all(value.value is None for value in values.values())
     assert all(value.confidence == Confidence.UNKNOWN for value in values.values())
     assert all(value.outcome == ObservationOutcome.SKIPPED for value in values.values())
+
+
+@pytest.mark.asyncio
+async def test_resource_markers_require_vendor_hostname_and_path() -> None:
+    values = await PageSignalsProbe().collect(
+        _context(
+            '<script src="https://notgoogle.com/recaptcha/api.js"></script>'
+            '<script src="https://example.org/app.js?q=hcaptcha.com"></script>'
+            '<script src="https://cookielaw.org.example.org/app.js"></script>'
+            '<script src="https://www.google.com/recaptcha-fake/api.js"></script>'
+        )
+    )
+    assert values["human.captcha_detected"].outcome == ObservationOutcome.NO_EVIDENCE
+    assert values["human.cookie_wall_detected"].outcome == ObservationOutcome.NO_EVIDENCE
+
+
+@pytest.mark.asyncio
+async def test_protocol_relative_vendor_resource_is_detected() -> None:
+    values = await PageSignalsProbe().collect(
+        _context('<script src="//www.google.com/recaptcha/api.js"></script>')
+    )
+    assert values["human.captcha_detected"].outcome == ObservationOutcome.OBSERVED
+
+
+@pytest.mark.asyncio
+async def test_bad_license_link_does_not_discard_other_page_signals() -> None:
+    values = await PageSignalsProbe().collect(
+        _context('<link rel="license" href="https://[broken/"><div id="paywall"></div>')
+    )
+    assert values["human.paywall_detected"].outcome == ObservationOutcome.OBSERVED
+    assert values["legal.license"].outcome == ObservationOutcome.NO_EVIDENCE

@@ -1,0 +1,968 @@
+{
+  "date": "2026-11-28",
+  "method": "Labels recorded by inspecting saved response inputs without reading collector predictions. Same-response validation, not an independent second fetch. Excerpts and raw pages remain private. The example.org case is a one-off baseline and has been removed from future targets after its page requested not relying on it for testing.",
+  "capture": "data/validation/2026-11-28/capture.json",
+  "labels": [
+    {
+      "case": "example",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "Recorded robots response status."
+    },
+    {
+      "case": "example",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "robots.txt returned 404, not a policy file."
+    },
+    {
+      "case": "example",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens."
+    },
+    {
+      "case": "example",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome."
+    },
+    {
+      "case": "example",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "Recorded status of the single sitemap candidate."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "Example Domain",
+      "evidence": "First HTML title element; later SVG title elements do not replace it."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "HTML element lang attribute."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Inspected script type attributes in the complete response."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Inspected meta attributes for og:* declarations."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "The checked sitemap URL returned 404."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded robots response status."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Plain-text crawler directives were present."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*",
+        "httrack",
+        "krugle",
+        "msiecrawler",
+        "nutch",
+        "puf"
+      ],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens."
+    },
+    {
+      "case": "python",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome."
+    },
+    {
+      "case": "python",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "Recorded status of the single sitemap candidate."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "Welcome to Python.org",
+      "evidence": "First HTML title element; later SVG title elements do not replace it."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "HTML element lang attribute."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Inspected script type attributes in the complete response."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Inspected meta attributes for og:* declarations."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://blog.python.org/feeds/posts/default?alt=rss",
+        "https://peps.python.org/peps.rss",
+        "https://pyfound.blogspot.com/feeds/posts/default?alt=rss",
+        "https://www.python.org/downloads/feed.rss",
+        "https://www.python.org/jobs/feed/rss/"
+      ],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "The checked sitemap URL returned 404."
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded robots response status."
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Plain-text crawler directives were present."
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens."
+    },
+    {
+      "case": "python-docs",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome."
+    },
+    {
+      "case": "python-docs",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded status of the single sitemap candidate."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "Python 3.15.2 documentation",
+      "evidence": "First HTML title element; later SVG title elements do not replace it."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "evidence": "HTML element lang attribute."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Inspected script type attributes in the complete response."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Inspected meta attributes for og:* declarations."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/index.html",
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link."
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded robots response status."
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Plain-text crawler directives were present."
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*",
+        "chatgpt-user"
+      ],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens."
+    },
+    {
+      "case": "simon",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome."
+    },
+    {
+      "case": "simon",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded status of the single sitemap candidate."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "Simon Willison’s Weblog",
+      "evidence": "First HTML title element; later SVG title elements do not replace it."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en-gb",
+      "evidence": "HTML element lang attribute."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Inspected script type attributes in the complete response."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Inspected meta attributes for og:* declarations."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://simonwillison.net/atom/everything/"
+      ],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://simonwillison.net/",
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link."
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded robots response status."
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Plain-text crawler directives were present."
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens."
+    },
+    {
+      "case": "mdn",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome."
+    },
+    {
+      "case": "mdn",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded status of the single sitemap candidate."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "HTTP: Hypertext Transfer Protocol | MDN",
+      "evidence": "First HTML title element; later SVG title elements do not replace it."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en-US",
+      "evidence": "HTML element lang attribute."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Inspected script type attributes in the complete response."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Multiple meta name=og:* declarations; this site's tags use name, not property."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://developer.mozilla.org/en-US/blog/rss.xml"
+      ],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link."
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded robots response status."
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Plain-text crawler directives were present."
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens."
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 401,
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome."
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "Recorded status of the single sitemap candidate."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "The checked sitemap URL returned 404."
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Recorded robots response status."
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Plain-text crawler directives were present."
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens."
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 402,
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome."
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall."
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "Recorded status of the single sitemap candidate."
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "llms.txt returned 404."
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "evidence": "The checked sitemap URL returned 404."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "urlset",
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "observed",
+      "expected_value": 7,
+      "evidence": "Independently counted seven direct url children with ElementTree; alternate links are not extra URLs."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "sitemapindex",
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "observed",
+      "expected_value": 10,
+      "evidence": "Independently counted ten direct sitemap children with ElementTree."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "error",
+      "expected_value": null,
+      "evidence": "Sitemap response exceeded 500000 bytes; do not classify an incomplete XML document as absent."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.json_ld_types",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "SearchAction",
+        "WebSite"
+      ],
+      "evidence": "Read top-level WebSite and nested potentialAction SearchAction declarations."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/_static/opensearch.xml",
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/opensearch.xml?locale=en-US",
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/manifest.json",
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "python-docs",
+      "signal": "legal.license_links",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/license.html",
+      "value_path": [
+        0,
+        "url"
+      ],
+      "evidence": "The first matching anchor is History and license of Python, href=license.html."
+    },
+    {
+      "case": "python",
+      "signal": "legal.license_links",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/license.html",
+      "value_path": [
+        0,
+        "url"
+      ],
+      "evidence": "The License anchor links to Python documentation, not an explicit rel=license declaration."
+    },
+    {
+      "case": "example",
+      "signal": "legal.license_links",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "The complete small page contains no license anchor."
+    },
+    {
+      "case": "example",
+      "signal": "legal.license",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "No rel=license or JSON-LD license declaration."
+    },
+    {
+      "case": "python",
+      "signal": "legal.license",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Ordinary License navigation is not an explicit rel=license or JSON-LD license declaration."
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "chatgpt-user"
+      ],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions."
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "ai_assistant",
+      "value_path": [
+        "tokens",
+        "chatgpt-user"
+      ],
+      "evidence": "Declared ChatGPT-User token is categorized as AI Assistant in the pinned reference."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "unknown",
+      "value_path": [
+        "tokens",
+        "httrack"
+      ],
+      "evidence": "HTTrack is declared but not in the pinned catalog."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "httrack"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "krugle"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "msiecrawler"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "nutch"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "puf"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated."
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Response contains CF-Ray and CF-Cache-Status; this is provider evidence, not a WAF configuration."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Response contains CF-Ray and CF-Cache-Status; this is provider evidence, not a WAF configuration."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Generic Via: varnish and X-Served-By alone do not name a CDN provider."
+    },
+    {
+      "case": "python-docs",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Generic Via: varnish and X-Served-By alone do not name a CDN provider."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Generic Via: varnish and X-Served-By alone do not name a CDN provider."
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.http_access_disposition",
+      "expected_outcome": "observed",
+      "expected_value": "authentication_required",
+      "evidence": "Controlled endpoint returned 401 and WWW-Authenticate."
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.authentication_challenge",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "401 with WWW-Authenticate: Basic; no authentication attempted."
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.http_access_disposition",
+      "expected_outcome": "observed",
+      "expected_value": "payment_required",
+      "evidence": "Controlled endpoint returned 402; not proof of a publisher paywall."
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.authentication_challenge",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "402 response has no WWW-Authenticate header."
+    }
+  ],
+  "corrections": [
+    {
+      "case": "http-payment",
+      "signal": "human.authentication_challenge",
+      "previous_expected_outcome": "observed",
+      "expected_outcome": "no_evidence",
+      "reason": "Label encoding correction: the field uses no_evidence with false when no authentication header/status is present. The expected value was already false; no site fact or detector code changed. Original expectation and mismatch remain in results-2026-11-28-original.json."
+    }
+  ]
+}

@@ -11,7 +11,6 @@ from web_openness.probes.base import ProbeContext, mark_absences_inconclusive, o
 FEED_TYPES = {
     "application/atom+xml",
     "application/feed+json",
-    "application/json",
     "application/rss+xml",
 }
 INTERFACE_MEDIA_TYPES = {
@@ -80,7 +79,7 @@ class MetadataHTMLParser(HTMLParser):
             self._json_ld_parts = []
             self._json_ld_chars = 0
         if tag == "meta":
-            if values.get("property", "").lower().startswith("og:"):
+            if any(values.get(key, "").lower().startswith("og:") for key in ("property", "name")):
                 self.has_open_graph = True
             if values.get("name", "").lower() == "generator" and not self.generator:
                 self.generator = _bounded(values.get("content"))
@@ -456,7 +455,11 @@ def _classify_discovery_links(
 
 
 def _is_discovery_candidate(href: str, text: str) -> bool:
-    haystack = f"{urlsplit(href).path} {text}".lower().replace("_", "-")
+    try:
+        path = urlsplit(href).path
+    except ValueError:
+        return False
+    haystack = f"{path} {text}".lower().replace("_", "-")
     return any(
         _contains_marker(haystack, marker)
         for markers in DISCOVERY_MARKERS.values()
@@ -503,7 +506,13 @@ def _json_ld_types(documents: list[str]) -> tuple[list[str], bool]:
 def _is_interface_candidate(href: str, rels: set[str], media_type: str) -> bool:
     if rels & INTERFACE_RELS or media_type in INTERFACE_MEDIA_TYPES:
         return True
-    parts = tuple(part for part in urlsplit(href).path.lower().split("/") if part)
+    try:
+        path = urlsplit(href).path
+    except ValueError:
+        return False
+    parts = tuple(part for part in path.lower().split("/") if part)
+    if parts and parts[-1] in {"developer", "developers"}:
+        return True
     if len(parts) >= 2 and parts[-2] == ".well-known" and _well_known_interface(parts[-1]):
         return True
     names = ("a2a", "api-docs", "graphql", "mcp", "oauth", "oauth2", "openapi", "swagger")
@@ -526,8 +535,11 @@ def _named_path_component(part: str, name: str) -> bool:
 
 
 def _http_url(base_url: str, value: str) -> str | None:
-    resolved = urljoin(base_url, value)
-    parsed = urlsplit(resolved)
+    try:
+        resolved = urljoin(base_url, value)
+        parsed = urlsplit(resolved)
+    except ValueError:
+        return None
     if (
         parsed.scheme in {"http", "https"}
         and parsed.hostname is not None

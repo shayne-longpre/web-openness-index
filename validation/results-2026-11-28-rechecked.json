@@ -1,0 +1,1616 @@
+{
+  "labels_sha256": "e08bd3fbd89565234981403352345b6785ff29cbc1c7a12472316d1b4b61435f",
+  "capture_code_sha256": "688ea8ca79a3fb50a13f6c5adbebe3f7270d01a2b1185c06d7dab4b373bde5e3",
+  "mode": "offline_metadata_recheck",
+  "counts": {
+    "match": 125
+  },
+  "signal_count": 29,
+  "case_count": 7,
+  "results": [
+    {
+      "case": "example",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Recorded robots response status.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "robots.txt returned 404, not a policy file.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Recorded status of the single sitemap candidate.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "Example Domain",
+      "value_path": [],
+      "evidence": "First HTML title element; later SVG title elements do not replace it.",
+      "actual_outcome": "observed",
+      "actual_value": "Example Domain",
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "value_path": [],
+      "evidence": "HTML element lang attribute.",
+      "actual_outcome": "observed",
+      "actual_value": "en",
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Inspected script type attributes in the complete response.",
+      "actual_outcome": "no_evidence",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Inspected meta attributes for og:* declarations.",
+      "actual_outcome": "no_evidence",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The checked sitemap URL returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded robots response status.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Plain-text crawler directives were present.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*",
+        "httrack",
+        "krugle",
+        "msiecrawler",
+        "nutch",
+        "puf"
+      ],
+      "value_path": [],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*",
+        "httrack",
+        "krugle",
+        "msiecrawler",
+        "nutch",
+        "puf"
+      ],
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Recorded status of the single sitemap candidate.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "Welcome to Python.org",
+      "value_path": [],
+      "evidence": "First HTML title element; later SVG title elements do not replace it.",
+      "actual_outcome": "observed",
+      "actual_value": "Welcome to Python.org",
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "value_path": [],
+      "evidence": "HTML element lang attribute.",
+      "actual_outcome": "observed",
+      "actual_value": "en",
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected script type attributes in the complete response.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected meta attributes for og:* declarations.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://blog.python.org/feeds/posts/default?alt=rss",
+        "https://peps.python.org/peps.rss",
+        "https://pyfound.blogspot.com/feeds/posts/default?alt=rss",
+        "https://www.python.org/downloads/feed.rss",
+        "https://www.python.org/jobs/feed/rss/"
+      ],
+      "value_path": [],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://blog.python.org/feeds/posts/default?alt=rss",
+        "https://peps.python.org/peps.rss",
+        "https://pyfound.blogspot.com/feeds/posts/default?alt=rss",
+        "https://www.python.org/downloads/feed.rss",
+        "https://www.python.org/jobs/feed/rss/"
+      ],
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The checked sitemap URL returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded robots response status.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Plain-text crawler directives were present.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*"
+      ],
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded status of the single sitemap candidate.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "Python 3.15.2 documentation",
+      "value_path": [],
+      "evidence": "First HTML title element; later SVG title elements do not replace it.",
+      "actual_outcome": "observed",
+      "actual_value": "Python 3.15.2 documentation",
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en",
+      "value_path": [],
+      "evidence": "HTML element lang attribute.",
+      "actual_outcome": "observed",
+      "actual_value": "en",
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Inspected script type attributes in the complete response.",
+      "actual_outcome": "no_evidence",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected meta attributes for og:* declarations.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/index.html",
+      "value_path": [],
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link.",
+      "actual_outcome": "observed",
+      "actual_value": "https://docs.python.org/3/index.html",
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded robots response status.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Plain-text crawler directives were present.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*",
+        "chatgpt-user"
+      ],
+      "value_path": [],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*",
+        "chatgpt-user"
+      ],
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded status of the single sitemap candidate.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "Simon Willison\u2019s Weblog",
+      "value_path": [],
+      "evidence": "First HTML title element; later SVG title elements do not replace it.",
+      "actual_outcome": "observed",
+      "actual_value": "Simon Willison\u2019s Weblog",
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en-gb",
+      "value_path": [],
+      "evidence": "HTML element lang attribute.",
+      "actual_outcome": "observed",
+      "actual_value": "en-gb",
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Inspected script type attributes in the complete response.",
+      "actual_outcome": "no_evidence",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Inspected meta attributes for og:* declarations.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://simonwillison.net/atom/everything/"
+      ],
+      "value_path": [],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://simonwillison.net/atom/everything/"
+      ],
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://simonwillison.net/",
+      "value_path": [],
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link.",
+      "actual_outcome": "observed",
+      "actual_value": "https://simonwillison.net/",
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded robots response status.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Plain-text crawler directives were present.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*"
+      ],
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded status of the single sitemap candidate.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "HTTP: Hypertext Transfer Protocol | MDN",
+      "value_path": [],
+      "evidence": "First HTML title element; later SVG title elements do not replace it.",
+      "actual_outcome": "observed",
+      "actual_value": "HTTP: Hypertext Transfer Protocol | MDN",
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.html_language",
+      "expected_outcome": "observed",
+      "expected_value": "en-US",
+      "value_path": [],
+      "evidence": "HTML element lang attribute.",
+      "actual_outcome": "observed",
+      "actual_value": "en-US",
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Inspected script type attributes in the complete response.",
+      "actual_outcome": "no_evidence",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.open_graph",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Multiple meta name=og:* declarations; this site's tags use name, not property.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://developer.mozilla.org/en-US/blog/rss.xml"
+      ],
+      "value_path": [],
+      "evidence": "Read alternate links and media types; URLs resolved against the selected page. Feeds were not fetched.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://developer.mozilla.org/en-US/blog/rss.xml"
+      ],
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.canonical_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+      "value_path": [],
+      "evidence": "Read rel=canonical link; an og:url meta tag is not a canonical link.",
+      "actual_outcome": "observed",
+      "actual_value": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded robots response status.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Plain-text crawler directives were present.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*"
+      ],
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 401,
+      "value_path": [],
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome.",
+      "actual_outcome": "observed",
+      "actual_value": 401,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Recorded status of the single sitemap candidate.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The checked sitemap URL returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "value_path": [],
+      "evidence": "Recorded robots response status.",
+      "actual_outcome": "observed",
+      "actual_value": 200,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Plain-text crawler directives were present.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "*"
+      ],
+      "value_path": [],
+      "evidence": "Read every User-agent line, lowercased and sorted tokens.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "*"
+      ],
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 402,
+      "value_path": [],
+      "evidence": "Status of the explicitly selected page, not an inferred access outcome.",
+      "actual_outcome": "observed",
+      "actual_value": 402,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.homepage_accessible",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Defined narrowly as nominal HTTP success, not absence of a wall.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.sitemap_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "Recorded status of the single sitemap candidate.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.llms_txt_status",
+      "expected_outcome": "observed",
+      "expected_value": 404,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": 404,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.llms_txt_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "llms.txt returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The checked sitemap URL returned 404.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "urlset",
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": "urlset",
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.sitemap_url_count",
+      "expected_outcome": "observed",
+      "expected_value": 7,
+      "value_path": [],
+      "evidence": "Independently counted seven direct url children with ElementTree; alternate links are not extra URLs.",
+      "actual_outcome": "observed",
+      "actual_value": 7,
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_document_type",
+      "expected_outcome": "observed",
+      "expected_value": "sitemapindex",
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": "sitemapindex",
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.sitemap_child_sitemap_count",
+      "expected_outcome": "observed",
+      "expected_value": 10,
+      "value_path": [],
+      "evidence": "Independently counted ten direct sitemap children with ElementTree.",
+      "actual_outcome": "observed",
+      "actual_value": 10,
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "error",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Sitemap response exceeded 500000 bytes; do not classify an incomplete XML document as absent.",
+      "actual_outcome": "error",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "python",
+      "signal": "metadata.json_ld_types",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "SearchAction",
+        "WebSite"
+      ],
+      "value_path": [],
+      "evidence": "Read top-level WebSite and nested potentialAction SearchAction declarations.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "SearchAction",
+        "WebSite"
+      ],
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/_static/opensearch.xml",
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": "https://docs.python.org/3/_static/opensearch.xml",
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/opensearch.xml?locale=en-US",
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": "https://developer.mozilla.org/opensearch.xml?locale=en-US",
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/manifest.json",
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": "https://developer.mozilla.org/manifest.json",
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "python-docs",
+      "signal": "legal.license_links",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/license.html",
+      "value_path": [
+        0,
+        "url"
+      ],
+      "evidence": "The first matching anchor is History and license of Python, href=license.html.",
+      "actual_outcome": "observed",
+      "actual_value": "https://docs.python.org/3/license.html",
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "python",
+      "signal": "legal.license_links",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/license.html",
+      "value_path": [
+        0,
+        "url"
+      ],
+      "evidence": "The License anchor links to Python documentation, not an explicit rel=license declaration.",
+      "actual_outcome": "observed",
+      "actual_value": "https://docs.python.org/3/license.html",
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "example",
+      "signal": "legal.license_links",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "The complete small page contains no license anchor.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "example",
+      "signal": "legal.license",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "No rel=license or JSON-LD license declaration.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "python",
+      "signal": "legal.license",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Ordinary License navigation is not an explicit rel=license or JSON-LD license declaration.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "chatgpt-user"
+      ],
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "chatgpt-user"
+      ],
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Independently inspected the bounded response inputs, before opening collector predictions.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "ai_assistant",
+      "value_path": [
+        "tokens",
+        "chatgpt-user"
+      ],
+      "evidence": "Declared ChatGPT-User token is categorized as AI Assistant in the pinned reference.",
+      "actual_outcome": "observed",
+      "actual_value": "ai_assistant",
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "unknown",
+      "value_path": [
+        "tokens",
+        "httrack"
+      ],
+      "evidence": "HTTrack is declared but not in the pinned catalog.",
+      "actual_outcome": "observed",
+      "actual_value": "unknown",
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "httrack"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "krugle"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "msiecrawler"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "nutch"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "puf"
+      ],
+      "evidence": "Read the group's Allow/Disallow rules at /. No listed token was impersonated.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "value_path": [],
+      "evidence": "Response contains CF-Ray and CF-Cache-Status; this is provider evidence, not a WAF configuration.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "match",
+      "snapshot_run_id": "f63e47e9-8eb2-40b2-b364-a8fe6c083924"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "value_path": [],
+      "evidence": "Response contains CF-Ray and CF-Cache-Status; this is provider evidence, not a WAF configuration.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "match",
+      "snapshot_run_id": "c5e00c8c-c569-4cd4-811c-a7c6218e4807"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Generic Via: varnish and X-Served-By alone do not name a CDN provider.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "1f5a8b4d-9840-428c-870d-6c3081aed036"
+    },
+    {
+      "case": "python-docs",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Generic Via: varnish and X-Served-By alone do not name a CDN provider.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "6c89caa7-ea34-49df-b078-a4b2ad7b5f87"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Generic Via: varnish and X-Served-By alone do not name a CDN provider.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "511a6ef4-86c6-4f42-b704-540fca1ff441"
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.http_access_disposition",
+      "expected_outcome": "observed",
+      "expected_value": "authentication_required",
+      "value_path": [],
+      "evidence": "Controlled endpoint returned 401 and WWW-Authenticate.",
+      "actual_outcome": "observed",
+      "actual_value": "authentication_required",
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.authentication_challenge",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "401 with WWW-Authenticate: Basic; no authentication attempted.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.http_access_disposition",
+      "expected_outcome": "observed",
+      "expected_value": "payment_required",
+      "value_path": [],
+      "evidence": "Controlled endpoint returned 402; not proof of a publisher paywall.",
+      "actual_outcome": "observed",
+      "actual_value": "payment_required",
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.authentication_challenge",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "402 response has no WWW-Authenticate header.",
+      "actual_outcome": "no_evidence",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "5cdf6198-dbf5-4901-8ea6-07c0805572e8"
+    }
+  ]
+}

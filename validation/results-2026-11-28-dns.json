@@ -1,0 +1,98 @@
+{
+  "labels_sha256": "c1d26175319e28504da9bfad754542a130885088a53a644baaf6ef255dd6fc5e",
+  "capture_code_sha256": "e05a28e5690f378646a7fb7931685a1f055d620ed5efd1fcf143a02b97e6f2c9",
+  "mode": "live_capture",
+  "counts": {
+    "match": 6
+  },
+  "signal_count": 3,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "python",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "observed",
+      "expected_value": "dualstack.python.map.fastly.net",
+      "value_path": [],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: dualstack.python.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration.",
+      "actual_outcome": "observed",
+      "actual_value": "dualstack.python.map.fastly.net",
+      "result": "match",
+      "snapshot_run_id": "97b3e44a-2a06-4cfe-bbfa-ca783355dcdf"
+    },
+    {
+      "case": "python",
+      "signal": "network.dns_cname_chain",
+      "expected_outcome": "observed",
+      "expected_value": "dualstack.python.map.fastly.net",
+      "value_path": [
+        "names",
+        0
+      ],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: dualstack.python.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration.",
+      "actual_outcome": "observed",
+      "actual_value": "dualstack.python.map.fastly.net",
+      "result": "match",
+      "snapshot_run_id": "97b3e44a-2a06-4cfe-bbfa-ca783355dcdf"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.edge_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "value_path": [],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: dualstack.python.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "fastly"
+      ],
+      "result": "match",
+      "snapshot_run_id": "97b3e44a-2a06-4cfe-bbfa-ca783355dcdf"
+    },
+    {
+      "case": "mdn",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "observed",
+      "expected_value": "mozilla.map.fastly.net",
+      "value_path": [],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: mozilla.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration.",
+      "actual_outcome": "observed",
+      "actual_value": "mozilla.map.fastly.net",
+      "result": "match",
+      "snapshot_run_id": "5434bd4d-f5d7-4f5e-90c0-9408d9b74771"
+    },
+    {
+      "case": "mdn",
+      "signal": "network.dns_cname_chain",
+      "expected_outcome": "observed",
+      "expected_value": "mozilla.map.fastly.net",
+      "value_path": [
+        "names",
+        0
+      ],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: mozilla.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration.",
+      "actual_outcome": "observed",
+      "actual_value": "mozilla.map.fastly.net",
+      "result": "match",
+      "snapshot_run_id": "5434bd4d-f5d7-4f5e-90c0-9408d9b74771"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.edge_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "value_path": [],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: mozilla.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "fastly"
+      ],
+      "result": "match",
+      "snapshot_run_id": "5434bd4d-f5d7-4f5e-90c0-9408d9b74771"
+    }
+  ]
+}

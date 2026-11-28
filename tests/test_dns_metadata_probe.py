@@ -37,6 +37,12 @@ class FakeDNSMetadataResolver:
         return self.result
 
 
+def test_route53_nameserver_match_requires_a_real_aws_dns_suffix() -> None:
+    assert _provider_hints("ns-100.awsdns-01.com", DNS_PROVIDER_SUFFIXES) == ["amazon_route_53"]
+    assert _provider_hints("ns.awsdns-01.com.example.org", DNS_PROVIDER_SUFFIXES) == []
+    assert _provider_hints("awsdns-fake.example.org", DNS_PROVIDER_SUFFIXES) == []
+
+
 def _context(domain: str = "news.example.org") -> ProbeContext:
     config = ScanConfig(timeout_seconds=3.5)
     return ProbeContext(
@@ -95,6 +101,7 @@ async def test_absent_dns_hints_are_no_evidence() -> None:
     ).collect(context)
 
     assert context.errors == []
+    assert values.pop("network.dns_cname_chain").value == {"names": [], "complete": True}
     assert all(value.value is None for value in values.values())
     assert all(value.confidence == Confidence.NO_EVIDENCE for value in values.values())
     assert all(value.outcome == ObservationOutcome.NO_EVIDENCE for value in values.values())

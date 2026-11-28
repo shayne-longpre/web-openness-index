@@ -6,7 +6,7 @@ from web_openness.client import FetchResult, SiteClient
 from web_openness.config import ScanConfig
 from web_openness.models import Confidence, Evidence, ObservationOutcome, RequestRecord
 from web_openness.probes.base import ProbeContext
-from web_openness.probes.metadata import MetadataProbe
+from web_openness.probes.metadata import MetadataHTMLParser, MetadataProbe
 
 
 def _context(html: str, *, truncated: bool = False) -> ProbeContext:
@@ -156,3 +156,58 @@ async def test_discovery_cap_applies_after_candidate_filtering() -> None:
     assert values["legal.policy_links"].value == [
         {"url": "https://www.example.org/terms", "text": "Terms of use"}
     ]
+
+
+@pytest.mark.asyncio
+async def test_developer_documentation_link_is_reachable_by_discovery() -> None:
+    values = await MetadataProbe().collect(
+        _context(
+            '<a href="/developers">Developer documentation</a>'
+            '<a href="/developer-relations-team">Our staff</a>'
+        )
+    )
+    assert values["agent.api_documentation"].value == ["https://www.example.org/developers"]
+
+
+@pytest.mark.asyncio
+async def test_generic_alternate_json_is_not_a_feed() -> None:
+    values = await MetadataProbe().collect(
+        _context(
+            '<link rel="alternate" type="application/json" href="/api/article">'
+            '<link rel="alternate" type="application/feed+json" href="/feed.json">'
+        )
+    )
+    assert values["metadata.feeds"].value == ["https://www.example.org/feed.json"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "broken_link",
+    [
+        '<a href="https://[broken/terms">Terms</a>',
+        '<link rel="alternate" type="application/rss+xml" href="https://[broken/feed">',
+        '<link rel="canonical" href="https://[broken/">',
+        '<link rel="service-desc" href="https://[broken/openapi.json">',
+    ],
+)
+async def test_bad_link_does_not_discard_other_metadata(broken_link: str) -> None:
+    values = await MetadataProbe().collect(
+        _context("<title>Useful page</title>" + broken_link + '<a href="/terms">Terms</a>')
+    )
+    assert values["metadata.html_title"].value == "Useful page"
+    assert values["legal.policy_links"].value == [
+        {"url": "https://www.example.org/terms", "text": "Terms"}
+    ]
+
+
+@pytest.mark.parametrize("attribute", ["property", "name"])
+def test_open_graph_accepts_both_observed_attribute_forms(attribute: str) -> None:
+    parser = MetadataHTMLParser()
+    parser.feed(f'<meta {attribute}="og:title" content="Page">')
+    assert parser.has_open_graph
+
+
+def test_open_graph_does_not_match_words_inside_meta_content() -> None:
+    parser = MetadataHTMLParser()
+    parser.feed('<meta name="description" content="How og:title works">')
+    assert not parser.has_open_graph

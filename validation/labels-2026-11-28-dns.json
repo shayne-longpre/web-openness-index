@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-28",
+  "method": "Separate public DNS lookups; no additional HTTP requests. Only first-hop/live provider evidence is checked here; deep chains and loops are covered offline.",
+  "labels": [
+    {
+      "case": "python",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "observed",
+      "expected_value": "dualstack.python.map.fastly.net",
+      "evidence": "Independent dig CNAME answer on 2026-11-28: dualstack.python.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration."
+    },
+    {
+      "case": "python",
+      "signal": "network.dns_cname_chain",
+      "expected_outcome": "observed",
+      "expected_value": "dualstack.python.map.fastly.net",
+      "value_path": [
+        "names",
+        0
+      ],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: dualstack.python.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.edge_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: dualstack.python.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration."
+    },
+    {
+      "case": "mdn",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "observed",
+      "expected_value": "mozilla.map.fastly.net",
+      "evidence": "Independent dig CNAME answer on 2026-11-28: mozilla.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration."
+    },
+    {
+      "case": "mdn",
+      "signal": "network.dns_cname_chain",
+      "expected_outcome": "observed",
+      "expected_value": "mozilla.map.fastly.net",
+      "value_path": [
+        "names",
+        0
+      ],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: mozilla.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.edge_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "evidence": "Independent dig CNAME answer on 2026-11-28: mozilla.map.fastly.net. Provider is only a suffix-based hint, not an origin or feature configuration."
+    }
+  ]
+}

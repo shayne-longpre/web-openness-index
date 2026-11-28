@@ -109,10 +109,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     analyze.add_argument("snapshots", type=Path)
     analyze.add_argument("--output", type=Path, default=Path("data/analysis"))
+    analyze.add_argument(
+        "--private", action="store_true", help="retain raw URL queries; do not publish"
+    )
+    analyze.add_argument(
+        "--state", type=Path, help="include job outcomes from this runner database"
+    )
+    analyze.add_argument("--run-id", help="batch run whose complete job population is exported")
     return parser
 
 
 def _add_scan_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--page", action="store_true", help="scan supplied page paths, not just homepages"
+    )
     parser.add_argument(
         "--output",
         type=Path,
@@ -181,6 +191,7 @@ def _scan_config(args: argparse.Namespace) -> ScanConfig:
         browser_policy=BrowserPolicy(enabled=args.browser),
         archive_policy=ArchivePolicy(enabled=args.archive),
         cache_validation_enabled=args.validate_cache,
+        page_mode=args.page,
     )
 
 
@@ -215,7 +226,7 @@ async def run_batch(args: argparse.Namespace) -> RunProgress:
             scanner = Scanner(config)
             for target in targets:
                 scanner.require_target_allowed(target)
-            run_id = store.create_run(targets)
+            run_id = store.create_run(targets, page_mode=args.page)
 
         print(f"Batch run: {run_id}", flush=True)
         stop_event = asyncio.Event()
@@ -294,7 +305,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Selected domains: {args.targets_output}")
             return 0
         elif args.command == "analyze":
-            exported = export_analysis(args.snapshots, args.output)
+            exported = export_analysis(
+                args.snapshots,
+                args.output,
+                public=not args.private,
+                state_path=args.state,
+                batch_run_id=args.run_id,
+            )
             print(f"Runs: {exported.runs_path}")
             print(f"Observations: {exported.observations_path}")
             print(f"Changes: {exported.changes_path}")

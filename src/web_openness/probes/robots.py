@@ -1,24 +1,15 @@
+import re
 from dataclasses import dataclass
 from urllib.parse import urljoin
 
+import httpx
 from protego import Protego
 
+from web_openness.bots import AI_AGENTS, CATALOG, category
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
 
-KNOWN_AI_AGENTS = {
-    "amazonbot",
-    "anthropic-ai",
-    "bytespider",
-    "ccbot",
-    "chatgpt-user",
-    "claude-web",
-    "cohere-ai",
-    "google-extended",
-    "gptbot",
-    "meta-externalagent",
-    "perplexitybot",
-}
+KNOWN_AI_AGENTS = AI_AGENTS
 
 ROBOTS_KEYS = (
     "crawler.robots_exists",
@@ -29,6 +20,8 @@ ROBOTS_KEYS = (
     "crawler.crawl_delays",
     "crawler.sitemaps",
     "crawler.homepage_policy_allowed",
+    "crawler.bot_categories",
+    "crawler.declared_path_policies",
 )
 
 
@@ -96,69 +89,8 @@ class RobotsProbe:
             context.errors.append(ProbeError(probe=self.name, message=message))
             return _unavailable_robots(message, evidence=evidence, status=status)
 
-        if status in {404, 410}:
-            await context.client.set_domain_delay(url, context.config.request_delay_seconds)
-            context.shared["robots_allows_followup"] = True
-            return {
-                "crawler.robots_exists": observation(
-                    False,
-                    confidence=Confidence.CONFIRMED,
-                    score=1.0,
-                    method="robots.txt returned a not-found status",
-                    evidence=evidence,
-                ),
-                "crawler.robots_status": observation(
-                    status,
-                    confidence=Confidence.CONFIRMED,
-                    score=1.0,
-                    method="HTTP status",
-                    evidence=evidence,
-                ),
-                "crawler.user_agents": observation(
-                    [],
-                    confidence=Confidence.CONFIRMED,
-                    score=1.0,
-                    method="robots.txt was not present",
-                    evidence=evidence,
-                ),
-                "crawler.ai_specific_user_agents": observation(
-                    [],
-                    confidence=Confidence.CONFIRMED,
-                    score=1.0,
-                    method="robots.txt was not present",
-                    evidence=evidence,
-                ),
-                "crawler.ai_homepage_policies": observation(
-                    dict.fromkeys(sorted(KNOWN_AI_AGENTS), True),
-                    confidence=Confidence.CONFIRMED,
-                    score=1.0,
-                    method="no robots.txt restrictions were present",
-                    evidence=evidence,
-                ),
-                "crawler.crawl_delays": observation(
-                    {},
-                    confidence=Confidence.CONFIRMED,
-                    score=1.0,
-                    method="robots.txt was not present",
-                    evidence=evidence,
-                ),
-                "crawler.sitemaps": observation(
-                    [],
-                    confidence=Confidence.CONFIRMED,
-                    score=1.0,
-                    method="robots.txt was not present",
-                    evidence=evidence,
-                ),
-                "crawler.homepage_policy_allowed": observation(
-                    True,
-                    confidence=Confidence.CONFIRMED,
-                    score=1.0,
-                    method="no robots.txt restrictions were present",
-                    evidence=evidence,
-                ),
-            }
-
-        if status != 200:
+        missing = status in {404, 410}
+        if status != 200 and not missing:
             context.shared["robots_allows_followup"] = False
             return _unavailable_robots(
                 "robots.txt returned an inconclusive status",
@@ -167,7 +99,18 @@ class RobotsProbe:
                 outcome=ObservationOutcome.NO_EVIDENCE,
             )
 
-        parsed = parse_robots(result.text)
+        if not missing and re.search(
+            r"<!doctype\s+html|<html\b|<body\b", result.text[:4096], re.IGNORECASE
+        ):
+            context.shared["robots_allows_followup"] = False
+            return _unavailable_robots(
+                "robots.txt returned HTML; policy could not be established",
+                evidence=evidence,
+                status=status,
+                outcome=ObservationOutcome.NO_EVIDENCE,
+            )
+
+        parsed = parse_robots("" if missing else result.text)
         crawl_delay = parsed.policy.crawl_delay(context.config.user_agent_token)
         await context.client.set_domain_delay(
             url,
@@ -179,15 +122,40 @@ class RobotsProbe:
             agent: parsed.policy.can_fetch(homepage_url, agent) for agent in sorted(KNOWN_AI_AGENTS)
         }
         context.shared["robots_policy"] = parsed.policy
-        context.shared["robots_allows_followup"] = allows_homepage
+        context.shared["robots_allows_followup"] = parsed.policy.can_fetch(
+            context.page_url, context.config.user_agent_token
+        )
         context.shared["robots_sitemaps"] = list(parsed.sitemaps)
 
         return {
-            "crawler.robots_exists": observation(
-                True,
+            "crawler.bot_categories": observation(
+                {
+                    "catalog_version": CATALOG.version,
+                    "tokens": {token: category(token) for token in parsed.user_agents},
+                },
                 confidence=Confidence.CONFIRMED,
                 score=1.0,
-                method="robots.txt returned HTTP 200",
+                method="pinned external bot categories; unknown declared tokens retained",
+                evidence=evidence,
+            ),
+            "crawler.declared_path_policies": observation(
+                {
+                    "url": context.page_url,
+                    "tokens": {
+                        token: parsed.policy.can_fetch(context.page_url, token)
+                        for token in parsed.user_agents
+                    },
+                },
+                confidence=Confidence.CONFIRMED,
+                score=1.0,
+                method="robots permission for each declared token at the selected page path",
+                evidence=evidence,
+            ),
+            "crawler.robots_exists": observation(
+                not missing,
+                confidence=Confidence.CONFIRMED,
+                score=1.0,
+                method="robots.txt was not present" if missing else "robots.txt returned HTTP 200",
                 evidence=evidence,
             ),
             "crawler.robots_status": observation(
@@ -201,7 +169,7 @@ class RobotsProbe:
                 list(parsed.user_agents),
                 confidence=Confidence.CONFIRMED,
                 score=1.0,
-                method="robots.txt directive parsing",
+                method="robots.txt was not present" if missing else "robots.txt directive parsing",
                 evidence=evidence,
             ),
             "crawler.ai_specific_user_agents": observation(
@@ -222,7 +190,7 @@ class RobotsProbe:
                 parsed.crawl_delays,
                 confidence=Confidence.CONFIRMED,
                 score=1.0,
-                method="robots.txt directive parsing",
+                method="robots.txt was not present" if missing else "robots.txt directive parsing",
                 evidence=evidence,
             ),
             "crawler.sitemaps": observation(
@@ -275,6 +243,12 @@ def _unavailable_robots(
 
 
 def policy_allows(context: ProbeContext, url: str) -> bool:
+    try:
+        source, target = httpx.URL(context.origin), httpx.URL(url)
+    except httpx.InvalidURL:
+        return False
+    if (source.scheme, source.host, source.port) != (target.scheme, target.host, target.port):
+        return False  # Another origin needs its own robots policy, including sibling hosts.
     policy = context.shared.get("robots_policy")
     if isinstance(policy, Protego):
         return policy.can_fetch(url, context.config.user_agent_token)

@@ -31,6 +31,7 @@ STORED_HEADERS = {
     "content-type",
     "date",
     "etag",
+    "fastly-debug-digest",
     "last-modified",
     "link",
     "permissions-policy",
@@ -113,11 +114,13 @@ class SiteClient:
         config: ScanConfig,
         *,
         transport: httpx.AsyncBaseTransport | None = None,
+        request_allowed: Callable[[str], bool] | None = None,
         politeness_store: SQLitePolitenessStore | None = None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self.config = config
         self.transport = transport
+        self.request_allowed = request_allowed
         self.records: list[RequestRecord] = []
         self._client: httpx.AsyncClient | None = None
         self._politeness_store = politeness_store
@@ -183,7 +186,11 @@ class SiteClient:
                     f"request budget of {self.config.request_budget} exhausted"
                 )
 
-            safety_error = await self._safety_error(current_url)
+            safety_error = (
+                "RequestPolicyDenied: destination lacks permission or is on the cease list"
+                if self.request_allowed is not None and not self.request_allowed(current_url)
+                else await self._safety_error(current_url)
+            )
             if safety_error is not None:
                 result = self._rejected_result(url, current_url, safety_error)
                 return replace(
@@ -387,7 +394,7 @@ class SiteClient:
 
         await self._require_politeness_store().set_interval(
             politeness_key(url),
-            interval_seconds,
+            max(interval_seconds, self.config.request_delay_seconds),
         )
 
     async def _safety_error(self, url: str) -> str | None:

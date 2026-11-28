@@ -65,7 +65,7 @@ class ResponseProbe:
         load_balancer_hints = _load_balancer_hints(cookie_fingerprints)
         acceleration_hints = ["f5_big_ip"] if "x-wa-info" in headers else []
         challenge = _challenge_response(headers)
-        cache_status = _cache_status(headers, cdn_hints)
+        cache_status = _cache_status(headers)
         edge_locations = _edge_location_hints(headers)
         http3_advertised = bool(HTTP3_ALTERNATIVE.search(headers.get("alt-svc", "")))
         status = value.status_code
@@ -289,7 +289,9 @@ def _cdn_hints(headers: dict[str, str]) -> list[str]:
         hints.add("amazon_cloudfront")
     if "x-akamai-transformed" in headers or "akamai-grn" in headers:
         hints.add("akamai")
-    if "x-served-by" in headers and "fastly" in headers.get("via", "").lower():
+    if "fastly-debug-digest" in headers or (
+        "x-served-by" in headers and "fastly" in headers.get("via", "").lower()
+    ):
         hints.add("fastly")
     return sorted(hints)
 
@@ -324,13 +326,13 @@ def _challenge_response(headers: dict[str, str]) -> dict[str, str] | None:
     return None
 
 
-def _cache_status(headers: dict[str, str], cdn_hints: list[str]) -> list[dict[str, str]]:
+def _cache_status(headers: dict[str, str]) -> list[dict[str, str]]:
     statuses: list[dict[str, str]] = []
     if value := headers.get("cf-cache-status"):
         statuses.append({"provider": "cloudflare", "status": value.upper()})
     if value := headers.get("x-cache"):
-        provider = cdn_hints[0] if len(cdn_hints) == 1 else "unspecified"
-        statuses.append({"provider": provider, "status": value})
+        # An outer CDN may forward an origin's X-Cache unchanged.
+        statuses.append({"provider": "unspecified", "status": value})
     return statuses
 
 
@@ -375,10 +377,6 @@ def _bot_management_hints(fingerprints: list[str]) -> list[str]:
             providers.add("akamai")
         elif value.startswith("datadome:"):
             providers.add("datadome")
-        elif value.startswith("imperva:"):
-            providers.add("imperva")
-        elif value.startswith("f5:TS"):
-            providers.add("f5")
     return sorted(providers)
 
 
@@ -397,6 +395,8 @@ def _access_disposition(status: int | None) -> str | None:
         return None
     if status == 401:
         return "authentication_required"
+    if status == 402:
+        return "payment_required"
     if status == 403:
         return "forbidden"
     if status == 429:

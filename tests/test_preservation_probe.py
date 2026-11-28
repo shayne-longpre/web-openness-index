@@ -256,15 +256,16 @@ async def test_full_conditional_response_compares_bounded_content_digests() -> N
 
 
 @pytest.mark.asyncio
-async def test_cache_validation_uses_the_final_canonical_homepage_url() -> None:
+@pytest.mark.parametrize("same_origin", [True, False])
+async def test_cache_validation_requires_policy_for_the_final_origin(same_origin: bool) -> None:
     requests: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        if request.url.host == "example.org":
+        if request.url.host == "example.org" and request.url.path == "/":
             return httpx.Response(
                 301,
-                headers={"location": "https://www.example.org/"},
+                headers={"location": "/canonical" if same_origin else "https://www.example.org/"},
                 request=request,
             )
         if "if-none-match" in request.headers:
@@ -278,12 +279,12 @@ async def test_cache_validation_uses_the_final_canonical_homepage_url() -> None:
         context.shared["homepage_response"] = homepage
         values = await PreservationProbe().collect(context)
 
-    assert [request.url.host for request in requests] == [
-        "example.org",
-        "www.example.org",
-        "www.example.org",
-    ]
-    assert values["preservation.cache_behavior"].value["result"] == "not_modified"
+    if same_origin:
+        assert [request.url.path for request in requests] == ["/", "/canonical", "/canonical"]
+        assert values["preservation.cache_behavior"].value["result"] == "not_modified"
+    else:
+        assert len(requests) == 2
+        assert values["preservation.cache_behavior"].outcome == ObservationOutcome.SKIPPED
 
 
 @pytest.mark.asyncio

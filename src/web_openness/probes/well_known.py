@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urljoin
 
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
@@ -34,12 +35,18 @@ class WellKnownProbe:
                 evidence=evidence,
             ),
         }
-        if status == 200:
+        text = result.text.lstrip("\ufeff \t\r\n")
+        content_type = result.headers.get("content-type", "").lower()
+        plausible_markdown = bool(re.match(r"#\s+\S", text)) and not (
+            "html" in content_type
+            or re.search(r"<!doctype\s+html|<html\b|<body\b", text[:4096], re.IGNORECASE)
+        )
+        if status == 200 and plausible_markdown:
             values["metadata.llms_txt_exists"] = observation(
                 True,
-                confidence=Confidence.CONFIRMED,
-                score=1.0,
-                method="llms.txt returned HTTP 200",
+                confidence=Confidence.LIKELY,
+                score=0.8,
+                method="HTTP 200 with an llms.txt-style Markdown heading; semantics not verified",
                 evidence=evidence,
             )
         elif status in {404, 410}:
@@ -55,7 +62,11 @@ class WellKnownProbe:
                 None,
                 confidence=Confidence.NO_EVIDENCE,
                 score=0.0,
-                method="llms.txt returned an inconclusive status",
+                method=(
+                    "HTTP 200 without recognizable llms.txt Markdown; possible fallback page"
+                    if status == 200
+                    else "llms.txt returned an inconclusive status"
+                ),
                 evidence=evidence,
             )
         return values

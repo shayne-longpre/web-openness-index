@@ -1,21 +1,19 @@
-from urllib.parse import urljoin
-
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
+from web_openness.probes.robots import policy_allows
 
 
 class HomepageProbe:
     name = "homepage"
 
     async def collect(self, context: ProbeContext) -> dict[str, Observation]:
-        allowed = context.shared.get("robots_allows_followup")
-        if allowed is not True:
+        if not policy_allows(context, context.page_url):
             return _unavailable_homepage(
                 "skipped because crawler policy was not affirmatively allowed",
                 outcome=ObservationOutcome.SKIPPED,
             )
 
-        url = urljoin(f"{context.origin}/", "/")
+        url = context.page_url
         result = await context.client.get(url)
         context.shared["homepage_response"] = result
         evidence = [evidence_from_fetch(result)]

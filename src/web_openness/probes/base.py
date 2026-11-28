@@ -21,6 +21,11 @@ class ProbeContext:
     client: SiteClient
     shared: dict[str, object] = field(default_factory=dict)
     errors: list[ProbeError] = field(default_factory=list)
+    target_url: str | None = None
+
+    @property
+    def page_url(self) -> str:
+        return self.target_url or f"{self.origin}/"
 
 
 class Probe(Protocol):

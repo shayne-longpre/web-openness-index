@@ -1,0 +1,10 @@
+[
+  {"id": "python", "url": "https://www.python.org/", "purpose": "Advertised feeds, crawler rules, and CDN evidence."},
+  {"id": "python-docs", "url": "https://docs.python.org/3/", "purpose": "A documentation page with explicit metadata and license links."},
+  {"id": "simon", "url": "https://simonwillison.net/", "purpose": "Blog feed discovery and crawler-specific policy examples."},
+  {"id": "mdn", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP", "purpose": "Article metadata, license declarations, and DNS aliases."},
+  {"id": "http-auth", "url": "https://httpbin.org/status/401", "purpose": "Controlled public HTTP authentication status, not a real login wall."},
+  {"id": "http-payment", "url": "https://httpbin.org/status/402", "purpose": "Controlled public payment-required status, not a real publisher paywall."},
+  {"id": "gnu", "url": "https://www.gnu.org/software/gettext/", "purpose": "Explicit rel=license declaration on a software project page."},
+  {"id": "nature", "url": "https://www.nature.com/articles/500386a", "purpose": "Publisher subscription-preview candidate; do not bypass denial or authentication."}
+]

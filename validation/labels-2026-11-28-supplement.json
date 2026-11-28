@@ -1,0 +1,158 @@
+{
+  "date": "2026-11-28",
+  "method": "Independent inspection of bounded raw responses; the Nature paywall candidate is explicitly unavailable at the local vantage point.",
+  "labels": [
+    {
+      "case": "gnu",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields."
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields."
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "*": "4"
+      },
+      "evidence": "Wildcard group explicitly declares Crawl-delay: 4. The scanner's configured five-second minimum remains higher."
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "academicbotrtu"
+      ],
+      "evidence": "The named AcademicBotRTU group disallows /; this token was evaluated, not impersonated."
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "Wildcard rules do not disallow /software/gettext/."
+    },
+    {
+      "case": "gnu",
+      "signal": "human.homepage_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields."
+    },
+    {
+      "case": "gnu",
+      "signal": "metadata.html_title",
+      "expected_outcome": "observed",
+      "expected_value": "gettext - GNU Project - Free Software Foundation",
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields."
+    },
+    {
+      "case": "gnu",
+      "signal": "legal.license",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "http://creativecommons.org/licenses/by-nd/4.0/"
+      ],
+      "evidence": "The page has an explicit rel=license anchor to the CC BY-ND 4.0 URL; the linked license was not fetched."
+    },
+    {
+      "case": "gnu",
+      "signal": "metadata.sitemap_exists",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "evidence": "Robots advertises an HTTP sitemap, but permission is known only for this HTTPS origin; no sitemap request was sent."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.robots_status",
+      "expected_outcome": "observed",
+      "expected_value": 200,
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Independently inspected saved response inputs before viewing these collector fields."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.ai_homepage_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "gptbot"
+      ],
+      "evidence": "The GPTBot group explicitly disallows /."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.ai_homepage_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "claudebot"
+      ],
+      "evidence": "The ClaudeBot group explicitly disallows /."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "ai_crawler",
+      "value_path": [
+        "tokens",
+        "claudebot"
+      ],
+      "evidence": "ClaudeBot is declared and categorized as AI Crawler in the pinned source."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "unknown",
+      "value_path": [
+        "tokens",
+        "anthropic-ai"
+      ],
+      "evidence": "The legacy anthropic-ai token is preserved but not in the current reference."
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "tokens",
+        "chatgpt-user"
+      ],
+      "evidence": "ChatGPT-User explicitly disallows /, including this article."
+    },
+    {
+      "case": "nature",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Candidate expectation from the publisher's public subscription-preview page (https://www.nature.com/articles/500386a). Local collection could not establish permission at the redirected origin, so this case must remain unavailable, not a validated paywall."
+    }
+  ]
+}
