@@ -121,6 +121,101 @@ async def test_four_html_declarations_survive_transport_but_never_fetch_the_targ
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
+    "status,mime,rules,expected_values,visit",
+    [
+        (200, "text/plain", "# <html> in a comment\n", (True, [], {}, True), True),
+        (200, "text/plain", "", (True, [], {}, True), True),
+        (
+            200,
+            "text/plain",
+            "\ufeffUSER-AGENT: GPTBot # named\nUser-agent: GPTBOT\n"
+            "Disallow: /\nCrawl-delay: 0.123456789\nUser-agent: *\nDisallow: /\nAllow: /$",
+            (True, ["gptbot"], {"gptbot": "0.123456789"}, True),
+            False,  # Only the exact root is allowed, not the chosen subpage.
+        ),
+        (
+            200,
+            "text/plain",
+            "User-agent: GPTBot-copy\nCrawl-delay: 0\nUser-agent: *\nDisallow: /",
+            (True, [], {"gptbot-copy": "0"}, False),
+            False,
+        ),
+        (200, "text/plain", "Sitemap: https://example.org/map.xml", (True, [], {}, True), True),
+        (200, "text/plain", "Not found", (None,) * 4, False),
+        (200, "text/html", "User-agent: *\nAllow: /", (None,) * 4, False),
+        (200, "text/plain", "<div>Example:\nUser-agent: *\n</div>", (None,) * 4, False),
+        (200, "application/json", "{}", (None,) * 4, False),
+        (410, "text/html", "Gone", (False, [], {}, True), True),
+        (429, "text/plain", "Slow down", (None,) * 4, False),
+    ],
+)
+async def test_robots_declarations_over_http(
+    site: tuple[str, dict[str, Reply], list[str]],
+    status: int,
+    mime: str,
+    rules: str,
+    expected_values: tuple[object, ...],
+    visit: bool,
+) -> None:
+    origin, replies, requests = site
+    replies["/robots.txt"] = status, {"Content-Type": mime}, rules.encode()
+    replies["/subpage"] = 200, {}, b""
+    values = (await scanner().scan(origin + "/subpage")).observations
+    keys = ("robots_exists", "ai_specific_user_agents", "crawl_delays", "homepage_policy_allowed")
+    for key, expected in zip(keys, expected_values, strict=True):
+        field = values[f"crawler.{key}"]
+        assert field.value == expected
+        assert field.outcome.value == ("no_evidence" if expected is None else "observed")
+        assert field.evidence[0].source_url == origin + "/robots.txt"
+    assert requests == (["/robots.txt", "/subpage"] if visit else ["/robots.txt"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("delay", ["-1", "NaN", "inf", "1e300"])
+async def test_unschedulable_delay_never_authorizes_a_followup(
+    site: tuple[str, dict[str, Reply], list[str]], delay: str
+) -> None:
+    origin, replies, requests = site
+    replies["/robots.txt"] = 200, {}, f"User-agent: *\nCrawl-delay: {delay}".encode()
+    values = (await scanner().scan(origin + "/page")).observations
+    assert values["crawler.homepage_policy_allowed"].value is True  # rule, not a visit
+    assert values["crawler.crawl_delays"].value == ({"*": "1e+300"} if delay == "1e300" else {})
+    assert values["human.homepage_status"].outcome.value == "skipped"
+    assert requests == ["/robots.txt"]
+
+
+@pytest.mark.asyncio
+async def test_operator_published_waf_response(
+    site: tuple[str, dict[str, Reply], list[str]],
+) -> None:
+    sample = json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "validation/operator-headers-2026-11-29.json"
+        ).read_text()
+    )
+    # The public fixture is an allowlist, not a redacted HAR.
+    assert set(sample) == {
+        "source",
+        "source_kind",
+        "response_date",
+        "label",
+        "label_basis",
+        "status",
+        "headers",
+    }
+    assert sample["headers"] == {"x-amzn-waf-action": "challenge"}
+    origin, replies, requests = site
+    replies["/page"] = sample["status"], sample["headers"], b""
+    values = (await scanner().scan(origin + "/page")).observations
+    for key, expected in [("challenge_response", sample["label"]), ("waf", ["aws_waf"])]:
+        field = values[f"infrastructure.{key}"]
+        assert field.value == expected
+        assert [item.source_url for item in field.evidence] == [origin + "/page"]
+    assert requests == ["/robots.txt", "/page"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
     "status,action,expected",
     [
         (202, "challenge", "challenge"),

@@ -191,8 +191,8 @@
         <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
         <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
       </div>
-      <p class="note"><b>Five new Complete fields:</b> Which feeds does this page advertise? Which statuses did we receive? How many responses were forbidden (403) or rate-limited (429)? Did the page request itself encounter a 429? A robots refusal counts in the scan but does not mean we visited the page.</p>
-      <div class="callout"><b>14 website requests, including robots checks.</b> Two publishers supplied explicit JSON Feed links and two test services returned fixed 429s. No deliberate traffic bursts, retries or challenge solving. Saved responses supplied the other cases.</div>
+      <p class="note"><b>Four new Complete fields:</b> Is there a crawler-rules file? Does it allow our scanner at the homepage? Which named bots match our AI list? What delays do the rules request? None of these requires a visit as another bot.</p>
+      <div class="callout"><b>Five new requests, all for rules files.</b> We compared 12 sites, including seven saved captures. Reddit disallowed the root; Google Calendar allowed exactly the root. Missing files and unreadable rules produced different answers.</div>
       <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
     </section>
 

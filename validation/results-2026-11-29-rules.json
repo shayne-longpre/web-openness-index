@@ -1,0 +1,600 @@
+{
+  "labels_sha256": "f76df027c667010fe98ab28be02b59fbecb9c324cd773f5788cadca9bc79421b",
+  "capture_code_sha256": "dd172749c0e264cbe62b8394f1b184779522dfb275a1dd6a8576aa54a549757d",
+  "mode": "offline_discovery_replay",
+  "counts": {
+    "match": 46
+  },
+  "signal_count": 4,
+  "case_count": 12,
+  "results": [
+    {
+      "case": "reddit-rules",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "A wildcard group disallows /; no named bots or delay.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "43a42ccf-28c3-46b5-bb5e-e627485b3cf1"
+    },
+    {
+      "case": "reddit-rules",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "A wildcard group disallows /; no named bots or delay.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "43a42ccf-28c3-46b5-bb5e-e627485b3cf1"
+    },
+    {
+      "case": "reddit-rules",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "A wildcard group disallows /; no named bots or delay.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "43a42ccf-28c3-46b5-bb5e-e627485b3cf1"
+    },
+    {
+      "case": "reddit-rules",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "A wildcard group disallows /; no named bots or delay.",
+      "actual_outcome": "observed",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "43a42ccf-28c3-46b5-bb5e-e627485b3cf1"
+    },
+    {
+      "case": "linkedin-rules",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "The last group is * with Disallow: /; no group names our scanner.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "2566a023-5356-4b45-b752-942e1a2f52e9"
+    },
+    {
+      "case": "linkedin-rules",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The last group is * with Disallow: /; no group names our scanner.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "2566a023-5356-4b45-b752-942e1a2f52e9"
+    },
+    {
+      "case": "calendar-rules",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "The wildcard allows /$ and disallows /; the exact root is allowed. No named bot or delay.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "e6b27909-4f26-4156-8da5-6d2ddec146fc"
+    },
+    {
+      "case": "calendar-rules",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "The wildcard allows /$ and disallows /; the exact root is allowed. No named bot or delay.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "e6b27909-4f26-4156-8da5-6d2ddec146fc"
+    },
+    {
+      "case": "calendar-rules",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "The wildcard allows /$ and disallows /; the exact root is allowed. No named bot or delay.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "e6b27909-4f26-4156-8da5-6d2ddec146fc"
+    },
+    {
+      "case": "calendar-rules",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "The wildcard allows /$ and disallows /; the exact root is allowed. No named bot or delay.",
+      "actual_outcome": "observed",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "e6b27909-4f26-4156-8da5-6d2ddec146fc"
+    },
+    {
+      "case": "lastfm-rules",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Bingbot and Yandexbot each have a one-second delay; the wildcard allows / and has no delay. Neither name is on the pinned AI list.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "8262c3b4-5447-4988-8f8c-e8f751530bc5"
+    },
+    {
+      "case": "lastfm-rules",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Bingbot and Yandexbot each have a one-second delay; the wildcard allows / and has no delay. Neither name is on the pinned AI list.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "8262c3b4-5447-4988-8f8c-e8f751530bc5"
+    },
+    {
+      "case": "lastfm-rules",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Bingbot and Yandexbot each have a one-second delay; the wildcard allows / and has no delay. Neither name is on the pinned AI list.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "8262c3b4-5447-4988-8f8c-e8f751530bc5"
+    },
+    {
+      "case": "lastfm-rules",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "bingbot": "1",
+        "yandexbot": "1"
+      },
+      "value_path": [],
+      "evidence": "Bingbot and Yandexbot each have a one-second delay; the wildcard allows / and has no delay. Neither name is on the pinned AI list.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "bingbot": "1",
+        "yandexbot": "1"
+      },
+      "result": "match",
+      "snapshot_run_id": "8262c3b4-5447-4988-8f8c-e8f751530bc5"
+    },
+    {
+      "case": "github-api-rules",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "404 at the robots URL, not the API homepage; no file or declarations.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "c47d387e-c388-40e6-b7a2-0b4bd3c707e9"
+    },
+    {
+      "case": "github-api-rules",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "404 at the robots URL, not the API homepage; no file or declarations.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "c47d387e-c388-40e6-b7a2-0b4bd3c707e9"
+    },
+    {
+      "case": "github-api-rules",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "404 at the robots URL, not the API homepage; no file or declarations.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "c47d387e-c388-40e6-b7a2-0b4bd3c707e9"
+    },
+    {
+      "case": "github-api-rules",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "404 at the robots URL, not the API homepage; no file or declarations.",
+      "actual_outcome": "observed",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "c47d387e-c388-40e6-b7a2-0b4bd3c707e9"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Robots returned 404; no file, named tokens or delay.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "adc747cb-793b-42b9-9bef-12d7bf02a3e0"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Robots returned 404; no file, named tokens or delay.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "adc747cb-793b-42b9-9bef-12d7bf02a3e0"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Robots returned 404; no file, named tokens or delay.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "adc747cb-793b-42b9-9bef-12d7bf02a3e0"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Robots returned 404; no file, named tokens or delay.",
+      "actual_outcome": "observed",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "adc747cb-793b-42b9-9bef-12d7bf02a3e0"
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "The wildcard delays four seconds and denies subpaths, not /. Two named groups match the pinned Radar AI-related list; GNU's own comments describe them differently.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "54ab065b-9d10-46ba-9f39-437d358b27ed"
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "The wildcard delays four seconds and denies subpaths, not /. Two named groups match the pinned Radar AI-related list; GNU's own comments describe them differently.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "54ab065b-9d10-46ba-9f39-437d358b27ed"
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "magpie-crawler",
+        "semrushbot-ocob"
+      ],
+      "value_path": [],
+      "evidence": "The wildcard delays four seconds and denies subpaths, not /. Two named groups match the pinned Radar AI-related list; GNU's own comments describe them differently.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "magpie-crawler",
+        "semrushbot-ocob"
+      ],
+      "result": "match",
+      "snapshot_run_id": "54ab065b-9d10-46ba-9f39-437d358b27ed"
+    },
+    {
+      "case": "gnu",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "*": "4"
+      },
+      "value_path": [],
+      "evidence": "The wildcard delays four seconds and denies subpaths, not /. Two named groups match the pinned Radar AI-related list; GNU's own comments describe them differently.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "*": "4"
+      },
+      "result": "match",
+      "snapshot_run_id": "54ab065b-9d10-46ba-9f39-437d358b27ed"
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Only PerplexityBot has a group, denying /; no rule covers our scanner and no delay is specified.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "ae13fc30-e1c2-4448-a8b3-d1bcd28b5514"
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Only PerplexityBot has a group, denying /; no rule covers our scanner and no delay is specified.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "ae13fc30-e1c2-4448-a8b3-d1bcd28b5514"
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "perplexitybot"
+      ],
+      "value_path": [],
+      "evidence": "Only PerplexityBot has a group, denying /; no rule covers our scanner and no delay is specified.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "perplexitybot"
+      ],
+      "result": "match",
+      "snapshot_run_id": "ae13fc30-e1c2-4448-a8b3-d1bcd28b5514"
+    },
+    {
+      "case": "daring",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Only PerplexityBot has a group, denying /; no rule covers our scanner and no delay is specified.",
+      "actual_outcome": "observed",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "ae13fc30-e1c2-4448-a8b3-d1bcd28b5514"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "ChatGPT-User has an empty Disallow; wildcard exclusions are subpaths. No delay.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "3ed82b05-c215-45b2-abef-22b171a0ac24"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "ChatGPT-User has an empty Disallow; wildcard exclusions are subpaths. No delay.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "3ed82b05-c215-45b2-abef-22b171a0ac24"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "chatgpt-user"
+      ],
+      "value_path": [],
+      "evidence": "ChatGPT-User has an empty Disallow; wildcard exclusions are subpaths. No delay.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "chatgpt-user"
+      ],
+      "result": "match",
+      "snapshot_run_id": "3ed82b05-c215-45b2-abef-22b171a0ac24"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "ChatGPT-User has an empty Disallow; wildcard exclusions are subpaths. No delay.",
+      "actual_outcome": "observed",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "3ed82b05-c215-45b2-abef-22b171a0ac24"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Wildcard and named groups allow /. Five literal names are in the pinned list; Anthropic-AI, Claude-Web and Cohere-ai are not. No delay.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "e412ff99-dbcd-4638-b3e0-a2f93c231a0e"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Wildcard and named groups allow /. Five literal names are in the pinned list; Anthropic-AI, Claude-Web and Cohere-ai are not. No delay.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "e412ff99-dbcd-4638-b3e0-a2f93c231a0e"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "ccbot",
+        "chatgpt-user",
+        "google-extended",
+        "gptbot",
+        "perplexitybot"
+      ],
+      "value_path": [],
+      "evidence": "Wildcard and named groups allow /. Five literal names are in the pinned list; Anthropic-AI, Claude-Web and Cohere-ai are not. No delay.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "ccbot",
+        "chatgpt-user",
+        "google-extended",
+        "gptbot",
+        "perplexitybot"
+      ],
+      "result": "match",
+      "snapshot_run_id": "e412ff99-dbcd-4638-b3e0-a2f93c231a0e"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "observed",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Wildcard and named groups allow /. Five literal names are in the pinned list; Anthropic-AI, Claude-Web and Cohere-ai are not. No delay.",
+      "actual_outcome": "observed",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "e412ff99-dbcd-4638-b3e0-a2f93c231a0e"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; do not infer an absent file, empty rules, or permission.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "95bbb7da-8552-42c1-9b43-51e3a25fa14b"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; do not infer an absent file, empty rules, or permission.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "95bbb7da-8552-42c1-9b43-51e3a25fa14b"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; do not infer an absent file, empty rules, or permission.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "95bbb7da-8552-42c1-9b43-51e3a25fa14b"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; do not infer an absent file, empty rules, or permission.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "95bbb7da-8552-42c1-9b43-51e3a25fa14b"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "crawler.robots_exists",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; the file and its declarations could not be checked.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "ad0d4fe0-bff4-4280-81fc-c2f04675116e"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "crawler.homepage_policy_allowed",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; the file and its declarations could not be checked.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "ad0d4fe0-bff4-4280-81fc-c2f04675116e"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "crawler.ai_specific_user_agents",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; the file and its declarations could not be checked.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "ad0d4fe0-bff4-4280-81fc-c2f04675116e"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "crawler.crawl_delays",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; the file and its declarations could not be checked.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "ad0d4fe0-bff4-4280-81fc-c2f04675116e"
+    }
+  ]
+}

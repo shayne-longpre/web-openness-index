@@ -35,6 +35,12 @@ READY_REPORTS = {
     },
     "dns": {"network.dns_canonical_name"},
     "feeds": {"metadata.feeds"},
+    "rules": {
+        "crawler.robots_exists",
+        "crawler.homepage_policy_allowed",
+        "crawler.ai_specific_user_agents",
+        "crawler.crawl_delays",
+    },
     "access": {
         "crawler.http_status_distribution",
         "crawler.http_403_frequency",
@@ -74,7 +80,7 @@ def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
         "feeds": "access",
         "language": "discovery",
     }.get(tranche, tranche)
-    date = "2026-11-29" if tranche in {"html", "dns", "feeds", "access"} else "2026-11-28"
+    date = "2026-11-29" if tranche in {"html", "dns", "feeds", "access", "rules"} else "2026-11-28"
     scope = (ROOT / f"docs/readiness-{scope_name}.md").read_text()
     report = json.loads((ROOT / f"validation/results-{date}-{tranche}.json").read_text())
     labels = ROOT / f"validation/labels-{date}-{tranche}.json"
@@ -95,6 +101,24 @@ def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
             assert (
                 len({row["case"] for row in rows if row["expected_outcome"] == "no_evidence"}) >= 2
             )
+
+
+@pytest.mark.parametrize("signal", READY_REPORTS["rules"])
+def test_rule_comparisons_cover_presence_absence_and_unavailable(signal: str) -> None:
+    rows = json.loads((ROOT / "validation/results-2026-11-29-rules.json").read_text())["results"]
+    cases = [row for row in rows if row["signal"] == signal]
+    for category in (None, True, False):
+        assert (
+            len(
+                {
+                    row["case"]
+                    for row in cases
+                    if (None if row["expected_value"] is None else bool(row["expected_value"]))
+                    is category
+                }
+            )
+            >= 2
+        )
 
 
 def test_refusal_counts_cover_zero_partial_full_and_page_skip() -> None:

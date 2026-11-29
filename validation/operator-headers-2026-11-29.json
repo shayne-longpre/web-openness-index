@@ -1,0 +1,9 @@
+{
+  "source": "https://www.wafcharm.com/en/blog/you-can-now-choose-new-rule-action-and-set-regions-in-the-geographic-match-statement-in-aws-waf/",
+  "source_kind": "operator_published_transcript",
+  "response_date": "2022-10-28",
+  "label": {"provider": "aws_waf", "type": "challenge"},
+  "label_basis": "WafCharm configured its own AWS WAF Challenge rule, then published the response to its test GET.",
+  "status": 202,
+  "headers": {"x-amzn-waf-action": "challenge"}
+}

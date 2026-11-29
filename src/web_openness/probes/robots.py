@@ -1,5 +1,7 @@
+import math
 import re
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urljoin
 
 import httpx
@@ -46,8 +48,34 @@ def _declared_user_agents(text: str) -> set[str]:
     return user_agents
 
 
-def _format_crawl_delay(delay: float) -> str:
-    return f"{delay:g}"
+def _looks_like_robots(text: str, content_type: str) -> bool:
+    mime = content_type.partition(";")[0].strip().lower()
+    if mime not in {"", "text/plain", "application/octet-stream"} or "\x00" in text:
+        return False
+    # A blank or comment-only file is a valid empty policy. A 200 error page is not.
+    lines = [
+        line
+        for raw in text.lstrip("\ufeff").splitlines()
+        if (line := raw.partition("#")[0].strip())
+    ]
+    if any(
+        line.startswith("<") or re.search(r"<(?:!doctype\s+html|html\b|body\b)", line, re.I)
+        for line in lines
+    ):
+        return False
+    return not lines or any(
+        re.match(r"(?:user-agent|sitemap|allow|disallow|crawl-delay)\s*:", line, re.I)
+        for line in lines
+    )
+
+
+def _schedulable(delay: float) -> bool:
+    """Never shorten a delay that our clock cannot represent."""
+    try:
+        datetime.now(UTC) + timedelta(seconds=delay)
+    except (ValueError, OverflowError):
+        return False
+    return delay >= 0
 
 
 def parse_robots(text: str) -> ParsedRobots:
@@ -55,9 +83,9 @@ def parse_robots(text: str) -> ParsedRobots:
     policy = Protego.parse(text)
     user_agents = _declared_user_agents(text)
     crawl_delays = {
-        agent: _format_crawl_delay(delay)
+        agent: str(delay or 0).removesuffix(".0")
         for agent in user_agents
-        if (delay := policy.crawl_delay(agent)) is not None
+        if (delay := policy.crawl_delay(agent)) is not None and math.isfinite(delay) and delay >= 0
     }
 
     ai_user_agents = tuple(sorted(user_agents & KNOWN_AI_AGENTS))
@@ -101,12 +129,12 @@ class RobotsProbe:
                 outcome=ObservationOutcome.NO_EVIDENCE,
             )
 
-        if not missing and re.search(
-            r"<!doctype\s+html|<html\b|<body\b", result.text[:4096], re.IGNORECASE
+        if not missing and not _looks_like_robots(
+            result.text, result.headers.get("content-type", "")
         ):
             context.shared["robots_allows_followup"] = False
             return _unavailable_robots(
-                "robots.txt returned HTML; policy could not be established",
+                "robots.txt did not return a recognizable policy",
                 evidence=evidence,
                 status=status,
                 outcome=ObservationOutcome.NO_EVIDENCE,
@@ -114,19 +142,27 @@ class RobotsProbe:
 
         parsed = parse_robots("" if missing else result.text)
         crawl_delay = parsed.policy.crawl_delay(context.config.user_agent_token)
-        await context.client.set_domain_delay(
-            url,
-            crawl_delay if crawl_delay is not None else context.config.request_delay_seconds,
-        )
+        if crawl_delay is None or _schedulable(crawl_delay):
+            await context.client.set_domain_delay(
+                url,
+                crawl_delay if crawl_delay is not None else context.config.request_delay_seconds,
+            )
+            context.shared["robots_policy"] = parsed.policy
+            context.shared["robots_allows_followup"] = parsed.policy.can_fetch(
+                context.page_url, context.config.user_agent_token
+            )
+        else:
+            context.shared["robots_allows_followup"] = False
+            context.errors.append(
+                ProbeError(
+                    probe=self.name, message="Unschedulable Crawl-delay; no follow-up requests"
+                )
+            )
         homepage_url = urljoin(f"{context.origin}/", "/")
         allows_homepage = parsed.policy.can_fetch(homepage_url, context.config.user_agent_token)
         ai_homepage_policies = {
             agent: parsed.policy.can_fetch(homepage_url, agent) for agent in sorted(KNOWN_AI_AGENTS)
         }
-        context.shared["robots_policy"] = parsed.policy
-        context.shared["robots_allows_followup"] = parsed.policy.can_fetch(
-            context.page_url, context.config.user_agent_token
-        )
         context.shared["robots_sitemaps"] = list(parsed.sitemaps)
 
         return {
