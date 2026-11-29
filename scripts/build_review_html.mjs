@@ -9,7 +9,8 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
-  ['latest', 'Latest validation: crawler rules and provider evidence', 'docs/readiness-rules.md'],
+  ['latest', 'Latest validation: AI rules, HTTP access and the ten research priorities', 'docs/readiness-access-evidence.md'],
+  ['rules-report', 'Earlier validation: crawler rules and provider evidence', 'docs/readiness-rules.md'],
   ['access-report', 'Earlier validation: feeds and HTTP refusals', 'docs/readiness-access.md'],
   ['html-dns', 'Earlier validation: four page declarations and the first DNS alias', 'docs/readiness-html-dns.md'],
   ['responses', 'Earlier validation: seven response fields', 'docs/readiness-responses.md'],

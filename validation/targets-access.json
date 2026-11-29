@@ -5,5 +5,9 @@
   {"id": "ardislu", "url": "https://ardislu.dev/"},
   {"id": "community-builders", "url": "https://communitybuilders.dev/"},
   {"id": "fixture-429-python", "url": "https://httpbin.org/status/429"},
-  {"id": "fixture-429-go", "url": "https://httpbingo.org/status/429"}
+  {"id": "fixture-429-go", "url": "https://httpbingo.org/status/429"},
+  {"id": "github-unauthenticated", "url": "https://api.github.com/user"},
+  {"id": "fixture-451-go", "url": "https://httpbingo.org/status/451"},
+  {"id": "fixture-503-python", "url": "https://httpbin.org/status/503"},
+  {"id": "fixture-auth-header", "url": "https://httpbingo.org/response-headers?WWW-Authenticate=Basic"}
 ]
