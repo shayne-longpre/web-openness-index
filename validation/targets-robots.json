@@ -1,3 +1,8 @@
 [
-  {"id": "sitemaps-site", "url": "https://www.sitemaps.org/", "purpose": "One robots-only absence candidate; no homepage or sitemap request."}
+  {"id": "sitemaps-site", "url": "https://www.sitemaps.org/", "purpose": "One robots-only absence candidate; no homepage or sitemap request."},
+  {"id": "reddit-rules", "url": "https://www.reddit.com/", "purpose": "Check wildcard root exclusion; robots.txt only."},
+  {"id": "github-api-rules", "url": "https://api.github.com/", "purpose": "Check an API host's published root policy; robots.txt only."},
+  {"id": "lastfm-rules", "url": "https://www.last.fm/", "purpose": "Check declared crawl delays; robots.txt only."},
+  {"id": "calendar-rules", "url": "https://calendar.google.com/", "purpose": "Check the exact-root exception; robots.txt only."},
+  {"id": "linkedin-rules", "url": "https://www.linkedin.com/", "purpose": "Compare wildcard exclusion with named crawler exceptions; robots.txt only."}
 ]

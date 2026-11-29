@@ -386,7 +386,7 @@
         "agent"
       ],
       "kind": "Declaration",
-      "answers": "Matched token list / no matches; catalog is not exhaustive"
+      "answers": "Named matches / no matches / unknown; catalog is not exhaustive"
     },
     "crawler.ai_homepage_policies": {
       "label": "What rules apply to selected AI bots?",
@@ -409,7 +409,7 @@
         "archive"
       ],
       "kind": "Declaration",
-      "answers": "Bot token → seconds / no stated delay"
+      "answers": "Bot name or wildcard → seconds / no usable delay / unknown"
     },
     "crawler.sitemaps": {
       "label": "Where do the crawler rules point to page lists?",
@@ -432,7 +432,7 @@
         "agent"
       ],
       "kind": "Declaration",
-      "answers": "Allowed / disallowed; permission for our named scanner only"
+      "answers": "Allowed / disallowed / unknown for our scanner at the root path"
     },
     "crawler.http_status_distribution": {
       "label": "What responses did the scan receive?",

@@ -157,7 +157,7 @@
       <div class="test-grid">
         <div><h3>Bot names and purposes</h3><p><b><!-- BOT COUNT --> Radar records</b> saved in a dated snapshot. Only literal names annotate robots rules; multiple categories and unknowns are preserved.</p><p>Refreshable now. No API requests during a crawl.</p></div>
         <div><h3>Websites and categories</h3><p><b>Tranco list → Cloudflare labels → human review.</b> The smoke test saved ten domains and checked three categories without visiting those websites.</p><p>Popularity is a ranking, not an openness score.</p></div>
-        <div><h3>Provider clues</h3><p><b>Cloudflare challenge seen on the demo, not on its index.</b> That identifies the response, not the product that triggered it. AWS WAF and Kasada have configuration examples, not verified live pairs.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
+        <div><h3>Provider clues</h3><p><b>Cloudflare:</b> the demo challenged us; its index did not. <b>AWS WAF:</b> a published Challenge response matched on replay. <b>Kasada:</b> the operator confirms use, but we have no labeled response headers that identify it.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
       </div>
     </section>
 
@@ -191,8 +191,8 @@
         <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
         <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
       </div>
-      <p class="note"><b>Five new Complete fields:</b> Which feeds does this page advertise? Which statuses did we receive? How many responses were forbidden (403) or rate-limited (429)? Did the page request itself encounter a 429? A robots refusal counts in the scan but does not mean we visited the page.</p>
-      <div class="callout"><b>14 website requests, including robots checks.</b> Two publishers supplied explicit JSON Feed links and two test services returned fixed 429s. No deliberate traffic bursts, retries or challenge solving. Saved responses supplied the other cases.</div>
+      <p class="note"><b>Four new Complete fields:</b> Is there a crawler-rules file? Does it allow our scanner at the homepage? Which named bots match our AI list? What delays do the rules request? None of these requires a visit as another bot.</p>
+      <div class="callout"><b>Five new requests, all for rules files.</b> We compared 12 sites, including seven saved captures. Reddit disallowed the root; Google Calendar allowed exactly the root. Missing files and unreadable rules produced different answers.</div>
       <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
     </section>
 
