@@ -33,6 +33,19 @@ class Label(BaseModel):
     evidence: str
 
 
+def _same_json(left: Any, right: Any) -> bool:
+    """JSON has one number type; booleans are not numbers (even inside containers)."""
+    if type(left) is not type(right):
+        return type(left) in (int, float) and type(right) in (int, float) and left == right
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(_same_json(v, right[k]) for k, v in left.items())
+    if isinstance(left, list):
+        return len(left) == len(right) and all(
+            _same_json(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return bool(left == right)
+
+
 def compare_labels(labels_path: Path, capture_path: Path) -> dict[str, Any]:
     raw_labels = labels_path.read_bytes()
     labels = [Label.model_validate(item) for item in json.loads(raw_labels)["labels"]]
@@ -76,8 +89,7 @@ def compare_labels(labels_path: Path, capture_path: Path) -> dict[str, Any]:
                 if (
                     path_present
                     and outcome == label.expected_outcome
-                    and json.dumps(value, sort_keys=True)
-                    == json.dumps(label.expected_value, sort_keys=True)
+                    and _same_json(value, label.expected_value)
                 )
                 else "mismatch"
             )

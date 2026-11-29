@@ -57,6 +57,13 @@ CORE_PROBES = (RobotsProbe(), HomepageProbe(), MetadataProbe())
             id="invalid-feed-url",
         ),
         pytest.param(
+            '<link rel="alternate" type="application/feed+json" href="  ">',
+            "feeds",
+            None,
+            "error",
+            id="empty-link-does-not-mean-homepage-feed",
+        ),
+        pytest.param(
             '<link rel="alternate" type="application/rss+xml" href="/rss">',
             "feeds",
             ["https://example.org/rss"],

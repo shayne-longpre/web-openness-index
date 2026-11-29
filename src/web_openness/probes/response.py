@@ -55,6 +55,14 @@ class ResponseProbe:
             )
             for record in attempts
         ]
+        limited = [item for item in evidence if item.http_status == 429]
+        rate_limit = observation(
+            bool(limited),
+            confidence=Confidence.CONFIRMED,
+            score=1.0,
+            method="HTTP 429 seen in the selected page's request chain",
+            evidence=limited or evidence,
+        )
         if value.error is not None or value.status_code is None:
             return {
                 **_unknown_response(
@@ -63,6 +71,8 @@ class ResponseProbe:
                     outcome=ObservationOutcome.ERROR,
                 ),
                 **providers,
+                # A disconnect cannot erase a 429 already received. It cannot establish absence.
+                **({"human.rate_limited": rate_limit} if limited else {}),
             }
         headers = {
             key: header_value[:MAX_HEADER_VALUE_CHARS]
@@ -80,19 +90,6 @@ class ResponseProbe:
         disposition = _access_disposition(status)
         http_version = getattr(value, "http_version", None)
         authentication_challenge = bool(status == 401 or "www-authenticate" in headers)
-        rate_limited_attempts = tuple(record for record in attempts if record.status_code == 429)
-        rate_limited = bool(rate_limited_attempts)
-        rate_limit_evidence = (
-            [
-                evidence_from_request(
-                    record,
-                    note="HTTP 429 in the homepage redirect/retry chain",
-                )
-                for record in rate_limited_attempts
-            ]
-            if rate_limited
-            else evidence
-        )
         legal_restriction_attempts = tuple(
             record for record in attempts if record.status_code == 451
         )
@@ -192,13 +189,7 @@ class ResponseProbe:
                 ),
                 evidence=evidence,
             ),
-            "human.rate_limited": observation(
-                rate_limited,
-                confidence=Confidence.CONFIRMED,
-                score=1.0,
-                method="HTTP 429 observed in homepage request attempts",
-                evidence=rate_limit_evidence,
-            ),
+            "human.rate_limited": rate_limit,
             "human.geographic_restriction": observation(
                 ({"detected": True, "status": 451} if legal_restriction_attempts else None),
                 confidence=(

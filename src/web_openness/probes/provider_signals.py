@@ -69,8 +69,8 @@ def _cookie_fingerprints(names: tuple[str, ...]) -> list[str]:
 def _markers(result: FetchResult, challenges: list[dict[str, str]]) -> dict[str, set[str]]:
     headers = result.headers
     cdn = set(_cdn_hints(headers))
-    waf = {action["provider"] for action in challenges}
-    edge = cdn | waf
+    challenge_providers = {action["provider"] for action in challenges}
+    edge = cdn | challenge_providers
     cookies = set(_cookie_fingerprints(result.cookie_names))
     bot_controls = {
         c.split(":")[0]
@@ -104,7 +104,8 @@ def _markers(result: FetchResult, challenges: list[dict[str, str]]) -> dict[str,
         balancing.add("f5_distributed_cloud")
     return {
         "cdn": cdn,
-        "waf": waf,
+        # A Cloudflare interstitial can come from several products, not just its WAF.
+        "waf": challenge_providers & {"aws_waf"},
         "edge_response_hints": edge,
         "response_cookie_fingerprints": cookies,
         "bot_management_hints": bot_controls,

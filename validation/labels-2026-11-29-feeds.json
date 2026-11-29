@@ -1,0 +1,76 @@
+{
+  "method": "Raw link tags and the document base were inspected independently of detector output. Case labels concern declarations, not feed contents.",
+  "labels": [
+    {
+      "case": "ardislu",
+      "signal": "metadata.feeds",
+      "expected_value": [
+        "https://ardislu.dev/atom.xml",
+        "https://ardislu.dev/feed.json"
+      ],
+      "expected_outcome": "observed",
+      "evidence": "Base /; the head advertises relative Atom and application/feed+json links."
+    },
+    {
+      "case": "community-builders",
+      "signal": "metadata.feeds",
+      "expected_value": [
+        "https://communitybuilders.dev/events/feed.json",
+        "https://communitybuilders.dev/events/feed.xml"
+      ],
+      "expected_outcome": "observed",
+      "evidence": "Two absolute event-feed links declare JSON Feed and RSS respectively."
+    },
+    {
+      "case": "microblog-author",
+      "signal": "metadata.feeds",
+      "expected_value": [
+        "https://www.manton.org/feed.xml",
+        "https://www.manton.org/podcast.xml"
+      ],
+      "expected_outcome": "observed",
+      "evidence": "Two RSS links and two application/json alternates; the latter are not explicitly typed feeds."
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.feeds",
+      "expected_value": [
+        "https://simonwillison.net/atom/everything/"
+      ],
+      "expected_outcome": "observed",
+      "evidence": "Relative Atom declaration in the head."
+    },
+    {
+      "case": "daring",
+      "signal": "metadata.feeds",
+      "expected_value": [
+        "https://daringfireball.net/feeds/main"
+      ],
+      "expected_outcome": "observed",
+      "evidence": "Atom declaration; JSON alternate has generic application/json."
+    },
+    {
+      "case": "course-index",
+      "signal": "metadata.feeds",
+      "expected_value": [],
+      "expected_outcome": "no_evidence",
+      "evidence": "Complete HTML, no alternate link declaring a supported feed type."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.feeds",
+      "expected_value": [],
+      "expected_outcome": "no_evidence",
+      "evidence": "Search links but no alternate feed link in the selected document."
+    },
+    {
+      "case": "course-challenge",
+      "signal": "metadata.feeds",
+      "expected_value": null,
+      "expected_outcome": "skipped",
+      "evidence": "403 interstitial; not a successful HTML page for feed discovery."
+    }
+  ],
+  "date": "2026-11-29",
+  "labeler": "Review author"
+}

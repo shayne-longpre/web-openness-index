@@ -8,7 +8,25 @@ import pytest
 from web_openness.models import Confidence, ObservationOutcome
 from web_openness.schema import load_domain_snapshot_json
 from web_openness.storage import write_snapshot
-from web_openness.validation import compare_labels
+from web_openness.validation import _same_json, compare_labels
+
+
+@pytest.mark.parametrize(
+    "value,label,match",
+    [
+        ({"rate": 0.0}, {"rate": 0}, True),
+        ([1], [1.0], True),
+        ({"count": 0}, {"count": False}, False),
+        ([True], [1], False),
+        ([0, 1], [1, 0], False),
+        ({"count": 0}, {"rate": 0}, False),
+        (0.25, 0.5, False),
+    ],
+)
+def test_compares_json_values_not_python_coercions(
+    value: object, label: object, match: bool
+) -> None:
+    assert _same_json(value, label) == match
 
 
 def _inputs(tmp_path: Path, outcome: str = "observed") -> tuple[Path, Path]:

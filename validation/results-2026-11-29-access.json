@@ -1,0 +1,634 @@
+{
+  "labels_sha256": "f66869d49673c02bc3a62f97e62ade56ddfa2bd7631a7a18a74eef6965b777ec",
+  "capture_code_sha256": "4498674fc8001b7ecd236c7d2768e529a40745604ce003ddf49f869dd8f6b0a3",
+  "mode": "offline_response_replay",
+  "counts": {
+    "match": 36
+  },
+  "signal_count": 4,
+  "case_count": 9,
+  "results": [
+    {
+      "case": "course-index",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 2
+      },
+      "value_path": [],
+      "evidence": "Ordinary teaching-site index; robots and page each returned 200.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 2
+      },
+      "result": "match",
+      "snapshot_run_id": "68feee06-af3d-46d6-bc8d-45dd6f2c5c68"
+    },
+    {
+      "case": "course-index",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Ordinary teaching-site index; robots and page each returned 200.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "68feee06-af3d-46d6-bc8d-45dd6f2c5c68"
+    },
+    {
+      "case": "course-index",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Ordinary teaching-site index; robots and page each returned 200.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "68feee06-af3d-46d6-bc8d-45dd6f2c5c68"
+    },
+    {
+      "case": "course-index",
+      "signal": "human.rate_limited",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Ordinary teaching-site index; robots and page each returned 200.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "68feee06-af3d-46d6-bc8d-45dd6f2c5c68"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 1,
+        "403": 1
+      },
+      "value_path": [],
+      "evidence": "Same origin: 200 robots, then 403 with cf-mitigated: challenge on the operator-labeled page.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 1,
+        "403": 1
+      },
+      "result": "match",
+      "snapshot_run_id": "e64fd811-f912-4cfb-8094-7a0b55cb6746"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 1,
+        "response_count": 2,
+        "rate": 0.5
+      },
+      "value_path": [],
+      "evidence": "Same origin: 200 robots, then 403 with cf-mitigated: challenge on the operator-labeled page.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 1,
+        "response_count": 2,
+        "rate": 0.5
+      },
+      "result": "match",
+      "snapshot_run_id": "e64fd811-f912-4cfb-8094-7a0b55cb6746"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Same origin: 200 robots, then 403 with cf-mitigated: challenge on the operator-labeled page.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "e64fd811-f912-4cfb-8094-7a0b55cb6746"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "human.rate_limited",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Same origin: 200 robots, then 403 with cf-mitigated: challenge on the operator-labeled page.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "e64fd811-f912-4cfb-8094-7a0b55cb6746"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "403": 1
+      },
+      "value_path": [],
+      "evidence": "403 at robots; policy stopped before a page request.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "403": 1
+      },
+      "result": "match",
+      "snapshot_run_id": "48f981b2-c761-47a4-94e3-508039e85654"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 1,
+        "response_count": 1,
+        "rate": 1
+      },
+      "value_path": [],
+      "evidence": "403 at robots; policy stopped before a page request.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 1,
+        "response_count": 1,
+        "rate": 1.0
+      },
+      "result": "match",
+      "snapshot_run_id": "48f981b2-c761-47a4-94e3-508039e85654"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 1,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "403 at robots; policy stopped before a page request.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 1,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "48f981b2-c761-47a4-94e3-508039e85654"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "human.rate_limited",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "403 at robots; policy stopped before a page request.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "48f981b2-c761-47a4-94e3-508039e85654"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "403": 1
+      },
+      "value_path": [],
+      "evidence": "403 at robots; policy stopped before a page request.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "403": 1
+      },
+      "result": "match",
+      "snapshot_run_id": "c068ae68-81ad-4d02-813e-38ba1e8b7b32"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 1,
+        "response_count": 1,
+        "rate": 1
+      },
+      "value_path": [],
+      "evidence": "403 at robots; policy stopped before a page request.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 1,
+        "response_count": 1,
+        "rate": 1.0
+      },
+      "result": "match",
+      "snapshot_run_id": "c068ae68-81ad-4d02-813e-38ba1e8b7b32"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 1,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "403 at robots; policy stopped before a page request.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 1,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "c068ae68-81ad-4d02-813e-38ba1e8b7b32"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "human.rate_limited",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "403 at robots; policy stopped before a page request.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "c068ae68-81ad-4d02-813e-38ba1e8b7b32"
+    },
+    {
+      "case": "fixture-429-python",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 1,
+        "429": 1
+      },
+      "value_path": [],
+      "evidence": "HTTPBin returned 200 for robots then its documented fixed 429 response. No retry.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 1,
+        "429": 1
+      },
+      "result": "match",
+      "snapshot_run_id": "5c5d413a-5a65-4dd7-b0f3-664998023129"
+    },
+    {
+      "case": "fixture-429-python",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "HTTPBin returned 200 for robots then its documented fixed 429 response. No retry.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "5c5d413a-5a65-4dd7-b0f3-664998023129"
+    },
+    {
+      "case": "fixture-429-python",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 1,
+        "response_count": 2,
+        "rate": 0.5
+      },
+      "value_path": [],
+      "evidence": "HTTPBin returned 200 for robots then its documented fixed 429 response. No retry.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 1,
+        "response_count": 2,
+        "rate": 0.5
+      },
+      "result": "match",
+      "snapshot_run_id": "5c5d413a-5a65-4dd7-b0f3-664998023129"
+    },
+    {
+      "case": "fixture-429-python",
+      "signal": "human.rate_limited",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "HTTPBin returned 200 for robots then its documented fixed 429 response. No retry.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "5c5d413a-5a65-4dd7-b0f3-664998023129"
+    },
+    {
+      "case": "fixture-429-go",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 1,
+        "429": 1
+      },
+      "value_path": [],
+      "evidence": "HTTPBingo returned 200 for robots then its documented fixed 429 response. No retry.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 1,
+        "429": 1
+      },
+      "result": "match",
+      "snapshot_run_id": "21b06ff3-040d-465a-a511-530f323ef3cb"
+    },
+    {
+      "case": "fixture-429-go",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "HTTPBingo returned 200 for robots then its documented fixed 429 response. No retry.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "21b06ff3-040d-465a-a511-530f323ef3cb"
+    },
+    {
+      "case": "fixture-429-go",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 1,
+        "response_count": 2,
+        "rate": 0.5
+      },
+      "value_path": [],
+      "evidence": "HTTPBingo returned 200 for robots then its documented fixed 429 response. No retry.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 1,
+        "response_count": 2,
+        "rate": 0.5
+      },
+      "result": "match",
+      "snapshot_run_id": "21b06ff3-040d-465a-a511-530f323ef3cb"
+    },
+    {
+      "case": "fixture-429-go",
+      "signal": "human.rate_limited",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "HTTPBingo returned 200 for robots then its documented fixed 429 response. No retry.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "21b06ff3-040d-465a-a511-530f323ef3cb"
+    },
+    {
+      "case": "microblog-author",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 2
+      },
+      "value_path": [],
+      "evidence": "Robots and about page both returned 200.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 2
+      },
+      "result": "match",
+      "snapshot_run_id": "d7eb00d7-a314-4b4a-bc99-28fffb04ff41"
+    },
+    {
+      "case": "microblog-author",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Robots and about page both returned 200.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "d7eb00d7-a314-4b4a-bc99-28fffb04ff41"
+    },
+    {
+      "case": "microblog-author",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Robots and about page both returned 200.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "d7eb00d7-a314-4b4a-bc99-28fffb04ff41"
+    },
+    {
+      "case": "microblog-author",
+      "signal": "human.rate_limited",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Robots and about page both returned 200.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "d7eb00d7-a314-4b4a-bc99-28fffb04ff41"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 1,
+        "404": 1
+      },
+      "value_path": [],
+      "evidence": "Previously saved robots 404 and page 200. This replay omits other probes.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 1,
+        "404": 1
+      },
+      "result": "match",
+      "snapshot_run_id": "24c4ead2-b9d4-45e0-81d2-6475949bd509"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Previously saved robots 404 and page 200. This replay omits other probes.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "24c4ead2-b9d4-45e0-81d2-6475949bd509"
+    },
+    {
+      "case": "example",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Previously saved robots 404 and page 200. This replay omits other probes.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "24c4ead2-b9d4-45e0-81d2-6475949bd509"
+    },
+    {
+      "case": "example",
+      "signal": "human.rate_limited",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Previously saved robots 404 and page 200. This replay omits other probes.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "24c4ead2-b9d4-45e0-81d2-6475949bd509"
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 1,
+        "402": 1
+      },
+      "value_path": [],
+      "evidence": "Previously saved robots 200 and fixed 402 page; no payment attempted.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 1,
+        "402": 1
+      },
+      "result": "match",
+      "snapshot_run_id": "bd4e3ecd-2171-4966-8a98-a4d61571f9bd"
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.http_403_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Previously saved robots 200 and fixed 402 page; no payment attempted.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "bd4e3ecd-2171-4966-8a98-a4d61571f9bd"
+    },
+    {
+      "case": "http-payment",
+      "signal": "crawler.http_429_frequency",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0
+      },
+      "value_path": [],
+      "evidence": "Previously saved robots 200 and fixed 402 page; no payment attempted.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "count": 0,
+        "response_count": 2,
+        "rate": 0.0
+      },
+      "result": "match",
+      "snapshot_run_id": "bd4e3ecd-2171-4966-8a98-a4d61571f9bd"
+    },
+    {
+      "case": "http-payment",
+      "signal": "human.rate_limited",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Previously saved robots 200 and fixed 402 page; no payment attempted.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "bd4e3ecd-2171-4966-8a98-a4d61571f9bd"
+    }
+  ]
+}

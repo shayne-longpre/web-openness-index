@@ -1,0 +1,69 @@
+{
+  "labels_sha256": "3a9301ade27e72eb6d12edf56be13b4321ff0016b1148297f2610ef58f746df7",
+  "capture_code_sha256": "cc97f4c564bf250c61d15243923c7de9c96c40273c6e060fbd094efb533a5391",
+  "mode": "live_capture",
+  "counts": {
+    "match": 3,
+    "mismatch": 1
+  },
+  "signal_count": 2,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "course-index",
+      "signal": "infrastructure.challenge_response",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "200 on the ordinary index and no challenge marker.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "57d1d931-364b-42b4-a2a3-2cb3d5084280"
+    },
+    {
+      "case": "course-index",
+      "signal": "infrastructure.waf",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "No product-specific WAF action. A Cloudflare interstitial does not identify the triggering product.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "57d1d931-364b-42b4-a2a3-2cb3d5084280"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "infrastructure.challenge_response",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "provider": "cloudflare",
+        "type": "challenge"
+      },
+      "value_path": [],
+      "evidence": "403 plus cf-mitigated: challenge on the listed challenge route.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "provider": "cloudflare",
+        "type": "challenge"
+      },
+      "result": "match",
+      "snapshot_run_id": "678da29b-6a84-45df-b9cf-872ec120a704"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "infrastructure.waf",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "No product-specific WAF action. A Cloudflare interstitial does not identify the triggering product.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "mismatch",
+      "snapshot_run_id": "678da29b-6a84-45df-b9cf-872ec120a704"
+    }
+  ]
+}

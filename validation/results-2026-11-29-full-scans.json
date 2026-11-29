@@ -1,0 +1,68 @@
+{
+  "labels_sha256": "a696bc7e877a6d876d1c57983fbfa899322cbbb930b4300de9f82eff74a56770",
+  "capture_code_sha256": "e05a28e5690f378646a7fb7931685a1f055d620ed5efd1fcf143a02b97e6f2c9",
+  "mode": "live_capture",
+  "counts": {
+    "match": 3
+  },
+  "signal_count": 1,
+  "case_count": 3,
+  "results": [
+    {
+      "case": "http-auth",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 1,
+        "401": 1,
+        "404": 2
+      },
+      "value_path": [],
+      "evidence": "Robots 200, sitemap 404, selected page 401, llms.txt 404.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 1,
+        "401": 1,
+        "404": 2
+      },
+      "result": "match",
+      "snapshot_run_id": "81956793-be8f-417b-97fc-5cbd0d330644"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 3,
+        "404": 2
+      },
+      "value_path": [],
+      "evidence": "Robots, homepage and policy page 200; sitemap and llms.txt 404.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 3,
+        "404": 2
+      },
+      "result": "match",
+      "snapshot_run_id": "97b3e44a-2a06-4cfe-bbfa-ca783355dcdf"
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 4,
+        "404": 1
+      },
+      "value_path": [],
+      "evidence": "Robots, sitemap (body capped), homepage and linked pricing candidate returned 200; llms.txt 404.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "200": 4,
+        "404": 1
+      },
+      "result": "match",
+      "snapshot_run_id": "a76c4c91-58fd-408a-b1ea-cee34844ae3d"
+    }
+  ]
+}

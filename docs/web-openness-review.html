@@ -146,10 +146,10 @@
     </header>
     <div class="stats">
   <div><strong>113</strong><span>fields with code</span><small>Includes context and 2 duplicates</small></div>
-  <div><strong>51</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
-  <div><strong>26</strong><span>Complete within scope</span><small>Four page declarations and one DNS field added</small></div>
-</div><div class="progress" aria-label="Implementation progress"><span class="mvp" style="flex:60" title="MVP: 60"></span><span class="testing" style="flex:25" title="Testing: 25"></span><span class="complete" style="flex:26" title="Complete: 26"></span><span class="reference" style="flex:2" title="Reference: 2"></span></div>
-<div class="progress-key"><span class="pill mvp">60 MVP</span><span class="pill testing">25 Testing</span><span class="pill complete">26 Complete</span><span class="pill reference">2 Reference</span></div>
+  <div><strong>56</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
+  <div><strong>31</strong><span>Complete within scope</span><small>Each links to its evidence below</small></div>
+</div><div class="progress" aria-label="Implementation progress"><span class="mvp" style="flex:55" title="MVP: 55"></span><span class="testing" style="flex:25" title="Testing: 25"></span><span class="complete" style="flex:31" title="Complete: 31"></span><span class="reference" style="flex:2" title="Reference: 2"></span></div>
+<div class="progress-key"><span class="pill mvp">55 MVP</span><span class="pill testing">25 Testing</span><span class="pill complete">31 Complete</span><span class="pill reference">2 Reference</span></div>
     <div class="milestones">
       <div><b>01 · MVP</b><p>Code exists. No matching, inspected real-site baseline yet.</p></div>
       <div><b>02 · Testing</b><p>Real examples match, but the range of cases is not complete.</p></div>
@@ -162,7 +162,7 @@
       <div class="test-grid">
         <div><h3>Bot names and purposes</h3><p><b>1,612 Radar records</b> saved in a dated snapshot. Only literal names annotate robots rules; multiple categories and unknowns are preserved.</p><p>Refreshable now. No API requests during a crawl.</p></div>
         <div><h3>Websites and categories</h3><p><b>Tranco list → Cloudflare labels → human review.</b> The smoke test saved ten domains and checked three categories without visiting those websites.</p><p>Popularity is a ranking, not an openness score.</p></div>
-        <div><h3>Provider clues</h3><p><b>Fastly delivery ≠ F5 load balancing ≠ bot blocking.</b> We checked 30 response labels on ten saved sites. Even two published TollBit hosts had only generic DNS clues.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
+        <div><h3>Provider clues</h3><p><b>Cloudflare challenge seen on the demo, not on its index.</b> That identifies the response, not the product that triggered it. AWS WAF and Kasada have configuration examples, not verified live pairs.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
       </div>
     </section>
 
@@ -170,15 +170,15 @@
       <div class="section-head"><h2 id="access-title">Different access, different questions.</h2><a href="#validation">How we decide what is Complete</a></div>
       <p class="note">Tags describe who a field is relevant to. We use our identified scanner—not a set of disguised bots. Reading an AI rule does not test whether AI traffic is actually blocked.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Access types and implementation coverage"><table class="access-matrix"><thead><tr><th>Relevant to</th><th>What that means</th><th class="number">Complete</th><th class="number">Testing</th><th class="number">MVP</th><th class="number">Fields</th></tr></thead><tbody><tr><th scope="row"><span class="pill access-human">People</span></th><td>A person reading or using a page.</td>
-    <td class="number">2</td><td class="number">5</td><td class="number">25</td>
+    <td class="number">3</td><td class="number">6</td><td class="number">23</td>
     <td class="number">32</td></tr><tr><th scope="row"><span class="pill access-crawler">General crawlers</span></th><td>Software collecting or indexing pages.</td>
-    <td class="number">16</td><td class="number">11</td><td class="number">9</td>
+    <td class="number">20</td><td class="number">11</td><td class="number">5</td>
     <td class="number">36</td></tr><tr><th scope="row"><span class="pill access-ai-search">AI search</span></th><td>Retrieving pages to answer a current question.</td>
-    <td class="number">16</td><td class="number">13</td><td class="number">4</td>
+    <td class="number">17</td><td class="number">12</td><td class="number">4</td>
     <td class="number">33</td></tr><tr><th scope="row"><span class="pill access-ai-training">AI training</span></th><td>Collecting material to train or update models.</td>
     <td class="number">4</td><td class="number">8</td><td class="number">4</td>
     <td class="number">16</td></tr><tr><th scope="row"><span class="pill access-agent">Agents</span></th><td>Software using pages, tools or APIs to perform a task.</td>
-    <td class="number">18</td><td class="number">17</td><td class="number">34</td>
+    <td class="number">20</td><td class="number">17</td><td class="number">32</td>
     <td class="number">69</td></tr><tr><th scope="row"><span class="pill access-archive">Archives</span></th><td>Saving copies for later access.</td>
     <td class="number">4</td><td class="number">2</td><td class="number">3</td>
     <td class="number">10</td></tr><tr><th scope="row"><span class="pill access-context">Shared context</span></th><td>Network, security and diagnostic facts—not access scores.</td>
@@ -318,41 +318,41 @@
     <td data-label="Possible answers">Allowed / disallowed; permission for our named scanner only</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span></td>
   </tr>
-<tr data-access="crawler" data-stage="MVP" data-key="crawler.http_status_distribution">
+<tr data-access="crawler" data-stage="Complete" data-key="crawler.http_status_distribution">
     <td data-label="Question"><details class="field"><summary>What responses did the scan receive?</summary>
-      <div><p>Status counts across the scan&#39;s origin HTTP responses.</p><p><b>How:</b> Count response statuses including redirects and retries, excluding browser/archive traffic.</p>
-      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
-
+      <div><p>Status counts across the scan&#39;s origin HTTP responses.</p><p><b>How:</b> Count received statuses, including redirects and retries; exclude browser/archive traffic.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+      <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">crawler.http_status_distribution · Diagnostic</p></div></details>
       <span class="kind">Observation</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span></td>
     <td data-label="Possible answers">Counts by HTTP status; includes redirects and retries</td>
-    <td data-label="Progress"><span class="pill mvp">MVP</span></td>
+    <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler" data-stage="MVP" data-key="crawler.http_403_frequency">
+<tr data-access="crawler" data-stage="Complete" data-key="crawler.http_403_frequency">
     <td data-label="Question"><details class="field"><summary>How often did requests get a forbidden response?</summary>
-      <div><p>How often origin requests received a forbidden response.</p><p><b>How:</b> Divide 403 responses by all recorded origin responses, not by domains.</p>
-      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
-
+      <div><p>How often origin requests received a forbidden response.</p><p><b>How:</b> Divide 403 responses by all scanner HTTP responses, not by domains.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+      <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">crawler.http_403_frequency · Diagnostic</p></div></details>
       <span class="kind">Observation</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span></td>
     <td data-label="Possible answers">403 count / response count / fraction; unknown with no responses</td>
-    <td data-label="Progress"><span class="pill mvp">MVP</span></td>
+    <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler" data-stage="MVP" data-key="crawler.http_429_frequency">
+<tr data-access="crawler" data-stage="Complete" data-key="crawler.http_429_frequency">
     <td data-label="Question"><details class="field"><summary>How often did requests get a rate-limit response?</summary>
-      <div><p>How often origin requests were rate-limited.</p><p><b>How:</b> Divide 429 responses by all recorded origin responses, not just robots requests.</p>
-      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
-
+      <div><p>How often origin requests were rate-limited.</p><p><b>How:</b> Divide 429 responses by all scanner HTTP responses, not just robots requests.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+      <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">crawler.http_429_frequency · Diagnostic</p></div></details>
       <span class="kind">Observation</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span></td>
     <td data-label="Possible answers">429 count / response count / fraction; unknown with no responses</td>
-    <td data-label="Progress"><span class="pill mvp">MVP</span></td>
+    <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
 <tr data-access="crawler" data-stage="MVP" data-key="crawler.browser_http_difference">
     <td data-label="Question"><details class="field"><summary>Did a browser and direct request differ?</summary>
@@ -450,17 +450,17 @@
     <td data-label="Possible answers">Challenge seen / none seen; form-based login is not tested</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="human.rate_limited">
+<tr data-access="human agent" data-stage="Complete" data-key="human.rate_limited">
     <td data-label="Question"><details class="field"><summary>Did the page&#39;s request chain encounter rate limiting?</summary>
       <div><p>Whether the homepage request chain encountered HTTP rate limiting.</p><p><b>How:</b> Inspect 429 evidence from its redirects/retries, not every request in the scan.</p>
-      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
-
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+      <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">human.rate_limited · Humans</p></div></details>
       <span class="kind">Observation</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">429 seen / not seen</td>
-    <td data-label="Progress"><span class="pill mvp">MVP</span></td>
+    <td data-label="Possible answers">429 seen / no 429 on a completed fetch / unknown or skipped</td>
+    <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
 <tr data-access="human agent" data-stage="MVP" data-key="human.geographic_restriction">
     <td data-label="Question"><details class="field"><summary>Did we see an HTTP legal-restriction response?</summary>
@@ -634,7 +634,7 @@
     <td data-label="Question"><details class="field"><summary>Is structured-data markup present?</summary>
       <div><p>Whether the homepage contains JSON-LD markup.</p><p><b>How:</b> Find JSON-LD script elements without equating presence with valid semantics.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
-      <p><a href="#latest">Read scope, test cases and evidence</a></p>
+      <p><a href="#html-dns">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">metadata.json_ld · Discovery</p></div></details>
       <span class="kind">Declaration</span></td>
@@ -666,17 +666,17 @@
     <td data-label="Possible answers">Recognized Open Graph marker / not seen</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search agent" data-stage="Testing" data-key="metadata.feeds">
+<tr data-access="crawler ai-search agent" data-stage="Complete" data-key="metadata.feeds">
     <td data-label="Question"><details class="field"><summary>Does the page advertise a subscription feed?</summary>
       <div><p>Feed links advertised in the homepage HTML.</p><p><b>How:</b> Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
-
+      <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">metadata.feeds · Discovery</p></div></details>
       <span class="kind">Declaration</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-agent">Agents</span></td>
     <td data-label="Possible answers">RSS / Atom / typed JSON Feed URLs / none; targets not verified</td>
-    <td data-label="Progress"><span class="pill testing">Testing</span></td>
+    <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
 <tr data-access="crawler ai-search agent" data-stage="Testing" data-key="metadata.html_title">
     <td data-label="Question"><details class="field"><summary>What title does the page declare?</summary>
@@ -718,7 +718,7 @@
     <td data-label="Question"><details class="field"><summary>What publishing software does the page name?</summary>
       <div><p>Software named in the page&#39;s generator metadata.</p><p><b>How:</b> Read the first nonempty generator meta value.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
-      <p><a href="#latest">Read scope, test cases and evidence</a></p>
+      <p><a href="#html-dns">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">metadata.generator · Context</p></div></details>
       <span class="kind">Declaration</span></td>
@@ -730,7 +730,7 @@
     <td data-label="Question"><details class="field"><summary>Does the page link to a web-app description?</summary>
       <div><p>A linked web-app manifest.</p><p><b>How:</b> Extract the manifest link without checking installability.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
-      <p><a href="#latest">Read scope, test cases and evidence</a></p>
+      <p><a href="#html-dns">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">metadata.web_manifest_url · Discovery</p></div></details>
       <span class="kind">Declaration</span></td>
@@ -742,7 +742,7 @@
     <td data-label="Question"><details class="field"><summary>Does the page advertise a machine-readable search tool?</summary>
       <div><p>A linked machine-readable search description.</p><p><b>How:</b> Extract an OpenSearch description link without exercising search.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
-      <p><a href="#latest">Read scope, test cases and evidence</a></p>
+      <p><a href="#html-dns">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">metadata.opensearch_url · Discovery</p></div></details>
       <span class="kind">Declaration</span></td>
@@ -1184,27 +1184,27 @@
   </tr>
 <tr data-access="context" data-stage="MVP" data-key="infrastructure.waf">
     <td data-label="Question"><details class="field"><summary>Is there an explicit firewall-product clue?</summary>
-      <div><p>Explicit response evidence of certain web-firewall products.</p><p><b>How:</b> Match known firewall/challenge signatures, not generic CDN presence.</p>
+      <div><p>A response explicitly attributed to a firewall product.</p><p><b>How:</b> Match the documented AWS WAF action/status pair; a Cloudflare challenge does not identify a product.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">infrastructure.waf · Context</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-context">Shared context</span></td>
-    <td data-label="Possible answers">Cloudflare challenge / AWS WAF action / no recognized clue</td>
+    <td data-label="Possible answers">AWS WAF action / no product-specific evidence; a Cloudflare challenge alone is not WAF-specific</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human crawler agent" data-stage="MVP" data-key="infrastructure.challenge_response">
+<tr data-access="human crawler agent" data-stage="Testing" data-key="infrastructure.challenge_response">
     <td data-label="Question"><details class="field"><summary>Did a header announce a challenge or block?</summary>
-      <div><p>Whether the response explicitly indicates a challenge.</p><p><b>How:</b> Match known challenge headers in this response.</p>
-      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
+      <div><p>Whether the response explicitly indicates a challenge.</p><p><b>How:</b> Match Cloudflare’s challenge header or an AWS WAF action/status pair on acquired responses.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">infrastructure.challenge_response · Humans</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-crawler">General crawlers</span> <span class="pill access-agent">Agents</span></td>
     <td data-label="Possible answers">Cloudflare challenge / AWS WAF challenge or CAPTCHA / none seen</td>
-    <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
+    <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="context" data-stage="Complete" data-key="infrastructure.cache_status">
     <td data-label="Question"><details class="field"><summary>Was this response reportedly cached?</summary>
@@ -1414,7 +1414,7 @@
     <td data-label="Question"><details class="field"><summary>Does the address point to another hostname?</summary>
       <div><p>A DNS alias returned for the hostname.</p><p><b>How:</b> Record the first alias from a traversal bounded to four CNAME hops.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
-      <p><a href="#latest">Read scope, test cases and evidence</a></p>
+      <p><a href="#html-dns">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">network.dns_canonical_name · Context</p></div></details>
       <span class="kind">Context</span></td>
@@ -1565,17 +1565,85 @@
         <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
         <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
       </div>
-      <p class="note"><b>Five new Complete fields:</b> What publishing tool does the page name? Does it declare structured data, an app manifest or a search tool? What is the first DNS alias? The four page declarations matched all 28 labels across seven saved pages.</p>
-      <div class="callout"><b>18 DNS queries; no new HTTP requests to measurement subjects.</b> Saved responses cover Python, MDN, Imperva and others. DNS checks covered four TollBit hostnames, two first aliases and four nameserver lists. No paid gateways, bot impersonation or challenge solving.</div>
+      <p class="note"><b>Five new Complete fields:</b> Which feeds does this page advertise? Which statuses did we receive? How many responses were forbidden (403) or rate-limited (429)? Did the page request itself encounter a 429? A robots refusal counts in the scan but does not mean we visited the page.</p>
+      <div class="callout"><b>14 website requests, including robots checks.</b> Two publishers supplied explicit JSON Feed links and two test services returned fixed 429s. No deliberate traffic bursts, retries or challenge solving. Saved responses supplied the other cases.</div>
       <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
     </section>
 
     <section class="section" id="documents" aria-labelledby="documents-title">
       <h2 id="documents-title">Evidence when you need it.</h2><p class="note">The latest scope report comes first. Older audits are preserved as history, not current totals. Everything below is embedded in this file.</p>
       <details class="document" id="latest">
-    <summary>Latest validation: four page declarations and the first DNS alias</summary><div class="document-body">
+    <summary>Latest validation: feeds, refusals and operator examples</summary><div class="document-body">
+    <div class="source-line">docs/readiness-access.md · <a href="#top">Back to top</a></div>
+    <h2 id="latest--feed-discovery-and-http-refusals--29-november-2026">Feed discovery and HTTP refusals — 29 November 2026</h2>
+<p><strong>31 of 113 fields are Ready; 56 have matching real-site comparisons.</strong> Five fields graduated. They describe links a page publishes and responses our scanner received, not why a site made an access decision.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What is Ready</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>metadata.feeds</code></td>
+<td>List distinct HTTP(S) links declared as alternate RSS, Atom or JSON Feed in the selected HTML. A generic JSON link is not enough. No feed is fetched or parsed. An invalid target, truncation or overflow makes the list inconclusive.</td>
+</tr>
+<tr>
+<td><code>crawler.http_status_distribution</code></td>
+<td>Count HTTP responses by status in this scan, including robots, other probes, redirects and retries. Browser and archive traffic are separate. A failed attempt without a status is not a response.</td>
+</tr>
+<tr>
+<td><code>crawler.http_403_frequency</code></td>
+<td>Count forbidden (403) responses and divide by all received statuses. This is not the fraction of a site&#39;s pages that are blocked.</td>
+</tr>
+<tr>
+<td><code>crawler.http_429_frequency</code></td>
+<td>Same denominator, for “too many requests” (429). With no responses, both fractions are unknown, not zero.</td>
+</tr>
+<tr>
+<td><code>human.rate_limited</code></td>
+<td>Did the selected page request or one of its redirects/retries receive 429? A later failure cannot erase a recorded 429. A skipped page or failed chain with no 429 remains unknown. This does not establish a site&#39;s rate-limit threshold.</td>
+</tr>
+</tbody></table>
+<h3 id="latest--which-websites-and-why">Which websites, and why?</h3>
+<table>
+<thead>
+<tr>
+<th>Cases</th>
+<th>What we checked</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ardislu.dev and Community Builders</td>
+<td>Each publisher&#39;s <a href="https://github.com/ardislu/ardislu.dev/blob/HEAD/index.html" target="_blank" rel="noopener noreferrer">own</a> <a href="https://github.com/ComBuildersES/ComBuildersES.github.io/blob/HEAD/index.html" target="_blank" rel="noopener noreferrer">source</a> and fetched HTML declared JSON Feed: relative JSON + Atom on one; absolute JSON + RSS on the other.</td>
+</tr>
+<tr>
+<td>Manton Reece, Simon Willison, Daring Fireball, Python docs</td>
+<td>RSS and Atom, an ordinary search link, or no feed. Manton&#39;s JSON links use generic <code>application/json</code>; we report its two RSS links, not all the feeds the publisher may offer.</td>
+</tr>
+<tr>
+<td>ScrapingCourse</td>
+<td>The operator <a href="https://www.scrapingcourse.com/" target="_blank" rel="noopener noreferrer">lists a Cloudflare challenge demo</a>. The ordinary index returned 200 with no challenge header; the labeled page returned 403 with <code>cf-mitigated: challenge</code>. The latter is not source HTML for feed discovery. One challenge in two requests is a 403 fraction of ½, <strong>not</strong> evidence that half the site is blocked.</td>
+</tr>
+<tr>
+<td>HTTPBin and HTTPBingo</td>
+<td>Each <a href="https://httpbin.org/" target="_blank" rel="noopener noreferrer">HTTP</a> <a href="https://httpbingo.org/" target="_blank" rel="noopener noreferrer">test service</a> returned the requested fixed 429 after a normal robots response. No traffic burst, retry or throttling experiment.</td>
+</tr>
+<tr>
+<td>Saved Akamai, DataDome, Example Domain and HTTPBin captures</td>
+<td>A 403 at robots stops the page check; the scan still reports the 403. A robots 404 plus page 200, or a page 402, is not a page 429. No new visits.</td>
+</tr>
+</tbody></table>
+<p><strong>Evidence:</strong> <a href="../validation/results-2026-11-29-feeds.json">8/8 feed comparisons</a>, <a href="../validation/results-2026-11-29-access.json">36/36 scan and page comparisons</a>, and <a href="../validation/results-2026-11-29-full-scans.json">3/3 full-scan distributions</a>. Feed bodies were not fetched; the captured page HTML was hash-checked before replay. Status replay used the robots/page responses only; the separate full-scan check used original four- and five-request snapshots. These are overlapping cases, not independent estimates of accuracy.</p>
+<p><strong>Two corrections are on record.</strong> The <a href="../validation/results-2026-11-29-access-initial.json">initial status comparison</a> counted 15 mismatches because its comparator treated numerically equal JSON values (such as 0 and 0.0) as different. No labels changed. The <a href="../validation/results-2026-11-29-challenge-before.json">original live provider comparison</a> correctly flagged one <em>collector</em> error: a Cloudflare challenge was also labeled a WAF. After separating those claims, <a href="../validation/results-2026-11-29-challenge-pair.json">4/4 checks matched on replay</a>.</p>
+<p><strong>Traffic:</strong> 14 laptop GETs (seven page cases, each with a robots check), no retries, JavaScript, login or challenge solving. Other comparisons reused saved responses. Local HTTP tests cover redirects, incomplete bodies, zero-response scans and policy stops. Labels were read separately from predictions, not independently annotated by two people.</p>
+<p><strong>Still open:</strong> <a href="#providers--operator-labeled-examples">provider examples and gaps</a>. In particular, an ordinary response is a negative for a <em>visible challenge</em>, not proof the operator turned protection off.</p>
+
+    </div></details>
+<details class="document" id="html-dns">
+    <summary>Earlier validation: four page declarations and the first DNS alias</summary><div class="document-body">
     <div class="source-line">docs/readiness-html-dns.md · <a href="#top">Back to top</a></div>
-    <h2 id="latest--five-more-ready-fields--29-november-2026">Five more Ready fields — 29 November 2026</h2>
+    <h2 id="html-dns--five-more-ready-fields--29-november-2026">Five more Ready fields — 29 November 2026</h2>
 <p><strong>26 of 113 fields are Ready; 51 have matching real-site comparisons.</strong> Four new Ready fields read what a page declares. The fifth records its first DNS alias. None proves that a service works, grants access, or blocks a bot.</p>
 <table>
 <thead>
@@ -1606,7 +1674,7 @@
 </tr>
 </tbody></table>
 <p>HTML scope is static source, not a rendered browser DOM. Template contents, foreign SVG/MathML subtrees and scripting-enabled fallback text are excluded. A truncated page can establish a visible generator or script marker but not their absence or a final resolved link. Unusable link targets are inconclusive; a policy stop is not a negative.</p>
-<h3 id="latest--which-websites-and-why">Which websites, and why?</h3>
+<h3 id="html-dns--which-websites-and-why">Which websites, and why?</h3>
 <table>
 <thead>
 <tr>
@@ -1645,7 +1713,7 @@
 </tbody></table>
 <p><a href="../validation/results-2026-11-29-html.json">28/28 HTML comparisons</a> matched <a href="../validation/labels-2026-11-29-html.json">labels read from the source markup</a>. Seven complete November 28 captures were hash-checked and replayed through the scanner; no links were followed. Each field has positives and negatives on at least two independent sites. Local HTTP additionally tests compressed HTML, relative URLs and exact request counts.</p>
 <p><a href="../validation/results-2026-11-29-dns.json">12/12 DNS comparisons</a> matched saved live scanner output: Python and MDN had different Fastly aliases; Example Domain and Simon Willison had none. <a href="../validation/labels-2026-11-29-dns.json">Separate DNS lookups</a> also checked the nameserver lists and three operators (Cloudflare, Route 53, Akamai). Nameserver/operator fields still need broader coverage. In particular, MDN&#39;s alias and DNS operator name different companies.</p>
-<h3 id="latest--what-changed-for-providers">What changed for providers?</h3>
+<h3 id="html-dns--what-changed-for-providers">What changed for providers?</h3>
 <p><a href="../validation/results-2026-11-29-providers.json">30/30 HTTP marker comparisons</a> matched across ten saved sites, including two Fastly positives and an F5 load-balancer positive. <a href="../validation/tollbit-dns-2026-11-29.json">Four DNS cases</a> cover TollBit&#39;s conventional hostname; even its published examples did not expose a provider-named DNS record. See <a href="#providers">the provider matrix</a> for each product, evidence and next missing case.</p>
 <p><strong>New traffic: 18 DNS queries, zero HTTP requests to measurement subjects.</strong> Twelve DNS queries checked four TollBit hostnames; six checked aliases and nameservers. Public documentation was consulted separately. These small, overlapping samples test extraction, not provider market share or detection accuracy. Labels were read independently of predictions, not by a second annotator.</p>
 
@@ -1786,8 +1854,8 @@
 </thead>
 <tbody><tr>
 <td>Cloudflare</td>
-<td>Delivery headers on Cloudflare and HUMAN. Cloudflare&#39;s robots response also set <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" target="_blank" rel="noopener noreferrer"><code>__cf_bm</code></a>, shared by bot-control products.</td>
-<td>No live <a href="https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/detect-response/" target="_blank" rel="noopener noreferrer">challenge header</a> or load-balancer cookie in these cases. DNS alone never means Cloudflare blocks bots.</td>
+<td>Delivery headers and bot-control cookies are distinct from the <a href="https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/detect-response/" target="_blank" rel="noopener noreferrer">challenge marker</a>. On the ScrapingCourse demo only the labeled challenge page, not its index, returned that marker.</td>
+<td>The header does not identify whether a firewall, bot or rate-limiting rule triggered it. One live positive; no live load-balancer affinity cookie here.</td>
 </tr>
 <tr>
 <td>Fastly</td>
@@ -1807,7 +1875,7 @@
 <tr>
 <td>AWS CloudFront / WAF</td>
 <td>The <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html" target="_blank" rel="noopener noreferrer">CloudFront request ID</a> on DataDome&#39;s robots 403 identifies delivery only. Local HTTP tests check <a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-captcha-and-challenge-actions.html" target="_blank" rel="noopener noreferrer">AWS WAF actions</a>: 202 + challenge, 405 + captcha; mismatches do not count.</td>
-<td>No operator-labeled live WAF action or token in our captures. Route 53 nameservers are not a WAF signal.</td>
+<td>Operator-authored configurations below; no independently captured live action or token. Route 53 nameservers are not a WAF signal.</td>
 </tr>
 <tr>
 <td>Sucuri</td>
@@ -1832,7 +1900,7 @@
 <tr>
 <td>Kasada</td>
 <td>Kasada.io returned a Vercel header, not a Kasada marker. <a href="https://vercel.com/docs/botid" target="_blank" rel="noopener noreferrer">Vercel BotID</a> can use Basic or Kasada-powered Deep Analysis, including <a href="https://vercel.com/docs/botid/advanced-configuration" target="_blank" rel="noopener noreferrer">per-route settings</a>.</td>
-<td><strong>Not implemented.</strong> Plain Vercel hosting, a brand mention or generic BotID integration cannot distinguish the modes. Need a documented observable difference and operator-labeled on/off examples.</td>
+<td><strong>Not implemented.</strong> Plain Vercel hosting, a brand mention or generic BotID integration cannot distinguish the modes. Vercel labels the two configurations below, but our passive page response does not expose the verdict or mode.</td>
 </tr>
 <tr>
 <td>TollBit</td>
@@ -1840,11 +1908,36 @@
 <td>Only an alias/NS in TollBit&#39;s own DNS namespace supports provider attribution. Generic DNS gives “conventional name only”; an address alone gives no hint. The <a href="https://docs.tollbit.com/docs/verifying-a-property" target="_blank" rel="noopener noreferrer">documented named delegation</a> has only fixture coverage. Neither DNS result establishes active payment enforcement.</td>
 </tr>
 </tbody></table>
+<h3 id="providers--operator-labeled-examples">Operator-labeled examples</h3>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Positive and comparison</th>
+<th>What we verified</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cloudflare</td>
+<td><a href="https://www.scrapingcourse.com/" target="_blank" rel="noopener noreferrer">ScrapingCourse&#39;s test index</a> labels a dedicated challenge exercise separately from its ordinary index.</td>
+<td><strong>Live pair:</strong> the index had no challenge header (200); the exercise had <code>cf-mitigated: challenge</code> (403). Same host and scanner. This checks two responses, not the dashboard settings. Cloudflare documents <a href="https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/" target="_blank" rel="noopener noreferrer">several products that can issue the interstitial</a>; the marker no longer sets the WAF field. <a href="../validation/results-2026-11-29-challenge-pair.json">Results</a>.</td>
+</tr>
+<tr>
+<td>AWS WAF</td>
+<td>The <a href="https://github.com/aws-samples/aws-waf-captcha-react-demo/blob/701e66363fc4b2d53f506092b02aaa89a5da9fdc/infra/lib/aws-waf-captcha-react.js#L19-L72" target="_blank" rel="noopener noreferrer">AWS sample&#39;s pinned rule</a> applies CAPTCHA to matching API POSTs and defaults to Allow. AWS also publishes a <a href="https://aws.amazon.com/blogs/networking-and-content-delivery/protect-against-bots-with-aws-waf-challenge-and-captcha-actions/" target="_blank" rel="noopener noreferrer">path-scoped silent Challenge example</a>.</td>
+<td><strong>Configuration only:</strong> these are deployment recipes, not labeled public GET responses. We did not provision infrastructure or submit a form. The action/status pairs pass on loopback, not yet on a live operator-labeled deployment.</td>
+</tr>
+<tr>
+<td>Kasada via Vercel</td>
+<td>Vercel <a href="https://vercel.com/blog/protecting-against-token-theft" target="_blank" rel="noopener noreferrer">reports using Deep Analysis on its own AI requests</a>. Its <a href="https://vercel.com/docs/botid/advanced-configuration" target="_blank" rel="noopener noreferrer">configuration example</a> selects Deep Analysis for checkout and Basic for contact. <a href="https://vercel.com/docs/botid" target="_blank" rel="noopener noreferrer">Only Deep Analysis is Kasada-powered</a>; Basic is not “all bot protection off.”</td>
+<td><strong>Operator statement and sample configuration, not a live pair.</strong> We did not invoke either POST or any AI endpoint. Neither a Vercel header nor a generic 403 identifies the mode. No passive Kasada detector or Ready claim.</td>
+</tr>
+</tbody></table>
 <h3 id="providers--evidence-and-next-check">Evidence and next check</h3>
 <ul>
 <li>November 29: <a href="../validation/results-2026-11-29-providers.json">30 matching response comparisons</a> check CDN, edge and load-balancer fields on ten sites. All four named CDN outputs occurred; not all marker variants or configurations did. The <a href="../validation/tollbit-dns-2026-11-29.json">four TollBit DNS cases</a> replay during CI, without DNS or HTTP traffic. <a href="../validation/results-2026-11-29-dns.json">DNS comparisons</a> separately check first aliases and DNS operators.</li>
 <li>November 28: eight vendor-owned targets, 14 HTTP requests; the November 29 review reused them. The <a href="../validation/results-2026-11-28-providers.json">initial comparison</a> missed Akamai-GRN during labeling. The <a href="../validation/results-2026-11-28-providers-reviewed.json">32 corrected comparisons</a> describe that version, before the F5 rule. Neither count is an accuracy estimate.</li>
-<li><strong>Next useful evidence:</strong> ask participating operators for small, labeled on/off examples: AWS WAF challenge vs CAPTCHA, Cloudflare challenge vs ordinary delivery, F5 BIG-IP vs Distributed Cloud, and TollBit named delegation vs confirmed active gateway. For Kasada, a pair of known configurations matters more than a list of suspected customers. Prefer sanitized, volunteered header/record samples; no bulk crawl, paid access, or challenge solving is necessary.</li>
+<li><strong>Next useful evidence:</strong> a second operator-labeled Cloudflare challenge; volunteered AWS challenge, CAPTCHA and ordinary responses with configuration labels; Kasada Basic/Deep Analysis responses paired with operator confirmation. F5 BIG-IP and active TollBit enforcement remain unvalidated. No paid deployments, customer-site probes or challenge solving are needed to collect volunteered evidence.</li>
 </ul>
 
     </div></details>
@@ -2313,7 +2406,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
     <h2 id="signals--signal-table">Signal table</h2>
 <p>This is the full 113-field registry, not 113 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.</p>
 <p><strong>Code exists</strong> answers whether a collector path is implemented. <strong>Live checked</strong> answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. <strong>Maturity</strong> describes the claim&#39;s limits: MVP, Limited, Alias, or Ready; see <a href="#validation">the criteria</a>.</p>
-<p>Current totals: <strong>113 code paths, 51 fields with matching live comparisons, 26 Ready</strong>. These are separate counts. The <a href="web-openness-review.html">readable progress page</a> shows each field&#39;s question, possible answers, relevant access types, and progress. It calls scoped Ready fields <strong>Complete</strong>; this does not mean universal coverage. See the <a href="#latest">latest five scopes</a>, <a href="#responses">seven response fields</a>, <a href="#discovery">earlier ten</a> and <a href="#ready">first four</a>.</p>
+<p>Current totals: <strong>113 code paths, 56 fields with matching live comparisons, 31 Ready</strong>. These are separate counts. The <a href="web-openness-review.html">readable progress page</a> shows each field&#39;s question, possible answers, relevant access types, and progress. It calls scoped Ready fields <strong>Complete</strong>; this does not mean universal coverage. See the <a href="#latest">feeds and HTTP refusals</a>, <a href="#html-dns">page declarations and DNS</a>, <a href="#responses">seven response fields</a>, <a href="#discovery">earlier ten</a> and <a href="#ready">first four</a>.</p>
 <p>Groups describe use: <strong>Crawlers</strong>, <strong>Humans</strong>, <strong>Discovery</strong>, <strong>Policy</strong>, <strong>Cost</strong>, <strong>Preservation</strong>, <strong>Context</strong> (infrastructure), and <strong>Diagnostic</strong> (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With <code>--page</code>, they concern the selected <code>target_url</code>, including legacy <code>homepage_*</code> keys; they never describe the whole site.</p>
 <table>
 <thead>
@@ -2546,8 +2639,8 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <tr>
 <td><code>infrastructure.waf</code></td>
 <td>Context</td>
-<td>Explicit response evidence of certain web-firewall products.</td>
-<td>Match known firewall/challenge signatures, not generic CDN presence.</td>
+<td>A response explicitly attributed to a firewall product.</td>
+<td>Match the documented AWS WAF action/status pair; a Cloudflare challenge does not identify a product.</td>
 <td align="center">Y</td>
 <td align="center">N</td>
 <td>Limited</td>
@@ -2556,9 +2649,9 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td><code>infrastructure.challenge_response</code></td>
 <td>Humans</td>
 <td>Whether the response explicitly indicates a challenge.</td>
-<td>Match known challenge headers in this response.</td>
+<td>Match Cloudflare’s challenge header or an AWS WAF action/status pair on acquired responses.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
+<td align="center">Y</td>
 <td>Limited</td>
 </tr>
 <tr>
@@ -2763,28 +2856,28 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td><code>crawler.http_status_distribution</code></td>
 <td>Diagnostic</td>
 <td>Status counts across the scan&#39;s origin HTTP responses.</td>
-<td>Count response statuses including redirects and retries, excluding browser/archive traffic.</td>
+<td>Count received statuses, including redirects and retries; exclude browser/archive traffic.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
-<td>MVP</td>
+<td align="center">Y</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>crawler.http_403_frequency</code></td>
 <td>Diagnostic</td>
 <td>How often origin requests received a forbidden response.</td>
-<td>Divide 403 responses by all recorded origin responses, not by domains.</td>
+<td>Divide 403 responses by all scanner HTTP responses, not by domains.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
-<td>MVP</td>
+<td align="center">Y</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>crawler.http_429_frequency</code></td>
 <td>Diagnostic</td>
 <td>How often origin requests were rate-limited.</td>
-<td>Divide 429 responses by all recorded origin responses, not just robots requests.</td>
+<td>Divide 429 responses by all scanner HTTP responses, not just robots requests.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
-<td>MVP</td>
+<td align="center">Y</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>crawler.browser_http_difference</code></td>
@@ -2891,8 +2984,8 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td>Whether the homepage request chain encountered HTTP rate limiting.</td>
 <td>Inspect 429 evidence from its redirects/retries, not every request in the scan.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
-<td>MVP</td>
+<td align="center">Y</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>human.geographic_restriction</code></td>
@@ -3063,7 +3156,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td>Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them.</td>
 <td align="center">Y</td>
 <td align="center">Y</td>
-<td>MVP</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>metadata.html_title</code></td>
@@ -3645,7 +3738,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <li>An exporter produces scan, observation, and change tables.</li>
 <li>Offline tests check known inputs; live checks expose failures on real websites.</li>
 </ul>
-<p>Many fields are debugging context rather than measures of openness. All 113 have code; 51 have matching real-site comparisons, and 26 are Ready within defined scopes. Start with the <a href="web-openness-review.html">progress page</a>, <a href="#latest">latest test coverage</a>, and <a href="#sources">reference catalogs</a>. <a href="#providers">Provider detection</a> remains incomplete; do not read a product clue as proof of blocking.</p>
+<p>Many fields are debugging context rather than measures of openness. All 113 have code; 56 have matching real-site comparisons, and 31 are Ready within defined scopes. Start with the <a href="web-openness-review.html">progress page</a>, <a href="#latest">latest test coverage</a>, and <a href="#sources">reference catalogs</a>. <a href="#providers">Provider detection</a> remains incomplete; do not read a product clue as proof of blocking.</p>
 <h3 id="start--first-hour">First hour</h3>
 <pre><code class="language-bash">git clone https://github.com/shayne-longpre/web-openness-index.git
 cd web-openness-index
@@ -3656,7 +3749,7 @@ make check
 <h3 id="start--next-three-tasks">Next three tasks</h3>
 <ol>
 <li><strong>Check the labels.</strong> Recover the URLs and scan outputs behind Abigail&#39;s review, or label new examples independently. Choose clear positive, negative, and ambiguous examples; record the expected findings before running the detector.</li>
-<li><strong>Extend the validated core.</strong> Find a page advertising a typed JSON Feed, then validate exact response headers and structured declarations. Follow <a href="#validation">the validation checklist</a>, fix mismatches, and update the table; do not promote a field solely because unit tests pass.</li>
+<li><strong>Extend the validated core.</strong> Collect operator-labeled challenge and ordinary-response pairs, or label a new page-level declaration. Follow <a href="#validation">the validation checklist</a>, fix mismatches, and update the table; do not promote a field solely because unit tests pass.</li>
 <li><strong>Run a small pilot.</strong> Include batch job outcomes in exports and review privacy before publishing. Scan a reviewed domain list, inspect missing results, then make the <a href="#plots">first plots</a>. Increase sample size only when the results justify it.</li>
 </ol>
 <p>Do not add a dashboard, distributed queue, or composite score to complete these tasks.</p>
@@ -3738,7 +3831,7 @@ make check
 <p>Inspect declarations, raw headers/markup, or documented operator behavior—not just the collector&#39;s own output. For a paywall, label the page and whether content is actually blocked; a loaded vendor script is a different claim. Preserve only necessary evidence, not full pages or cookie values.</p>
 <p>Keep live comparisons outside CI: websites change. Use offline fixtures in CI and repeat the live cases before changing a readiness label. Publish counts of matches, mismatches, and unavailable cases; do not convert hand-assigned confidence scores into accuracy estimates.</p>
 <h3 id="validation--current-evidence">Current evidence</h3>
-<p>The <a href="#latest">latest tranche</a> adds four static page declarations and the first DNS alias. Together with the <a href="#responses">response</a>, <a href="#discovery">discovery</a> and <a href="#ready">core</a> tranches, <strong>26 fields are Ready; 51 have matching live evidence</strong>. The <a href="#providers">provider audit</a> retains its initial label mismatches and unvalidated products. The <a href="#live">earlier record</a> preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
+<p>The <a href="#latest">latest tranche</a> adds feed discovery and four HTTP response measurements. Together with the <a href="#html-dns">HTML/DNS</a>, <a href="#responses">response</a>, <a href="#discovery">discovery</a> and <a href="#ready">core</a> tranches, <strong>31 fields are Ready; 56 have matching live evidence</strong>. The <a href="#providers">provider audit</a> retains its initial label mismatches and unvalidated products. The <a href="#live">earlier record</a> preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
 <p>Abigail&#39;s descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.</p>
 
     </div></details>
@@ -3750,7 +3843,7 @@ make check
 <p><a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#latest">Latest validation</a></p>
 <p>For a nontechnical overview, open <a href="web-openness-review.html">the progress page</a> from your local checkout in a browser. It includes searchable questions, possible answers, access types, tests, and all supporting documents. GitHub displays its source; download the HTML to view it.</p>
 <h3 id="readme--what-works-today">What works today</h3>
-<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>51 fields have matching live comparisons; 26 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
+<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>56 fields have matching live comparisons; 31 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
 <p><a href="#sources">Reference catalogs</a> now connect Cloudflare&#39;s bot directory and Tranco rankings to reproducible offline snapshots. Website categories still need human review before sampling. The <a href="#providers">provider audit</a> separates documented markers, matching examples and unvalidated gaps.</p>
 <p>We do not publish an openness score. The next task is to extend the small labeled validation set, fix mismatches, and report remaining uncertainty.</p>
 <h3 id="readme--run-locally">Run locally</h3>

@@ -103,7 +103,9 @@ async def test_challenge_is_not_inferred_from_a_cdn_or_status_alone(
     assert snapshot.observations["infrastructure.challenge_response"].value == (
         {"provider": provider, "type": kind} if provider else None
     )
-    assert snapshot.observations["infrastructure.waf"].value == ([provider] if provider else [])
+    assert snapshot.observations["infrastructure.waf"].value == (
+        ["aws_waf"] if provider == "aws_waf" else []
+    )
 
 
 @pytest.mark.asyncio

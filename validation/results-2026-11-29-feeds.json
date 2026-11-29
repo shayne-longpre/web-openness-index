@@ -1,0 +1,134 @@
+{
+  "labels_sha256": "84a03be545420d07cd056b308e845a61eaab8aaa0aeb2d1cdd5806ec08ad1386",
+  "capture_code_sha256": "4498674fc8001b7ecd236c7d2768e529a40745604ce003ddf49f869dd8f6b0a3",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 8
+  },
+  "signal_count": 1,
+  "case_count": 8,
+  "results": [
+    {
+      "case": "ardislu",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://ardislu.dev/atom.xml",
+        "https://ardislu.dev/feed.json"
+      ],
+      "value_path": [],
+      "evidence": "Base /; the head advertises relative Atom and application/feed+json links.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://ardislu.dev/atom.xml",
+        "https://ardislu.dev/feed.json"
+      ],
+      "result": "match",
+      "snapshot_run_id": "acd31a00-231f-481c-a09a-c7077b2a5614"
+    },
+    {
+      "case": "community-builders",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://communitybuilders.dev/events/feed.json",
+        "https://communitybuilders.dev/events/feed.xml"
+      ],
+      "value_path": [],
+      "evidence": "Two absolute event-feed links declare JSON Feed and RSS respectively.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://communitybuilders.dev/events/feed.json",
+        "https://communitybuilders.dev/events/feed.xml"
+      ],
+      "result": "match",
+      "snapshot_run_id": "bb7f98b8-dcf1-465a-bcb7-0a86e25c59db"
+    },
+    {
+      "case": "microblog-author",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://www.manton.org/feed.xml",
+        "https://www.manton.org/podcast.xml"
+      ],
+      "value_path": [],
+      "evidence": "Two RSS links and two application/json alternates; the latter are not explicitly typed feeds.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://www.manton.org/feed.xml",
+        "https://www.manton.org/podcast.xml"
+      ],
+      "result": "match",
+      "snapshot_run_id": "421a6a56-e322-4435-964b-b6a14f70c9ab"
+    },
+    {
+      "case": "simon",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://simonwillison.net/atom/everything/"
+      ],
+      "value_path": [],
+      "evidence": "Relative Atom declaration in the head.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://simonwillison.net/atom/everything/"
+      ],
+      "result": "match",
+      "snapshot_run_id": "62445250-10f9-4a7b-b085-911c15220177"
+    },
+    {
+      "case": "daring",
+      "signal": "metadata.feeds",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://daringfireball.net/feeds/main"
+      ],
+      "value_path": [],
+      "evidence": "Atom declaration; JSON alternate has generic application/json.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://daringfireball.net/feeds/main"
+      ],
+      "result": "match",
+      "snapshot_run_id": "ec0f9612-cd2b-4e78-bbfd-317b3874c53b"
+    },
+    {
+      "case": "course-index",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Complete HTML, no alternate link declaring a supported feed type.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "b8c33694-5912-4210-addf-f3299f51db34"
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.feeds",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Search links but no alternate feed link in the selected document.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "61e6b8f7-1a6e-40e6-9a40-7fd8358d5c52"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "metadata.feeds",
+      "expected_outcome": "skipped",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "403 interstitial; not a successful HTML page for feed discovery.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "d2a5b235-ea19-41be-9dc6-4e690aaf2a34"
+    }
+  ]
+}

@@ -118,8 +118,8 @@ async def test_reports_only_specific_waf_response_hints() -> None:
     )
 
     finding = values["infrastructure.waf"]
-    assert finding.value == ["cloudflare"]
-    assert finding.confidence == Confidence.LIKELY
+    assert finding.value == []
+    assert finding.confidence == Confidence.NO_EVIDENCE
     assert values["infrastructure.cdn_hints"].value == []
     assert values["infrastructure.edge_response_hints"].value == [
         "cloudflare",
@@ -175,17 +175,22 @@ async def test_failed_fetch_does_not_emit_negative_response_findings() -> None:
 
 
 @pytest.mark.asyncio
-async def test_successful_retry_preserves_429_measurement_evidence() -> None:
+@pytest.mark.parametrize("next_result", ["success", "disconnect", "redirect-at-budget"])
+async def test_retry_preserves_429_measurement_evidence(next_result: str) -> None:
     calls = 0
 
     def handler(request: httpx.Request) -> httpx.Response:
         nonlocal calls
         calls += 1
-        status = 429 if calls == 1 else 200
-        headers = {"retry-after": "0"} if status == 429 else {}
-        return httpx.Response(status, headers=headers, request=request)
+        if calls == 1:
+            return httpx.Response(429, headers={"retry-after": "0"})
+        if next_result == "disconnect":
+            raise httpx.ReadError("connection closed", request=request)
+        if next_result == "redirect-at-budget":
+            return httpx.Response(302, headers={"Location": "/never-fetched"})
+        return httpx.Response(200)
 
-    config = ScanConfig(request_delay_seconds=0)
+    config = ScanConfig(request_delay_seconds=0, request_budget=2, transient_retry_limit=1)
     async with SiteClient(config, transport=httpx.MockTransport(handler)) as client:
         result = await client.get("https://example.org/")
         context = ProbeContext(
@@ -198,8 +203,10 @@ async def test_successful_retry_preserves_429_measurement_evidence() -> None:
         values = await ResponseProbe().collect(context)
 
     rate_limited = values["human.rate_limited"]
-    assert result.status_code == 200
-    assert [record.status_code for record in result.attempts] == [429, 200]
+    assert calls == 2
+    final_status = {"success": 200, "disconnect": None, "redirect-at-budget": 302}[next_result]
+    assert [record.status_code for record in result.attempts] == [429, final_status]
+    assert (result.error is None) == (next_result == "success")
     assert rate_limited.value is True
     assert [item.http_status for item in rate_limited.evidence] == [429]
 

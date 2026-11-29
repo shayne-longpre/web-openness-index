@@ -260,10 +260,17 @@ class SiteClient:
                     attempts=tuple(attempts),
                     cookie_names=tuple(sorted(cookie_names, key=str.lower)),
                 )
-            if redirects_followed >= self.config.max_redirects:
+            if (
+                redirects_followed >= self.config.max_redirects
+                or len(self.records) >= self.config.request_budget
+            ):
                 return replace(
                     outcome.result,
-                    error=f"TooManyRedirects: exceeded {self.config.max_redirects} redirects",
+                    error=(
+                        f"TooManyRedirects: exceeded {self.config.max_redirects} redirects"
+                        if redirects_followed >= self.config.max_redirects
+                        else "RequestBudgetExceeded: no request left to follow redirect"
+                    ),
                     attempts=tuple(attempts),
                     cookie_names=tuple(sorted(cookie_names, key=str.lower)),
                 )

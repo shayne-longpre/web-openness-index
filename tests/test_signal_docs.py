@@ -34,6 +34,13 @@ READY_REPORTS = {
         "metadata.opensearch_url",
     },
     "dns": {"network.dns_canonical_name"},
+    "feeds": {"metadata.feeds"},
+    "access": {
+        "crawler.http_status_distribution",
+        "crawler.http_403_frequency",
+        "crawler.http_429_frequency",
+        "human.rate_limited",
+    },
     "responses": {
         "infrastructure.server_header",
         "infrastructure.security_headers",
@@ -61,11 +68,13 @@ def test_ready_labels_have_scopes_and_varied_matching_evidence() -> None:
 
 @pytest.mark.parametrize("tranche", READY_REPORTS)
 def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
-    latest = tranche in {"html", "dns"}
-    scope_name = (
-        "html-dns" if latest else tranche if tranche in {"core", "responses"} else "discovery"
-    )
-    date = "2026-11-29" if latest else "2026-11-28"
+    scope_name = {
+        "html": "html-dns",
+        "dns": "html-dns",
+        "feeds": "access",
+        "language": "discovery",
+    }.get(tranche, tranche)
+    date = "2026-11-29" if tranche in {"html", "dns", "feeds", "access"} else "2026-11-28"
     scope = (ROOT / f"docs/readiness-{scope_name}.md").read_text()
     report = json.loads((ROOT / f"validation/results-{date}-{tranche}.json").read_text())
     labels = ROOT / f"validation/labels-{date}-{tranche}.json"
@@ -77,7 +86,7 @@ def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
         assert all(row["result"] == "match" for row in rows)
         assert len({json.dumps(row["expected_value"]) for row in rows}) >= 2
         assert len({row["case"] for row in rows}) >= 3
-        if latest or signal in {
+        if tranche in {"html", "dns", "feeds"} or signal in {
             "metadata.canonical_url",
             "metadata.open_graph",
             "metadata.html_language",
@@ -86,6 +95,31 @@ def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
             assert (
                 len({row["case"] for row in rows if row["expected_outcome"] == "no_evidence"}) >= 2
             )
+
+
+def test_refusal_counts_cover_zero_partial_full_and_page_skip() -> None:
+    rows = json.loads((ROOT / "validation/results-2026-11-29-access.json").read_text())["results"]
+    for code, fractions in [(403, {0, 0.5, 1}), (429, {0, 0.5})]:
+        values = [
+            r["actual_value"] for r in rows if r["signal"] == f"crawler.http_{code}_frequency"
+        ]
+        assert {v["rate"] for v in values} >= fractions
+        assert sum(v["count"] > 0 for v in values) >= 2
+    assert {r["actual_value"] for r in rows if r["signal"] == "human.rate_limited"} == {
+        None,
+        False,
+        True,
+    }
+
+
+def test_challenge_correction_uses_unchanged_independent_labels() -> None:
+    labels = (ROOT / "validation/labels-2026-11-29-challenge-pair.json").read_bytes()
+    for suffix, counts in [("before", {"match": 3, "mismatch": 1}), ("pair", {"match": 4})]:
+        report = json.loads(
+            (ROOT / f"validation/results-2026-11-29-challenge-{suffix}.json").read_text()
+        )
+        assert report["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+        assert report["counts"] == counts
 
 
 def test_human_guide_covers_registry_without_inventing_progress() -> None:
