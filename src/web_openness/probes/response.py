@@ -1,4 +1,5 @@
 import re
+from urllib.request import parse_http_list
 
 from web_openness.client import FetchResult
 from web_openness.models import (
@@ -8,6 +9,7 @@ from web_openness.models import (
     ObservationOutcome,
 )
 from web_openness.probes.base import ProbeContext, evidence_from_request, observation
+from web_openness.probes.provider_signals import provider_observations
 
 SECURITY_HEADERS = (
     "content-security-policy",
@@ -19,7 +21,7 @@ SECURITY_HEADERS = (
 )
 CACHE_HEADERS = ("age", "cache-control", "cf-cache-status", "x-cache")
 MAX_HEADER_VALUE_CHARS = 2_048
-HTTP3_ALTERNATIVE = re.compile(r"(?:^|,)\s*h3(?:-[0-9]+)?\s*=", re.IGNORECASE)
+HTTP3_ALTERNATIVE = re.compile(r'h3(?:-[0-9]+)?="[^"\\]*:[0-9]+"(?:\s*;.*)?')
 
 
 class ResponseProbe:
@@ -29,13 +31,21 @@ class ResponseProbe:
 
     async def collect(self, context: ProbeContext) -> dict[str, Observation]:
         value = context.shared.get("homepage_response")
+        providers = provider_observations(
+            result
+            for result in (value, context.shared.get("robots_response"))
+            if isinstance(result, FetchResult)
+        )
         if not isinstance(value, FetchResult):
             outcome = (
                 ObservationOutcome.SKIPPED
                 if context.shared.get("robots_allows_followup") is not True
                 else ObservationOutcome.ERROR
             )
-            return _unknown_response("homepage response was unavailable", outcome=outcome)
+            return {
+                **_unknown_response("homepage response was unavailable", outcome=outcome),
+                **providers,
+            }
 
         attempts = value.attempts or (value.evidence,)
         evidence = [
@@ -46,28 +56,26 @@ class ResponseProbe:
             for record in attempts
         ]
         if value.error is not None or value.status_code is None:
-            return _unknown_response(
-                "homepage request did not return a response",
-                evidence,
-                outcome=ObservationOutcome.ERROR,
-            )
+            return {
+                **_unknown_response(
+                    "homepage request did not return a response",
+                    evidence,
+                    outcome=ObservationOutcome.ERROR,
+                ),
+                **providers,
+            }
         headers = {
             key: header_value[:MAX_HEADER_VALUE_CHARS]
             for key, header_value in sorted(value.headers.items())
         }
         security = sorted(key for key in SECURITY_HEADERS if key in headers)
         cache = {key: headers[key] for key in CACHE_HEADERS if key in headers}
-        cdn_hints = _cdn_hints(headers)
-        edge_response_hints = _edge_response_hints(headers, cdn_hints)
-        waf_hints = _waf_hints(headers)
-        cookie_fingerprints = _cookie_fingerprints(value.cookie_names)
-        bot_management_hints = _bot_management_hints(cookie_fingerprints)
-        load_balancer_hints = _load_balancer_hints(cookie_fingerprints)
-        acceleration_hints = ["f5_big_ip"] if "x-wa-info" in headers else []
-        challenge = _challenge_response(headers)
         cache_status = _cache_status(headers)
         edge_locations = _edge_location_hints(headers)
-        http3_advertised = bool(HTTP3_ALTERNATIVE.search(headers.get("alt-svc", "")))
+        alternatives = parse_http_list(headers.get("alt-svc", ""))
+        http3_advertised = "clear" not in alternatives and any(
+            HTTP3_ALTERNATIVE.fullmatch(item) for item in alternatives
+        )
         status = value.status_code
         disposition = _access_disposition(status)
         http_version = getattr(value, "http_version", None)
@@ -97,6 +105,7 @@ class ResponseProbe:
         ]
 
         return {
+            **providers,
             "network.http_version": _known_or_no_evidence(
                 http_version,
                 "HTTP protocol reported by the HTTP client",
@@ -128,42 +137,6 @@ class ResponseProbe:
                 method="allowlisted cache response headers",
                 evidence=evidence,
             ),
-            "infrastructure.cdn_hints": observation(
-                cdn_hints,
-                confidence=Confidence.LIKELY if cdn_hints else Confidence.NO_EVIDENCE,
-                score=0.8 if cdn_hints else 1.0,
-                method="provider-specific response-header hints; not definitive attribution",
-                evidence=evidence,
-            ),
-            "infrastructure.cdn": observation(
-                cdn_hints,
-                confidence=Confidence.LIKELY if cdn_hints else Confidence.NO_EVIDENCE,
-                score=0.8 if cdn_hints else 1.0,
-                method="provider-specific homepage headers; provider attribution is probabilistic",
-                evidence=evidence,
-            ),
-            "infrastructure.edge_response_hints": observation(
-                edge_response_hints,
-                confidence=(Confidence.LIKELY if edge_response_hints else Confidence.NO_EVIDENCE),
-                score=0.8 if edge_response_hints else 1.0,
-                method="provider-specific homepage edge headers; role is not inferred",
-                evidence=evidence,
-            ),
-            "infrastructure.waf": observation(
-                waf_hints,
-                confidence=Confidence.LIKELY if waf_hints else Confidence.NO_EVIDENCE,
-                score=0.8 if waf_hints else 1.0,
-                method=(
-                    "provider-specific WAF or challenge response headers; "
-                    "not definitive attribution"
-                ),
-                evidence=evidence,
-            ),
-            "infrastructure.challenge_response": _known_or_no_evidence(
-                challenge,
-                "explicit edge challenge or block response header",
-                evidence,
-            ),
             "infrastructure.cache_status": observation(
                 cache_status,
                 confidence=Confidence.CONFIRMED if cache_status else Confidence.NO_EVIDENCE,
@@ -189,36 +162,6 @@ class ResponseProbe:
                 headers.get("content-encoding"),
                 "homepage Content-Encoding response header",
                 evidence,
-            ),
-            "infrastructure.response_cookie_fingerprints": observation(
-                cookie_fingerprints,
-                confidence=(Confidence.POSSIBLE if cookie_fingerprints else Confidence.NO_EVIDENCE),
-                score=0.6 if cookie_fingerprints else 1.0,
-                method="recognized Set-Cookie names only; cookie values were discarded",
-                evidence=evidence,
-            ),
-            "infrastructure.bot_management_hints": observation(
-                bot_management_hints,
-                confidence=(
-                    Confidence.POSSIBLE if bot_management_hints else Confidence.NO_EVIDENCE
-                ),
-                score=0.6 if bot_management_hints else 1.0,
-                method="recognized infrastructure cookie names; product use is probabilistic",
-                evidence=evidence,
-            ),
-            "infrastructure.load_balancer_hints": observation(
-                load_balancer_hints,
-                confidence=(Confidence.POSSIBLE if load_balancer_hints else Confidence.NO_EVIDENCE),
-                score=0.6 if load_balancer_hints else 1.0,
-                method="recognized load-balancer cookie names; product use is probabilistic",
-                evidence=evidence,
-            ),
-            "infrastructure.acceleration_hints": observation(
-                acceleration_hints,
-                confidence=(Confidence.LIKELY if acceleration_hints else Confidence.NO_EVIDENCE),
-                score=0.8 if acceleration_hints else 1.0,
-                method="provider-specific response acceleration header",
-                evidence=evidence,
             ),
             "human.http_access_disposition": observation(
                 disposition,
@@ -281,51 +224,6 @@ class ResponseProbe:
         }
 
 
-def _cdn_hints(headers: dict[str, str]) -> list[str]:
-    hints: set[str] = set()
-    if "cf-ray" in headers or "cf-cache-status" in headers:
-        hints.add("cloudflare")
-    if "x-amz-cf-id" in headers:
-        hints.add("amazon_cloudfront")
-    if "x-akamai-transformed" in headers or "akamai-grn" in headers:
-        hints.add("akamai")
-    if "fastly-debug-digest" in headers or (
-        "x-served-by" in headers and "fastly" in headers.get("via", "").lower()
-    ):
-        hints.add("fastly")
-    return sorted(hints)
-
-
-def _edge_response_hints(headers: dict[str, str], cdn_hints: list[str]) -> list[str]:
-    hints = set(cdn_hints)
-    if headers.get("cf-mitigated", "").lower() == "challenge":
-        hints.add("cloudflare")
-    if "x-sucuri-id" in headers or "x-sucuri-block" in headers:
-        hints.add("sucuri")
-    if "x-iinfo" in headers or "imperva" in headers.get("x-cdn", "").lower():
-        hints.add("imperva")
-    if "x-wa-info" in headers:
-        hints.add("f5")
-    return sorted(hints)
-
-
-def _waf_hints(headers: dict[str, str]) -> list[str]:
-    hints: set[str] = set()
-    if headers.get("cf-mitigated", "").lower() == "challenge":
-        hints.add("cloudflare")
-    if "x-sucuri-block" in headers:
-        hints.add("sucuri")
-    return sorted(hints)
-
-
-def _challenge_response(headers: dict[str, str]) -> dict[str, str] | None:
-    if headers.get("cf-mitigated", "").lower() == "challenge":
-        return {"provider": "cloudflare", "type": "challenge"}
-    if "x-sucuri-block" in headers:
-        return {"provider": "sucuri", "type": "block"}
-    return None
-
-
 def _cache_status(headers: dict[str, str]) -> list[dict[str, str]]:
     statuses: list[dict[str, str]] = []
     if value := headers.get("cf-cache-status"):
@@ -339,55 +237,10 @@ def _cache_status(headers: dict[str, str]) -> list[dict[str, str]]:
 def _edge_location_hints(headers: dict[str, str]) -> dict[str, str]:
     locations: dict[str, str] = {}
     if value := headers.get("cf-ray"):
-        _identifier, separator, suffix = value.rpartition("-")
-        if separator and re.fullmatch(r"[A-Za-z0-9]{3}", suffix):
+        identifier, separator, suffix = value.rpartition("-")
+        if identifier and separator and re.fullmatch(r"[A-Za-z]{3}", suffix):
             locations["cloudflare"] = suffix.upper()
     return locations
-
-
-def _cookie_fingerprints(names: tuple[str, ...]) -> list[str]:
-    fingerprints: set[str] = set()
-    for name in names:
-        lowered = name.lower()
-        if lowered == "__cf_bm":
-            fingerprints.add("cloudflare:__cf_bm")
-        elif lowered == "cf_clearance":
-            fingerprints.add("cloudflare:cf_clearance")
-        elif lowered == "__cflb":
-            fingerprints.add("cloudflare:__cflb")
-        elif lowered in {"_abck", "ak_bmsc", "bm_sz"}:
-            fingerprints.add(f"akamai:{lowered}")
-        elif lowered == "datadome":
-            fingerprints.add("datadome:datadome")
-        elif lowered.startswith(("incap_ses_", "visid_incap_")):
-            fingerprints.add("imperva:session_cookie")
-        elif lowered.startswith("bigipserver"):
-            fingerprints.add("f5:BIGipServer*")
-        elif re.fullmatch(r"ts[0-9a-f]+", lowered):
-            fingerprints.add("f5:TS*")
-    return sorted(fingerprints)
-
-
-def _bot_management_hints(fingerprints: list[str]) -> list[str]:
-    providers: set[str] = set()
-    for value in fingerprints:
-        if value.startswith("cloudflare:__cf_bm"):
-            providers.add("cloudflare")
-        elif value.startswith("akamai:"):
-            providers.add("akamai")
-        elif value.startswith("datadome:"):
-            providers.add("datadome")
-    return sorted(providers)
-
-
-def _load_balancer_hints(fingerprints: list[str]) -> list[str]:
-    providers: set[str] = set()
-    for value in fingerprints:
-        if value == "cloudflare:__cflb":
-            providers.add("cloudflare")
-        elif value.startswith("f5:BIGipServer"):
-            providers.add("f5")
-    return sorted(providers)
 
 
 def _access_disposition(status: int | None) -> str | None:

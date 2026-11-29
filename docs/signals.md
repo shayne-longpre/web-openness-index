@@ -4,7 +4,7 @@ This is the full 113-field registry, not 113 independent measures of openness. N
 
 **Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **113 code paths, 36 fields with matching live comparisons, 14 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [latest ten scopes](readiness-discovery.md) and [first four scopes](readiness-core.md).
+Current totals: **113 code paths, 46 fields with matching live comparisons, 21 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [latest seven scopes](readiness-responses.md), [earlier ten](readiness-discovery.md) and [first four](readiness-core.md).
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
@@ -28,20 +28,20 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `network.tls_certificate_verified` | Diagnostic | Whether this client's certificate checks succeeded. | Use the TLS client's trust and hostname checks, not just the expiry date. | Y | N | MVP |
 | `network.http_version` | Context | The HTTP version used for the fetched homepage. | Record the response's negotiated protocol. | Y | N | MVP |
 | `infrastructure.response_headers` | Diagnostic | Selected response fields used to interpret the homepage. | Keep an allowlisted subset of homepage headers. | Y | N | MVP |
-| `infrastructure.server_header` | Context | The server software name claimed by the response. | Read the Server header without assuming it is accurate. | Y | N | MVP |
-| `infrastructure.security_headers` | Context | Security-related browser instructions sent by the site. | Extract selected headers; their presence is not an openness measure. | Y | N | MVP |
-| `infrastructure.cache_headers` | Context | Selected instructions and status fields related to caching. | Extract Age, Cache-Control, CF-Cache-Status, and X-Cache from the homepage. | Y | N | MVP |
+| `infrastructure.server_header` | Context | The server software name claimed by the response. | Read the Server header without assuming it is accurate. | Y | Y | Ready |
+| `infrastructure.security_headers` | Context | Security-related browser instructions sent by the site. | Extract selected headers; their presence is not an openness measure. | Y | Y | Ready |
+| `infrastructure.cache_headers` | Context | Selected instructions and status fields related to caching. | Extract Age, Cache-Control, CF-Cache-Status, and X-Cache from the homepage. | Y | Y | Ready |
 | `infrastructure.cdn_hints` | Context | A compatibility copy of the CDN result. | Reuse `infrastructure.cdn`; do not count it twice. | Y | N | Alias |
 | `infrastructure.cdn` | Context | Response markers suggesting a content-delivery provider. | Match a small set of named header signatures; misses remain possible. | Y | Y | Limited |
-| `infrastructure.edge_response_hints` | Context | Provider-specific response markers from edge services. | Extract recognized header names and bounded values. | Y | N | Limited |
+| `infrastructure.edge_response_hints` | Context | Provider-specific response markers from edge services. | Extract recognized header names and bounded values. | Y | Y | Limited |
 | `infrastructure.waf` | Context | Explicit response evidence of certain web-firewall products. | Match known firewall/challenge signatures, not generic CDN presence. | Y | N | Limited |
 | `infrastructure.challenge_response` | Humans | Whether the response explicitly indicates a challenge. | Match known challenge headers in this response. | Y | N | Limited |
-| `infrastructure.cache_status` | Context | A reported cache hit, miss, or related status. | Parse cache-status headers, leaving generic X-Cache provider attribution unspecified. | Y | N | Limited |
-| `infrastructure.edge_location_hints` | Context | Location codes exposed by an edge provider. | Extract recognized response identifiers without treating them as user geography. | Y | N | Limited |
-| `infrastructure.http3_advertised` | Context | Whether the server advertises HTTP/3. | Check Alt-Svc for an HTTP/3 alternative; do not claim a successful HTTP/3 connection. | Y | N | MVP |
-| `infrastructure.content_encoding` | Context | Compression reported for the homepage response. | Read Content-Encoding. | Y | N | MVP |
-| `infrastructure.response_cookie_fingerprints` | Context | Known product clues in cookie names, not their values. | Match selected Set-Cookie names and discard cookie contents. | Y | N | Limited |
-| `infrastructure.bot_management_hints` | Context | Product-specific clues associated with bot controls. | Match known headers/cookie names; a match does not establish the active rules. | Y | N | Limited |
+| `infrastructure.cache_status` | Context | A reported cache hit, miss, or related status. | Parse cache-status headers, leaving generic X-Cache provider attribution unspecified. | Y | Y | Ready |
+| `infrastructure.edge_location_hints` | Context | Location codes exposed by an edge provider. | Extract recognized response identifiers without treating them as user geography. | Y | Y | Ready |
+| `infrastructure.http3_advertised` | Context | Whether the server advertises HTTP/3. | Check Alt-Svc for an HTTP/3 alternative; do not claim a successful HTTP/3 connection. | Y | Y | Ready |
+| `infrastructure.content_encoding` | Context | Compression reported for the homepage response. | Read Content-Encoding. | Y | Y | Ready |
+| `infrastructure.response_cookie_fingerprints` | Context | Known product clues in cookie names, not their values. | Match selected Set-Cookie names and discard cookie contents. | Y | Y | Limited |
+| `infrastructure.bot_management_hints` | Context | Product-specific clues associated with bot controls. | Match known headers/cookie names; a match does not establish the active rules. | Y | Y | Limited |
 | `infrastructure.load_balancer_hints` | Context | Clues associated with traffic-routing products. | Match selected load-balancer cookie/header signatures. | Y | N | Limited |
 | `infrastructure.acceleration_hints` | Context | Clues associated with page-acceleration features. | Match a small set of response signatures. | Y | N | Limited |
 | `infrastructure.edge_provider` | Context | Providers suggested by DNS aliases. | Match observed CNAME suffixes against the local provider rules. | Y | Y | Limited |
@@ -51,8 +51,8 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `crawler.robots_exists` | Crawlers | Whether the checked robots URL appears to supply a robots file. | Fetch `/robots.txt`, reject obvious HTML fallback pages, and distinguish not-found from uncertainty. | Y | Y | MVP |
 | `crawler.robots_status` | Diagnostic | The status returned when fetching crawler rules. | Record the robots response's HTTP status. | Y | Y | Ready |
 | `crawler.user_agents` | Crawlers | All user-agent tokens declared in the robots file. | Parse User-agent directives independently of the AI shortlist. | Y | Y | Ready |
-| `crawler.bot_categories` | Crawlers | Categories for declared crawler tokens, including unknown names. | Match the pinned, dated external catalog and retain its version with the result. | Y | Y | MVP |
-| `crawler.declared_path_policies` | Crawlers | Permission at the selected page path for every declared token. | Evaluate each token with Protego and record the evaluated URL. | Y | Y | Ready |
+| `crawler.bot_categories` | Crawlers | Source-provided purposes for recognized declared bot names. | Match pinned Radar literal-token candidates and the curated supplement; preserve multiple directory categories and unknowns. | Y | Y | Limited |
+| `crawler.declared_path_policies` | Crawlers | Rules at the selected path for declared bots and the unmatched-bot default. | Evaluate named groups and wildcard fallback with Protego; record the path and default-rule basis. | Y | Y | Ready |
 | `crawler.ai_specific_user_agents` | Crawlers | Declared tokens that match the current AI shortlist. | Match declared tokens to the pinned external catalog; its selection is not exhaustive. | Y | Y | Limited |
 | `crawler.ai_homepage_policies` | Crawlers | Homepage permission for the listed AI-related tokens. | Use Protego to evaluate the homepage for cataloged AI-related tokens; this is declared permission, not tested bot access. | Y | Y | Limited |
 | `crawler.crawl_delays` | Crawlers | Declared waiting times for named crawlers. | Parse effective Crawl-delay values into a token-to-seconds-string mapping. | Y | Y | MVP |

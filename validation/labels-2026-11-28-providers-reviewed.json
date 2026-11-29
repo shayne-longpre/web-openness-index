@@ -1,0 +1,266 @@
+{
+  "date": "2026-11-28",
+  "labeler": "Review author",
+  "method": "Passive marker presence manually labeled from saved vendor-owned responses. This tests extraction, not all configurations, exact products or challenge efficacy. Akamai/F5/Kasada are inconclusive deployment tests, not proof of vendor absence.",
+  "labels": [
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.response_cookie_fingerprints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare:__cf_bm"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "evidence": "Saved robots 403 includes Akamai-GRN (0.4694d817.1795909032.28667540); Akamai documents this as an edge request identifier. No Bot Manager cookie was observed."
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "evidence": "Saved robots 403 includes Akamai-GRN (0.4694d817.1795909032.28667540); Akamai documents this as an edge request identifier. No Bot Manager cookie was observed."
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.response_cookie_fingerprints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "sucuri"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.response_cookie_fingerprints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "imperva"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.response_cookie_fingerprints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "imperva:session_cookie"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "amazon_cloudfront"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "amazon_cloudfront"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.response_cookie_fingerprints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "datadome:datadome"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "datadome"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.response_cookie_fingerprints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.response_cookie_fingerprints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "human:_pxhd"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "human"
+      ],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.response_cookie_fingerprints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Inspected both captured robots/page headers and cookie names; no page was fetched after robots 403. Empty means no supported marker in these responses, never provider absence. See docs/provider-coverage.md."
+    }
+  ],
+  "correction": "Two initial Akamai labels missed its saved Akamai-GRN header. Raw-header reinspection and Akamai's GRN documentation support a CDN clue, not Bot Manager. Original labels and 30-match/2-mismatch report are retained."
+}

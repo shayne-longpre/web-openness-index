@@ -18,6 +18,7 @@ reviewed domains → runner → scanner/probes → JSON snapshots → CSV tables
 | `models.py`, `schema.py`, `signals.py` | Result format, compatibility, field registry |
 | `storage.py`, `runner.py` | Immutable files and resumable batch jobs |
 | `frame.py`, `analysis.py` | Sample selection and table exports |
+| `catalogs.py`, `bots.py` | Explicit reference-data refreshes and offline bot-name annotations |
 | `cli.py` | Command-line wiring |
 
 Paths above are relative to [`src/web_openness/`](../src/web_openness/).
@@ -29,6 +30,8 @@ A probe receives shared context and returns named observations. Reuse fetched re
 An observation records a value, outcome, method, confidence label, and minimal evidence. A snapshot records observations, request attempts, timing, versions, and probe errors. Keep snapshots immutable; regenerate analysis tables when interpretation changes.
 
 The pipeline runs DNS/TLS, robots, sitemap, homepage, response/HTML parsers, policy pages, optional browser, `llms.txt`, and preservation probes. The origin HTTP budget is shared; browser and archive work have separate limits. DNS/TLS are not HTTP requests.
+
+Reference refreshes are separate commands, not scanner probes. `scripts/refresh_catalogs.py` downloads dated bot/Tranco/category snapshots; `bots.py` only reads packaged data during scans. `probes/provider_signals.py` extracts passive clues from existing robots/page responses without fetching anything. See [sources and refreshes](reference-sources.md).
 
 ## Known boundaries
 

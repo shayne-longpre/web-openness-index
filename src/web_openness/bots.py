@@ -6,6 +6,8 @@ from importlib.resources import files
 
 from pydantic import BaseModel, ConfigDict
 
+from web_openness.catalogs import BotDirectory
+
 
 class BotCatalog(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -17,16 +19,31 @@ class BotCatalog(BaseModel):
 CATALOG = BotCatalog.model_validate(
     json.loads(files("web_openness").joinpath("data/bots.json").read_text())
 )
+DIRECTORY = BotDirectory.model_validate_json(
+    files("web_openness").joinpath("data/radar-bots.json").read_text()
+)
+DIRECTORY_TOKENS = DIRECTORY.token_index()
 AI_AGENTS = frozenset(
     token
     for token, category in CATALOG.tokens.items()
     if category.startswith("ai_") or category == "policy_token"
+) | frozenset(
+    token
+    for token, bot in DIRECTORY_TOKENS.items()
+    if set(bot.categories) & {"AI_CRAWLER", "AI_ASSISTANT", "AI_SEARCH", "TRAINING"}
 )
 
 
 def category(token: str) -> str:
     """A robots token is a declared name, not proof of a crawler's identity."""
-    return "wildcard" if token == "*" else CATALOG.tokens.get(token.lower(), "unknown")
+    token = token.lower()
+    if token == "*":
+        return "wildcard"
+    if token in CATALOG.tokens:
+        return CATALOG.tokens[token]
+    if bot := DIRECTORY_TOKENS.get(token):
+        return bot.categories[0].lower() if len(bot.categories) == 1 else "multiple_or_unknown"
+    return "unknown"
 
 
 def parse_cloudflare_reference(markdown: str) -> dict[str, str]:

@@ -1,8 +1,9 @@
 """Replay complete saved robots/page responses through the scanner, with no network.
 
-Only captures whose decoded text reconstructs the recorded body hash are accepted.
-Redirects, partial responses, and transport failures belong in local-server tests;
-they cannot be reconstructed from the old final-response-only capture format.
+Body replay requires decoded text to match the recorded body hash. Response-only
+replay instead preserves header strings/cookie names and omits page bodies; this
+also supports bounded/truncated pages, whose headers were received completely.
+Redirects and transport failures belong in local-server tests.
 """
 
 import argparse
@@ -15,15 +16,27 @@ from typing import Any
 import httpx
 
 from web_openness.config import ScanConfig
+from web_openness.models import Confidence, ObservationOutcome
 from web_openness.pipeline import Scanner, normalize_target
-from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe, SitemapProbe
-from web_openness.probes.base import Probe
+from web_openness.probes import (
+    HomepageProbe,
+    MetadataProbe,
+    ResponseProbe,
+    RobotsProbe,
+    SitemapProbe,
+)
+from web_openness.probes.base import Probe, observation
 from web_openness.storage import write_snapshot
 from web_openness.validation import collector_fingerprint
 
 
 async def replay(
-    captures: list[Path], labels: Path, output: Path, *, discovery_only: bool = False
+    captures: list[Path],
+    labels: Path,
+    output: Path,
+    *,
+    discovery_only: bool = False,
+    response_only: bool = False,
 ) -> None:
     expected = json.loads(labels.read_text())["labels"]
     selected = {row["case"] for row in expected}
@@ -37,11 +50,24 @@ async def replay(
         raise ValueError("each labeled case must occur in exactly one supplied capture")
     output.mkdir(parents=True, exist_ok=False)
     manifest: dict[str, Any] = {
-        "mode": "offline_discovery_replay" if discovery_only else "offline_http_replay",
+        "mode": (
+            "offline_response_replay"
+            if response_only
+            else "offline_discovery_replay"
+            if discovery_only
+            else "offline_http_replay"
+        ),
         "live_requests": 0,
         "code_sha256": collector_fingerprint(),
         "source_captures": [str(p) for p in captures],
         "cases": [],
+        "limitations": (
+            "Page bodies omitted; original header strings and cookie names replayed. "
+            "Only robots bodies are hash-verified. HTTP version is not reconstructed "
+            "when the original capture omitted it."
+        )
+        if response_only
+        else None,
     }
     for case in sources:
         _, origin = normalize_target(case["target"])
@@ -58,6 +84,12 @@ async def replay(
                 evidence = saved["observations"]["metadata.sitemap_status"]["evidence"]
                 urls.update(item["source_url"] for item in evidence)
                 probes.append(SitemapProbe())
+        elif response_only:
+            # A robots stop may mean the page was never requested.
+            urls.update(
+                row["requested_url"] for row in rows if row["requested_url"] == case["target"]
+            )
+            probes.extend((HomepageProbe(), ResponseProbe()))
         else:
             urls.add(case["target"])
             probes.extend((HomepageProbe(), MetadataProbe()))
@@ -65,14 +97,15 @@ async def replay(
         for row in rows:
             if row["requested_url"] not in urls:
                 continue
-            body = row["text"].encode("utf-8")
+            headers_only = response_only and row["requested_url"] != f"{origin}/robots.txt"
+            body = b"" if headers_only else row["text"].encode("utf-8")
             digest = hashlib.sha256(body).hexdigest() if body else None
             if (
                 row["error"]
-                or row["truncated"]
+                or (row["truncated"] and not headers_only)
                 or row["status"] is None
                 or row["final_url"] != row["requested_url"]
-                or digest != row["sha256"]
+                or (digest != row["sha256"] and not headers_only)
             ):
                 raise ValueError(f"case cannot be faithfully replayed: {case['id']}")
             responses[row["requested_url"]] = (row, body)
@@ -89,13 +122,36 @@ async def replay(
                 for k, v in row["headers"].items()
                 if k not in {"content-encoding", "content-length"}
             }
-            return httpx.Response(row["status"], headers=headers, content=body)
+            response = httpx.Response(row["status"], headers=headers, content=body)
+            if response_only:
+                # HTTPX has already cached decoded content; restore declarations without
+                # asking it to decompress this reconstructed body a second time.
+                for name in ("content-encoding", "content-length"):
+                    if name in row["headers"]:
+                        response.headers[name] = row["headers"][name]
+                for name in row.get("cookie_names", []):
+                    response.headers = httpx.Headers(
+                        [*response.headers.multi_items(), ("set-cookie", f"{name}=discarded")]
+                    )
+                if row.get("http_version"):
+                    response.extensions["http_version"] = row["http_version"].encode()
+            return response
 
         snapshot = await Scanner(
             ScanConfig(page_mode=True, request_delay_seconds=0, transient_retry_limit=0),
             probes=probes,
             transport=httpx.MockTransport(respond),
         ).scan(case["target"])
+        if response_only and case["target"] in responses:
+            row, _ = responses[case["target"]]
+            if not row.get("http_version"):
+                snapshot.observations["network.http_version"] = observation(
+                    None,
+                    confidence=Confidence.UNKNOWN,
+                    score=0.0,
+                    method="source capture omitted HTTP version; replay cannot reconstruct it",
+                    outcome=ObservationOutcome.ERROR,
+                )
         manifest["cases"].append(
             {
                 "id": case["id"],
@@ -113,15 +169,29 @@ def main() -> None:
     parser.add_argument("captures", nargs="+", type=Path)
     parser.add_argument("--labels", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
         "--discovery-only",
         action="store_true",
         help="replay robots and captured sitemap responses only",
     )
+    modes.add_argument(
+        "--response-only",
+        action="store_true",
+        help="replay response headers/cookie names; page bodies are not reconstructed",
+    )
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to(Path("data/validation").resolve()):
         parser.error("private replay output must stay under ignored data/validation/")
-    asyncio.run(replay(args.captures, args.labels, args.output, discovery_only=args.discovery_only))
+    asyncio.run(
+        replay(
+            args.captures,
+            args.labels,
+            args.output,
+            discovery_only=args.discovery_only,
+            response_only=args.response_only,
+        )
+    )
 
 
 if __name__ == "__main__":

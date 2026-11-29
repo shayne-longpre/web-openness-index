@@ -17,6 +17,7 @@ SECTORS = frozenset(
         "general_other",
         "government_civic",
         "news_media",
+        "unassigned",
     }
 )
 GEOGRAPHIES = frozenset({"africa", "americas", "asia", "europe", "global_or_unassigned", "oceania"})

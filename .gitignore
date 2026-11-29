@@ -17,6 +17,7 @@ data/snapshots/
 data/smoke-runs/
 data/v2-audit/
 data/validation/
+data/catalogs/
 data/politeness.sqlite3*
 data/runner.sqlite3*
 

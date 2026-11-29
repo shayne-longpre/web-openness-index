@@ -9,7 +9,10 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
-  ['latest', 'Latest validation: ten more Complete fields', 'docs/readiness-discovery.md'],
+  ['latest', 'Latest validation: seven more Complete fields', 'docs/readiness-responses.md'],
+  ['sources', 'Bot directory, website rankings and categories', 'docs/reference-sources.md'],
+  ['providers', 'Provider coverage: evidence and gaps', 'docs/provider-coverage.md'],
+  ['discovery', 'Earlier validation: ten discovery fields', 'docs/readiness-discovery.md'],
   ['ready', 'Earlier validation: the first four Complete fields', 'docs/readiness-core.md'],
   ['live', 'Earlier live-test record', 'docs/validation-2026-11-28.md'],
   ['followup', 'Earlier code review & priorities', 'docs/adversarial-review-2026-11-27.md'],
@@ -75,7 +78,7 @@ const articles = documents.map(doc => {
   const body = parser.parse(readFileSync(doc.absolute, 'utf8'));
   return `<details class="document" id="${doc.id}">
     <summary>${escape(doc.label)}</summary><div class="document-body">
-    <div class="source-line">${escape(doc.path)} · <a href="#top">Back to top ↑</a></div>
+    <div class="source-line">${escape(doc.path)} · <a href="#top">Back to top</a></div>
     ${body}
     </div></details>`;
 }).join('\n');
@@ -102,7 +105,7 @@ const badge = (text, type) => `<span class="pill ${escape(type)}">${escape(text)
 const stats = `<div class="stats">
   <div><strong>${fields.length}</strong><span>fields with code</span><small>Includes context and ${counts.Reference} duplicates</small></div>
   <div><strong>${fields.filter(f => f.checked === 'Y').length}</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
-  <div><strong>${counts.Complete}</strong><span>Complete within scope</span><small>Up from four in the previous tranche</small></div>
+  <div><strong>${counts.Complete}</strong><span>Complete within scope</span><small>Seven response fields added this batch</small></div>
 </div><div class="progress" aria-label="Implementation progress">${stages.map(stage =>
   `<span class="${stage.toLowerCase()}" style="flex:${counts[stage]}" title="${escape(stage)}: ${counts[stage]}"></span>`).join('')}</div>
 <div class="progress-key">${stages.map(stage => badge(`${counts[stage]} ${stage}`, stage.toLowerCase())).join('')}</div>`;
@@ -124,12 +127,13 @@ const accessMatrix = Object.entries(guide.access_types).map(([key, label]) => {
 }).join('');
 
 const catalog = fields.map(field => {
-  const scopeLink = ['human.homepage_status', 'human.homepage_content_type', 'metadata.canonical_url', 'metadata.open_graph'].includes(field.key) ? '#ready' : '#latest';
+  const scopeLink = ['human.homepage_status', 'human.homepage_content_type', 'metadata.canonical_url', 'metadata.open_graph'].includes(field.key)
+    ? '#ready' : field.key.startsWith('infrastructure.') ? '#latest' : '#discovery';
   return `<tr data-access="${escape(field.access.join(' '))}" data-stage="${field.stage}" data-key="${escape(field.key)}">
     <td data-label="Question"><details class="field"><summary>${escape(field.label)}</summary>
       <div><p>${escape(field.what)}</p><p><b>How:</b> ${escape(field.how.replaceAll('`', ''))}</p>
       <p><b>Code:</b> ${field.implemented === 'Y' ? 'Implemented' : 'Not implemented'}. <b>Real-site baseline:</b> ${field.checked === 'Y' ? 'Matching examples recorded' : 'Not validated'}.</p>
-      ${field.stage === 'Complete' ? `<p><a href="${scopeLink}">Read scope, test cases and evidence →</a></p>` : ''}
+      ${field.stage === 'Complete' ? `<p><a href="${scopeLink}">Read scope, test cases and evidence</a></p>` : ''}
       ${field.maturity === 'Limited' ? '<p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>' : ''}
       <p class="field-key">${escape(field.key)} · ${escape(field.group)}</p></div></details>
       <span class="kind">${escape(field.kind)}</span></td>
@@ -140,9 +144,11 @@ const catalog = fields.map(field => {
 }).join('\n');
 const accessOptions = Object.entries(guide.access_types).map(([key, label]) => `<option value="${key}">${escape(label)}</option>`).join('');
 const template = readFileSync(resolve(root, 'scripts/review_template.html'), 'utf8');
+const directory = JSON.parse(readFileSync(resolve(root, 'src/web_openness/data/radar-bots.json'), 'utf8'));
 const output = template.replace('<!-- DOCUMENTS -->', articles).replace('<!-- STATS -->', stats)
   .replace('<!-- ACCESS MATRIX -->', accessMatrix).replace('<!-- CATALOG -->', catalog)
   .replace('<!-- ACCESS OPTIONS -->', accessOptions)
+  .replace('<!-- BOT COUNT -->', directory.bots.length.toLocaleString('en-US'))
   .replace(/[ \t]+$/gm, '');
 const destination = resolve(root, 'docs/web-openness-review.html');
 writeFileSync(destination, output);

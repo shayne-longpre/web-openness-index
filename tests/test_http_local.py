@@ -16,7 +16,13 @@ import pytest
 from web_openness.analysis import export_analysis
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
-from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe, SitemapProbe
+from web_openness.probes import (
+    HomepageProbe,
+    MetadataProbe,
+    ResponseProbe,
+    RobotsProbe,
+    SitemapProbe,
+)
 from web_openness.safety import URLSafetyError
 from web_openness.schema import load_domain_snapshot_json
 from web_openness.storage import write_snapshot
@@ -84,8 +90,73 @@ def scanner(*, max_redirects: int = 5, max_response_bytes: int = 500_000) -> Sca
             max_redirects=max_redirects,
             max_response_bytes=max_response_bytes,
         ),
-        probes=(RobotsProbe(), HomepageProbe(), MetadataProbe()),
+        probes=(RobotsProbe(), HomepageProbe(), MetadataProbe(), ResponseProbe()),
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("robots_status", [200, 403])
+async def test_provider_and_default_policy_from_real_http_without_extra_requests(
+    site: tuple[str, dict[str, Reply], list[str]],
+    robots_status: int,
+) -> None:
+    origin, replies, requests = site
+    replies["/robots.txt"] = (
+        robots_status,
+        {"Set-Cookie": "_pxhd=PRIVATE_VALUE; Path=/"},
+        b"User-agent: *\nDisallow: /hidden\nUser-agent: GPTBot\nAllow: /",
+    )
+    replies["/page"] = (
+        200,
+        {
+            "CF-Ray": "abcd-SJC",
+            "Cache-Control": "no-store",
+            "CF-Cache-Status": "DYNAMIC",
+            "Alt-Svc": 'h3=":443"',
+            "Content-Encoding": "gzip",
+            "X-Frame-Options": "DENY",
+        },
+        gzip.compress(b"<html>"),
+    )
+    snapshot = await scanner().scan(origin + "/page")
+    assert snapshot.observations["infrastructure.bot_management_hints"].value == ["human"]
+    assert "PRIVATE_VALUE" not in snapshot.model_dump_json()
+    if robots_status == 403:
+        assert requests == ["/robots.txt"]
+        assert snapshot.observations["infrastructure.http3_advertised"].outcome.value == "skipped"
+        assert snapshot.observations["crawler.declared_path_policies"].value is None
+    else:
+        assert requests == ["/robots.txt", "/page"]
+        assert snapshot.observations["crawler.declared_path_policies"].value["unmatched"] == {
+            "allowed": True,
+            "basis": "wildcard",
+        }
+        expected = {
+            "http3_advertised": True,
+            "content_encoding": "gzip",
+            "edge_location_hints": {"cloudflare": "SJC"},
+            "security_headers": ["x-frame-options"],
+            "cache_headers": {"cache-control": "no-store", "cf-cache-status": "DYNAMIC"},
+            "cache_status": [{"provider": "cloudflare", "status": "DYNAMIC"}],
+        }
+        for key, value in expected.items():
+            assert snapshot.observations[f"infrastructure.{key}"].value == value
+        assert snapshot.observations["infrastructure.server_header"].value.startswith("BaseHTTP/")
+
+
+@pytest.mark.asyncio
+async def test_headers_survive_body_limit_but_not_a_transport_failure(
+    site: tuple[str, dict[str, Reply], list[str]],
+) -> None:
+    origin, replies, _ = site
+    replies["/page"] = 200, {"CF-Cache-Status": "HIT"}, b"x" * 1000
+    snapshot = await scanner(max_response_bytes=100).scan(origin + "/page")
+    assert snapshot.observations["infrastructure.cache_status"].value == [
+        {"provider": "cloudflare", "status": "HIT"}
+    ]
+    replies["/page"] = 0, {}, b""
+    failed = await scanner().scan(origin + "/page")
+    assert failed.observations["infrastructure.cache_status"].outcome.value == "error"
 
 
 @pytest.mark.asyncio

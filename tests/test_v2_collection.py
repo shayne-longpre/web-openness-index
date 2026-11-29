@@ -14,7 +14,7 @@ from web_openness.pipeline import Scanner
 from web_openness.privacy import public_value
 from web_openness.probes import HomepageProbe, MetadataProbe, PageSignalsProbe, RobotsProbe
 from web_openness.probes import dns_metadata as dns_probe
-from web_openness.probes.response import _cdn_hints
+from web_openness.probes.provider_signals import _cdn_hints
 from web_openness.runner import RunStore
 from web_openness.signals import PROBE_SIGNALS, SIGNAL_KEYS
 
