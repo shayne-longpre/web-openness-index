@@ -211,3 +211,59 @@ def test_open_graph_does_not_match_words_inside_meta_content() -> None:
     parser = MetadataHTMLParser()
     parser.feed('<meta name="description" content="How og:title works">')
     assert not parser.has_open_graph
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "wrapper", ["template", "noscript", "textarea", "title", "iframe", "svg", "math"]
+)
+async def test_inert_source_is_not_a_page_declaration(wrapper: str) -> None:
+    html = (
+        '<meta name="generator" content="Not published">'
+        '<script type="application/ld+json">{}</script><link rel="manifest" href="/demo">'
+        '<link rel="search" type="application/opensearchdescription+xml" href="/sample">'
+    )
+    values = await MetadataProbe().collect(_context(f"<{wrapper}>{html}</{wrapper}>"))
+    for field in ("json_ld", "generator", "web_manifest_url", "opensearch_url"):
+        assert values[f"metadata.{field}"].outcome == ObservationOutcome.NO_EVIDENCE
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "rel,field",
+    [
+        ('rel="manifest"', "web_manifest_url"),
+        ('rel="search" type="application/opensearchdescription+xml"', "opensearch_url"),
+    ],
+)
+async def test_search_and_manifest_require_a_usable_target_and_complete_body(
+    rel: str, field: str
+) -> None:
+    invalid = f'<link {rel} href=""><link {rel} href="https://user:pass@example.org/p"><link {rel} href="https://bad:99999/p">'
+    valid = f'<link {rel} href="/first" href="/ignored"><link {rel} href="/second">'
+    key = f"metadata.{field}"
+    assert (await MetadataProbe().collect(_context(invalid)))[
+        key
+    ].outcome == ObservationOutcome.ERROR
+    assert (await MetadataProbe().collect(_context(invalid + valid)))[
+        key
+    ].value == "https://www.example.org/first"
+    assert (await MetadataProbe().collect(_context(valid, truncated=True)))[
+        key
+    ].outcome == ObservationOutcome.ERROR
+    assert (await MetadataProbe().collect(_context(invalid * 20 + valid)))[
+        key
+    ].outcome == ObservationOutcome.ERROR
+
+
+@pytest.mark.asyncio
+async def test_partial_html_keeps_seen_declarations_but_not_absences() -> None:
+    for html, expected in [
+        ("<html>", "error"),
+        ('<meta name="generator" content="Hugo"><script type="application/ld+json">', "observed"),
+    ]:
+        values = await MetadataProbe().collect(_context(html, truncated=True))
+        assert all(
+            values[f"metadata.{field}"].outcome.value == expected
+            for field in ("generator", "json_ld")
+        )

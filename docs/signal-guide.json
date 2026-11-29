@@ -207,7 +207,7 @@
         "context"
       ],
       "kind": "Hint",
-      "answers": "Cloudflare challenge / Sucuri block / no recognized clue"
+      "answers": "Cloudflare challenge / AWS WAF action / no recognized clue"
     },
     "infrastructure.challenge_response": {
       "label": "Did a header announce a challenge or block?",
@@ -217,7 +217,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Cloudflare challenge / AWS WAF challenge or CAPTCHA / legacy Sucuri block clue / none seen"
+      "answers": "Cloudflare challenge / AWS WAF challenge or CAPTCHA / none seen"
     },
     "infrastructure.cache_status": {
       "label": "Was this response reportedly cached?",
@@ -276,7 +276,7 @@
         "context"
       ],
       "kind": "Hint",
-      "answers": "Cloudflare / F5 clues / none seen"
+      "answers": "Cloudflare affinity / F5 persistence / F5 Distributed Cloud load-balancer header / none seen"
     },
     "infrastructure.acceleration_hints": {
       "label": "Are there clues of page acceleration?",
@@ -784,7 +784,7 @@
         "agent"
       ],
       "kind": "Declaration",
-      "answers": "Manifest URL / no link; installability not checked"
+      "answers": "Manifest URL / no link / inconclusive; installability not checked"
     },
     "metadata.opensearch_url": {
       "label": "Does the page advertise a machine-readable search tool?",
@@ -794,7 +794,7 @@
         "agent"
       ],
       "kind": "Declaration",
-      "answers": "OpenSearch-description URL / no link; search not exercised"
+      "answers": "OpenSearch-description URL / no link / inconclusive; search not exercised"
     },
     "metadata.llms_txt_exists": {
       "label": "Is an AI-oriented site guide recognizable?",
@@ -884,7 +884,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "TollBit DNS clue / none; active payment enforcement unproven"
+      "answers": "TollBit-named DNS / conventional hostname only / no clue / lookup failed; payment not tested"
     },
     "legal.policy_links": {
       "label": "Where might the site's usage rules be?",

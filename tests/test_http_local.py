@@ -95,6 +95,57 @@ def scanner(*, max_redirects: int = 5, max_response_bytes: int = 500_000) -> Sca
 
 
 @pytest.mark.asyncio
+async def test_four_html_declarations_survive_transport_but_never_fetch_the_target(
+    site: tuple[str, dict[str, Reply], list[str]],
+) -> None:
+    origin, replies, requests = site
+    body = b"""<base href="/tools/"><meta name="GENERATOR" content=" Small   Press ">
+        <script type="Application/LD+JSON; profile=foo">broken JSON</script>
+        <link rel="MANIFEST" href="app.webmanifest">
+        <link rel="search" href="human-search">
+        <link rel="SEARCH" type="Application/OpenSearchDescription+XML; charset=UTF-8"
+              href="find.xml">"""
+    replies["/page"] = (
+        200,
+        {"Content-Type": "text/html", "Content-Encoding": "gzip"},
+        gzip.compress(body),
+    )
+    values = (await scanner().scan(origin + "/page")).observations
+    assert values["metadata.generator"].value == "Small Press"
+    assert values["metadata.json_ld"].value is True
+    assert values["metadata.json_ld_types"].outcome.value == "error"
+    assert values["metadata.web_manifest_url"].value == origin + "/tools/app.webmanifest"
+    assert values["metadata.opensearch_url"].value == origin + "/tools/find.xml"
+    assert requests == ["/robots.txt", "/page"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "status,action,expected",
+    [
+        (202, "challenge", "challenge"),
+        (405, "captcha", "captcha"),
+        (403, "challenge", None),
+        (202, "captcha", None),
+    ],
+)
+async def test_waf_action_needs_its_documented_response_pair(
+    site: tuple[str, dict[str, Reply], list[str]],
+    status: int,
+    action: str,
+    expected: str | None,
+) -> None:
+    origin, replies, requests = site
+    replies["/page"] = status, {"X-Amzn-Waf-Action": action}, b""
+    values = (await scanner().scan(origin + "/page")).observations
+    finding = values["infrastructure.challenge_response"]
+    assert finding.value == ({"provider": "aws_waf", "type": expected} if expected else None)
+    if expected:
+        assert [e.source_url for e in finding.evidence] == [origin + "/page"]
+    assert requests == ["/robots.txt", "/page"]
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("robots_status", [200, 403])
 async def test_provider_and_default_policy_from_real_http_without_extra_requests(
     site: tuple[str, dict[str, Reply], list[str]],

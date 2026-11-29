@@ -118,7 +118,7 @@ async def test_reports_only_specific_waf_response_hints() -> None:
     )
 
     finding = values["infrastructure.waf"]
-    assert finding.value == ["cloudflare", "sucuri"]
+    assert finding.value == ["cloudflare"]
     assert finding.confidence == Confidence.LIKELY
     assert values["infrastructure.cdn_hints"].value == []
     assert values["infrastructure.edge_response_hints"].value == [

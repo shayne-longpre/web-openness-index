@@ -1,0 +1,203 @@
+{
+  "date": "2026-11-29",
+  "labeler": "Review author",
+  "method": "Independent inspection of complete saved page markup, not scanner predictions. URLs resolved against the captured document.",
+  "labels": [
+    {
+      "case": "example",
+      "signal": "metadata.generator",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Complete example.org HTML; none of the four declarations."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Complete example.org HTML; none of the four declarations."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Complete example.org HTML; none of the four declarations."
+    },
+    {
+      "case": "example",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Complete example.org HTML; none of the four declarations."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.generator",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Python.org HTML contains an application/ld+json script; none of the other three tags."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Python.org HTML contains an application/ld+json script; none of the other three tags."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Python.org HTML contains an application/ld+json script; none of the other three tags."
+    },
+    {
+      "case": "python",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Python.org HTML contains an application/ld+json script; none of the other three tags."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.generator",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Python docs link _static/opensearch.xml as an OpenSearch description and search.html as ordinary search; no other target declaration."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "Python docs link _static/opensearch.xml as an OpenSearch description and search.html as ordinary search; no other target declaration."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Python docs link _static/opensearch.xml as an OpenSearch description and search.html as ordinary search; no other target declaration."
+    },
+    {
+      "case": "python-docs",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://docs.python.org/3/_static/opensearch.xml",
+      "evidence": "Python docs link _static/opensearch.xml as an OpenSearch description and search.html as ordinary search; no other target declaration."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.generator",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "MDN links /manifest.json and /opensearch.xml?locale=en-US; no generator meta or JSON-LD script."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "MDN links /manifest.json and /opensearch.xml?locale=en-US; no generator meta or JSON-LD script."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/manifest.json",
+      "evidence": "MDN links /manifest.json and /opensearch.xml?locale=en-US; no generator meta or JSON-LD script."
+    },
+    {
+      "case": "mdn",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://developer.mozilla.org/opensearch.xml?locale=en-US",
+      "evidence": "MDN links /manifest.json and /opensearch.xml?locale=en-US; no generator meta or JSON-LD script."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.generator",
+      "expected_outcome": "observed",
+      "expected_value": "Hugo 0.54.0",
+      "evidence": "JSON Feed generator meta names Hugo 0.54.0. No JSON-LD, manifest or OpenSearch declaration."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "no_evidence",
+      "expected_value": false,
+      "evidence": "JSON Feed generator meta names Hugo 0.54.0. No JSON-LD, manifest or OpenSearch declaration."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "JSON Feed generator meta names Hugo 0.54.0. No JSON-LD, manifest or OpenSearch declaration."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "JSON Feed generator meta names Hugo 0.54.0. No JSON-LD, manifest or OpenSearch declaration."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "metadata.generator",
+      "expected_outcome": "observed",
+      "expected_value": "WordPress 6.9.11",
+      "evidence": "Imperva declares WordPress 6.9.11, JSON-LD and two identical manifest links; no OpenSearch declaration."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Imperva declares WordPress 6.9.11, JSON-LD and two identical manifest links; no OpenSearch declaration."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "observed",
+      "expected_value": "https://www.imperva.com/wp-content/themes/impv/manifest.json",
+      "evidence": "Imperva declares WordPress 6.9.11, JSON-LD and two identical manifest links; no OpenSearch declaration."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Imperva declares WordPress 6.9.11, JSON-LD and two identical manifest links; no OpenSearch declaration."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "metadata.generator",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Sucuri docs have a JSON-LD script; no generator meta, manifest or OpenSearch declaration."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "metadata.json_ld",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Sucuri docs have a JSON-LD script; no generator meta, manifest or OpenSearch declaration."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "metadata.web_manifest_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Sucuri docs have a JSON-LD script; no generator meta, manifest or OpenSearch declaration."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "metadata.opensearch_url",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Sucuri docs have a JSON-LD script; no generator meta, manifest or OpenSearch declaration."
+    }
+  ]
+}

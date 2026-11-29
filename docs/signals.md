@@ -4,7 +4,7 @@ This is the full 113-field registry, not 113 independent measures of openness. N
 
 **Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **113 code paths, 46 fields with matching live comparisons, 21 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [latest seven scopes](readiness-responses.md), [earlier ten](readiness-discovery.md) and [first four](readiness-core.md).
+Current totals: **113 code paths, 51 fields with matching live comparisons, 26 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [latest five scopes](readiness-html-dns.md), [seven response fields](readiness-responses.md), [earlier ten](readiness-discovery.md) and [first four](readiness-core.md).
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
@@ -15,9 +15,9 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `network.dns_address_count` | Context | How many addresses the stored answer contains. | Count the retained addresses, not every address the site might use. | Y | N | MVP |
 | `network.dns_ip_families` | Context | Whether the answer contains IPv4, IPv6, or both. | Classify the returned addresses by IP version. | Y | N | MVP |
 | `network.dns_addresses_truncated` | Diagnostic | Whether the address list exceeded the storage cap. | Compare the answer length with the retained-address limit. | Y | N | MVP |
-| `network.dns_canonical_name` | Context | A DNS alias returned for the hostname. | Record the first alias from a traversal bounded to four CNAME hops. | Y | Y | Limited |
+| `network.dns_canonical_name` | Context | A DNS alias returned for the hostname. | Record the first alias from a traversal bounded to four CNAME hops. | Y | Y | Ready |
 | `network.dns_cname_chain` | Context | DNS aliases connecting this hostname to another service. | Follow at most four CNAME hops and record whether the chain is complete. | Y | Y | MVP |
-| `network.dns_nameservers` | Context | Nameservers returned for the inferred registrable domain. | Query NS at the inferred domain, which may not be the actual delegated zone. | Y | N | Limited |
+| `network.dns_nameservers` | Context | Nameservers returned for the inferred registrable domain. | Query NS at the inferred domain, which may not be the actual delegated zone. | Y | Y | Limited |
 | `network.dns_soa_primary` | Context | The primary nameserver named in that domain's DNS authority record. | Query SOA at the inferred domain. | Y | N | Limited |
 | `network.tls_handshake` | Diagnostic | Whether a secure connection was established. | Attempt a bounded TLS handshake for the hostname. | Y | N | MVP |
 | `network.tls_version` | Context | The TLS version negotiated by this client. | Read the successful handshake's protocol version. | Y | N | MVP |
@@ -42,11 +42,11 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `infrastructure.content_encoding` | Context | Compression reported for the homepage response. | Read Content-Encoding. | Y | Y | Ready |
 | `infrastructure.response_cookie_fingerprints` | Context | Known product clues in cookie names, not their values. | Match selected Set-Cookie names and discard cookie contents. | Y | Y | Limited |
 | `infrastructure.bot_management_hints` | Context | Product-specific clues associated with bot controls. | Match known headers/cookie names; a match does not establish the active rules. | Y | Y | Limited |
-| `infrastructure.load_balancer_hints` | Context | Clues associated with traffic-routing products. | Match selected load-balancer cookie/header signatures. | Y | N | Limited |
+| `infrastructure.load_balancer_hints` | Context | Clues associated with traffic-routing products. | Match selected load-balancer cookie/header signatures. | Y | Y | Limited |
 | `infrastructure.acceleration_hints` | Context | Clues associated with page-acceleration features. | Match a small set of response signatures. | Y | N | Limited |
 | `infrastructure.edge_provider` | Context | Providers suggested by DNS aliases. | Match observed CNAME suffixes against the local provider rules. | Y | Y | Limited |
 | `infrastructure.edge_service_hints` | Context | Narrow DNS clues about particular edge services. | Match known service-specific DNS patterns. | Y | N | Limited |
-| `infrastructure.dns_provider` | Context | The likely operator of the observed nameservers. | Match NS names against provider suffixes. | Y | N | Limited |
+| `infrastructure.dns_provider` | Context | The likely operator of the observed nameservers. | Match NS names against provider suffixes. | Y | Y | Limited |
 | `infrastructure.hosting_provider` | Context | Hosting platforms suggested by DNS names. | Match known hosting-domain suffixes, not the site's actual origin infrastructure. | Y | N | Limited |
 | `crawler.robots_exists` | Crawlers | Whether the checked robots URL appears to supply a robots file. | Fetch `/robots.txt`, reject obvious HTML fallback pages, and distinguish not-found from uncertainty. | Y | Y | MVP |
 | `crawler.robots_status` | Diagnostic | The status returned when fetching crawler rules. | Record the robots response's HTTP status. | Y | Y | Ready |
@@ -88,16 +88,16 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `metadata.sitemap_document_type` | Discovery | Whether the checked XML lists URLs or child sitemaps. | Classify its root as urlset or sitemapindex. | Y | Y | Ready |
 | `metadata.sitemap_url_count` | Discovery | Direct URL entries in the checked sitemap document. | Count parsed URL entries, not the site's total pages. | Y | Y | Ready |
 | `metadata.sitemap_child_sitemap_count` | Discovery | Child sitemap references in the checked index. | Count entries without fetching child sitemaps. | Y | Y | Ready |
-| `metadata.json_ld` | Discovery | Whether the homepage contains JSON-LD markup. | Find JSON-LD script elements without equating presence with valid semantics. | Y | Y | MVP |
+| `metadata.json_ld` | Discovery | Whether the homepage contains JSON-LD markup. | Find JSON-LD script elements without equating presence with valid semantics. | Y | Y | Ready |
 | `metadata.json_ld_types` | Discovery | Object types declared in parseable JSON-LD. | Parse bounded JSON-LD and collect its type values. | Y | Y | MVP |
 | `metadata.open_graph` | Discovery | Whether fetched HTML contains an Open Graph meta-tag marker. | Detect og:* name/property tags outside inert content; do not certify a complete preview. | Y | Y | Ready |
 | `metadata.feeds` | Discovery | Feed links advertised in the homepage HTML. | Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them. | Y | Y | MVP |
 | `metadata.html_title` | Diagnostic | The homepage's declared title. | Read its title element. | Y | Y | MVP |
 | `metadata.html_language` | Diagnostic | The language declared by the HTML document. | Read the first html element's lang attribute, not infer the language of the text. | Y | Y | Ready |
 | `metadata.canonical_url` | Diagnostic | One unambiguous canonical URL declared in fetched HTML. | Resolve HTML link declarations against the document base; conflicts or incomplete input remain unknown. | Y | Y | Ready |
-| `metadata.generator` | Context | Software named in the page's generator metadata. | Read generator meta tags. | Y | N | MVP |
-| `metadata.web_manifest_url` | Discovery | A linked web-app manifest. | Extract the manifest link without checking installability. | Y | Y | MVP |
-| `metadata.opensearch_url` | Discovery | A linked machine-readable search description. | Extract an OpenSearch description link without exercising search. | Y | Y | MVP |
+| `metadata.generator` | Context | Software named in the page's generator metadata. | Read the first nonempty generator meta value. | Y | Y | Ready |
+| `metadata.web_manifest_url` | Discovery | A linked web-app manifest. | Extract the manifest link without checking installability. | Y | Y | Ready |
+| `metadata.opensearch_url` | Discovery | A linked machine-readable search description. | Extract an OpenSearch description link without exercising search. | Y | Y | Ready |
 | `agent.interface_links` | Discovery | The combined set of candidate machine-interface links. | Classify selected homepage links by URL patterns. | Y | N | Limited |
 | `agent.openapi` | Discovery | Links that look like OpenAPI descriptions. | Match candidate URLs; do not parse or verify an API schema. | Y | N | Limited |
 | `agent.graphql` | Discovery | Links that look related to GraphQL. | Match candidate URLs, which may lead to documentation rather than an endpoint. | Y | N | Limited |
@@ -106,7 +106,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `agent.a2a` | Discovery | Links that look related to Agent-to-Agent interfaces. | Match candidate URLs; results may overlap agent-card links. | Y | N | Limited |
 | `agent.agent_card` | Discovery | Links that resemble agent description files. | Match candidate paths without checking the file or its capabilities. | Y | N | Limited |
 | `agent.api_documentation` | Discovery | Candidate API or developer documentation links. | Match selected API/developer path names in homepage links. | Y | N | Limited |
-| `agent.tollbit_gateway` | Discovery | DNS evidence of a possible conventional TollBit gateway. | Check CNAME/NS evidence at `tollbit.<domain>`; do not claim enforcement is enabled. | Y | N | Limited |
+| `agent.tollbit_gateway` | Discovery | DNS evidence of a possible conventional TollBit gateway. | Distinguish provider-named DNS from a generic alias or delegation; never infer payment enforcement. | Y | Y | Limited |
 | `legal.policy_links` | Policy | Candidate terms, privacy, or other policy links. | Extract strongly named links from homepage HTML. | Y | N | MVP |
 | `legal.license_links` | Policy | Candidate links to licensing information. | Extract homepage links whose URL suggests licensing information. | Y | Y | MVP |
 | `legal.license` | Policy | Explicit license declarations in homepage metadata. | Read rel=license links and bounded JSON-LD license values. | Y | Y | MVP |

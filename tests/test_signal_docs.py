@@ -27,6 +27,13 @@ READY_REPORTS = {
         "metadata.sitemap_child_sitemap_count",
     },
     "language": {"metadata.html_language"},
+    "html": {
+        "metadata.generator",
+        "metadata.json_ld",
+        "metadata.web_manifest_url",
+        "metadata.opensearch_url",
+    },
+    "dns": {"network.dns_canonical_name"},
     "responses": {
         "infrastructure.server_header",
         "infrastructure.security_headers",
@@ -54,10 +61,14 @@ def test_ready_labels_have_scopes_and_varied_matching_evidence() -> None:
 
 @pytest.mark.parametrize("tranche", READY_REPORTS)
 def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
-    scope_name = tranche if tranche in {"core", "responses"} else "discovery"
+    latest = tranche in {"html", "dns"}
+    scope_name = (
+        "html-dns" if latest else tranche if tranche in {"core", "responses"} else "discovery"
+    )
+    date = "2026-11-29" if latest else "2026-11-28"
     scope = (ROOT / f"docs/readiness-{scope_name}.md").read_text()
-    report = json.loads((ROOT / f"validation/results-2026-11-28-{tranche}.json").read_text())
-    labels = ROOT / f"validation/labels-2026-11-28-{tranche}.json"
+    report = json.loads((ROOT / f"validation/results-{date}-{tranche}.json").read_text())
+    labels = ROOT / f"validation/labels-{date}-{tranche}.json"
     assert report["labels_sha256"] == hashlib.sha256(labels.read_bytes()).hexdigest()
     assert report["counts"] == {"match": len(report["results"])}
     for signal in READY_REPORTS[tranche]:
@@ -66,7 +77,11 @@ def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
         assert all(row["result"] == "match" for row in rows)
         assert len({json.dumps(row["expected_value"]) for row in rows}) >= 2
         assert len({row["case"] for row in rows}) >= 3
-        if signal in {"metadata.canonical_url", "metadata.open_graph", "metadata.html_language"}:
+        if latest or signal in {
+            "metadata.canonical_url",
+            "metadata.open_graph",
+            "metadata.html_language",
+        }:
             assert len({row["case"] for row in rows if row["expected_outcome"] == "observed"}) >= 2
             assert (
                 len({row["case"] for row in rows if row["expected_outcome"] == "no_evidence"}) >= 2

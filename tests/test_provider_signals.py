@@ -16,11 +16,14 @@ from web_openness.probes import HomepageProbe, ResponseProbe, RobotsProbe
         ("cf_clearance", "cloudflare:cf_clearance", None),
         ("__cflb", "cloudflare:__cflb", None),
         ("_abck", "akamai:_abck", "akamai"),
-        ("ak_bmsc", "akamai:ak_bmsc", "akamai"),
+        ("ak_bmsc", "akamai:ak_bmsc", None),
         ("bm_sz", "akamai:bm_sz", "akamai"),
         ("bm_sv", "akamai:bm_sv", "akamai"),
         ("datadome", "datadome:datadome", "datadome"),
         ("_pxhd", "human:_pxhd", "human"),
+        ("_pxvid", "human:_pxvid", None),
+        ("__pxvid", "human:__pxvid", None),
+        ("pxcts", "human:pxcts", None),
         ("_px3", "human:_px3", "human"),
         ("aws-waf-token", "aws_waf:aws-waf-token", None),
         ("incap_ses_123_456", "imperva:session_cookie", None),
@@ -75,7 +78,10 @@ async def test_cookie_marker_taxonomy(cookie: str, expected: str | None, role: s
         (200, {"X-Amzn-Waf-Action": "challenge"}, None, None),
         (405, {}, None, None),
         (403, {"X-Amz-Cf-Id": "cdn-only"}, None, None),
-        (403, {"X-Sucuri-Block": "DENY"}, "sucuri", "block"),
+        (403, {"X-Sucuri-Block": "DENY"}, None, None),
+        (403, {"Access-Control-Expose-Headers": "x-amzn-waf-action"}, None, None),
+        (202, {"X-Amzn-Waf-Action": "captcha"}, None, None),
+        (405, {"X-Amzn-Waf-Action": "challenge"}, None, None),
         (200, {"X-Sucuri-ID": "11012"}, None, None),
         (200, {"X-Sucuri-Block": ""}, None, None),
         (403, {"Server": "not-cloudflare-or-akamai"}, None, None),
@@ -98,6 +104,31 @@ async def test_challenge_is_not_inferred_from_a_cdn_or_status_alone(
         {"provider": provider, "type": kind} if provider else None
     )
     assert snapshot.observations["infrastructure.waf"].value == ([provider] if provider else [])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "server,found",
+    [("volt-adc", True), ("VOLT-ADC", True), ("not-volt-adc", False), ("Vercel", False)],
+)
+async def test_f5_header_is_a_routing_clue_not_a_security_product(server: str, found: bool) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, headers={"Server": server}, text="F5, Kasada, BotID")
+
+    snapshot = await Scanner(
+        ScanConfig(request_delay_seconds=0),
+        probes=(RobotsProbe(), HomepageProbe(), ResponseProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan("example.org")
+    results = snapshot.observations
+    assert results["infrastructure.load_balancer_hints"].value == (
+        ["f5_distributed_cloud"] if found else []
+    )
+    assert results["infrastructure.edge_response_hints"].value == (["f5"] if found else [])
+    for key in ("cdn", "waf", "bot_management_hints", "acceleration_hints"):
+        assert results[f"infrastructure.{key}"].value == []
 
 
 @pytest.mark.asyncio
@@ -124,7 +155,7 @@ async def test_provider_evidence_survives_robots_stop_or_a_cookie_free_homepage(
     ).scan("example.org")
     finding = snapshot.observations["infrastructure.bot_management_hints"]
     assert finding.value == ["datadome", "human"]
-    assert any(e.source_url.endswith("/robots.txt") for e in finding.evidence)
+    assert [e.source_url for e in finding.evidence] == ["https://example.org/robots.txt"]
     assert calls == (["/robots.txt", "/"] if robots_status == 200 else ["/robots.txt"])
     assert "SECRET" not in snapshot.model_dump_json()
     if robots_status == 403:

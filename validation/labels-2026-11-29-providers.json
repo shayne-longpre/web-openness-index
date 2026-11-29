@@ -1,0 +1,249 @@
+{
+  "date": "2026-11-29",
+  "labeler": "Review author",
+  "method": "Independent inspection of saved November 28 response header strings and cookie names. Labels describe markers, not active security products.",
+  "labels": [
+    {
+      "case": "python",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "evidence": "Fastly cache node list and Varnish Via on Python; saved DNS separately points to python.map.fastly.net."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "evidence": "Fastly cache node list and Varnish Via on Python; saved DNS separately points to python.map.fastly.net."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Fastly cache node list and Varnish Via on Python; saved DNS separately points to python.map.fastly.net."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "evidence": "Fastly cache node list and Varnish Via on MDN; saved DNS separately points to mozilla.map.fastly.net."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "evidence": "Fastly cache node list and Varnish Via on MDN; saved DNS separately points to mozilla.map.fastly.net."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Fastly cache node list and Varnish Via on MDN; saved DNS separately points to mozilla.map.fastly.net."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "CF-Ray and generic X-Served-By: marketing-site, not a Fastly cache node."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "CF-Ray and generic X-Served-By: marketing-site, not a Fastly cache node."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "CF-Ray and generic X-Served-By: marketing-site, not a Fastly cache node."
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "evidence": "Akamai-GRN on robots 403; no page requested."
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "evidence": "Akamai-GRN on robots 403; no page requested."
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Akamai-GRN on robots 403; no page requested."
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "amazon_cloudfront"
+      ],
+      "evidence": "CloudFront request ID on robots 403; DataDome cookie, but no load-balancing marker."
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "amazon_cloudfront"
+      ],
+      "evidence": "CloudFront request ID on robots 403; DataDome cookie, but no load-balancing marker."
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "CloudFront request ID on robots 403; DataDome cookie, but no load-balancing marker."
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Server: volt-adc on robots and page; F5 documents this as its default distributed-cloud load balancer header."
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "f5"
+      ],
+      "evidence": "Server: volt-adc on robots and page; F5 documents this as its default distributed-cloud load balancer header."
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "f5_distributed_cloud"
+      ],
+      "evidence": "Server: volt-adc on robots and page; F5 documents this as its default distributed-cloud load balancer header."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "X-CDN: Imperva and X-Iinfo, not a supported balancing or CDN signature."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "imperva"
+      ],
+      "evidence": "X-CDN: Imperva and X-Iinfo, not a supported balancing or CDN signature."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "X-CDN: Imperva and X-Iinfo, not a supported balancing or CDN signature."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "X-Sucuri-ID indicates the edge, not a firewall challenge or load balancing."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "sucuri"
+      ],
+      "evidence": "X-Sucuri-ID indicates the edge, not a firewall challenge or load balancing."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "X-Sucuri-ID indicates the edge, not a firewall challenge or load balancing."
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "CF-Ray alongside HUMAN cookie, no supported balancing marker."
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "CF-Ray alongside HUMAN cookie, no supported balancing marker."
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "CF-Ray alongside HUMAN cookie, no supported balancing marker."
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Vercel server declaration, but no supported CDN, edge protection or load-balancing marker."
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Vercel server declaration, but no supported CDN, edge protection or load-balancing marker."
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Vercel server declaration, but no supported CDN, edge protection or load-balancing marker."
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import json
 import re
 from collections.abc import Iterable
+from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
@@ -39,7 +40,14 @@ DISCOVERY_MARKERS: dict[str, tuple[str, ...]] = {
 
 
 class MetadataHTMLParser(HTMLParser):
-    CDATA_CONTENT_ELEMENTS = (*HTMLParser.CDATA_CONTENT_ELEMENTS, "textarea")  # type: ignore[misc]
+    CDATA_CONTENT_ELEMENTS = (  # type: ignore[misc]
+        *HTMLParser.CDATA_CONTENT_ELEMENTS,
+        "textarea",
+        "title",
+        "noscript",
+        "iframe",
+        "xmp",
+    )
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -57,7 +65,7 @@ class MetadataHTMLParser(HTMLParser):
         self.json_ld_documents: list[str] = []
         self.html_language: str | None = None
         self._html_seen = False
-        self._template_depth = 0
+        self._inert: list[str] = []
         self.generator: str | None = None
         self._title_parts: list[str] = []
         self._title_chars = 0
@@ -75,11 +83,12 @@ class MetadataHTMLParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
-        if tag == "template":
-            self._template_depth += 1
-        if self._template_depth or self._in_title:
+        if tag in {"template", "svg", "math"}:
+            self._inert.append(tag)
+        if self._inert or self._in_title:
             return
-        values = {key.lower(): value or "" for key, value in attrs}
+        # HTML retains the first occurrence of a duplicate attribute.
+        values = {key.lower(): value or "" for key, value in reversed(attrs)}
         if tag == "base" and "href" in values and self.base_href is None:
             self.base_href = values["href"].strip()
         if tag == "html" and not self._html_seen:
@@ -87,7 +96,10 @@ class MetadataHTMLParser(HTMLParser):
             self.html_language = _bounded(values.get("lang"))
         if tag == "title" and not self._title_complete:
             self._in_title = True
-        if tag == "script" and values.get("type", "").lower() == "application/ld+json":
+        if (
+            tag == "script"
+            and values.get("type", "").partition(";")[0].strip().lower() == "application/ld+json"
+        ):
             self.has_json_ld = True
             self._in_json_ld = True
             self._json_ld_parts = []
@@ -105,9 +117,9 @@ class MetadataHTMLParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
-        if self._template_depth:
-            if tag == "template":
-                self._template_depth -= 1
+        if self._inert:
+            if tag == self._inert[-1]:
+                self._inert.pop()
             return
         if tag == "title" and self._in_title:
             self._in_title = False
@@ -135,8 +147,10 @@ class MetadataHTMLParser(HTMLParser):
             self._current_anchor = None
 
     def handle_data(self, data: str) -> None:
+        if self._inert:
+            return
         if self._in_title:
-            chunk = data[: MAX_TEXT_CHARS - self._title_chars]
+            chunk = unescape(data)[: MAX_TEXT_CHARS - self._title_chars]
             if chunk:
                 self._title_parts.append(chunk)
                 self._title_chars += len(chunk)
@@ -313,6 +327,12 @@ class MetadataProbe:
         }
         truncated = isinstance(response, FetchResult) and response.truncated
         issues = {}
+        for key, urls, resolved in (
+            ("metadata.web_manifest_url", parser.manifest_urls, manifest),
+            ("metadata.opensearch_url", parser.opensearch_urls, opensearch),
+        ):
+            if urls and resolved is None:
+                issues[key] = "no usable HTTP(S) target among the first 50 declarations"
         if parser.canonical_urls and (
             len(canonicals) != 1
             or parser.canonical_overflow
@@ -329,7 +349,12 @@ class MetadataProbe:
             issues.update(
                 {
                     key: "truncated HTML cannot establish a complete or unambiguous link result"
-                    for key in ("metadata.feeds", "metadata.canonical_url")
+                    for key in (
+                        "metadata.feeds",
+                        "metadata.canonical_url",
+                        "metadata.web_manifest_url",
+                        "metadata.opensearch_url",
+                    )
                 }
             )
             observations = mark_absences_inconclusive(
@@ -426,7 +451,7 @@ def _absolute_urls(base_url: str, values: Iterable[str]) -> list[str]:
 
 def _first_absolute_url(base_url: str, values: list[str]) -> str | None:
     for value in values:
-        if resolved := _http_url(base_url, value):
+        if value and (resolved := _http_url(base_url, value)):
             return resolved
     return None
 

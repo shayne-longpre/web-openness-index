@@ -1,0 +1,436 @@
+{
+  "labels_sha256": "3b46d2df84fa33f3544b51864e85a70a4d88eff01479402e8288d09ab8d714e6",
+  "capture_code_sha256": "cc97f4c564bf250c61d15243923c7de9c96c40273c6e060fbd094efb533a5391",
+  "mode": "offline_response_replay",
+  "counts": {
+    "match": 30
+  },
+  "signal_count": 3,
+  "case_count": 10,
+  "results": [
+    {
+      "case": "python",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "value_path": [],
+      "evidence": "Fastly cache node list and Varnish Via on Python; saved DNS separately points to python.map.fastly.net.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "fastly"
+      ],
+      "result": "match",
+      "snapshot_run_id": "8a88a225-1ef2-44ed-b004-db98d0de1272"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "value_path": [],
+      "evidence": "Fastly cache node list and Varnish Via on Python; saved DNS separately points to python.map.fastly.net.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "fastly"
+      ],
+      "result": "match",
+      "snapshot_run_id": "8a88a225-1ef2-44ed-b004-db98d0de1272"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Fastly cache node list and Varnish Via on Python; saved DNS separately points to python.map.fastly.net.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "8a88a225-1ef2-44ed-b004-db98d0de1272"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "value_path": [],
+      "evidence": "Fastly cache node list and Varnish Via on MDN; saved DNS separately points to mozilla.map.fastly.net.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "fastly"
+      ],
+      "result": "match",
+      "snapshot_run_id": "a8591edc-6339-493c-b27b-bb7e97db08a6"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "fastly"
+      ],
+      "value_path": [],
+      "evidence": "Fastly cache node list and Varnish Via on MDN; saved DNS separately points to mozilla.map.fastly.net.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "fastly"
+      ],
+      "result": "match",
+      "snapshot_run_id": "a8591edc-6339-493c-b27b-bb7e97db08a6"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Fastly cache node list and Varnish Via on MDN; saved DNS separately points to mozilla.map.fastly.net.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "a8591edc-6339-493c-b27b-bb7e97db08a6"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "value_path": [],
+      "evidence": "CF-Ray and generic X-Served-By: marketing-site, not a Fastly cache node.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "match",
+      "snapshot_run_id": "3d070227-3a06-4748-9c5f-4a484ff8eb7c"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "value_path": [],
+      "evidence": "CF-Ray and generic X-Served-By: marketing-site, not a Fastly cache node.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "match",
+      "snapshot_run_id": "3d070227-3a06-4748-9c5f-4a484ff8eb7c"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "CF-Ray and generic X-Served-By: marketing-site, not a Fastly cache node.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "3d070227-3a06-4748-9c5f-4a484ff8eb7c"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "value_path": [],
+      "evidence": "Akamai-GRN on robots 403; no page requested.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "akamai"
+      ],
+      "result": "match",
+      "snapshot_run_id": "0d6668d6-2b42-432e-ac5e-113b363c765e"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "value_path": [],
+      "evidence": "Akamai-GRN on robots 403; no page requested.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "akamai"
+      ],
+      "result": "match",
+      "snapshot_run_id": "0d6668d6-2b42-432e-ac5e-113b363c765e"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Akamai-GRN on robots 403; no page requested.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "0d6668d6-2b42-432e-ac5e-113b363c765e"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "amazon_cloudfront"
+      ],
+      "value_path": [],
+      "evidence": "CloudFront request ID on robots 403; DataDome cookie, but no load-balancing marker.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "amazon_cloudfront"
+      ],
+      "result": "match",
+      "snapshot_run_id": "db7487b1-dfc3-49cc-b026-32003e0706b2"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "amazon_cloudfront"
+      ],
+      "value_path": [],
+      "evidence": "CloudFront request ID on robots 403; DataDome cookie, but no load-balancing marker.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "amazon_cloudfront"
+      ],
+      "result": "match",
+      "snapshot_run_id": "db7487b1-dfc3-49cc-b026-32003e0706b2"
+    },
+    {
+      "case": "datadome-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "CloudFront request ID on robots 403; DataDome cookie, but no load-balancing marker.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "db7487b1-dfc3-49cc-b026-32003e0706b2"
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Server: volt-adc on robots and page; F5 documents this as its default distributed-cloud load balancer header.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "677284f6-d53f-4765-b8ed-9b4428040fe0"
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "f5"
+      ],
+      "value_path": [],
+      "evidence": "Server: volt-adc on robots and page; F5 documents this as its default distributed-cloud load balancer header.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "f5"
+      ],
+      "result": "match",
+      "snapshot_run_id": "677284f6-d53f-4765-b8ed-9b4428040fe0"
+    },
+    {
+      "case": "f5-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "f5_distributed_cloud"
+      ],
+      "value_path": [],
+      "evidence": "Server: volt-adc on robots and page; F5 documents this as its default distributed-cloud load balancer header.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "f5_distributed_cloud"
+      ],
+      "result": "match",
+      "snapshot_run_id": "677284f6-d53f-4765-b8ed-9b4428040fe0"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "X-CDN: Imperva and X-Iinfo, not a supported balancing or CDN signature.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "e1be4b54-7d00-4515-bd9c-f95d63b2a4da"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "imperva"
+      ],
+      "value_path": [],
+      "evidence": "X-CDN: Imperva and X-Iinfo, not a supported balancing or CDN signature.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "imperva"
+      ],
+      "result": "match",
+      "snapshot_run_id": "e1be4b54-7d00-4515-bd9c-f95d63b2a4da"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "X-CDN: Imperva and X-Iinfo, not a supported balancing or CDN signature.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "e1be4b54-7d00-4515-bd9c-f95d63b2a4da"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "X-Sucuri-ID indicates the edge, not a firewall challenge or load balancing.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "d67fff05-a911-4fe2-b36f-3fad573a9f2d"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "sucuri"
+      ],
+      "value_path": [],
+      "evidence": "X-Sucuri-ID indicates the edge, not a firewall challenge or load balancing.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "sucuri"
+      ],
+      "result": "match",
+      "snapshot_run_id": "d67fff05-a911-4fe2-b36f-3fad573a9f2d"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "X-Sucuri-ID indicates the edge, not a firewall challenge or load balancing.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "d67fff05-a911-4fe2-b36f-3fad573a9f2d"
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "value_path": [],
+      "evidence": "CF-Ray alongside HUMAN cookie, no supported balancing marker.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "match",
+      "snapshot_run_id": "5fcaaf51-3b5b-4752-a9a1-d92881ebc276"
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "value_path": [],
+      "evidence": "CF-Ray alongside HUMAN cookie, no supported balancing marker.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "match",
+      "snapshot_run_id": "5fcaaf51-3b5b-4752-a9a1-d92881ebc276"
+    },
+    {
+      "case": "human-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "CF-Ray alongside HUMAN cookie, no supported balancing marker.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "5fcaaf51-3b5b-4752-a9a1-d92881ebc276"
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.cdn",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Vercel server declaration, but no supported CDN, edge protection or load-balancing marker.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "627e1425-6e8d-4664-a7d0-fa4c9b9d96d2"
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.edge_response_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Vercel server declaration, but no supported CDN, edge protection or load-balancing marker.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "627e1425-6e8d-4664-a7d0-fa4c9b9d96d2"
+    },
+    {
+      "case": "kasada-site",
+      "signal": "infrastructure.load_balancer_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Vercel server declaration, but no supported CDN, edge protection or load-balancing marker.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "627e1425-6e8d-4664-a7d0-fa4c9b9d96d2"
+    }
+  ]
+}

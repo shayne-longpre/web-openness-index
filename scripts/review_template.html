@@ -141,7 +141,7 @@
   <a class="skip" href="#main">Skip to overview</a>
   <div class="topbar"><a class="brand" href="#top">WEB OPENNESS OBSERVATORY</a><nav aria-label="Contents"><a href="#access">Access types</a><a href="#catalog">Fields</a><a href="#references">Sources</a><a href="#tests">Tests</a><a href="#documents">Evidence & docs</a></nav></div>
   <main id="main">
-    <header><p class="eyebrow">Measurement & progress · 28 November 2026</p><h1>How open is the web—to whom?</h1>
+    <header><p class="eyebrow">Measurement & progress · 29 November 2026</p><h1>How open is the web—to whom?</h1>
       <p class="intro">We record what websites say about access, what our requests receive, and what tools they advertise. We keep these separate: a stated rule, a successful response and a product clue do not mean the same thing.</p>
     </header>
     <!-- STATS -->
@@ -157,7 +157,7 @@
       <div class="test-grid">
         <div><h3>Bot names and purposes</h3><p><b><!-- BOT COUNT --> Radar records</b> saved in a dated snapshot. Only literal names annotate robots rules; multiple categories and unknowns are preserved.</p><p>Refreshable now. No API requests during a crawl.</p></div>
         <div><h3>Websites and categories</h3><p><b>Tranco list → Cloudflare labels → human review.</b> The smoke test saved ten domains and checked three categories without visiting those websites.</p><p>Popularity is a ranking, not an openness score.</p></div>
-        <div><h3>Provider clues</h3><p><b>32 reviewed marker comparisons match.</b> Delivery, bot controls and challenges remain distinct. Broad provider detection is still Testing.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
+        <div><h3>Provider clues</h3><p><b>Fastly delivery ≠ F5 load balancing ≠ bot blocking.</b> We checked 30 response labels on ten saved sites. Even two published TollBit hosts had only generic DNS clues.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
       </div>
     </section>
 
@@ -191,8 +191,8 @@
         <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
         <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
       </div>
-      <p class="note"><b>New response scopes:</b> 77 comparisons across eleven saved cases, including Python, MDN, GNU, JSON Feed, HTTPBin, Cloudflare, Sucuri and Imperva. Each of the six security-header types has positive and negative examples. All seven additions are response context—not direct evidence that access is open.</p>
-      <div class="callout"><b>No new website visits in the follow-up.</b> The provider capture used 14 requests across eight vendor-owned sites, at least five seconds apart per host. We reused those responses and earlier captures. Catalog setup made 11 read-only reference requests. No login, challenge solving, bot impersonation or bulk crawl.</div>
+      <p class="note"><b>Five new Complete fields:</b> What publishing tool does the page name? Does it declare structured data, an app manifest or a search tool? What is the first DNS alias? The four page declarations matched all 28 labels across seven saved pages.</p>
+      <div class="callout"><b>18 DNS queries; no new HTTP requests to measurement subjects.</b> Saved responses cover Python, MDN, Imperva and others. DNS checks covered four TollBit hostnames, two first aliases and four nameserver lists. No paid gateways, bot impersonation or challenge solving.</div>
       <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
     </section>
 
