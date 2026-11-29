@@ -1,0 +1,92 @@
+{
+  "labels_sha256": "5f1a7a3671521a5da8c4924387154ee10586c9d1651590d54f3417b72ad0d103",
+  "capture_code_sha256": "cd187026b4dd32a2e581155ec5e2c3ff5f0f30c1e68c8cfa5474894d11db04fa",
+  "mode": "offline_discovery_replay",
+  "counts": {
+    "match": 4
+  },
+  "signal_count": 1,
+  "case_count": 4,
+  "results": [
+    {
+      "case": "python-default-deny",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "allowed": false,
+        "basis": "wildcard"
+      },
+      "value_path": [
+        "unmatched"
+      ],
+      "evidence": "Python's wildcard group disallows /webstats/.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "allowed": false,
+        "basis": "wildcard"
+      },
+      "result": "match",
+      "snapshot_run_id": "d8fb03e5-056d-416f-b62b-cd6a1f86d995"
+    },
+    {
+      "case": "http-default-deny",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "allowed": false,
+        "basis": "wildcard"
+      },
+      "value_path": [
+        "unmatched"
+      ],
+      "evidence": "HTTPBin's wildcard group disallows /deny.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "allowed": false,
+        "basis": "wildcard"
+      },
+      "result": "match",
+      "snapshot_run_id": "355d009e-4da4-44b3-8b4c-7cf604a93366"
+    },
+    {
+      "case": "python-default-allow",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "allowed": true,
+        "basis": "wildcard"
+      },
+      "value_path": [
+        "unmatched"
+      ],
+      "evidence": "Python's wildcard disallows two subpaths, not /.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "allowed": true,
+        "basis": "wildcard"
+      },
+      "result": "match",
+      "snapshot_run_id": "a9023c5d-f53e-4b39-af6a-16c987d9b852"
+    },
+    {
+      "case": "daring-default-allow",
+      "signal": "crawler.declared_path_policies",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "allowed": true,
+        "basis": "no_applicable_rule"
+      },
+      "value_path": [
+        "unmatched"
+      ],
+      "evidence": "Only PerplexityBot is named; no wildcard group applies to an unmatched bot.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "allowed": true,
+        "basis": "no_applicable_rule"
+      },
+      "result": "match",
+      "snapshot_run_id": "9a9c0705-cc9a-4de0-b01f-8bb0d8c615e0"
+    }
+  ]
+}

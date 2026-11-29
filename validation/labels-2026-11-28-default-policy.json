@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-28",
+  "labeler": "Review author",
+  "method": "Read saved robots directives; evaluate unmatched-bot policy at the stated path offline. No page visit or bot impersonation.",
+  "labels": [
+    {
+      "case": "python-default-deny",
+      "signal": "crawler.declared_path_policies",
+      "value_path": [
+        "unmatched"
+      ],
+      "expected_outcome": "observed",
+      "expected_value": {
+        "allowed": false,
+        "basis": "wildcard"
+      },
+      "evidence": "Python's wildcard group disallows /webstats/."
+    },
+    {
+      "case": "http-default-deny",
+      "signal": "crawler.declared_path_policies",
+      "value_path": [
+        "unmatched"
+      ],
+      "expected_outcome": "observed",
+      "expected_value": {
+        "allowed": false,
+        "basis": "wildcard"
+      },
+      "evidence": "HTTPBin's wildcard group disallows /deny."
+    },
+    {
+      "case": "python-default-allow",
+      "signal": "crawler.declared_path_policies",
+      "value_path": [
+        "unmatched"
+      ],
+      "expected_outcome": "observed",
+      "expected_value": {
+        "allowed": true,
+        "basis": "wildcard"
+      },
+      "evidence": "Python's wildcard disallows two subpaths, not /."
+    },
+    {
+      "case": "daring-default-allow",
+      "signal": "crawler.declared_path_policies",
+      "value_path": [
+        "unmatched"
+      ],
+      "expected_outcome": "observed",
+      "expected_value": {
+        "allowed": true,
+        "basis": "no_applicable_rule"
+      },
+      "evidence": "Only PerplexityBot is named; no wildcard group applies to an unmatched bot."
+    }
+  ]
+}

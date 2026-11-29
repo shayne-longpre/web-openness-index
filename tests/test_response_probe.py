@@ -230,3 +230,87 @@ async def test_security_session_cookies_do_not_prove_bot_management() -> None:
         )
     )
     assert values["infrastructure.bot_management_hints"].value == ["cloudflare"]
+
+
+@pytest.mark.parametrize(
+    "header,expected",
+    [
+        ('h3=":443"; ma=86400', True),
+        ('h2=":443", h3-29="alt.example:8443"', True),
+        ('H3=":443"', False),
+        ("h3=", False),
+        ("h3=not-quoted", False),
+        ('h3="missing-port"', False),
+        ('other="host,h3=:443"', False),
+        ('h2=":443"; note="x,h3=bogus"', False),
+        ('clear, h3=":443"', False),
+        ("clear", False),
+        ("", False),
+    ],
+)
+async def test_http3_is_a_case_sensitive_alternative_not_a_substring(
+    header: str, expected: bool
+) -> None:
+    values = await ResponseProbe().collect(_context(200, {"alt-svc": header}))
+    finding = values["infrastructure.http3_advertised"]
+    assert finding.value is (True if expected else None)
+    assert finding.outcome.value == ("observed" if expected else "no_evidence")
+
+
+@pytest.mark.parametrize(
+    "header,expected",
+    [
+        ("abc-SJC", {"cloudflare": "SJC"}),
+        ("abc-lhr", {"cloudflare": "LHR"}),
+        ("-SJC", {}),
+        ("abc-123", {}),
+        ("abc-SJ", {}),
+        ("abc-SJCC", {}),
+        ("abc", {}),
+    ],
+)
+async def test_edge_location_suffix_scope(header: str, expected: dict[str, str]) -> None:
+    values = await ResponseProbe().collect(_context(200, {"cf-ray": header}))
+    assert values["infrastructure.edge_location_hints"].value == expected
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "content-security-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options",
+    ],
+)
+async def test_each_security_header_presence_is_distinct_from_valid_configuration(
+    name: str,
+) -> None:
+    values = await ResponseProbe().collect(_context(200, {name: ""}))
+    assert values["infrastructure.security_headers"].value == [name]
+    absent = await ResponseProbe().collect(_context(200, {name + "-report-only": "anything"}))
+    assert absent["infrastructure.security_headers"].value == []
+
+
+async def test_header_values_remain_bounded_and_unknown_cache_statuses_are_preserved() -> None:
+    values = await ResponseProbe().collect(
+        _context(
+            403,
+            {
+                "server": "x" * 5000,
+                "content-encoding": "gzip, custom",
+                "cf-cache-status": "new-status",
+                "x-cache": "MISS, HIT",
+                "cache-control": "no-store",
+            },
+        )
+    )
+    assert len(values["infrastructure.server_header"].value) == 2048
+    assert values["infrastructure.content_encoding"].value == "gzip, custom"
+    assert values["infrastructure.cache_status"].value == [
+        {"provider": "cloudflare", "status": "NEW-STATUS"},
+        {"provider": "unspecified", "status": "MISS, HIT"},
+    ]
+    assert values["infrastructure.cache_headers"].value["cache-control"] == "no-store"

@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 import httpx
 from protego import Protego
 
-from web_openness.bots import AI_AGENTS, CATALOG, category
+from web_openness.bots import AI_AGENTS, CATALOG, DIRECTORY, DIRECTORY_TOKENS, category
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
 
@@ -76,6 +76,7 @@ class RobotsProbe:
     async def collect(self, context: ProbeContext) -> dict[str, Observation]:
         url = urljoin(f"{context.origin}/", "robots.txt")
         result = await context.client.get(url)
+        context.shared["robots_response"] = result
         evidence = [evidence_from_fetch(result)]
         status = result.status_code
 
@@ -133,10 +134,23 @@ class RobotsProbe:
                 {
                     "catalog_version": CATALOG.version,
                     "tokens": {token: category(token) for token in parsed.user_agents},
+                    "directory_retrieved_at": DIRECTORY.retrieved_at,
+                    "directory_matches": {
+                        token: {
+                            "slug": bot.slug,
+                            "operator": bot.operator,
+                            "categories": bot.categories,
+                        }
+                        for token in parsed.user_agents
+                        if (bot := DIRECTORY_TOKENS.get(token)) is not None
+                    },
                 },
                 confidence=Confidence.CONFIRMED,
                 score=1.0,
-                method="pinned external bot categories; unknown declared tokens retained",
+                method=(
+                    "pinned Radar literal-token candidates plus curated policy tokens; "
+                    "not identity verification"
+                ),
                 evidence=evidence,
             ),
             "crawler.declared_path_policies": observation(
@@ -145,6 +159,10 @@ class RobotsProbe:
                     "tokens": {
                         token: parsed.policy.can_fetch(context.page_url, token)
                         for token in parsed.user_agents
+                    },
+                    "unmatched": {
+                        "allowed": parsed.policy.can_fetch(context.page_url, "*"),
+                        "basis": "wildcard" if "*" in parsed.user_agents else "no_applicable_rule",
                     },
                 },
                 confidence=Confidence.CONFIRMED,

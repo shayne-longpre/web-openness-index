@@ -27,6 +27,15 @@ READY_REPORTS = {
         "metadata.sitemap_child_sitemap_count",
     },
     "language": {"metadata.html_language"},
+    "responses": {
+        "infrastructure.server_header",
+        "infrastructure.security_headers",
+        "infrastructure.cache_headers",
+        "infrastructure.cache_status",
+        "infrastructure.edge_location_hints",
+        "infrastructure.http3_advertised",
+        "infrastructure.content_encoding",
+    },
 }
 
 
@@ -45,7 +54,7 @@ def test_ready_labels_have_scopes_and_varied_matching_evidence() -> None:
 
 @pytest.mark.parametrize("tranche", READY_REPORTS)
 def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
-    scope_name = "core" if tranche == "core" else "discovery"
+    scope_name = tranche if tranche in {"core", "responses"} else "discovery"
     scope = (ROOT / f"docs/readiness-{scope_name}.md").read_text()
     report = json.loads((ROOT / f"validation/results-2026-11-28-{tranche}.json").read_text())
     labels = ROOT / f"validation/labels-2026-11-28-{tranche}.json"
@@ -72,3 +81,31 @@ def test_human_guide_covers_registry_without_inventing_progress() -> None:
         assert field["label"] and field["answers"]
         assert field["kind"] in {"Declaration", "Observation", "Hint", "Context"}
         assert field["access"] and set(field["access"]) <= guide["access_types"].keys()
+
+
+def test_security_header_ready_coverage_is_per_component() -> None:
+    labels = json.loads((ROOT / "validation/labels-2026-11-28-responses.json").read_text())[
+        "labels"
+    ]
+    rows = [row for row in labels if row["signal"] == "infrastructure.security_headers"]
+    for header in (
+        "content-security-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options",
+    ):
+        assert len({row["case"] for row in rows if header in row["expected_value"]}) >= 2
+        assert len({row["case"] for row in rows if header not in row["expected_value"]}) >= 2
+
+
+def test_provider_label_correction_preserves_original_mismatches() -> None:
+    initial = json.loads((ROOT / "validation/results-2026-11-28-providers.json").read_text())
+    corrected = json.loads(
+        (ROOT / "validation/results-2026-11-28-providers-reviewed.json").read_text()
+    )
+    assert initial["counts"] == {"match": 30, "mismatch": 2}
+    assert corrected["counts"] == {"match": 32}
+    labels = ROOT / "validation/labels-2026-11-28-providers-reviewed.json"
+    assert corrected["labels_sha256"] == hashlib.sha256(labels.read_bytes()).hexdigest()

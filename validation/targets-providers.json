@@ -1,0 +1,10 @@
+[
+  {"id":"cloudflare-site","url":"https://www.cloudflare.com/","purpose":"Vendor-owned candidate for documented Cloudflare response markers; its own deployment is not assumed."},
+  {"id":"akamai-site","url":"https://www.akamai.com/","purpose":"Vendor-owned candidate; Akamai's cookie page lists _abck and bm_sz."},
+  {"id":"sucuri-docs","url":"https://docs.sucuri.net/","purpose":"Sucuri's CDN documentation names this site as its header example."},
+  {"id":"imperva-site","url":"https://www.imperva.com/","purpose":"Vendor-owned candidate for Imperva markers; no challenge interaction."},
+  {"id":"datadome-site","url":"https://datadome.co/","purpose":"Vendor-owned candidate for documented datadome cookie; no script execution."},
+  {"id":"f5-site","url":"https://www.f5.com/","purpose":"Vendor-owned candidate for BIG-IP response markers; not assumed to use them."},
+  {"id":"human-site","url":"https://www.humansecurity.com/","purpose":"Vendor-owned candidate for documented HUMAN cookie names; no script execution."},
+  {"id":"kasada-site","url":"https://www.kasada.io/","purpose":"Documentation-gap candidate; no unsupported Kasada identification will be inferred."}
+]

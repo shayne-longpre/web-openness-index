@@ -18,7 +18,7 @@
     .skip:focus { top:10px; }
     .topbar { display:flex; justify-content:space-between; gap:16px; align-items:center; padding:20px max(24px,calc((100% - 1240px)/2)); border-bottom:1px solid var(--line); background:var(--paper); }
     .brand { font-size:15px; font-weight:750; text-decoration:none; color:var(--ink); letter-spacing:-.02em; }
-    nav { display:flex; gap:22px; font-size:13px; }
+    nav { display:flex; flex-wrap:wrap; gap:22px; font-size:14px; }
     nav a { text-decoration:none; }
     main { max-width:1288px; margin:auto; padding:48px 24px 64px; }
     header { max-width:920px; margin-bottom:28px; }
@@ -38,7 +38,7 @@
     .stats small { display:block; }
     .progress { display:flex; height:7px; gap:3px; overflow:hidden; border-radius:4px; margin:18px 0 10px; }
     .progress-key { display:flex; flex-wrap:wrap; gap:8px; }
-    .pill { display:inline-block; font-size:11px; font-weight:650; line-height:1.4; padding:4px 8px; border-radius:5px; white-space:nowrap; background:#e9eeea; color:#435750; }
+    .pill { display:inline-block; font-size:14px; font-weight:650; line-height:1.4; padding:4px 8px; border-radius:5px; white-space:nowrap; background:#e9eeea; color:#435750; }
     .mvp { background:#e1e7eb; color:#425968; }
     .testing { background:#f7e8c8; color:#705323; }
     .complete { background:#d2e6d9; color:#215f43; }
@@ -57,20 +57,21 @@
     .section-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px; }
     .section-head a { font-size:13px; }
     .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
-    table { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; line-height:1.5; }
+    table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; line-height:1.5; }
     th, td { padding:13px 16px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
-    thead th { background:#e9ede6; font-size:11px; text-transform:uppercase; letter-spacing:.045em; vertical-align:bottom; }
+    thead th { background:#e9ede6; font-size:14px; vertical-align:bottom; }
     tbody th { font-weight:600; }
     tbody tr:last-child>* { border-bottom:0; }
     .number { text-align:right; font-variant-numeric:tabular-nums; }
     .access-matrix td:nth-child(2) { width:48%; }
     .access-matrix tbody tr:last-child { background:#f4f5f0; }
     .filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin:22px 0 10px; }
-    .filters label { display:grid; gap:5px; font-size:12px; font-weight:650; }
+    .filters label { display:grid; gap:5px; font-size:14px; font-weight:650; }
     .filters label:first-child { flex:1 1 260px; }
     input, select, button { font-family:inherit; font-size:14px; color:var(--ink); background:var(--paper); border:1px solid #aebfb4; border-radius:5px; padding:10px 12px; min-height:42px; }
     button { cursor:pointer; }
     button:hover { background:#e9ede6; }
+    select { appearance:none; padding-right:36px; background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; }
     .filter-summary { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 12px; font-size:12px; color:var(--muted); }
     #signal-count { font-weight:650; color:var(--ink); }
     .catalog-wrap { max-height:74vh; }
@@ -82,13 +83,13 @@
     #catalog-table th:nth-child(4) { width:14%; }
     #catalog-table tbody tr:hover { background:#f7f8f2; }
     .access-pills .pill { margin:0 2px 5px 0; }
-    td small { display:block; margin-top:5px; font-size:10px; }
+    td small { display:block; margin-top:5px; font-size:13px; }
     summary { cursor:pointer; }
     .field summary { font-weight:650; font-size:14px; line-height:1.45; }
-    .field>div { margin-top:12px; font-size:12px; }
+    .field>div { margin-top:12px; font-size:14px; }
     .field p { margin:8px 0; }
-    .field-key { font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; font-size:10px; }
-    .kind { display:block; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.06em; margin-top:6px; }
+    .field-key { font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; font-size:12px; }
+    .kind { display:block; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; margin-top:6px; }
     .caution { color:#77541f; }
     .legend { display:flex; flex-wrap:wrap; gap:8px 22px; font-size:12px; color:var(--muted); margin:16px 0; }
     .legend b { color:var(--ink); }
@@ -118,7 +119,7 @@
       .topbar { display:block; padding:18px 20px; } nav { gap:18px; margin-top:12px; }
       main { padding:30px 18px 45px; } h1 { font-size:36px; } .intro { font-size:16px; }
       .stats>div { padding:17px 12px; } .stats strong { font-size:33px; } .stats span { font-size:12px; } .stats small { font-size:10px; }
-      .milestones { gap:14px; } .milestones p { font-size:12px; }
+      .milestones { gap:14px; } .milestones p { font-size:14px; }
       h2 { font-size:24px; } .section { margin-top:36px; } .filters label { flex:1 1 140px; }
       input, select { font-size:16px; width:100%; } .filters button { flex:1; }
       .access-matrix { min-width:650px; } .test-grid { grid-template-columns:1fr; gap:8px; }
@@ -138,7 +139,7 @@
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to overview</a>
-  <div class="topbar"><a class="brand" href="#top">WEB OPENNESS OBSERVATORY</a><nav aria-label="Contents"><a href="#access">Access types</a><a href="#catalog">Fields</a><a href="#tests">Tests</a><a href="#documents">Evidence & docs</a></nav></div>
+  <div class="topbar"><a class="brand" href="#top">WEB OPENNESS OBSERVATORY</a><nav aria-label="Contents"><a href="#access">Access types</a><a href="#catalog">Fields</a><a href="#references">Sources</a><a href="#tests">Tests</a><a href="#documents">Evidence & docs</a></nav></div>
   <main id="main">
     <header><p class="eyebrow">Measurement & progress · 28 November 2026</p><h1>How open is the web—to whom?</h1>
       <p class="intro">We record what websites say about access, what our requests receive, and what tools they advertise. We keep these separate: a stated rule, a successful response and a product clue do not mean the same thing.</p>
@@ -151,15 +152,24 @@
     </div>
     <p class="note">Progress measures implementation—not how open the web is. Complete is a bounded claim, not a guarantee for every website. Reference fields repeat another output and do not count as new measures.</p>
 
+    <section class="section" id="references" aria-labelledby="references-title">
+      <div class="section-head"><h2 id="references-title">Where the labels come from.</h2><a href="#sources">Sources, limits & refresh instructions</a></div>
+      <div class="test-grid">
+        <div><h3>Bot names and purposes</h3><p><b><!-- BOT COUNT --> Radar records</b> saved in a dated snapshot. Only literal names annotate robots rules; multiple categories and unknowns are preserved.</p><p>Refreshable now. No API requests during a crawl.</p></div>
+        <div><h3>Websites and categories</h3><p><b>Tranco list → Cloudflare labels → human review.</b> The smoke test saved ten domains and checked three categories without visiting those websites.</p><p>Popularity is a ranking, not an openness score.</p></div>
+        <div><h3>Provider clues</h3><p><b>32 reviewed marker comparisons match.</b> Delivery, bot controls and challenges remain distinct. Broad provider detection is still Testing.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
+      </div>
+    </section>
+
     <section class="section" id="access" aria-labelledby="access-title">
-      <div class="section-head"><h2 id="access-title">Different access, different questions.</h2><a href="#validation">How we decide what is Complete →</a></div>
+      <div class="section-head"><h2 id="access-title">Different access, different questions.</h2><a href="#validation">How we decide what is Complete</a></div>
       <p class="note">Tags describe who a field is relevant to. We use our identified scanner—not a set of disguised bots. Reading an AI rule does not test whether AI traffic is actually blocked.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Access types and implementation coverage"><table class="access-matrix"><thead><tr><th>Relevant to</th><th>What that means</th><th class="number">Complete</th><th class="number">Testing</th><th class="number">MVP</th><th class="number">Fields</th></tr></thead><tbody><!-- ACCESS MATRIX --></tbody></table></div>
       <p class="small">Fields can have several access tags, so rows overlap and must not be added together. Totals include reference copies where present. Shared context is not another visitor type.</p>
     </section>
 
     <section class="section" id="catalog" aria-labelledby="catalog-title">
-      <div class="section-head"><h2 id="catalog-title">What do we actually measure?</h2><a href="#latest">What changed in this batch →</a></div>
+      <div class="section-head"><h2 id="catalog-title">What do we actually measure?</h2><a href="#latest">What changed in this batch</a></div>
       <p class="note">Each row is one saved field. Open a question for its method, technical key and evidence. Possible answers describe the field's range—not the results of a particular website.</p>
       <div class="legend"><span><b>Declaration</b> · what the site says</span><span><b>Observation</b> · what this scan received</span><span><b>Hint</b> · a clue, not proof</span><span><b>Context</b> · helps interpret results</span></div>
       <form class="filters" role="search" aria-label="Filter fields">
@@ -175,14 +185,14 @@
     </section>
 
     <section class="section" id="tests" aria-labelledby="tests-title">
-      <div class="section-head"><h2 id="tests-title">The tests, without the jargon.</h2><a href="#latest--which-websites-and-why">Exact websites & what each checks →</a></div>
+      <div class="section-head"><h2 id="tests-title">The tests, without the jargon.</h2><a href="#latest--which-websites-and-why">Exact websites & what each checks</a></div>
       <div class="test-grid">
         <div><h3>1. Give it known examples.</h3><p>Like checking a reader with flashcards: “allow,” “deny,” missing, broken, and lookalike inputs. The expected answers are written explicitly.</p></div>
         <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
         <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
       </div>
-      <p class="note"><b>Subjects:</b> Python and its docs, MDN, Daring Fireball, Nature's robots/sitemap, GNU, JSON Feed and HTTPBin. Earlier evidence includes Simon Willison and saved Example Domain responses. This batch added Sitemaps.org's robots file and HTTPBin's HTML fixture.</p>
-      <div class="callout"><b>Only three new website requests this batch.</b> One robots file at Sitemaps.org; robots.txt and one page at HTTPBin, five seconds apart. Everything else reused saved evidence or ran locally. No login, challenge solving, bot impersonation or bulk crawl.</div>
+      <p class="note"><b>New response scopes:</b> 77 comparisons across eleven saved cases, including Python, MDN, GNU, JSON Feed, HTTPBin, Cloudflare, Sucuri and Imperva. Each of the six security-header types has positive and negative examples. All seven additions are response context—not direct evidence that access is open.</p>
+      <div class="callout"><b>No new website visits in the follow-up.</b> The provider capture used 14 requests across eight vendor-owned sites, at least five seconds apart per host. We reused those responses and earlier captures. Catalog setup made 11 read-only reference requests. No login, challenge solving, bot impersonation or bulk crawl.</div>
       <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
     </section>
 
@@ -199,7 +209,7 @@
       if (!rows.length) {
         const notice = document.createElement('p');
         notice.className = 'callout';
-        notice.innerHTML = 'This is the build template, not the report. <a href="../docs/web-openness-review.html">Open the complete progress page →</a>';
+        notice.innerHTML = 'This is the build template, not the report. <a href="../docs/web-openness-review.html">Open the complete progress page</a>';
         document.querySelector('header').after(notice);
       }
       const search = document.getElementById('signal-search');

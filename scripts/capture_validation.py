@@ -16,7 +16,7 @@ from unittest.mock import patch
 from web_openness.client import FetchResult, SiteClient
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
-from web_openness.probes import HomepageProbe, MetadataProbe, RobotsProbe
+from web_openness.probes import HomepageProbe, MetadataProbe, ResponseProbe, RobotsProbe
 from web_openness.storage import write_snapshot
 from web_openness.validation import collector_fingerprint
 
@@ -75,6 +75,7 @@ async def capture(
                     "requested_url": result.requested_url,
                     "final_url": result.final_url,
                     "status": result.status_code,
+                    "http_version": result.http_version,
                     "headers": result.headers,
                     "cookie_names": result.cookie_names,
                     "text": result.text,
@@ -96,7 +97,8 @@ async def capture(
                     scanner = Scanner(config, probes=(RobotsProbe(),))
                 elif page_only:
                     scanner = Scanner(
-                        config, probes=(RobotsProbe(), HomepageProbe(), MetadataProbe())
+                        config,
+                        probes=(RobotsProbe(), HomepageProbe(), ResponseProbe(), MetadataProbe()),
                     )
                 else:
                     scanner = Scanner(config)

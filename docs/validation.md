@@ -34,6 +34,6 @@ Keep live comparisons outside CI: websites change. Use offline fixtures in CI an
 
 ## Current evidence
 
-The [latest tranche](readiness-discovery.md) adds ten scoped Ready fields and 65 matching comparisons, mostly by replaying inspected saved responses without website traffic. Combined with the [first four](readiness-core.md), fourteen fields are Ready; 36 have matching live evidence. The [earlier record](validation-2026-11-28.md) retains its mismatches and unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive `llms.txt` cases remain in the [original review](review-2026-11.md#live-checks).
+The [latest tranche](readiness-responses.md) adds seven scoped Ready response fields with 77 matching comparisons. Together with the [earlier ten](readiness-discovery.md) and [first four](readiness-core.md), **21 fields are Ready; 46 have matching live evidence**. The [provider audit](provider-coverage.md) retains its initial label mismatches and unvalidated products. The [earlier record](validation-2026-11-28.md) preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive `llms.txt` cases remain in the [original review](review-2026-11.md#live-checks).
 
 Abigail's descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.

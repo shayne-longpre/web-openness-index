@@ -217,7 +217,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Cloudflare challenge / Sucuri block / none seen"
+      "answers": "Cloudflare challenge / AWS WAF challenge or CAPTCHA / legacy Sucuri block clue / none seen"
     },
     "infrastructure.cache_status": {
       "label": "Was this response reportedly cached?",
@@ -268,7 +268,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Cloudflare / Akamai / DataDome clues / none seen"
+      "answers": "Cloudflare / Akamai / DataDome / HUMAN clues, possibly several / none seen; enabled rules unknown"
     },
     "infrastructure.load_balancer_hints": {
       "label": "Are there clues of traffic-routing software?",
@@ -363,7 +363,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "AI crawler / AI search / AI assistant / search engine / policy token / unknown / wildcard"
+      "answers": "Source categories (possibly several) / wildcard / unknown; names do not verify bot identity"
     },
     "crawler.declared_path_policies": {
       "label": "What do the rules say for each named bot?",
@@ -375,7 +375,7 @@
         "archive"
       ],
       "kind": "Declaration",
-      "answers": "Allowed / disallowed for each declared token at this page"
+      "answers": "Allowed / disallowed for declared tokens and unmatched bots; wildcard or no-applicable-rule default"
     },
     "crawler.ai_specific_user_agents": {
       "label": "Which named bots match our AI catalog?",

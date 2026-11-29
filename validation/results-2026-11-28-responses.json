@@ -1,0 +1,1146 @@
+{
+  "labels_sha256": "10ddc803dc1668a77cdb59874a6a293e062e2c300fd989abc58a965e1c766601",
+  "capture_code_sha256": "224ba1cf8b42360409bd78eaab7d79750183a1777308f71b36278d116d139321",
+  "mode": "offline_response_replay",
+  "counts": {
+    "match": 77
+  },
+  "signal_count": 7,
+  "case_count": 11,
+  "results": [
+    {
+      "case": "example",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "cloudflare",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "cloudflare",
+      "result": "match",
+      "snapshot_run_id": "18dddc69-a69c-499e-b098-48e087024c0e"
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "18dddc69-a69c-499e-b098-48e087024c0e"
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "8758",
+        "cache-control": "max-age=14400",
+        "cf-cache-status": "HIT"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "age": "8758",
+        "cache-control": "max-age=14400",
+        "cf-cache-status": "HIT"
+      },
+      "result": "match",
+      "snapshot_run_id": "18dddc69-a69c-499e-b098-48e087024c0e"
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "result": "match",
+      "snapshot_run_id": "18dddc69-a69c-499e-b098-48e087024c0e"
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cloudflare": "SJC"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "cloudflare": "SJC"
+      },
+      "result": "match",
+      "snapshot_run_id": "18dddc69-a69c-499e-b098-48e087024c0e"
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "18dddc69-a69c-499e-b098-48e087024c0e"
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "18dddc69-a69c-499e-b098-48e087024c0e"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "nginx",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "nginx",
+      "result": "match",
+      "snapshot_run_id": "03a28d1d-140b-4756-8d32-a4cba26f0cc2"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "strict-transport-security",
+        "x-frame-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "strict-transport-security",
+        "x-frame-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "03a28d1d-140b-4756-8d32-a4cba26f0cc2"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "3221",
+        "x-cache": "MISS, HIT, HIT"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "age": "3221",
+        "x-cache": "MISS, HIT, HIT"
+      },
+      "result": "match",
+      "snapshot_run_id": "03a28d1d-140b-4756-8d32-a4cba26f0cc2"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "unspecified",
+          "status": "MISS, HIT, HIT"
+        }
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        {
+          "provider": "unspecified",
+          "status": "MISS, HIT, HIT"
+        }
+      ],
+      "result": "match",
+      "snapshot_run_id": "03a28d1d-140b-4756-8d32-a4cba26f0cc2"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "03a28d1d-140b-4756-8d32-a4cba26f0cc2"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "03a28d1d-140b-4756-8d32-a4cba26f0cc2"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "03a28d1d-140b-4756-8d32-a4cba26f0cc2"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "cloudflare",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "cloudflare",
+      "result": "match",
+      "snapshot_run_id": "08bd2991-933b-46ae-b617-1ee2a366a1e8"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "referrer-policy",
+        "x-content-type-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "referrer-policy",
+        "x-content-type-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "08bd2991-933b-46ae-b617-1ee2a366a1e8"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "94",
+        "cache-control": "s-maxage=200",
+        "cf-cache-status": "HIT"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "age": "94",
+        "cache-control": "s-maxage=200",
+        "cf-cache-status": "HIT"
+      },
+      "result": "match",
+      "snapshot_run_id": "08bd2991-933b-46ae-b617-1ee2a366a1e8"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "result": "match",
+      "snapshot_run_id": "08bd2991-933b-46ae-b617-1ee2a366a1e8"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cloudflare": "SJC"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "cloudflare": "SJC"
+      },
+      "result": "match",
+      "snapshot_run_id": "08bd2991-933b-46ae-b617-1ee2a366a1e8"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "08bd2991-933b-46ae-b617-1ee2a366a1e8"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "08bd2991-933b-46ae-b617-1ee2a366a1e8"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "Google Frontend",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "Google Frontend",
+      "result": "match",
+      "snapshot_run_id": "362d3a0e-3dc8-4100-b9df-20b4741192e7"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "content-security-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "content-security-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "362d3a0e-3dc8-4100-b9df-20b4741192e7"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "1029",
+        "cache-control": "public, max-age=3600",
+        "x-cache": "MISS, HIT, HIT"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "age": "1029",
+        "cache-control": "public, max-age=3600",
+        "x-cache": "MISS, HIT, HIT"
+      },
+      "result": "match",
+      "snapshot_run_id": "362d3a0e-3dc8-4100-b9df-20b4741192e7"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "unspecified",
+          "status": "MISS, HIT, HIT"
+        }
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        {
+          "provider": "unspecified",
+          "status": "MISS, HIT, HIT"
+        }
+      ],
+      "result": "match",
+      "snapshot_run_id": "362d3a0e-3dc8-4100-b9df-20b4741192e7"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "362d3a0e-3dc8-4100-b9df-20b4741192e7"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "362d3a0e-3dc8-4100-b9df-20b4741192e7"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "362d3a0e-3dc8-4100-b9df-20b4741192e7"
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "291da43c-a183-40af-bbd0-8e34bbb56706"
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "x-content-type-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "x-content-type-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "291da43c-a183-40af-bbd0-8e34bbb56706"
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "291da43c-a183-40af-bbd0-8e34bbb56706"
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "291da43c-a183-40af-bbd0-8e34bbb56706"
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "291da43c-a183-40af-bbd0-8e34bbb56706"
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "291da43c-a183-40af-bbd0-8e34bbb56706"
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "291da43c-a183-40af-bbd0-8e34bbb56706"
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "cloudflare",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "cloudflare",
+      "result": "match",
+      "snapshot_run_id": "d53f5416-5df1-449e-99a5-1e5723b64617"
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "permissions-policy"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "permissions-policy"
+      ],
+      "result": "match",
+      "snapshot_run_id": "d53f5416-5df1-449e-99a5-1e5723b64617"
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cf-cache-status": "DYNAMIC"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "cf-cache-status": "DYNAMIC"
+      },
+      "result": "match",
+      "snapshot_run_id": "d53f5416-5df1-449e-99a5-1e5723b64617"
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "cloudflare",
+          "status": "DYNAMIC"
+        }
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        {
+          "provider": "cloudflare",
+          "status": "DYNAMIC"
+        }
+      ],
+      "result": "match",
+      "snapshot_run_id": "d53f5416-5df1-449e-99a5-1e5723b64617"
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cloudflare": "SJC"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "cloudflare": "SJC"
+      },
+      "result": "match",
+      "snapshot_run_id": "d53f5416-5df1-449e-99a5-1e5723b64617"
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "d53f5416-5df1-449e-99a5-1e5723b64617"
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "d53f5416-5df1-449e-99a5-1e5723b64617"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "Caddy",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "Caddy",
+      "result": "match",
+      "snapshot_run_id": "d68b86e9-03a7-44cd-95c6-b4c5bb0ca3d5"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "strict-transport-security",
+        "x-content-type-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "strict-transport-security",
+        "x-content-type-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "d68b86e9-03a7-44cd-95c6-b4c5bb0ca3d5"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "d68b86e9-03a7-44cd-95c6-b4c5bb0ca3d5"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "d68b86e9-03a7-44cd-95c6-b4c5bb0ca3d5"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "d68b86e9-03a7-44cd-95c6-b4c5bb0ca3d5"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "d68b86e9-03a7-44cd-95c6-b4c5bb0ca3d5"
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "d68b86e9-03a7-44cd-95c6-b4c5bb0ca3d5"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "Apache",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "Apache",
+      "result": "match",
+      "snapshot_run_id": "d997d9ec-a26f-4056-99ff-7aadb15dd831"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "d997d9ec-a26f-4056-99ff-7aadb15dd831"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cache-control": "max-age=0"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "cache-control": "max-age=0"
+      },
+      "result": "match",
+      "snapshot_run_id": "d997d9ec-a26f-4056-99ff-7aadb15dd831"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "d997d9ec-a26f-4056-99ff-7aadb15dd831"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "d997d9ec-a26f-4056-99ff-7aadb15dd831"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "d997d9ec-a26f-4056-99ff-7aadb15dd831"
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "d997d9ec-a26f-4056-99ff-7aadb15dd831"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "cloudflare",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "cloudflare",
+      "result": "match",
+      "snapshot_run_id": "060584fe-9c69-41f4-a33e-355acb4163b0"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "content-security-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "content-security-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "060584fe-9c69-41f4-a33e-355acb4163b0"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "1",
+        "cache-control": "max-age=10",
+        "cf-cache-status": "HIT"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "age": "1",
+        "cache-control": "max-age=10",
+        "cf-cache-status": "HIT"
+      },
+      "result": "match",
+      "snapshot_run_id": "060584fe-9c69-41f4-a33e-355acb4163b0"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "result": "match",
+      "snapshot_run_id": "060584fe-9c69-41f4-a33e-355acb4163b0"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cloudflare": "SJC"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "cloudflare": "SJC"
+      },
+      "result": "match",
+      "snapshot_run_id": "060584fe-9c69-41f4-a33e-355acb4163b0"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "060584fe-9c69-41f4-a33e-355acb4163b0"
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "060584fe-9c69-41f4-a33e-355acb4163b0"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "Sucuri/Cloudproxy",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "observed",
+      "actual_value": "Sucuri/Cloudproxy",
+      "result": "match",
+      "snapshot_run_id": "8fb98c1b-b423-402e-9a01-39197961e765"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "content-security-policy",
+        "permissions-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "content-security-policy",
+        "permissions-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "8fb98c1b-b423-402e-9a01-39197961e765"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "8fb98c1b-b423-402e-9a01-39197961e765"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "8fb98c1b-b423-402e-9a01-39197961e765"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "8fb98c1b-b423-402e-9a01-39197961e765"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "8fb98c1b-b423-402e-9a01-39197961e765"
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "8fb98c1b-b423-402e-9a01-39197961e765"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: Exact Server declaration, or no Server field.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "566cb688-a6d9-4ecc-b3a1-d071fff06c61"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "content-security-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "value_path": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "content-security-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "result": "match",
+      "snapshot_run_id": "566cb688-a6d9-4ecc-b3a1-d071fff06c61"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cache-control": "max-age=0"
+      },
+      "value_path": [],
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "cache-control": "max-age=0"
+      },
+      "result": "match",
+      "snapshot_run_id": "566cb688-a6d9-4ecc-b3a1-d071fff06c61"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "566cb688-a6d9-4ecc-b3a1-d071fff06c61"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "566cb688-a6d9-4ecc-b3a1-d071fff06c61"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "566cb688-a6d9-4ecc-b3a1-d071fff06c61"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "value_path": [],
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent.",
+      "actual_outcome": "observed",
+      "actual_value": "gzip",
+      "result": "match",
+      "snapshot_run_id": "566cb688-a6d9-4ecc-b3a1-d071fff06c61"
+    }
+  ]
+}

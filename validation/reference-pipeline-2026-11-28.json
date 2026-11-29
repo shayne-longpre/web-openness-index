@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-28",
+  "scope": "Reference download/extraction smoke test, not independent validation of category semantics or catalog completeness.",
+  "website_requests": 0,
+  "reference_requests_including_initial_schema_failure_and_id_lookup": 11,
+  "bots": {
+    "file": "src/web_openness/data/radar-bots.json",
+    "sha256": "e831ec6d4b04b9754b3cda280f719f4a3fab8129afffdc08161abf3b17c1528e",
+    "records": 1612,
+    "literal_token_candidates": 632,
+    "successful_requests": 4
+  },
+  "tranco": {
+    "list_id": "PY4VJ",
+    "metadata_sha256": "089b5103a3732f1f0a9406973aa0cc11ac8e7998f86c70dc09c5346e278362eb",
+    "download_sha256": "48b3462149461511f0bbe85d4f7bef12b89051616542224afa4768d9130be5c0",
+    "retained_domains": 10,
+    "review_required": true
+  },
+  "categories": [
+    {
+      "domain": "google.com",
+      "response_sha256": "597512fd0b1513867f7003d3c62ec9d5ddf7184509fc78336be71c0bfb6bfd01",
+      "result": {
+        "details_0": {
+          "rank": 1,
+          "bucket": "200",
+          "categories": [
+            {
+              "id": 145,
+              "name": "Search Engines",
+              "superCategoryId": 26
+            }
+          ]
+        },
+        "meta": {
+          "dateRange": [
+            {
+              "endTime": "2026-11-29T00:00:00Z",
+              "startTime": "2026-11-29T00:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "domain": "cloudflare.com",
+      "response_sha256": "f4e47220904f44d7a57e73edd2114832c58bc6e9d43f38d9db10aba891b12f2c",
+      "result": {
+        "details_0": {
+          "rank": 2,
+          "bucket": "200",
+          "categories": [
+            {
+              "id": 155,
+              "name": "Technology",
+              "superCategoryId": 26
+            }
+          ]
+        },
+        "meta": {
+          "dateRange": [
+            {
+              "endTime": "2026-11-29T00:00:00Z",
+              "startTime": "2026-11-29T00:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "domain": "amazonaws.com",
+      "response_sha256": "f1ebefd9cf3b915a3f3ff1a24219ffe7636090469c5c626887f384fbb26c432f",
+      "result": {
+        "details_0": {
+          "rank": 3,
+          "bucket": "200",
+          "categories": [
+            {
+              "id": 155,
+              "name": "Technology",
+              "superCategoryId": 26
+            }
+          ]
+        },
+        "meta": {
+          "dateRange": [
+            {
+              "endTime": "2026-11-29T00:00:00Z",
+              "startTime": "2026-11-29T00:00:00Z"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

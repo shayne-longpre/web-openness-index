@@ -1,0 +1,651 @@
+{
+  "date": "2026-11-28",
+  "labeler": "Review author",
+  "method": "Expected values transcribed from saved raw page headers before offline prediction comparison. Security-header coverage is per named component. Page bodies are not used, including the bounded Cloudflare page. These are declared fields, not independently verified server behavior.",
+  "labels": [
+    {
+      "case": "example",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "cloudflare",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "8758",
+        "cache-control": "max-age=14400",
+        "cf-cache-status": "HIT"
+      },
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cloudflare": "SJC"
+      },
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "nginx",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "strict-transport-security",
+        "x-frame-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "3221",
+        "x-cache": "MISS, HIT, HIT"
+      },
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "unspecified",
+          "status": "MISS, HIT, HIT"
+        }
+      ],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "cloudflare",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "referrer-policy",
+        "x-content-type-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "94",
+        "cache-control": "s-maxage=200",
+        "cf-cache-status": "HIT"
+      },
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cloudflare": "SJC"
+      },
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "Google Frontend",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "content-security-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "1029",
+        "cache-control": "public, max-age=3600",
+        "x-cache": "MISS, HIT, HIT"
+      },
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "unspecified",
+          "status": "MISS, HIT, HIT"
+        }
+      ],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "x-content-type-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "http-auth",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "cloudflare",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "permissions-policy"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cf-cache-status": "DYNAMIC"
+      },
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "cloudflare",
+          "status": "DYNAMIC"
+        }
+      ],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cloudflare": "SJC"
+      },
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "daring",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "Caddy",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "strict-transport-security",
+        "x-content-type-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "jsonfeed",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "Apache",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cache-control": "max-age=0"
+      },
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "gnu-fr",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "cloudflare",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "content-security-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "age": "1",
+        "cache-control": "max-age=10",
+        "cf-cache-status": "HIT"
+      },
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "observed",
+      "expected_value": [
+        {
+          "provider": "cloudflare",
+          "status": "HIT"
+        }
+      ],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cloudflare": "SJC"
+      },
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "cloudflare-site",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "observed",
+      "expected_value": "Sucuri/Cloudproxy",
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "content-security-policy",
+        "permissions-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "sucuri-docs",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.server_header",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: Exact Server declaration, or no Server field."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.security_headers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "content-security-policy",
+        "referrer-policy",
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options"
+      ],
+      "evidence": "Saved page response: Names present among the six documented security headers; not a configuration audit."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.cache_headers",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "cache-control": "max-age=0"
+      },
+      "evidence": "Saved page response: Exact values among Age, Cache-Control, CF-Cache-Status and X-Cache."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.cache_status",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "evidence": "Saved page response: Literal cache-status declarations; generic X-Cache has no inferred provider."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.edge_location_hints",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "evidence": "Saved page response: CF-Ray ends in SJC, or no matching CF-Ray suffix was present."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.http3_advertised",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "Saved page response: A standalone lowercase h3 alternative was present, or none was advertised."
+    },
+    {
+      "case": "imperva-site",
+      "signal": "infrastructure.content_encoding",
+      "expected_outcome": "observed",
+      "expected_value": "gzip",
+      "evidence": "Saved page response: Exact Content-Encoding declaration, or header absent."
+    }
+  ]
+}
