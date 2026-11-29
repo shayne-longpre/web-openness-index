@@ -227,8 +227,11 @@ async def test_redirects_consume_request_budget_per_http_attempt() -> None:
         ScanConfig(request_budget=2, request_delay_seconds=0, max_redirects=5),
         transport=httpx.MockTransport(handler),
     ) as client:
+        result = await client.get("https://example.org/step/0")
+        assert result.error == "RequestBudgetExceeded: no request left to follow redirect"
+        assert result.attempts == tuple(client.records)
         with pytest.raises(RequestBudgetExceeded, match="request budget of 2 exhausted"):
-            await client.get("https://example.org/step/0")
+            await client.get("https://example.org/step/2")
 
     assert requests == ["/step/0", "/step/1"]
     assert len(client.records) == 2

@@ -341,7 +341,9 @@ class MetadataProbe:
             issues["metadata.canonical_url"] = (
                 "canonical declaration was invalid, conflicting, or over the link limit"
             )
-        if parser.feed_overflow or any(_http_url(base_url, href) is None for href in parser.feeds):
+        if parser.feed_overflow or any(
+            not href or _http_url(base_url, href) is None for href in parser.feeds
+        ):
             issues["metadata.feeds"] = (
                 "feed declarations exceeded the link limit or included an invalid URL"
             )

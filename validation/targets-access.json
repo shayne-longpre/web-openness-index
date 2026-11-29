@@ -1,0 +1,9 @@
+[
+  {"id": "course-index", "url": "https://www.scrapingcourse.com/"},
+  {"id": "course-challenge", "url": "https://www.scrapingcourse.com/cloudflare-challenge"},
+  {"id": "microblog-author", "url": "https://www.manton.org/about/"},
+  {"id": "ardislu", "url": "https://ardislu.dev/"},
+  {"id": "community-builders", "url": "https://communitybuilders.dev/"},
+  {"id": "fixture-429-python", "url": "https://httpbin.org/status/429"},
+  {"id": "fixture-429-go", "url": "https://httpbingo.org/status/429"}
+]

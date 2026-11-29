@@ -4,7 +4,7 @@ This is the full 113-field registry, not 113 independent measures of openness. N
 
 **Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **113 code paths, 51 fields with matching live comparisons, 26 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [latest five scopes](readiness-html-dns.md), [seven response fields](readiness-responses.md), [earlier ten](readiness-discovery.md) and [first four](readiness-core.md).
+Current totals: **113 code paths, 56 fields with matching live comparisons, 31 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [feeds and HTTP refusals](readiness-access.md), [page declarations and DNS](readiness-html-dns.md), [seven response fields](readiness-responses.md), [earlier ten](readiness-discovery.md) and [first four](readiness-core.md).
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
@@ -34,8 +34,8 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `infrastructure.cdn_hints` | Context | A compatibility copy of the CDN result. | Reuse `infrastructure.cdn`; do not count it twice. | Y | N | Alias |
 | `infrastructure.cdn` | Context | Response markers suggesting a content-delivery provider. | Match a small set of named header signatures; misses remain possible. | Y | Y | Limited |
 | `infrastructure.edge_response_hints` | Context | Provider-specific response markers from edge services. | Extract recognized header names and bounded values. | Y | Y | Limited |
-| `infrastructure.waf` | Context | Explicit response evidence of certain web-firewall products. | Match known firewall/challenge signatures, not generic CDN presence. | Y | N | Limited |
-| `infrastructure.challenge_response` | Humans | Whether the response explicitly indicates a challenge. | Match known challenge headers in this response. | Y | N | Limited |
+| `infrastructure.waf` | Context | A response explicitly attributed to a firewall product. | Match the documented AWS WAF action/status pair; a Cloudflare challenge does not identify a product. | Y | N | Limited |
+| `infrastructure.challenge_response` | Humans | Whether the response explicitly indicates a challenge. | Match Cloudflare’s challenge header or an AWS WAF action/status pair on acquired responses. | Y | Y | Limited |
 | `infrastructure.cache_status` | Context | A reported cache hit, miss, or related status. | Parse cache-status headers, leaving generic X-Cache provider attribution unspecified. | Y | Y | Ready |
 | `infrastructure.edge_location_hints` | Context | Location codes exposed by an edge provider. | Extract recognized response identifiers without treating them as user geography. | Y | Y | Ready |
 | `infrastructure.http3_advertised` | Context | Whether the server advertises HTTP/3. | Check Alt-Svc for an HTTP/3 alternative; do not claim a successful HTTP/3 connection. | Y | Y | Ready |
@@ -58,9 +58,9 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `crawler.crawl_delays` | Crawlers | Declared waiting times for named crawlers. | Parse effective Crawl-delay values into a token-to-seconds-string mapping. | Y | Y | MVP |
 | `crawler.sitemaps` | Discovery | Sitemap locations advertised in crawler rules. | Extract Sitemap directives without crawling their contents. | Y | Y | Ready |
 | `crawler.homepage_policy_allowed` | Crawlers | Whether robots rules allow this scanner's homepage request. | Evaluate the configured scanner token at the homepage URL. | Y | N | MVP |
-| `crawler.http_status_distribution` | Diagnostic | Status counts across the scan's origin HTTP responses. | Count response statuses including redirects and retries, excluding browser/archive traffic. | Y | N | MVP |
-| `crawler.http_403_frequency` | Diagnostic | How often origin requests received a forbidden response. | Divide 403 responses by all recorded origin responses, not by domains. | Y | N | MVP |
-| `crawler.http_429_frequency` | Diagnostic | How often origin requests were rate-limited. | Divide 429 responses by all recorded origin responses, not just robots requests. | Y | N | MVP |
+| `crawler.http_status_distribution` | Diagnostic | Status counts across the scan's origin HTTP responses. | Count received statuses, including redirects and retries; exclude browser/archive traffic. | Y | Y | Ready |
+| `crawler.http_403_frequency` | Diagnostic | How often origin requests received a forbidden response. | Divide 403 responses by all scanner HTTP responses, not by domains. | Y | Y | Ready |
+| `crawler.http_429_frequency` | Diagnostic | How often origin requests were rate-limited. | Divide 429 responses by all scanner HTTP responses, not just robots requests. | Y | Y | Ready |
 | `crawler.browser_http_difference` | Humans | Differences between direct HTTP and the optional browser run. | Compare observed statuses and dispositions while leaving missing comparisons unknown. | Y | N | Limited |
 | `browser.navigation` | Diagnostic | The optional browser's navigation result and final URL. | Record one bounded non-interactive homepage navigation. | Y | N | MVP |
 | `browser.rendered_document` | Diagnostic | A small summary of the rendered page. | Read bounded title/language/element information after rendering. | Y | N | MVP |
@@ -72,7 +72,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `human.http_access_disposition` | Humans | A status/header-based interpretation of this response. | Classify the response as success, authentication, denial, rate limit, or another disposition. | Y | Y | Limited |
 | `human.authentication_challenge` | Humans | Evidence of HTTP-level authentication. | Inspect authentication status/header evidence, not general login forms. | Y | Y | MVP |
 | `human.login_required` | Humans | A narrower compatibility interpretation of HTTP authentication. | Derive it from HTTP authentication evidence; do not treat it as a full login-wall detector. | Y | N | Limited |
-| `human.rate_limited` | Humans | Whether the homepage request chain encountered HTTP rate limiting. | Inspect 429 evidence from its redirects/retries, not every request in the scan. | Y | N | MVP |
+| `human.rate_limited` | Humans | Whether the homepage request chain encountered HTTP rate limiting. | Inspect 429 evidence from its redirects/retries, not every request in the scan. | Y | Y | Ready |
 | `human.geographic_restriction` | Humans | An HTTP 451 legal-restriction hint, not proven geographic blocking. | Record the response marker; geography requires comparable scans from different locations. | Y | N | Limited |
 | `human.paywall_detected` | Humans | Paywall-related markup or resources, not necessarily an active wall. | Match known HTML and resource markers on the homepage. | Y | N | Limited |
 | `human.cookie_wall_detected` | Humans | Consent-related markup, often just a nonblocking banner. | Match known consent-management markers; blocking is not measured. | Y | N | Limited |
@@ -91,7 +91,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `metadata.json_ld` | Discovery | Whether the homepage contains JSON-LD markup. | Find JSON-LD script elements without equating presence with valid semantics. | Y | Y | Ready |
 | `metadata.json_ld_types` | Discovery | Object types declared in parseable JSON-LD. | Parse bounded JSON-LD and collect its type values. | Y | Y | MVP |
 | `metadata.open_graph` | Discovery | Whether fetched HTML contains an Open Graph meta-tag marker. | Detect og:* name/property tags outside inert content; do not certify a complete preview. | Y | Y | Ready |
-| `metadata.feeds` | Discovery | Feed links advertised in the homepage HTML. | Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them. | Y | Y | MVP |
+| `metadata.feeds` | Discovery | Feed links advertised in the homepage HTML. | Extract alternate links with RSS, Atom, or JSON Feed media types; do not fetch them. | Y | Y | Ready |
 | `metadata.html_title` | Diagnostic | The homepage's declared title. | Read its title element. | Y | Y | MVP |
 | `metadata.html_language` | Diagnostic | The language declared by the HTML document. | Read the first html element's lang attribute, not infer the language of the text. | Y | Y | Ready |
 | `metadata.canonical_url` | Diagnostic | One unambiguous canonical URL declared in fetched HTML. | Resolve HTML link declarations against the document base; conflicts or incomplete input remain unknown. | Y | Y | Ready |

@@ -2,13 +2,13 @@
 
 We study how websites allow, restrict, and describe access to their public content. The scanner checks a site's homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.
 
-[Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Latest validation](docs/readiness-html-dns.md)
+[Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Latest validation](docs/readiness-access.md)
 
 For a nontechnical overview, open [the progress page](docs/web-openness-review.html) from your local checkout in a browser. It includes searchable questions, possible answers, access types, tests, and all supporting documents. GitHub displays its source; download the HTML to view it.
 
 ## What works today
 
-The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. **51 fields have matching live comparisons; 26 are Ready within defined scopes** ([latest validation](docs/readiness-html-dns.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. **56 fields have matching live comparisons; 31 are Ready within defined scopes** ([latest validation](docs/readiness-access.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
 
 [Reference catalogs](docs/reference-sources.md) now connect Cloudflare's bot directory and Tranco rankings to reproducible offline snapshots. Website categories still need human review before sampling. The [provider audit](docs/provider-coverage.md) separates documented markers, matching examples and unvalidated gaps.
 

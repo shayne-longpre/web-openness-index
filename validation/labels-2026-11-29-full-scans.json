@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-29",
+  "labeler": "Review author",
+  "method": "Manual counts of all requests in earlier multi-probe captures, compared with the original live snapshots, not with two-request replays.",
+  "labels": [
+    {
+      "case": "http-auth",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 1,
+        "401": 1,
+        "404": 2
+      },
+      "evidence": "Robots 200, sitemap 404, selected page 401, llms.txt 404."
+    },
+    {
+      "case": "python",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 3,
+        "404": 2
+      },
+      "evidence": "Robots, homepage and policy page 200; sitemap and llms.txt 404."
+    },
+    {
+      "case": "simon",
+      "signal": "crawler.http_status_distribution",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "200": 4,
+        "404": 1
+      },
+      "evidence": "Robots, sitemap (body capped), homepage and linked pricing candidate returned 200; llms.txt 404."
+    }
+  ]
+}

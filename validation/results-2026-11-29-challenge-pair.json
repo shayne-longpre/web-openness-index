@@ -1,0 +1,66 @@
+{
+  "labels_sha256": "3a9301ade27e72eb6d12edf56be13b4321ff0016b1148297f2610ef58f746df7",
+  "capture_code_sha256": "4498674fc8001b7ecd236c7d2768e529a40745604ce003ddf49f869dd8f6b0a3",
+  "mode": "offline_response_replay",
+  "counts": {
+    "match": 4
+  },
+  "signal_count": 2,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "course-index",
+      "signal": "infrastructure.challenge_response",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "200 on the ordinary index and no challenge marker.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "68feee06-af3d-46d6-bc8d-45dd6f2c5c68"
+    },
+    {
+      "case": "course-index",
+      "signal": "infrastructure.waf",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "No product-specific WAF action. A Cloudflare interstitial does not identify the triggering product.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "68feee06-af3d-46d6-bc8d-45dd6f2c5c68"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "infrastructure.challenge_response",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "provider": "cloudflare",
+        "type": "challenge"
+      },
+      "value_path": [],
+      "evidence": "403 plus cf-mitigated: challenge on the listed challenge route.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "provider": "cloudflare",
+        "type": "challenge"
+      },
+      "result": "match",
+      "snapshot_run_id": "e64fd811-f912-4cfb-8094-7a0b55cb6746"
+    },
+    {
+      "case": "course-challenge",
+      "signal": "infrastructure.waf",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "No product-specific WAF action. A Cloudflare interstitial does not identify the triggering product.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "e64fd811-f912-4cfb-8094-7a0b55cb6746"
+    }
+  ]
+}

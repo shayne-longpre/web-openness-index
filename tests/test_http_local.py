@@ -233,6 +233,59 @@ async def test_status_and_missing_or_present_content_type(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("final_status,broken_body", [(403, False), (429, True), (0, False)])
+async def test_received_statuses_include_redirects_but_not_missing_responses(
+    site: tuple[str, dict[str, Reply], list[str]], final_status: int, broken_body: bool
+) -> None:
+    origin, replies, requests = site
+    replies["/start"] = 302, {"Location": "/end"}, b""
+    replies["/end"] = final_status, {"Content-Length": "500"} if broken_body else {}, b""
+    values = (await scanner().scan(origin + "/start")).observations
+    assert requests == ["/robots.txt", "/start", "/end"]
+    counts = {"404": 1, "302": 1}
+    if final_status:
+        counts[str(final_status)] = 1
+    assert values["crawler.http_status_distribution"].value == counts
+    total = sum(counts.values())
+    for status in (403, 429):
+        n = int(final_status == status)
+        assert values[f"crawler.http_{status}_frequency"].value == {
+            "count": n,
+            "response_count": total,
+            "rate": n / total,
+        }
+    limited = values["human.rate_limited"]
+    if final_status == 0:
+        assert limited.value is None and limited.outcome.value == "error"
+    else:
+        assert limited.value is (final_status == 429)
+    if final_status == 429:
+        assert [e.http_status for e in limited.evidence] == [429]
+        assert values["human.homepage_status"].outcome.value == "error"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [403, 429, 0])
+async def test_failed_or_blocked_robots_is_not_a_page_level_limit(
+    site: tuple[str, dict[str, Reply], list[str]],
+    status: int,
+) -> None:
+    origin, replies, requests = site
+    replies["/robots.txt"] = status, {}, b""
+    values = (await scanner().scan(origin + "/")).observations
+    assert requests == ["/robots.txt"]
+    assert values["human.rate_limited"].outcome.value == "skipped"
+    assert values["crawler.http_status_distribution"].value == (
+        {str(status): 1} if status else None
+    )
+    for code in (403, 429):
+        rate = values[f"crawler.http_{code}_frequency"]
+        assert (rate.value["rate"] if rate.value is not None else None) == (
+            float(code == status) if status else None
+        )
+
+
+@pytest.mark.asyncio
 async def test_redirect_gzip_charset_snapshot_and_export(
     site: tuple[str, dict[str, Reply], list[str]], tmp_path: Path
 ) -> None:

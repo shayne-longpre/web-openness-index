@@ -1,0 +1,38 @@
+{
+  "method": "The operator index labels its dedicated Cloudflare challenge. Inspected status, cf-mitigated and absence of an AWS WAF action on the ordinary index and challenge response. A response without a marker is not an administratively disabled product.",
+  "labels": [
+    {
+      "case": "course-index",
+      "signal": "infrastructure.challenge_response",
+      "expected_value": null,
+      "expected_outcome": "no_evidence",
+      "evidence": "200 on the ordinary index and no challenge marker."
+    },
+    {
+      "case": "course-index",
+      "signal": "infrastructure.waf",
+      "expected_value": [],
+      "expected_outcome": "no_evidence",
+      "evidence": "No product-specific WAF action. A Cloudflare interstitial does not identify the triggering product."
+    },
+    {
+      "case": "course-challenge",
+      "signal": "infrastructure.challenge_response",
+      "expected_value": {
+        "provider": "cloudflare",
+        "type": "challenge"
+      },
+      "expected_outcome": "observed",
+      "evidence": "403 plus cf-mitigated: challenge on the listed challenge route."
+    },
+    {
+      "case": "course-challenge",
+      "signal": "infrastructure.waf",
+      "expected_value": [],
+      "expected_outcome": "no_evidence",
+      "evidence": "No product-specific WAF action. A Cloudflare interstitial does not identify the triggering product."
+    }
+  ],
+  "date": "2026-11-29",
+  "labeler": "Review author"
+}

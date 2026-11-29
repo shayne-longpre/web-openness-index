@@ -207,7 +207,7 @@
         "context"
       ],
       "kind": "Hint",
-      "answers": "Cloudflare challenge / AWS WAF action / no recognized clue"
+      "answers": "AWS WAF action / no product-specific evidence; a Cloudflare challenge alone is not WAF-specific"
     },
     "infrastructure.challenge_response": {
       "label": "Did a header announce a challenge or block?",
@@ -563,7 +563,7 @@
         "agent"
       ],
       "kind": "Observation",
-      "answers": "429 seen / not seen"
+      "answers": "429 seen / no 429 on a completed fetch / unknown or skipped"
     },
     "human.geographic_restriction": {
       "label": "Did we see an HTTP legal-restriction response?",
