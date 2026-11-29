@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-29",
+  "labeler": "Review author",
+  "method": "Separate DNS lookups compared to November 28 live scanner snapshots. First alias only, not a verification of the full chain or origin.",
+  "labels": [
+    {
+      "case": "example",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "System resolver, November 29: successful CNAME query, empty answer."
+    },
+    {
+      "case": "example",
+      "signal": "network.dns_nameservers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "katelyn.ns.cloudflare.com",
+        "mitch.ns.cloudflare.com"
+      ],
+      "evidence": "November 29 NS query at registrable domain; sorted literal answers, trailing dot removed."
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.dns_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Manually attributed DNS operator using the nameserver domain, not the page host, CNAME or delivery headers."
+    },
+    {
+      "case": "simon",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "System resolver, November 29: successful CNAME query, empty answer."
+    },
+    {
+      "case": "simon",
+      "signal": "network.dns_nameservers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "nash.ns.cloudflare.com",
+        "zita.ns.cloudflare.com"
+      ],
+      "evidence": "November 29 NS query at registrable domain; sorted literal answers, trailing dot removed."
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.dns_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "evidence": "Manually attributed DNS operator using the nameserver domain, not the page host, CNAME or delivery headers."
+    },
+    {
+      "case": "python",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "observed",
+      "expected_value": "dualstack.python.map.fastly.net",
+      "evidence": "Independent November 28 dig CNAME answer; see labels-2026-11-28-dns.json."
+    },
+    {
+      "case": "python",
+      "signal": "network.dns_nameservers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "ns-1134.awsdns-13.org",
+        "ns-2046.awsdns-63.co.uk",
+        "ns-484.awsdns-60.com",
+        "ns-981.awsdns-58.net"
+      ],
+      "evidence": "November 29 NS query at registrable domain; sorted literal answers, trailing dot removed."
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.dns_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "amazon_route_53"
+      ],
+      "evidence": "Manually attributed DNS operator using the nameserver domain, not the page host, CNAME or delivery headers."
+    },
+    {
+      "case": "mdn",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "observed",
+      "expected_value": "mozilla.map.fastly.net",
+      "evidence": "Independent November 28 dig CNAME answer; see labels-2026-11-28-dns.json."
+    },
+    {
+      "case": "mdn",
+      "signal": "network.dns_nameservers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "ns1-240.akam.net",
+        "ns4-64.akam.net",
+        "ns5-65.akam.net",
+        "ns7-66.akam.net"
+      ],
+      "evidence": "November 29 NS query at registrable domain; sorted literal answers, trailing dot removed."
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.dns_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "evidence": "Manually attributed DNS operator using the nameserver domain, not the page host, CNAME or delivery headers."
+    }
+  ]
+}

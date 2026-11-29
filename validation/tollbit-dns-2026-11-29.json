@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-29",
+  "source": "Laptop system resolver; one NS, CNAME and A query per hostname; no HTTP. Answers sorted for replay; TTLs not retained.",
+  "operator_examples": "https://tollbit.com/docs/",
+  "cases": [
+    {"domain":"pbs.org", "rcode":"NOERROR", "NS":["ns-13.awsdns-01.com.","ns-627.awsdns-14.net.","ns-1370.awsdns-43.org.","ns-1965.awsdns-53.co.uk."], "CNAME":[], "A":["34.232.169.168","44.205.75.18"], "expected_basis":"conventional_name_only"},
+    {"domain":"rollingstone.com", "rcode":"NOERROR", "NS":["ns-13.awsdns-01.com.","ns-627.awsdns-14.net.","ns-1370.awsdns-43.org.","ns-1965.awsdns-53.co.uk."], "CNAME":[], "A":["34.232.169.168","44.205.75.18"], "expected_basis":"conventional_name_only"},
+    {"domain":"python.org", "rcode":"NXDOMAIN", "NS":[], "CNAME":[], "A":[], "expected_basis":null},
+    {"domain":"simonwillison.net", "rcode":"NXDOMAIN", "NS":[], "CNAME":[], "A":[], "expected_basis":null}
+  ]
+}

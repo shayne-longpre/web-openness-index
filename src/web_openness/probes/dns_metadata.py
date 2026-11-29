@@ -25,6 +25,7 @@ class DNSMetadataInspection:
     soa_primary: str | None = None
     tollbit_hostname: str | None = None
     tollbit_canonical_name: str | None = None
+    tollbit_nameservers: tuple[str, ...] = ()
     tollbit_record_types: tuple[str, ...] = ()
     errors: dict[str, str] = field(default_factory=dict)
 
@@ -86,7 +87,7 @@ class SystemDNSMetadataResolver:
             nameservers=tollbit_ns,
             addresses=tollbit_a,
         )
-        if not record_types and tollbit_errors:
+        if tollbit_errors:
             errors["tollbit"] = "; ".join(tollbit_errors)[:MAX_DNS_ERROR_CHARS]
 
         return DNSMetadataInspection(
@@ -101,6 +102,7 @@ class SystemDNSMetadataResolver:
                 or tollbit_a.canonical_name
             ),
             tollbit_record_types=record_types,
+            tollbit_nameservers=tollbit_ns.values,
             errors=errors,
         )
 
@@ -146,13 +148,6 @@ class DNSMetadataProbe:
         dns_providers = _provider_hints(result.nameservers, DNS_PROVIDER_SUFFIXES)
         hosting_providers = _provider_hints(chain, HOSTING_PROVIDER_SUFFIXES)
         edge_services = sorted({hint for name in chain for hint in _edge_service_hints(name)})
-        tollbit_gateway = None
-        if result.tollbit_record_types:
-            tollbit_gateway = {
-                "hostname": result.tollbit_hostname,
-                "record_types": list(result.tollbit_record_types),
-                "canonical_name": result.tollbit_canonical_name,
-            }
 
         return {
             "network.dns_cname_chain": observation(
@@ -215,17 +210,7 @@ class DNSMetadataProbe:
                 method="provider-specific suffix in the public CNAME chain",
                 evidence=evidence,
             ),
-            "agent.tollbit_gateway": _direct_observation(
-                tollbit_gateway,
-                field="tollbit",
-                result=result,
-                method=(
-                    f"public A, CNAME, and NS discovery for tollbit.{root_domain}; "
-                    "requires CNAME or delegated NS evidence and does not establish "
-                    "active enforcement"
-                ),
-                evidence=evidence,
-            ),
+            "agent.tollbit_gateway": _tollbit_observation(result, evidence),
         }
 
 
@@ -377,6 +362,30 @@ def _tollbit_record_types(
             ("NS", bool(nameservers.values)),
         )
         if present
+    )
+
+
+def _tollbit_observation(result: DNSMetadataInspection, evidence: list[Evidence]) -> Observation:
+    method = "DNS at the conventional tollbit hostname; no gateway request or enforcement test"
+    if not result.tollbit_record_types:
+        return _direct_observation(
+            None, field="tollbit", result=result, method=method, evidence=evidence
+        )
+    targets = (*result.tollbit_nameservers, result.tollbit_canonical_name or "")
+    named = any(_matches_provider(target, ("tollbit.com",)) for target in targets)
+    return observation(
+        {
+            "hostname": result.tollbit_hostname,
+            "record_types": list(result.tollbit_record_types),
+            "canonical_name": result.tollbit_canonical_name,
+            "nameservers": list(result.tollbit_nameservers),
+            "basis": "provider_named_dns" if named else "conventional_name_only",
+            "complete": "tollbit" not in result.errors,
+        },
+        confidence=Confidence.LIKELY if named else Confidence.POSSIBLE,
+        score=0.8 if named else 0.4,
+        method=method,
+        evidence=evidence,
     )
 
 

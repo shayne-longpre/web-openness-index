@@ -1,3 +1,10 @@
+import json
+from pathlib import Path
+from typing import Any
+
+import dns.message
+import dns.resolver
+import dns.rrset
 import pytest
 
 from web_openness.client import SiteClient
@@ -9,6 +16,7 @@ from web_openness.probes.dns_metadata import (
     HOSTING_PROVIDER_SUFFIXES,
     DNSMetadataInspection,
     DNSMetadataProbe,
+    SystemDNSMetadataResolver,
     _DNSLookup,
     _provider_hints,
     _tollbit_record_types,
@@ -88,7 +96,11 @@ async def test_collects_dns_metadata_and_separates_provider_roles() -> None:
         "hostname": "tollbit.example.org",
         "record_types": ["A", "CNAME"],
         "canonical_name": "publisher.tollbit.com",
+        "nameservers": [],
+        "basis": "provider_named_dns",
+        "complete": True,
     }
+    assert values["agent.tollbit_gateway"].confidence == Confidence.LIKELY
 
 
 @pytest.mark.asyncio
@@ -160,9 +172,113 @@ def test_tollbit_a_only_record_is_not_reported_as_a_gateway() -> None:
     ) == ("A", "NS")
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("first_hop", [None, "alias.example.net"])
+async def test_first_alias_is_not_lost_or_invented_when_a_lookup_fails(
+    monkeypatch: pytest.MonkeyPatch,
+    first_hop: str | None,
+) -> None:
+    async def query(_resolver: object, name: str, kind: str, _timeout: float) -> _DNSLookup:
+        if name.startswith("tollbit.") or kind != "CNAME":
+            return _DNSLookup()
+        if name == "example.org" and first_hop:
+            return _DNSLookup((first_hop,))
+        return _DNSLookup(error="timed out")
+
+    monkeypatch.setattr("web_openness.probes.dns_metadata._query", query)
+    values = await DNSMetadataProbe(resolver=SystemDNSMetadataResolver()).collect(
+        _context("example.org")
+    )
+    alias = values["network.dns_canonical_name"]
+    assert alias.value == first_hop
+    assert alias.outcome == (ObservationOutcome.OBSERVED if first_hop else ObservationOutcome.ERROR)
+    assert values["network.dns_cname_chain"].value == {
+        "names": [first_hop] if first_hop else [],
+        "complete": False,
+    }
+
+
 def test_provider_suffixes_keep_dns_and_hosting_roles_separate() -> None:
     assert _provider_hints(
         ("ns01.netlifydns.com", "ns1.vercel-dns.com"),
         DNS_PROVIDER_SUFFIXES,
     ) == ["netlify_dns", "vercel_dns"]
     assert _provider_hints("site.go-vip.net", HOSTING_PROVIDER_SUFFIXES) == ["wordpress_vip"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "case",
+    json.loads(
+        (Path(__file__).resolve().parents[1] / "validation/tollbit-dns-2026-11-29.json").read_text()
+    )["cases"],
+    ids=lambda c: c["domain"],
+)
+async def test_captured_tollbit_answers(
+    monkeypatch: pytest.MonkeyPatch, case: dict[str, Any]
+) -> None:
+    """Replay observed RR data at the resolver boundary, not preclassified provider objects."""
+    domain = case["domain"]
+    gateway = "tollbit." + domain
+    calls = []
+
+    async def resolve(
+        _resolver: object, hostname: str, kind: str, **kwargs: object
+    ) -> dns.resolver.Answer:
+        query = dns.message.make_query(hostname, kind)
+        reply = dns.message.make_response(query)
+        if hostname == gateway:
+            calls.append(kind)
+            if case["rcode"] == "NXDOMAIN":
+                raise dns.resolver.NXDOMAIN()  # type: ignore[no-untyped-call]
+            if values := case[kind]:
+                reply.answer.append(dns.rrset.from_text(hostname + ".", 60, "IN", kind, *values))
+        else:
+            assert hostname == domain and kind in {"NS", "CNAME", "SOA"}
+        question = query.question[0]
+        answer = dns.message.from_wire(reply.to_wire())
+        assert isinstance(answer, dns.message.QueryMessage)
+        return dns.resolver.Answer(question.name, question.rdtype, question.rdclass, answer)
+
+    monkeypatch.setattr("dns.asyncresolver.Resolver.resolve", resolve)
+    context = _context(domain)
+    result = (await DNSMetadataProbe().collect(context))["agent.tollbit_gateway"]
+    assert sorted(calls) == ["A", "CNAME", "NS"]
+    assert not context.client.records and not context.errors
+    if case["expected_basis"] is None:
+        assert result.value is None and result.outcome == ObservationOutcome.NO_EVIDENCE
+    else:
+        assert result.value == {
+            "hostname": gateway,
+            "record_types": ["A", "NS"],
+            "canonical_name": None,
+            "nameservers": sorted(n.rstrip(".") for n in case["NS"]),
+            "basis": case["expected_basis"],
+            "complete": True,
+        }
+        assert result.confidence == Confidence.POSSIBLE
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "ns,basis,confidence",
+    [
+        ("ns1.edge.tollbit.com", "provider_named_dns", Confidence.LIKELY),
+        ("ns1.tollbit.com.example.org", "conventional_name_only", Confidence.POSSIBLE),
+    ],
+)
+async def test_partial_tollbit_evidence_preserves_uncertainty(
+    ns: str, basis: str, confidence: Confidence
+) -> None:
+    resolver = FakeDNSMetadataResolver(
+        DNSMetadataInspection(
+            tollbit_hostname="tollbit.example.org",
+            tollbit_nameservers=(ns,),
+            tollbit_record_types=("NS",),
+            errors={"tollbit": "A lookup timed out"},
+        )
+    )
+    context = _context()
+    value = (await DNSMetadataProbe(resolver=resolver).collect(context))["agent.tollbit_gateway"]
+    assert value.value["basis"] == basis and not value.value["complete"]
+    assert value.confidence == confidence and context.errors

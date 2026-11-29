@@ -12,6 +12,12 @@ from web_openness.models import Confidence, Observation
 from web_openness.probes.base import evidence_from_fetch, observation
 
 
+def _fastly_cache_node(value: str) -> bool:
+    # Documented X-Served-By shapes: cache-jfk1041-JFK, cache-iad-kcgs7200179-IAD.
+    match = re.fullmatch(r"cache-([a-z]{3})(?:-[a-z]+)?[0-9]+-([A-Z]{3})", value.strip())
+    return bool(match and match[1].upper() == match[2])
+
+
 def _cdn_hints(headers: dict[str, str]) -> list[str]:
     hints = set()
     if headers.get("cf-ray") or headers.get("cf-cache-status"):
@@ -21,8 +27,8 @@ def _cdn_hints(headers: dict[str, str]) -> list[str]:
     if headers.get("x-akamai-transformed") or headers.get("akamai-grn"):
         hints.add("akamai")
     if headers.get("fastly-debug-digest") or (
-        headers.get("x-served-by")
-        and re.search(r"(?:^|[\s,])fastly(?:$|[\s,])", headers.get("via", ""), re.I)
+        all(_fastly_cache_node(node) for node in headers.get("x-served-by", "").split(","))
+        and any(hop.strip().lower() == "1.1 varnish" for hop in headers.get("via", "").split(","))
     ):
         hints.add("fastly")
     return sorted(hints)
@@ -35,8 +41,6 @@ def _challenge_responses(headers: dict[str, str], status: int) -> list[dict[str,
     action = headers.get("x-amzn-waf-action", "").strip().lower()
     if (action, status) in {("challenge", 202), ("captcha", 405)}:
         found.append({"provider": "aws_waf", "type": action})
-    if headers.get("x-sucuri-block"):
-        found.append({"provider": "sucuri", "type": "block"})
     return found
 
 
@@ -49,7 +53,7 @@ def _cookie_fingerprints(names: tuple[str, ...]) -> list[str]:
             fingerprints.add(f"akamai:{name}")
         elif name == "datadome":
             fingerprints.add("datadome:datadome")
-        elif name in {"_px", "_px2", "_px3", "_pxhd", "_pxvid", "pxcts"}:
+        elif name in {"_px", "_px2", "_px3", "_pxhd", "_pxvid", "__pxvid", "pxcts"}:
             fingerprints.add(f"human:{name}")
         elif name == "aws-waf-token":
             fingerprints.add("aws_waf:aws-waf-token")
@@ -62,65 +66,77 @@ def _cookie_fingerprints(names: tuple[str, ...]) -> list[str]:
     return sorted(fingerprints)
 
 
-def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observation]:
-    """Inspect every available robots/page response, including a policy stop.
+def _markers(result: FetchResult, challenges: list[dict[str, str]]) -> dict[str, set[str]]:
+    headers = result.headers
+    cdn = set(_cdn_hints(headers))
+    waf = {action["provider"] for action in challenges}
+    edge = cdn | waf
+    cookies = set(_cookie_fingerprints(result.cookie_names))
+    bot_controls = {
+        c.split(":")[0]
+        for c in cookies
+        if c
+        in {
+            "akamai:_abck",
+            "akamai:bm_sz",
+            "akamai:bm_sv",
+            "datadome:datadome",
+            "human:_px",
+            "human:_px2",
+            "human:_px3",
+            "human:_pxhd",
+            "cloudflare:__cf_bm",
+        }
+    }
+    balancing = {c.split(":")[0] for c in cookies if c in {"cloudflare:__cflb", "f5:BIGipServer*"}}
+    acceleration = set()
+    if headers.get("x-sucuri-id"):
+        edge.add("sucuri")
+    if headers.get("x-iinfo") or headers.get("x-cdn", "").strip().lower() == "imperva":
+        edge.add("imperva")
+    if headers.get("x-datadome", "").strip().lower() == "protected":
+        edge.add("datadome")
+    if headers.get("x-wa-info"):
+        edge.add("f5")
+        acceleration.add("f5_big_ip")
+    if headers.get("server", "").strip().lower() == "volt-adc":
+        edge.add("f5")
+        balancing.add("f5_distributed_cloud")
+    return {
+        "cdn": cdn,
+        "waf": waf,
+        "edge_response_hints": edge,
+        "response_cookie_fingerprints": cookies,
+        "bot_management_hints": bot_controls,
+        "load_balancer_hints": balancing,
+        "acceleration_hints": acceleration,
+    }
 
-    Never make a request. Empty hints mean no match in these responses, not that
-    a provider is absent. Prefer the page's challenge if both responses have one.
-    """
-    usable = {
-        result.requested_url: result
-        for result in responses
-        if result.error is None and result.status_code is not None
-    }
-    if not usable:
-        return {}
-    lists: dict[str, set[str]] = {
-        key: set()
-        for key in (
-            "cdn",
-            "edge_response_hints",
-            "waf",
-            "response_cookie_fingerprints",
-            "bot_management_hints",
-            "load_balancer_hints",
-            "acceleration_hints",
-        )
-    }
+
+def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observation]:
+    """Use acquired responses only. First challenge wins (caller supplies page first)."""
+    checked = []
     challenge = None
-    for result in usable.values():
-        headers = result.headers
-        cdn = _cdn_hints(headers)
-        lists["cdn"].update(cdn)
-        lists["edge_response_hints"].update(cdn)
-        for found in _challenge_responses(headers, result.status_code or 0):
-            challenge = challenge or found
-            lists["waf"].add(found["provider"])
-            lists["edge_response_hints"].add(found["provider"])
-        if headers.get("x-sucuri-id"):
-            lists["edge_response_hints"].add("sucuri")
-        if headers.get("x-iinfo") or headers.get("x-cdn", "").strip().lower() == "imperva":
-            lists["edge_response_hints"].add("imperva")
-        if headers.get("x-datadome", "").strip().lower() == "protected":
-            lists["edge_response_hints"].add("datadome")
-        if headers.get("x-wa-info"):
-            lists["edge_response_hints"].add("f5")
-            lists["acceleration_hints"].add("f5_big_ip")
-        cookies = _cookie_fingerprints(result.cookie_names)
-        lists["response_cookie_fingerprints"].update(cookies)
-        for cookie in cookies:
-            provider = cookie.split(":", 1)[0]
-            if provider in {"akamai", "datadome", "human"} or cookie == "cloudflare:__cf_bm":
-                lists["bot_management_hints"].add(provider)
-            if cookie in {"cloudflare:__cflb", "f5:BIGipServer*"}:
-                lists["load_balancer_hints"].add(provider)
-    evidence = [
-        evidence_from_fetch(result, note="passive provider check of this robots/page response")
-        for result in usable.values()
-    ]
+    challenge_source = None
+    for result in responses:
+        if result.error is not None or result.status_code is None:
+            continue
+        source = evidence_from_fetch(
+            result,
+            note="final headers; cookie names may come from any redirect or retry in this fetch",
+        )
+        actions = _challenge_responses(result.headers, result.status_code)
+        checked.append((_markers(result, actions), source))
+        if actions and challenge is None:
+            challenge, challenge_source = actions[0], source
+    if not checked:
+        return {}
+    evidence = [source for _, source in checked]
     weaker = {"response_cookie_fingerprints", "bot_management_hints", "load_balancer_hints"}
-    values = {
-        f"infrastructure.{key}": observation(
+    values = {}
+    for key in checked[0][0]:
+        items = set.union(*(markers[key] for markers, _ in checked))
+        values[f"infrastructure.{key}"] = observation(
             sorted(items),
             confidence=(
                 (Confidence.POSSIBLE if key in weaker else Confidence.LIKELY)
@@ -128,17 +144,15 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
                 else Confidence.NO_EVIDENCE
             ),
             score=(0.6 if key in weaker else 0.8) if items else 0.0,
-            method="documented/legacy passive markers across acquired robots and page responses",
-            evidence=evidence,
+            method="passive markers across acquired robots and page responses",
+            evidence=[source for markers, source in checked if markers[key]] or evidence,
         )
-        for key, items in lists.items()
-    }
     values["infrastructure.cdn_hints"] = values["infrastructure.cdn"]
     values["infrastructure.challenge_response"] = observation(
         challenge,
         confidence=Confidence.LIKELY if challenge else Confidence.NO_EVIDENCE,
         score=0.8 if challenge else 0.0,
-        method="recognized challenge/block headers; source URL retained; not a site-wide policy",
-        evidence=evidence,
+        method="recognized challenge headers; not a site-wide policy",
+        evidence=[challenge_source] if challenge_source else evidence,
     )
     return values

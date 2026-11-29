@@ -54,7 +54,6 @@ STORED_HEADERS = {
     "x-frame-options",
     "x-iinfo",
     "x-served-by",
-    "x-sucuri-block",
     "x-sucuri-id",
     "x-wa-info",
 }

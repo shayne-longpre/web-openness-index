@@ -175,7 +175,21 @@ async def test_cname_chain_is_bounded_and_keeps_intermediate_names(
         ({"akamai-grn": "123"}, ["akamai"]),
         ({"x-akamai-transformed": "9"}, ["akamai"]),
         ({"fastly-debug-digest": "123"}, ["fastly"]),
-        ({"via": "1.1 fastly", "x-served-by": "cache-a"}, ["fastly"]),
+        ({"via": "1.1 fastly", "x-served-by": "cache-a"}, []),
+        ({"via": "1.1 varnish", "x-served-by": "cache-jfk1041-JFK, cache-ord1720-ORD"}, ["fastly"]),
+        # Verbatim November 28 MDN page headers (no body, cookie values, or request IDs).
+        (
+            {
+                "via": "1.1 google, 1.1 varnish, 1.1 varnish, 1.1 varnish",
+                "x-served-by": "cache-bfi-kbfi7400023-BFI, cache-bfi-kbfi7400023-BFI, "
+                "cache-bfi-kbfi7400061-BFI, cache-bur-kbur8200064-BUR",
+            },
+            ["fastly"],
+        ),
+        ({"via": "1.1 varnish", "x-served-by": "cache-jfk1041-JFK, marketing-site"}, []),
+        ({"via": "1.1 varnish", "x-served-by": "cache-jfk1041-ORD"}, []),
+        ({"via": "1.1 not-varnish", "x-served-by": "cache-jfk1041-JFK"}, []),
+        ({"x-served-by": "cache-jfk1041-JFK"}, []),
         ({"x-served-by": "cache-a", "x-cache": "HIT"}, []),
         ({"server": "not-cloudflare-or-akamai"}, []),
     ],

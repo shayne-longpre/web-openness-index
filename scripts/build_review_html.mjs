@@ -9,7 +9,8 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
-  ['latest', 'Latest validation: seven more Complete fields', 'docs/readiness-responses.md'],
+  ['latest', 'Latest validation: four page declarations and the first DNS alias', 'docs/readiness-html-dns.md'],
+  ['responses', 'Earlier validation: seven response fields', 'docs/readiness-responses.md'],
   ['sources', 'Bot directory, website rankings and categories', 'docs/reference-sources.md'],
   ['providers', 'Provider coverage: evidence and gaps', 'docs/provider-coverage.md'],
   ['discovery', 'Earlier validation: ten discovery fields', 'docs/readiness-discovery.md'],
@@ -105,7 +106,7 @@ const badge = (text, type) => `<span class="pill ${escape(type)}">${escape(text)
 const stats = `<div class="stats">
   <div><strong>${fields.length}</strong><span>fields with code</span><small>Includes context and ${counts.Reference} duplicates</small></div>
   <div><strong>${fields.filter(f => f.checked === 'Y').length}</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
-  <div><strong>${counts.Complete}</strong><span>Complete within scope</span><small>Seven response fields added this batch</small></div>
+  <div><strong>${counts.Complete}</strong><span>Complete within scope</span><small>Four page declarations and one DNS field added</small></div>
 </div><div class="progress" aria-label="Implementation progress">${stages.map(stage =>
   `<span class="${stage.toLowerCase()}" style="flex:${counts[stage]}" title="${escape(stage)}: ${counts[stage]}"></span>`).join('')}</div>
 <div class="progress-key">${stages.map(stage => badge(`${counts[stage]} ${stage}`, stage.toLowerCase())).join('')}</div>`;
@@ -128,7 +129,8 @@ const accessMatrix = Object.entries(guide.access_types).map(([key, label]) => {
 
 const catalog = fields.map(field => {
   const scopeLink = ['human.homepage_status', 'human.homepage_content_type', 'metadata.canonical_url', 'metadata.open_graph'].includes(field.key)
-    ? '#ready' : field.key.startsWith('infrastructure.') ? '#latest' : '#discovery';
+    ? '#ready' : field.key.startsWith('infrastructure.') ? '#responses'
+    : ['metadata.generator', 'metadata.json_ld', 'metadata.web_manifest_url', 'metadata.opensearch_url', 'network.dns_canonical_name'].includes(field.key) ? '#latest' : '#discovery';
   return `<tr data-access="${escape(field.access.join(' '))}" data-stage="${field.stage}" data-key="${escape(field.key)}">
     <td data-label="Question"><details class="field"><summary>${escape(field.label)}</summary>
       <div><p>${escape(field.what)}</p><p><b>How:</b> ${escape(field.how.replaceAll('`', ''))}</p>

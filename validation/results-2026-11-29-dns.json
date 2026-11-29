@@ -1,0 +1,204 @@
+{
+  "labels_sha256": "732fad8de94713af3c4b7635ab9f708f2d737798bf8ca49a2485dc18797cdd2e",
+  "capture_code_sha256": "e05a28e5690f378646a7fb7931685a1f055d620ed5efd1fcf143a02b97e6f2c9",
+  "mode": "live_capture",
+  "counts": {
+    "match": 12
+  },
+  "signal_count": 3,
+  "case_count": 4,
+  "results": [
+    {
+      "case": "example",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "System resolver, November 29: successful CNAME query, empty answer.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "cb518c97-24bd-440b-938b-3f3527796c77"
+    },
+    {
+      "case": "example",
+      "signal": "network.dns_nameservers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "katelyn.ns.cloudflare.com",
+        "mitch.ns.cloudflare.com"
+      ],
+      "value_path": [],
+      "evidence": "November 29 NS query at registrable domain; sorted literal answers, trailing dot removed.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "katelyn.ns.cloudflare.com",
+        "mitch.ns.cloudflare.com"
+      ],
+      "result": "match",
+      "snapshot_run_id": "cb518c97-24bd-440b-938b-3f3527796c77"
+    },
+    {
+      "case": "example",
+      "signal": "infrastructure.dns_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "value_path": [],
+      "evidence": "Manually attributed DNS operator using the nameserver domain, not the page host, CNAME or delivery headers.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "match",
+      "snapshot_run_id": "cb518c97-24bd-440b-938b-3f3527796c77"
+    },
+    {
+      "case": "simon",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "System resolver, November 29: successful CNAME query, empty answer.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "a76c4c91-58fd-408a-b1ea-cee34844ae3d"
+    },
+    {
+      "case": "simon",
+      "signal": "network.dns_nameservers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "nash.ns.cloudflare.com",
+        "zita.ns.cloudflare.com"
+      ],
+      "value_path": [],
+      "evidence": "November 29 NS query at registrable domain; sorted literal answers, trailing dot removed.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "nash.ns.cloudflare.com",
+        "zita.ns.cloudflare.com"
+      ],
+      "result": "match",
+      "snapshot_run_id": "a76c4c91-58fd-408a-b1ea-cee34844ae3d"
+    },
+    {
+      "case": "simon",
+      "signal": "infrastructure.dns_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "value_path": [],
+      "evidence": "Manually attributed DNS operator using the nameserver domain, not the page host, CNAME or delivery headers.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "match",
+      "snapshot_run_id": "a76c4c91-58fd-408a-b1ea-cee34844ae3d"
+    },
+    {
+      "case": "python",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "observed",
+      "expected_value": "dualstack.python.map.fastly.net",
+      "value_path": [],
+      "evidence": "Independent November 28 dig CNAME answer; see labels-2026-11-28-dns.json.",
+      "actual_outcome": "observed",
+      "actual_value": "dualstack.python.map.fastly.net",
+      "result": "match",
+      "snapshot_run_id": "97b3e44a-2a06-4cfe-bbfa-ca783355dcdf"
+    },
+    {
+      "case": "python",
+      "signal": "network.dns_nameservers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "ns-1134.awsdns-13.org",
+        "ns-2046.awsdns-63.co.uk",
+        "ns-484.awsdns-60.com",
+        "ns-981.awsdns-58.net"
+      ],
+      "value_path": [],
+      "evidence": "November 29 NS query at registrable domain; sorted literal answers, trailing dot removed.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "ns-1134.awsdns-13.org",
+        "ns-2046.awsdns-63.co.uk",
+        "ns-484.awsdns-60.com",
+        "ns-981.awsdns-58.net"
+      ],
+      "result": "match",
+      "snapshot_run_id": "97b3e44a-2a06-4cfe-bbfa-ca783355dcdf"
+    },
+    {
+      "case": "python",
+      "signal": "infrastructure.dns_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "amazon_route_53"
+      ],
+      "value_path": [],
+      "evidence": "Manually attributed DNS operator using the nameserver domain, not the page host, CNAME or delivery headers.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "amazon_route_53"
+      ],
+      "result": "match",
+      "snapshot_run_id": "97b3e44a-2a06-4cfe-bbfa-ca783355dcdf"
+    },
+    {
+      "case": "mdn",
+      "signal": "network.dns_canonical_name",
+      "expected_outcome": "observed",
+      "expected_value": "mozilla.map.fastly.net",
+      "value_path": [],
+      "evidence": "Independent November 28 dig CNAME answer; see labels-2026-11-28-dns.json.",
+      "actual_outcome": "observed",
+      "actual_value": "mozilla.map.fastly.net",
+      "result": "match",
+      "snapshot_run_id": "5434bd4d-f5d7-4f5e-90c0-9408d9b74771"
+    },
+    {
+      "case": "mdn",
+      "signal": "network.dns_nameservers",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "ns1-240.akam.net",
+        "ns4-64.akam.net",
+        "ns5-65.akam.net",
+        "ns7-66.akam.net"
+      ],
+      "value_path": [],
+      "evidence": "November 29 NS query at registrable domain; sorted literal answers, trailing dot removed.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "ns1-240.akam.net",
+        "ns4-64.akam.net",
+        "ns5-65.akam.net",
+        "ns7-66.akam.net"
+      ],
+      "result": "match",
+      "snapshot_run_id": "5434bd4d-f5d7-4f5e-90c0-9408d9b74771"
+    },
+    {
+      "case": "mdn",
+      "signal": "infrastructure.dns_provider",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "value_path": [],
+      "evidence": "Manually attributed DNS operator using the nameserver domain, not the page host, CNAME or delivery headers.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "akamai"
+      ],
+      "result": "match",
+      "snapshot_run_id": "5434bd4d-f5d7-4f5e-90c0-9408d9b74771"
+    }
+  ]
+}
