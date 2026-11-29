@@ -2,6 +2,20 @@
   "date": "2026-11-29",
   "labeler": "Review author",
   "method": "Read complete captured robots responses, status and pinned bot names separately from the scanner predictions. Permissions are for /, not the selected page or an enforcement test.",
+  "sources": {
+    "akamai-site": {"requested_url":"https://www.akamai.com/robots.txt","observed_at":"2026-11-28T23:37:12.114892+00:00","sha256":"8beea11a8d5ea765d861bcd3d2268fd7198d69112a3b1090c04f250683fd45bc","status":403},
+    "calendar-rules": {"requested_url":"https://calendar.google.com/robots.txt","observed_at":"2026-11-29T21:47:37.673272+00:00","sha256":"58c711dc6ae00ad0a6a82199bf0256d6ab9ed0bce140e53f2b8aaa33d09de926","status":200},
+    "cloudflare-site": {"requested_url":"https://www.cloudflare.com/robots.txt","observed_at":"2026-11-28T23:37:06.428485+00:00","sha256":"c6e360cc6e931ea35c33ae917ff9e2194eb55f79f68e949ec54bcd4533324d98","status":200},
+    "daring": {"requested_url":"https://daringfireball.net/robots.txt","observed_at":"2026-11-28T20:08:20.032176+00:00","sha256":"8ba6c3dbbe216314707ded568acc08b93a2ffbcccac6360c1dc908e9641a359f","status":200},
+    "datadome-site": {"requested_url":"https://datadome.co/robots.txt","observed_at":"2026-11-28T23:37:26.419017+00:00","sha256":"8e3ef1b7419105f2b03b28830989dd6a0afcaf0f32f0546e5834c181316a2d2f","status":403},
+    "example": {"requested_url":"https://example.org/robots.txt","observed_at":"2026-11-28T19:05:26.244522+00:00","sha256":"25ddf2c883e0d1958ea971d279a7e4f0fd446724ee3db7db19dadabd4a62e484","status":404},
+    "github-api-rules": {"requested_url":"https://api.github.com/robots.txt","observed_at":"2026-11-29T21:47:05.985885+00:00","sha256":"edbd0367cec893df36f67acb56c3aa23810be28850977c35e0fedaf64aad286b","status":404},
+    "gnu": {"requested_url":"https://www.gnu.org/robots.txt","observed_at":"2026-11-28T19:10:36.873963+00:00","sha256":"0e4faeb5a566b55bee4e90a4737ddbb926989b9133635e8257bb8e692d9b16fd","status":200},
+    "lastfm-rules": {"requested_url":"https://www.last.fm/robots.txt","observed_at":"2026-11-29T21:47:06.209026+00:00","sha256":"45ff27781a3982bd6080bc3cb3eebefe8fae0e4b643425ee76c421ebb3efd333","status":200},
+    "linkedin-rules": {"requested_url":"https://www.linkedin.com/robots.txt","observed_at":"2026-11-29T21:48:11.037538+00:00","sha256":"41a92e66e4936730649a2fdb7776e556fe46d27aa1fae4ddfbe7764566081b45","status":200},
+    "reddit-rules": {"requested_url":"https://www.reddit.com/robots.txt","observed_at":"2026-11-29T21:47:05.819625+00:00","sha256":"41aea42110242175c7b4247f222fa95ac6caee62044af686b684785832781857","status":200},
+    "simon": {"requested_url":"https://simonwillison.net/robots.txt","observed_at":"2026-11-28T19:06:22.130415+00:00","sha256":"a8a0f94587ad3d4c347205481ddce94396d86102af84c29f3d2ca52becc5b9b3","status":200}
+  },
   "labels": [
     {"case":"reddit-rules","signal":"crawler.robots_exists","expected_outcome":"observed","expected_value":true,"evidence":"A wildcard group disallows /; no named bots or delay."},
     {"case":"reddit-rules","signal":"crawler.homepage_policy_allowed","expected_outcome":"observed","expected_value":false,"evidence":"A wildcard group disallows /; no named bots or delay."},

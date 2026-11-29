@@ -162,7 +162,7 @@
       <div class="test-grid">
         <div><h3>Bot names and purposes</h3><p><b>1,612 Radar records</b> saved in a dated snapshot. Only literal names annotate robots rules; multiple categories and unknowns are preserved.</p><p>Refreshable now. No API requests during a crawl.</p></div>
         <div><h3>Websites and categories</h3><p><b>Tranco list → Cloudflare labels → human review.</b> The smoke test saved ten domains and checked three categories without visiting those websites.</p><p>Popularity is a ranking, not an openness score.</p></div>
-        <div><h3>Provider clues</h3><p><b>Cloudflare challenge seen on the demo, not on its index.</b> That identifies the response, not the product that triggered it. AWS WAF and Kasada have configuration examples, not verified live pairs.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
+        <div><h3>Provider clues</h3><p><b>Cloudflare:</b> the demo challenged us; its index did not. <b>AWS WAF:</b> a published Challenge response matched on replay. <b>Kasada:</b> the operator confirms use, but we have no labeled response headers that identify it.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
       </div>
     </section>
 
@@ -1630,7 +1630,7 @@
 <td>A 404 at the rules URL on each host: no file. That differs from Akamai and DataDome, whose 403s left the rules unknown.</td>
 </tr>
 </tbody></table>
-<p><strong>Evidence:</strong> <a href="../validation/results-2026-11-29-rules.json">46 comparisons</a> against <a href="../validation/labels-2026-11-29-rules.json">labels read from the original responses</a>. Five new laptop GETs, all for rules files, one per host, no retries. The other seven sites used saved responses. All twelve were replayed through the scanner with body-hash checks and no network fallback. One reviewer labeled the cases; this is not a population accuracy estimate.</p>
+<p><strong>Evidence:</strong> <a href="../validation/results-2026-11-29-rules.json">46 comparisons</a> against <a href="../validation/labels-2026-11-29-rules.json">labels read from the original responses</a>. Five new laptop GETs, all for rules files, one per host, no retries. All 18 labels for those five sites also matched the original live scanner snapshots. The other seven sites used saved responses. All twelve were replayed through the scanner with body-hash checks and no network fallback. The label file includes each source URL, capture time, status and body hash; raw bodies stay private. One reviewer labeled the cases; this is not a population accuracy estimate.</p>
 <p><strong>Local regressions:</strong> a plain-text error with status 200 must not grant permission; HTML examples must not count as rules. Fractional delays must not be rounded to six significant digits. An unrepresentable delay for our scanner must stop follow-up requests without erasing the declared path rule. <a href="../tests/test_http_local.py">HTTP tests</a> check both the recorded fields and the requests that actually left the client.</p>
 <p><strong>Providers are separate.</strong> One <a href="#providers--operator-labeled-examples">operator-published AWS WAF Challenge response</a> now replays correctly. A second AWS operator published ordinary and challenged outcomes, but abbreviated the headers. No usable operator-labeled AWS CAPTCHA or Kasada response pair was found. Neither provider field was promoted.</p>
 
