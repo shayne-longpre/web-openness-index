@@ -1,0 +1,138 @@
+{
+  "mode": "offline_text_only_two_mock_gets_per_input",
+  "live_requests": 0,
+  "labels_sha256": "feb761b918242bc94ff43e3755fb074a3cd2fb2a8b15a6d2bcfccb53ae3ed943",
+  "probe_sha256": "a831ddeb035df9e88d6ac04159c98df613b34744d7a4fea38724ad14d32691b7",
+  "cases": [
+    {
+      "id": "guardian-2023",
+      "reference": "external_human_terms_review",
+      "results": {
+        "scraping": {
+          "label": "qualified_restriction",
+          "outcome": "observed",
+          "qualified": true,
+          "rules": [
+            "automated_access_prohibited"
+          ],
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "nyt-2022",
+      "reference": "external_human_terms_review",
+      "results": {
+        "scraping": {
+          "label": "qualified_restriction",
+          "outcome": "observed",
+          "qualified": true,
+          "rules": [
+            "automated_access_prohibited"
+          ],
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "plos-tdm",
+      "reference": "external_human_terms_review",
+      "results": {
+        "scraping": {
+          "label": "positive_permission",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "ft-2023",
+      "reference": "external_human_terms_review",
+      "results": {
+        "ai": {
+          "label": "qualified_restriction",
+          "outcome": "observed",
+          "qualified": true,
+          "rules": [
+            "operator_restricts_ai_use"
+          ],
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "bbc-2022",
+      "reference": "external_human_terms_review",
+      "results": {
+        "ai": {
+          "label": "qualified_restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "nation-2016",
+      "reference": "project_reading_of_operator_terms",
+      "results": {
+        "scraping": {
+          "label": "qualified_restriction",
+          "outcome": "observed",
+          "qualified": true,
+          "rules": [
+            "automated_access_prohibited"
+          ],
+          "match": true
+        },
+        "ai": {
+          "label": "not_stated_in_extract",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "plos-privacy",
+      "reference": "project_reading_of_operator_terms",
+      "results": {
+        "ai": {
+          "label": "different_actor_and_material",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "guardian-2026",
+      "reference": "project_reading_of_operator_terms",
+      "results": {
+        "scraping": {
+          "label": "qualified_restriction",
+          "outcome": "observed",
+          "qualified": true,
+          "rules": [
+            "automated_access_prohibited"
+          ],
+          "match": true
+        },
+        "ai": {
+          "label": "qualified_restriction",
+          "outcome": "observed",
+          "qualified": true,
+          "rules": [
+            "machine_learning_use_restricted"
+          ],
+          "match": true
+        }
+      }
+    }
+  ]
+}

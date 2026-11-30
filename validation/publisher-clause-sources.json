@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-11-29",
+  "purpose": "Evidence register, not scanner output or an accuracy denominator. External human analyses, publisher statements, and the text to which they refer have different provenance. A missing independent label is unknown, not permission or a confirmed negative.",
+  "unit": "An action by a specified actor on a specified resource under a dated policy. A site-wide source does not certify an article, access tier, enforcement, or current legal position. Multiple citations about one condition are not independent trials.",
+  "independent_sources": {
+    "zuva-2023": {"authors":"Noah Waisberg and Maya Lash", "date":"2023-07-18", "type":"external_human_terms_review", "url":"https://zuva.ai/blog/llm-breach-of-terms-of-use/", "locator":"Summary Chart of Website Terms of Use; The Details, by publisher", "qualification":"Their chart answers whether AI training is allowed or restricted, including restrictions they infer from general language. Its AI category is not proof that the reviewed text explicitly names AI."},
+    "tosdr-7646": {"authors":"Evan; approved by jessew", "date":"2019-08-26", "type":"approved_external_human_annotation", "url":"https://edit.tosdr.org/points/7646", "locator":"Point 7646, case 150, New York Times", "qualification":"Created 2019-08-13; approved 2019-08-26; analysis updated 2023-07-11. Labels crawling only, not AI training."},
+    "adweek-2023": {"authors":"Trishla Ostwal", "date":"2023-08-10", "type":"external_human_original_reporting", "url":"https://www.adweek.com/media/the-new-york-times-updates-terms-of-service-to-prevent-ai-scraping-its-content/", "locator":"Report on the August 3, 2023 New York Times terms update", "qualification":"A bylined report, not a separately adjudicated annotation. It identifies scraping Times content for AI training, including by search crawlers."}
+  },
+  "cases": [
+    {
+      "publisher":"LetterHarbor (RM Studios)", "target_ids":["letterharbor-index", "letterharbor-free", "letterharbor-member", "letterharbor-paid"],
+      "source":"https://letterharbor-demo.synaps.media/about-this-demo/", "independent_labels":[],
+      "scope":"The maker describes fictional content and working Ghost membership tiers. Its separate October 2026 announcement describes three access labels.",
+      "supporting_source":"https://forum.ghost.org/t/coming-soon-letterharbor-a-ghost-theme-for-newsletters-resource-libraries/64056",
+      "gap":"No applicable human scraping or AI-training clause label located for these pages. Hosting-customer terms or a theme-code license are not article reuse terms."
+    },
+    {
+      "publisher":"Fingerprint", "target_ids":["fingerprint-meter"],
+      "source":"https://github.com/fingerprintjs/fingerprintjs-pro-use-cases", "independent_labels":[],
+      "scope":"Provider identifies the paywall demo and its source. The vendor's description of paywall enforcement is about access control.",
+      "supporting_source":"https://fingerprint.com/use-cases/paywall/",
+      "gap":"No applicable human scraping or AI-training clause label located. Neither a license to use the demo software nor documentation of another anti-scraping demo establishes terms for this article."
+    },
+    {
+      "publisher":"smidgen", "target_ids":["smidgen-hard"],
+      "source":"https://smidgen.io/demos", "independent_labels":[],
+      "scope":"Operator identifies the exact hard-lock demo and distinguishes unpaid, paid, browser, and agent access. The payment condition is for access to content.",
+      "gap":"No applicable human scraping or AI-training clause label located. Do not infer a downstream reuse license from a payment challenge or an unlock."
+    },
+    {
+      "publisher":"PLOS", "target_ids":["plos-research", "plos-license"],
+      "source":"https://plos.org/text-and-data-mining/", "scope":"Published PLOS articles, any miner, any purpose. Bulk article XML, PubMed Central and an API are offered. This is not a grant of unlimited automated access to all hosts or tools.",
+      "independent_labels":[{"source":"zuva-2023", "terms_version_as_reported":"2023-02-08", "subject":"Mining published articles", "label":"permitted", "qualification":"Zuva also marks AI training allowed based on broad article reuse/TDM language; that is their interpretation, not an express publisher clause naming AI training."}],
+      "qualifying_sources":[
+        {"date":"2026-10-05", "url":"https://plos.org/terms-of-use/", "locator":"License to use articles and related content; PLOS API", "meaning":"License terms vary where indicated. API use must be authorized and must not consume excessive bandwidth or burden servers."},
+        {"date":"2005-08-30", "url":"https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.0020124", "locator":"Copyright; article type", "meaning":"This exact article is an Essay with a CC Attribution notice requiring citation of the original. Its notice does not name an AI use or declare a license version."},
+        {"date":"2026-06-26", "url":"https://plos.org/privacy-policy/", "locator":"AI-enabled tools and personal information", "meaning":"The actor is PLOS and the object is supplied personal information used for public general-purpose models, with stated exceptions. This is not an external reader's restriction on training from articles."}
+      ],
+      "gap":"No independent per-article scraping or explicit AI-training restriction annotation located. The journal policy landing page is not the licensed essay."
+    },
+    {
+      "publisher":"The Guardian", "target_ids":["guardian-policy"],
+      "source":"https://www.theguardian.com/help/terms-of-service", "source_date":"2026-11-16", "locator":"Section 3",
+      "scope":"Users of the Guardian network and those enabling others; site and Guardian content including metadata. Automated access and uses for mining or AI/ML training are restricted subject to terms or written approval. The content definition distinguishes advertisements and user submissions. Robots.txt is not contractual approval.",
+      "independent_labels":[{"source":"zuva-2023", "terms_version_as_reported":"2023-03-10", "subject":"Scraping for aggregation, analysis, mining or commercial use", "label":"restricted_with_exceptions", "qualification":"Zuva also classified training as restricted from that historical wording; it did not identify an explicitly named AI training restriction for the Guardian in its historical table."}],
+      "separate_operator_statement":{"date":"2023-11", "url":"https://committees.parliament.uk/writtenevidence/126577/html/", "locator":"Guardian Media Group written evidence, opening discussion of open access and commercial use", "meaning":"The publisher says public readership does not authorize third parties to scrape its journalism for commercial purposes. This is operator corroboration, not an unaffiliated reviewer."},
+      "gap":"Historical external analysis and newer published terms are not a blind review of the November 2026 wording or evidence about a particular article."
+    },
+    {
+      "publisher":"The New York Times", "target_ids":[],
+      "source":"https://help.nytimes.com/hc/en-us/articles/115014893428-Terms-of-Service", "scope":"Times Services and Content as covered by the cited terms, not a particular sample article or a specific user's license.",
+      "independent_labels":[
+        {"source":"tosdr-7646", "subject":"Automated access or collection, or tools used to mine or scrape Times content", "label":"restricted", "qualification":"The short public label does not carry every exception in the underlying terms."},
+        {"source":"zuva-2023", "terms_version_as_reported":"2022-12-19", "subject":"Data mining/scraping by automated means", "label":"restricted_with_exceptions", "qualification":"The historical review distinguished search-engine indexing from general caching or archiving."},
+        {"source":"adweek-2023", "subject":"Using Times content, including content collected by search crawlers, to train AI/ML", "label":"restricted", "qualification":"Human reporting on the August 2023 change, not a fresh annotation of current service terms."}
+      ],
+      "separate_operator_statement":{"date":"2026-03-20", "url":"https://chatgptiseatingtheworld.com/wp-content/uploads/2026/03/First-Amended-COMPLAINT-The-New-York-Times-Company-v.-Perplexity-AI-Inc.-Entry-44.pdf", "locator":"S.D.N.Y. 1:25-cv-10106, first amended complaint, ECF 44, para. 81, p. 32", "meaning":"The Times quotes its terms: third parties need prior written consent for mining/scraping and AI development or use, including training, fine-tuning and grounding. The caching exception for public search is limited to links and short non-AI-synthesized snippets. This is the plaintiff's dated statement, not a court holding or a verified live copy of November terms."}
+    },
+    {
+      "publisher":"The Nation (US)", "target_ids":[],
+      "source":"https://www.thenation.com/terms-use/", "source_date":"2016-09-08", "locator":"Intellectual Property", "independent_labels":[],
+      "scope":"Users of the named websites, including thenation.com; the site and its content. Manual as well as automated scraping and extraction require an express permission in the terms or in writing. A limited permission for temporary personal noncommercial copies is for printing or offline viewing.",
+      "gap":"No independently reviewed scraping label or express public AI-training clause verified. An unrelated publisher's AI policy is not evidence about this magazine. Individual licensing deals do not establish general permissions."
+    }
+  ]
+}

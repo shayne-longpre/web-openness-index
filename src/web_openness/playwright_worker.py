@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Any, cast
 from urllib.parse import urlsplit
 
+from web_openness.article_text import MAX_DOCUMENT_CHARS, article_fingerprint
 from web_openness.browser_policy import (
     BrowserPolicyError,
     BrowserRender,
@@ -64,10 +65,12 @@ selectors => {
 
 
 _DOCUMENT_COUNTS_SCRIPT = """
-() => ({
-  documentChars: document.documentElement?.outerHTML.length ?? 0,
-  visibleTextChars: document.body?.innerText.length ?? 0,
-})
+limit => {
+  const root = document.documentElement;
+  const html = root?.outerHTML || '';
+  return {documentChars: html.length, visibleTextChars: document.body?.innerText.length ?? 0,
+          articleHtml: html.length <= limit && root?.querySelector('article') ? html : ''};
+}
 """
 
 
@@ -194,9 +197,8 @@ class PlaywrightBrowserWorker:
                 markers = _normalize_markers(
                     await page.evaluate(_VISIBLE_MARKERS_SCRIPT, MARKER_SELECTORS)
                 )
-                document_chars, visible_text_chars = _normalize_counts(
-                    await page.evaluate(_DOCUMENT_COUNTS_SCRIPT)
-                )
+                counts = await page.evaluate(_DOCUMENT_COUNTS_SCRIPT, MAX_DOCUMENT_CHARS)
+                document_chars, visible_text_chars = _normalize_counts(counts)
                 title = (await page.title()).strip()[:500] or None
                 if transfer_error is not None:
                     raise transfer_error
@@ -209,6 +211,9 @@ class PlaywrightBrowserWorker:
                     markers=markers,
                     observed_at=datetime.now(UTC),
                     blocked_request_count=blocked_requests,
+                    article_fingerprint=article_fingerprint(counts["articleHtml"])
+                    if isinstance(counts.get("articleHtml"), str)
+                    else None,
                 )
             except PlaywrightError as exc:
                 if transfer_error is not None:

@@ -39,9 +39,12 @@ SCRAPING_PATTERNS = (
     (
         "automated_access_prohibited",
         re.compile(
-            r"\b(?:you|users?|visitors?)\s+(?:may|must|shall|can)\s+not\b"
-            r".{0,160}\b(?:scrap(?:e|ing)|crawl(?:er|ing)?|spider(?:ing)?|"
-            r"automated (?:means|access|collection|extraction))\b",
+            r"\b(?:you|users?|visitors?)\s+(?:may|must|shall|can)\s+(?:also\s+)?not\b"
+            r"(?:.{0,160}\b(?:scrap(?:e|ing)|crawl(?:er|ing)?|spider(?:ing)?|"
+            r"automated (?:means|access|collection|extraction))\b"
+            r"|\s+use(?:,? or (?:facilitate|authori[sz]e|permit)[^.;:]{0,80}?the use of,?)?"
+            r"\s+(?:any |an? )?(?:\([ivx]+\) )?[\"“]?(?:robots?|bots?|scrapers?|crawlers?)\b"
+            r"|\s+(?:[a-z]+(?: [a-z]+){0,2},\s*){2,35}(?:scrape|crawl)\b)",
             re.IGNORECASE,
         ),
     ),
@@ -75,6 +78,16 @@ SCRAPING_PATTERNS = (
 
 AI_PATTERNS = (
     (
+        "operator_restricts_ai_use",
+        re.compile(
+            r"\bwe (?:expressly |explicitly )?(?:prohibit|forbid) "
+            r"(?:any |the )?use of (?:our|the|this) (?:content|materials?|data)\b"
+            r".{0,110}?\bfor (?:any )?(?:machine learning|artificial intelligence|"
+            r"AI (?:training|purposes|models?))\b",
+            re.I,
+        ),
+    ),
+    (
         "machine_learning_use_restricted",
         re.compile(
             r"\byou (?:may|must|shall) not (?:use|copy)\b.{0,130}\b(?:content|materials?|data)\b"
@@ -87,8 +100,9 @@ AI_PATTERNS = (
         re.compile(
             r"\b(?:you|users?|third parties)\s+(?:may|must|shall|can)\s+not\b"
             r".{0,80}\b(?:use|copy|collect|extract)\b.{0,100}\b(?:to|for)\b"
-            r".{0,40}\b(?:train|training|develop|developing|improve|improving|"
-            r"fine[- ]?tune|fine[- ]?tuning)\b.{0,100}"
+            r"\s+(?:the (?:purpose|purposes) of )?(?:train|training|develop|developing|"
+            r"improve|improving|fine[- ]?tune|fine[- ]?tuning)\s+"
+            r"(?:of )?(?:(?:an?|any|the|our|your|third[- ]party) )?"
             r"\b(?:artificial intelligence|machine learning|generative "
             r"(?:artificial intelligence|ai)|large language models?|llms?|ai models?)\b",
             re.IGNORECASE,
@@ -99,10 +113,9 @@ AI_PATTERNS = (
         re.compile(
             r"\b(?:you|users?|third parties)\s+(?:may|must|shall|can)\s+not\b"
             r".{0,80}\b(?:use|copy|collect|extract)\b.{0,100}\b(?:to|for)\b"
-            r".{0,40}\b(?:artificial intelligence|machine learning|generative "
-            r"(?:artificial intelligence|ai)|large language models?|llms?|ai models?)\b"
-            r".{0,40}\b(?:train|training|develop|developing|improve|improving|"
-            r"fine[- ]?tune|fine[- ]?tuning)\b",
+            r"\s+(?:any )?(?:artificial intelligence|machine learning|generative "
+            r"(?:artificial intelligence|ai)|large language models?|llms?|ai(?: models?)?)\s+"
+            r"(?:model )?(?:training|development|improvement|fine[- ]?tuning)\b",
             re.IGNORECASE,
         ),
     ),
@@ -110,10 +123,20 @@ AI_PATTERNS = (
         "content_ai_training_prohibited",
         re.compile(
             r"\b(?:content|materials?|data)\s+(?:may|must|shall|can)\s+not\s+be\s+used\b"
-            r".{0,140}\b(?:artificial intelligence|machine learning|generative "
-            r"(?:artificial intelligence|ai)|"
-            r"large language models?|llms?|ai training)\b",
+            r"\s+(?:to (?:train|develop|fine[- ]?tune) (?:an? |any |our |your )?"
+            r"(?:artificial intelligence|machine learning|generative ai|large language|ai) models?"
+            r"|for (?:any )?(?:ai|artificial intelligence|machine learning|model) training"
+            r"|for (?:the )?training of (?:artificial intelligence|machine learning|ai) models?)\b",
             re.IGNORECASE,
+        ),
+    ),
+    (
+        "content_ai_use_restricted",
+        re.compile(
+            r"\b(?:content|materials?|data)\s+(?:may|must|shall|can)\s+not\s+be\s+used"
+            r"\s+for (?:any )?(?:ai|artificial intelligence|machine learning)"
+            r"(?:[- ]related)? purposes?\b",
+            re.I,
         ),
     ),
     (
@@ -128,6 +151,8 @@ AI_PATTERNS = (
 )
 
 REGISTRATION_REQUIRED_PATTERNS = (
+    # Require a reading condition, not a newsletter or an optional subscribe link.
+    re.compile(r"\b(?:register|sign up|subscribe) for free to (?:read|unlock) the rest\b", re.I),
     re.compile(
         r"\b(?:registration|an? (?:user )?account|signing up)\s+"
         r"(?:is|are)\s+(?:required|mandatory)\b",
@@ -157,6 +182,15 @@ REGISTRATION_NOT_REQUIRED_PATTERNS = (
 )
 
 METERING_PATTERNS = (
+    (
+        "article_threshold",
+        re.compile(
+            r"\byou(?: will|['\u2019]ll) (?:hit|see) (?:a|the) paywall (?:when|after) "
+            r"(?:opening|reading) (?:your|the) "
+            r"(?:second|third|fourth|fifth|\d+(?:st|nd|rd|th)) article\b",
+            re.I,
+        ),
+    ),
     (
         "periodic_limit",
         re.compile(
@@ -294,22 +328,34 @@ class _DocumentTextParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
+        self.policy_parts: list[str] = []
         self.chars = 0
         self.truncated = False
         self._ignored_depth = 0
+        self._quoted_depth = 0
 
     @property
     def text(self) -> str:
         return " ".join("".join(self.parts).split())
 
+    @property
+    def policy_text(self) -> str:
+        return " ".join("".join(self.policy_parts).split())
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         del attrs
         if tag.lower() in {"script", "style", "svg", "template"}:
             self._ignored_depth += 1
+        if tag.lower() in {"blockquote", "q", "code", "pre"}:
+            if self.policy_parts and self.policy_parts[-1] != ". ":
+                self.policy_parts.append(". ")
+            self._quoted_depth += 1
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() in {"script", "style", "svg", "template"} and self._ignored_depth:
             self._ignored_depth -= 1
+        if tag.lower() in {"blockquote", "q", "code", "pre"} and self._quoted_depth:
+            self._quoted_depth -= 1
 
     def handle_data(self, data: str) -> None:
         if self._ignored_depth or self.truncated:
@@ -322,6 +368,8 @@ class _DocumentTextParser(HTMLParser):
         chunk = value[:remaining]
         if chunk:
             self.parts.append(chunk)
+            if not self._quoted_depth:
+                self.policy_parts.append(chunk)
             self.chars += len(chunk)
         if len(value) > remaining:
             self.truncated = True
@@ -351,7 +399,13 @@ class PolicySignalsProbe:
 
         homepage_parser = _DocumentTextParser()
         homepage_parser.feed(html)
-        findings.extend(analyze_public_text(homepage_parser.text, homepage_evidence.source_url))
+        findings.extend(
+            analyze_public_text(
+                homepage_parser.text,
+                homepage_evidence.source_url,
+                policy_text=homepage_parser.policy_text,
+            )
+        )
         if homepage_parser.truncated or (isinstance(response, FetchResult) and response.truncated):
             _record_issue(issues, SIGNAL_KEYS, ObservationOutcome.ERROR)
 
@@ -398,7 +452,11 @@ class PolicySignalsProbe:
                 parser.handle_data(result.text)
             else:
                 parser.feed(result.text)
-            findings.extend(analyze_public_text(parser.text, candidate_evidence.source_url))
+            findings.extend(
+                analyze_public_text(
+                    parser.text, candidate_evidence.source_url, policy_text=parser.policy_text
+                )
+            )
             if result.truncated or parser.truncated:
                 context.errors.append(
                     ProbeError(
@@ -455,11 +513,16 @@ def discover_candidates(html: str, base_url: str) -> list[Candidate]:
     return selected
 
 
-def analyze_public_text(text: str, source_url: str) -> TextFindings:
+def analyze_public_text(
+    text: str, source_url: str, *, policy_text: str | None = None
+) -> TextFindings:
     normalized = " ".join(text.split())[:MAX_DOCUMENT_TEXT_CHARS]
+    legal = normalized
+    if policy_text is not None:
+        legal = " ".join(policy_text.split())[:MAX_DOCUMENT_TEXT_CHARS]
     findings = TextFindings()
-    findings.scraping = _rule_matches(normalized, source_url, SCRAPING_PATTERNS, policy=True)
-    findings.ai = _rule_matches(normalized, source_url, AI_PATTERNS, policy=True)
+    findings.scraping = _rule_matches(legal, source_url, SCRAPING_PATTERNS, policy=True)
+    findings.ai = _rule_matches(legal, source_url, AI_PATTERNS, policy=True)
     findings.registration_required = _presence_matches(
         normalized,
         source_url,
@@ -485,12 +548,12 @@ def _observations(
     values = {
         "legal.scraping_restrictions": _declaration_observation(
             findings.scraping,
-            "explicit public prohibition on scraping or automated access",
+            "candidate English wording restricting scraping or automated access",
             evidence,
         ),
         "legal.ai_restrictions": _declaration_observation(
             findings.ai,
-            "explicit public prohibition on AI/model training or use",
+            "candidate English wording restricting AI/model training or use",
             evidence,
         ),
         "economic.registration_required": _registration_observation(findings, evidence),
@@ -674,6 +737,21 @@ def _record_issue(
         issues[key] = outcome
 
 
+_REPORTED_POLICY = re.compile(
+    r"\b(?:example|illustration|sample clause|hypothetical)\s*:"
+    r"|\b(?:argue|believe|claim|imply|say|state|suggest) (?:that|whether)\b"
+    r"|\b(?:the|their|another|other) (?:site|publisher|platform)['\u2019]s (?:terms|policy)\b"
+    r"|\b(?:for (?:our )?(?:authors|reviewers|editors)|(?:authors|reviewers|editors):)\s*",
+    re.I,
+)
+_QUALIFIED_POLICY = re.compile(
+    r"\b(?:except(?:ion)?|unless|other than|approved in writing|permitted by law)\b"
+    r"|\bwithout\b(?! (?:limitation|doubt)\b)[^.;:]{0,80}"
+    r"\b(?:permission|consent|approv\w*|licen[cs]e|authori[sz]ation)\b",
+    re.I,
+)
+
+
 def _rule_matches(
     text: str,
     source_url: str,
@@ -688,16 +766,18 @@ def _rule_matches(
         for sentence in sentences:
             if (found := pattern.search(sentence)) is None:
                 continue
-            if policy and re.search(
-                r"\b(?:example|illustration|sample clause)\s*:\s*[“\"]?\s*$",
-                sentence[: found.start()],
-                re.I,
-            ):
-                continue  # An explicitly labeled example is not the operator's own rule.
+            if policy:
+                # A quoted/example rule, a statement about a rule, or activity occurring
+                # only after an exception is not a reliable visitor/content restriction.
+                prefix = sentence[: found.start()]
+                if (
+                    _REPORTED_POLICY.search(sentence[: found.end()])
+                    or prefix.rstrip().endswith(('"', "\u201c", "\u2018"))
+                    or re.search(r"\b(?:except for|other than|but you may)\b", found[0], re.I)
+                ):
+                    continue
             value = " ".join(found.group(0).split())[:160] if detail else None
-            if policy and re.search(
-                r"\b(?:without|except|unless|approved in writing)\b", sentence, re.I
-            ):
+            if policy and _QUALIFIED_POLICY.search(sentence):
                 value = "qualifying language in matched sentence; review the source"
             matches.append(Declaration(source_url=source_url, rule=rule, detail=value))
             break

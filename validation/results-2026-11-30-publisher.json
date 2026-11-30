@@ -1,0 +1,91 @@
+{
+  "labels_sha256": "b7caaad5111aafd39b35a7322bd50b369c6189748fbd9c7cacd4165706d99679",
+  "capture_code_sha256": "f7ba3c62400680b070a6c4f636ff0f3060c4d16da76bf83c7f5b4b63659470c9",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 5,
+    "mismatch": 1
+  },
+  "signal_count": 3,
+  "case_count": 5,
+  "results": [
+    {
+      "case": "letterharbor-free",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Public work in the separate library index. Related paid cards do not gate this checklist.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "fc27c941-2af7-4b03-aec5-3ed1fd930a85"
+    },
+    {
+      "case": "letterharbor-member",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Index labels this members-only, with free registration. An account gate is not a price.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "223c44e0-9411-4980-8950-117c2812d4bf"
+    },
+    {
+      "case": "letterharbor-paid",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Index labels the template paid. The selected work stops at its paid-subscriber notice.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "45fddfcd-ec87-44dc-80ee-fad5ec946192"
+    },
+    {
+      "case": "paperwall-demo",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Operator explicitly describes this work as costing one cent. Tests a declared price, not actual enforcement or a subscription.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "mismatch",
+      "snapshot_run_id": "91e52e17-1fb1-4473-b7d0-156c38cd4dfb"
+    },
+    {
+      "case": "fingerprint-meter",
+      "signal": "economic.metering",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Operator's paywall use case describes a free allowance. The first article announces the threshold; the scanner never consumes the allowance.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "de091fbe-8468-407b-88d9-e57e503ac37f"
+    },
+    {
+      "case": "letterharbor-member",
+      "signal": "economic.registration_required",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Separate library index labels this work members-only. Free signup is required for the rest, not just offered for email updates.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "223c44e0-9411-4980-8950-117c2812d4bf"
+    }
+  ]
+}

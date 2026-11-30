@@ -23,6 +23,7 @@ from web_openness.probes import (
     HomepageProbe,
     MetadataProbe,
     OpenAPIProbe,
+    PageSignalsProbe,
     ResponseProbe,
     RobotsProbe,
 )
@@ -127,7 +128,13 @@ async def capture(
                 elif page_only:
                     scanner = Scanner(
                         config,
-                        probes=(RobotsProbe(), HomepageProbe(), ResponseProbe(), MetadataProbe()),
+                        probes=(
+                            RobotsProbe(),
+                            HomepageProbe(),
+                            ResponseProbe(),
+                            MetadataProbe(),
+                            PageSignalsProbe(),
+                        ),
                     )
                 else:
                     scanner = Scanner(config)

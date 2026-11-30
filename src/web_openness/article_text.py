@@ -1,0 +1,63 @@
+"""Transient fingerprint of paragraph text in one explicitly marked article."""
+
+import hashlib
+from html.parser import HTMLParser
+
+MAX_DOCUMENT_CHARS = 500_000
+
+
+class _Article(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.works: list[list[list[str]]] = []
+        self.headlined: set[int] = set()
+        self.nested = False
+        self.in_article = False
+        self.in_paragraph = False
+        self.excluded: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"script", "style", "template", "noscript", "nav", "aside", "footer", "header"}:
+            self.excluded.append(tag)
+        if tag == "h1" and self.in_article and all(t == "header" for t in self.excluded):
+            self.headlined.add(len(self.works) - 1)
+        if self.excluded:
+            return
+        if tag == "article":
+            self.nested |= self.in_article
+            self.works.append([])
+            self.in_article = True
+        if tag == "p" and self.in_article:
+            self.in_paragraph = True
+            self.works[-1].append([])
+        if tag == "br" and self.in_paragraph:
+            self.works[-1][-1].append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.excluded:
+            if tag == self.excluded[-1]:
+                self.excluded.pop()
+        elif tag in {"article", "p"}:
+            self.in_paragraph = False
+            if tag == "article":
+                self.in_article = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_paragraph and not self.excluded:
+            self.works[-1][-1].append(data)
+
+
+def article_fingerprint(html: str) -> str | None:
+    if len(html) > MAX_DOCUMENT_CHARS or "<article" not in html.lower():
+        return None
+    parser = _Article()
+    parser.feed(html)
+    parser.close()
+    if not parser.works or parser.nested or parser.in_article or parser.excluded:
+        return None
+    if len(parser.works) > 1 and len(parser.headlined) != 1:
+        return None
+    work = parser.works[next(iter(parser.headlined), 0)]
+    paragraphs = [" ".join("".join(parts).split()) for parts in work]
+    text = "\n".join(filter(None, paragraphs))
+    return hashlib.sha256(text.encode()).hexdigest() if text else None

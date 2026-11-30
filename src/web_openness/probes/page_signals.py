@@ -77,6 +77,11 @@ LOGIN_NOTICE = re.compile(
     r"(?:view the secure area|read (?:this|the full) article|continue reading)\b",
     re.I,
 )
+PAID_GATE_HEADING = re.compile(
+    r"(?:this (?:post|page) is for paying subscribers only|"
+    r"the rest of this (?:resource|article|post|story) is for paid subscribers)[.!]?",
+    re.I,
+)
 
 
 class PageSignalsHTMLParser(HTMLParser):
@@ -102,6 +107,7 @@ class PageSignalsHTMLParser(HTMLParser):
         self.paid_notice = False
         self._cta_wrappers: list[str] = []
         self._cta_heading = False
+        self._heading_text = ""
         self._ignore_text = False
 
     @property
@@ -120,10 +126,12 @@ class PageSignalsHTMLParser(HTMLParser):
         if tag in {"div", "aside", "section"} and (
             self._cta_wrappers
             or {"gh-post-upgrade-cta", "cta-section"} & set(values.get("class", "").split())
+            or (tag == "aside" and values.get("aria-label", "").casefold() == "subscriber content")
         ):
             self._cta_wrappers.append(tag)
         if tag in {"h1", "h2", "h3", "h4"}:
             self._cta_heading = bool(self._cta_wrappers)
+            self._heading_text = ""
         if tag in {"script", "style", "textarea", "title"}:
             self._ignore_text = True
         if (
@@ -174,6 +182,10 @@ class PageSignalsHTMLParser(HTMLParser):
         if tag == "form":
             self._inside_form = False
         if tag in {"h1", "h2", "h3", "h4"}:
+            if self._cta_heading:
+                self.paid_notice |= bool(
+                    PAID_GATE_HEADING.fullmatch(" ".join(self._heading_text.split()))
+                )
             self._cta_heading = False
         if tag in {"script", "style", "textarea", "title"}:
             self._ignore_text = False
@@ -193,11 +205,8 @@ class PageSignalsHTMLParser(HTMLParser):
             text = " ".join(data[:512].split())
             self.login_notice |= bool(LOGIN_NOTICE.match(text))
             self.paid_notice |= bool(PAID_NOTICE.match(text))
-            if self._cta_heading and self._cta_wrappers:
-                self.paid_notice |= text.casefold() in {
-                    "this post is for paying subscribers only",
-                    "this page is for paying subscribers only",
-                }
+            if self._cta_heading:
+                self._heading_text += data[: 512 - len(self._heading_text)]
         if self._in_json_ld:
             chunk = data[: MAX_JSON_LD_CHARS - self._json_ld_chars]
             if chunk:

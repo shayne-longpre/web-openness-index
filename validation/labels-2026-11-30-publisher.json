@@ -1,0 +1,16 @@
+{
+  "method": "Expectations are about the selected work, not the domain. LetterHarbor labels its works in a separate index (data-access public/members/paid). Fingerprint's operator describes the meter in its public use-case repository. Paperwall describes a per-work purchase, not a recurring subscription. These are operator labels, not a second researcher's blind ratings. No sign-ins, purchases or quota exhaustion.",
+  "sources": {
+    "letterharbor": "https://letterharbor-demo.synaps.media/",
+    "fingerprint": "https://github.com/fingerprintjs/fingerprintjs-pro-use-cases",
+    "paperwall": "https://www.paperwall.app/"
+  },
+  "labels": [
+    {"case":"letterharbor-free","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"Public work in the separate library index. Related paid cards do not gate this checklist."},
+    {"case":"letterharbor-member","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"Index labels this members-only, with free registration. An account gate is not a price."},
+    {"case":"letterharbor-paid","signal":"human.paywall_detected","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"Index labels the template paid. The selected work stops at its paid-subscriber notice."},
+    {"case":"paperwall-demo","signal":"human.paywall_detected","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"Operator explicitly describes this work as costing one cent. Tests a declared price, not actual enforcement or a subscription."},
+    {"case":"fingerprint-meter","signal":"economic.metering","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"Operator's paywall use case describes a free allowance. The first article announces the threshold; the scanner never consumes the allowance."},
+    {"case":"letterharbor-member","signal":"economic.registration_required","expected_outcome":"observed","expected_value":true,"evidence":"Separate library index labels this work members-only. Free signup is required for the rest, not just offered for email updates."}
+  ]
+}
