@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 # Version of the public evidence for the November edition. Links survive branch deletion.
-EDITION = "51dbc04048344a0a46db9b71f267bc9615e5fc63"
+EDITION = "ee6619d32b4f8324494fe813942c51b3e6f84ea8"
 
 
 def read(path: Path):
@@ -40,6 +40,9 @@ def atlas(revision: str):
                 "11-29-paid-notices",
                 "work-subscription-replay",
                 "11-30-article-paragraphs",
+                "11-30-publisher",
+                "11-29-publisher-policy",
+                "11-30-policy-development",
             )
         ):
             continue
@@ -56,11 +59,8 @@ def atlas(revision: str):
                     "path": ".".join(map(str, r["value_path"])),
                 }
             )
-        if path.stem.endswith("-publisher-policy"):
-            notes = {
-                case["id"]: case["note"]
-                for case in read(VALIDATION / "publisher-policy-replay.json")["cases"]
-            }
+        if report.get("mode") == "offline_text_only_two_mock_gets_per_input":
+            panel = "Development replay" if "development" in path.stem else "Held-out comparison"
             for case in report["cases"]:
                 for action, comparison in case["results"].items():
                     samples[f"legal.{action}_restrictions"].append(
@@ -69,8 +69,12 @@ def atlas(revision: str):
                             "outcome": comparison["outcome"],
                             "value": ", ".join(comparison["rules"]),
                             "report": base + path.name,
-                            "evidence": "Offline policy-text comparison. " + notes[case["id"]],
-                            "result": "match" if comparison["match"] else "mismatch",
+                            "evidence": f"{panel} on published text. Expected: "
+                            + comparison["label"].replace("_", " ")
+                            + ". This is not a live fetch.",
+                            "result": {True: "match", False: "mismatch", None: "not comparable"}[
+                                comparison["match"]
+                            ],
                             "path": "",
                         }
                     )
@@ -156,7 +160,7 @@ def atlas(revision: str):
         {"course-index": "Ordinary response", "course-challenge": "Challenge response"},
         "results-2026-11-29-challenge-pair.json",
     )
-    pilot = read(VALIDATION / "results-2026-11-30-publisher.json")["results"]
+    pilot = read(VALIDATION / "results-2026-11-30-purchase-repair.json")["results"]
     receipts = {r["case"]: r for r in read(VALIDATION / "publisher-receipts.json")}
     people = []
     for key, title, tier, reading in (
@@ -221,10 +225,15 @@ def render(revision: str):
         "<", "\\u003c"
     )
     source = (ROOT / "scripts/atlas_template.html").read_text()
-    return source.replace(
-        "<!-- ATLAS_DATA -->", f'<script type="application/json" id="atlas-data">{data}</script>'
-    ).replace(
-        "<!-- ATLAS_JS -->", "<script>" + (ROOT / "scripts/atlas.js").read_text() + "</script>"
+    return (
+        source.replace("<!-- EVIDENCE_ROOT -->", GITHUB + quote(revision, safe="/"))
+        .replace(
+            "<!-- ATLAS_DATA -->",
+            f'<script type="application/json" id="atlas-data">{data}</script>',
+        )
+        .replace(
+            "<!-- ATLAS_JS -->", "<script>" + (ROOT / "scripts/atlas.js").read_text() + "</script>"
+        )
     )
 
 

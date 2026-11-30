@@ -1,5 +1,7 @@
 # What a reader actually gets
 
+**Original pilot.** The [follow-up and current decisions](publisher-validation.md) include the repaired one-cent and BBC cases, plus fresh comparisons. The results below are the original measurements.
+
 Three works in the [LetterHarbor library](https://letterharbor-demo.synaps.media/) all returned HTTP 200. Its separate index labels one public, one members-only and one paid. The prefixes look alike; only the public work contained the full checklist. This is one operator's working demo, not three independent publishers.
 
 | Operator label | What we found without signing in |

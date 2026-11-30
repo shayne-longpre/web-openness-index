@@ -581,7 +581,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Known markup, resource or structured-data markers / none seen"
+      "answers": "Single purchase / subscriber notice / paid-work declaration / weaker markup or resource hints / none seen"
     },
     "human.cookie_wall_detected": {
       "label": "Are there signs of a cookie-consent interface?",
