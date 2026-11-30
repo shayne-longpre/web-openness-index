@@ -155,6 +155,7 @@ class BrowserRender:
     request_count: int = 0
     third_party_request_count: int = 0
     total_response_bytes: int = 0
+    article_fingerprint: str | None = None
 
 
 class BrowserWorker(Protocol):
@@ -200,6 +201,7 @@ async def run_browser_worker(
                 request_count=gate.request_count,
                 third_party_request_count=gate.third_party_request_count,
                 total_response_bytes=gate.total_response_bytes,
+                article_fingerprint=result.article_fingerprint,
             )
     except TimeoutError as exc:
         raise BrowserPolicyError("browser wall-time limit exhausted") from exc

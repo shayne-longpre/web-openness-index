@@ -464,7 +464,7 @@
         "crawler"
       ],
       "kind": "Observation",
-      "answers": "Both response summaries + same / different; optional"
+      "answers": "Status, address and article paragraphs: same / different / unknown; not visual readability"
     },
     "browser.navigation": {
       "label": "Where did the optional browser visit end?",

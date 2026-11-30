@@ -1,0 +1,6 @@
+{
+  "method": "The publisher's separate library index labels this a public work, and the saved no-script response already contains the actual checklist inside a single article. Expect the same article paragraphs on a fresh noninteracting render. This is a stability control, not proof of visual readability.",
+  "labels": [
+    {"case":"letterharbor-free","signal":"crawler.browser_http_difference","value_path":["article_paragraphs_changed"],"expected_outcome":"observed","expected_value":false,"evidence":"The free checklist is published as article paragraphs in the original response, not a JavaScript placeholder. Compare the same page without initiating any action."}
+  ]
+}

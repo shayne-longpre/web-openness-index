@@ -1,0 +1,922 @@
+[
+  {
+    "site": "example.org",
+    "url": "https://example.org/",
+    "run": "cb518c97-24bd-440b-938b-3f3527796c77",
+    "date": "2026-11-28T19:05:26.103674Z",
+    "fields": {
+      "network.dns_resolved": [
+        "observed",
+        true
+      ],
+      "network.dns_addresses": [
+        "observed",
+        "4 items"
+      ],
+      "network.dns_address_count": [
+        "observed",
+        4
+      ],
+      "network.dns_ip_families": [
+        "observed",
+        "2 items"
+      ],
+      "network.dns_addresses_truncated": [
+        "observed",
+        false
+      ],
+      "network.tls_handshake": [
+        "observed",
+        true
+      ],
+      "network.tls_version": [
+        "observed",
+        "TLSv1.3"
+      ],
+      "network.tls_cipher": [
+        "observed",
+        "3 entries"
+      ],
+      "network.tls_certificate_not_before": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.tls_certificate_not_after": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.tls_certificate_issuer": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.tls_certificate_verified": [
+        "observed",
+        true
+      ],
+      "network.dns_cname_chain": [
+        "observed",
+        "2 entries"
+      ],
+      "network.dns_canonical_name": [
+        "no_evidence",
+        null
+      ],
+      "network.dns_nameservers": [
+        "observed",
+        "2 items"
+      ],
+      "network.dns_soa_primary": [
+        "observed",
+        "Value recorded"
+      ],
+      "infrastructure.edge_provider": [
+        "no_evidence",
+        null
+      ],
+      "infrastructure.edge_service_hints": [
+        "no_evidence",
+        null
+      ],
+      "infrastructure.dns_provider": [
+        "observed",
+        "1 items"
+      ],
+      "infrastructure.hosting_provider": [
+        "no_evidence",
+        null
+      ],
+      "agent.tollbit_gateway": [
+        "no_evidence",
+        null
+      ],
+      "crawler.bot_categories": [
+        "observed",
+        "2 entries"
+      ],
+      "crawler.declared_path_policies": [
+        "observed",
+        "2 entries"
+      ],
+      "crawler.robots_exists": [
+        "observed",
+        false
+      ],
+      "crawler.robots_status": [
+        "observed",
+        404
+      ],
+      "crawler.user_agents": [
+        "observed",
+        "0 items"
+      ],
+      "crawler.ai_specific_user_agents": [
+        "observed",
+        "0 items"
+      ],
+      "crawler.ai_homepage_policies": [
+        "observed",
+        "19 yes / 0 no"
+      ],
+      "crawler.crawl_delays": [
+        "observed",
+        "0 entries"
+      ],
+      "crawler.sitemaps": [
+        "observed",
+        "0 items"
+      ],
+      "crawler.homepage_policy_allowed": [
+        "observed",
+        true
+      ],
+      "metadata.sitemap_exists": [
+        "observed",
+        false
+      ],
+      "metadata.sitemap_document_type": [
+        "no_evidence",
+        null
+      ],
+      "metadata.sitemap_url_count": [
+        "no_evidence",
+        null
+      ],
+      "metadata.sitemap_child_sitemap_count": [
+        "no_evidence",
+        null
+      ],
+      "metadata.sitemap_status": [
+        "observed",
+        404
+      ],
+      "human.homepage_accessible": [
+        "observed",
+        true
+      ],
+      "human.homepage_status": [
+        "observed",
+        200
+      ],
+      "human.homepage_final_url": [
+        "observed",
+        "Value recorded"
+      ],
+      "human.homepage_content_type": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.http_version": [
+        "observed",
+        "HTTP/2"
+      ],
+      "infrastructure.response_headers": [
+        "observed",
+        "10 entries"
+      ],
+      "infrastructure.server_header": [
+        "observed",
+        "Value recorded"
+      ],
+      "infrastructure.security_headers": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.cache_headers": [
+        "observed",
+        "3 entries"
+      ],
+      "infrastructure.cdn_hints": [
+        "observed",
+        "1 items"
+      ],
+      "infrastructure.cdn": [
+        "observed",
+        "1 items"
+      ],
+      "infrastructure.edge_response_hints": [
+        "observed",
+        "1 items"
+      ],
+      "infrastructure.waf": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.challenge_response": [
+        "no_evidence",
+        null
+      ],
+      "infrastructure.cache_status": [
+        "observed",
+        "1 items"
+      ],
+      "infrastructure.edge_location_hints": [
+        "observed",
+        "1 entries"
+      ],
+      "infrastructure.http3_advertised": [
+        "observed",
+        true
+      ],
+      "infrastructure.content_encoding": [
+        "observed",
+        "Value recorded"
+      ],
+      "infrastructure.response_cookie_fingerprints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.bot_management_hints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.load_balancer_hints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.acceleration_hints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "human.http_access_disposition": [
+        "observed",
+        "reachable"
+      ],
+      "human.authentication_challenge": [
+        "no_evidence",
+        false
+      ],
+      "human.login_required": [
+        "no_evidence",
+        null
+      ],
+      "human.rate_limited": [
+        "observed",
+        false
+      ],
+      "human.geographic_restriction": [
+        "no_evidence",
+        null
+      ],
+      "preservation.cache_header_hints": [
+        "observed",
+        "3 entries"
+      ],
+      "metadata.json_ld": [
+        "no_evidence",
+        false
+      ],
+      "metadata.json_ld_types": [
+        "no_evidence",
+        "0 items"
+      ],
+      "metadata.open_graph": [
+        "no_evidence",
+        false
+      ],
+      "metadata.feeds": [
+        "no_evidence",
+        "0 items"
+      ],
+      "metadata.html_title": [
+        "observed",
+        "Value recorded"
+      ],
+      "metadata.html_language": [
+        "observed",
+        "en"
+      ],
+      "metadata.canonical_url": [
+        "no_evidence",
+        null
+      ],
+      "metadata.generator": [
+        "no_evidence",
+        null
+      ],
+      "metadata.web_manifest_url": [
+        "no_evidence",
+        null
+      ],
+      "metadata.opensearch_url": [
+        "no_evidence",
+        null
+      ],
+      "agent.interface_links": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.openapi": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.graphql": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.oauth_metadata": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.mcp": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.a2a": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.agent_card": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.api_documentation": [
+        "no_evidence",
+        "0 items"
+      ],
+      "legal.policy_links": [
+        "no_evidence",
+        "0 items"
+      ],
+      "legal.license_links": [
+        "no_evidence",
+        "0 items"
+      ],
+      "economic.pricing_links": [
+        "no_evidence",
+        "0 items"
+      ],
+      "economic.registration_links": [
+        "no_evidence",
+        "0 items"
+      ],
+      "human.paywall_detected": [
+        "no_evidence",
+        null
+      ],
+      "human.cookie_wall_detected": [
+        "no_evidence",
+        null
+      ],
+      "human.captcha_detected": [
+        "no_evidence",
+        null
+      ],
+      "human.javascript_required": [
+        "no_evidence",
+        null
+      ],
+      "legal.license": [
+        "no_evidence",
+        "0 items"
+      ],
+      "economic.subscription_required": [
+        "no_evidence",
+        null
+      ],
+      "legal.scraping_restrictions": [
+        "no_evidence",
+        null
+      ],
+      "legal.ai_restrictions": [
+        "no_evidence",
+        null
+      ],
+      "economic.registration_required": [
+        "no_evidence",
+        null
+      ],
+      "economic.metering": [
+        "no_evidence",
+        null
+      ],
+      "economic.api_pricing": [
+        "no_evidence",
+        null
+      ],
+      "crawler.browser_http_difference": [
+        "skipped",
+        null
+      ],
+      "browser.navigation": [
+        "skipped",
+        null
+      ],
+      "browser.rendered_document": [
+        "skipped",
+        null
+      ],
+      "browser.network_summary": [
+        "skipped",
+        null
+      ],
+      "human.browser_login_marker_visible": [
+        "skipped",
+        null
+      ],
+      "human.browser_paywall_marker_visible": [
+        "skipped",
+        null
+      ],
+      "human.browser_cookie_wall_marker_visible": [
+        "skipped",
+        null
+      ],
+      "human.browser_captcha_marker_visible": [
+        "skipped",
+        null
+      ],
+      "metadata.llms_txt_status": [
+        "observed",
+        404
+      ],
+      "metadata.llms_txt_exists": [
+        "observed",
+        false
+      ],
+      "preservation.archive_coverage": [
+        "skipped",
+        null
+      ],
+      "preservation.archive_blocked": [
+        "skipped",
+        null
+      ],
+      "preservation.cache_behavior": [
+        "skipped",
+        null
+      ],
+      "crawler.http_status_distribution": [
+        "observed",
+        "2 entries"
+      ],
+      "crawler.http_403_frequency": [
+        "observed",
+        "3 entries"
+      ],
+      "crawler.http_429_frequency": [
+        "observed",
+        "3 entries"
+      ]
+    }
+  },
+  {
+    "site": "www.python.org",
+    "url": "https://www.python.org/",
+    "run": "97b3e44a-2a06-4cfe-bbfa-ca783355dcdf",
+    "date": "2026-11-28T19:05:41.419086Z",
+    "fields": {
+      "network.dns_resolved": [
+        "observed",
+        true
+      ],
+      "network.dns_addresses": [
+        "observed",
+        "8 items"
+      ],
+      "network.dns_address_count": [
+        "observed",
+        8
+      ],
+      "network.dns_ip_families": [
+        "observed",
+        "2 items"
+      ],
+      "network.dns_addresses_truncated": [
+        "observed",
+        false
+      ],
+      "network.tls_handshake": [
+        "observed",
+        true
+      ],
+      "network.tls_version": [
+        "observed",
+        "TLSv1.3"
+      ],
+      "network.tls_cipher": [
+        "observed",
+        "3 entries"
+      ],
+      "network.tls_certificate_not_before": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.tls_certificate_not_after": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.tls_certificate_issuer": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.tls_certificate_verified": [
+        "observed",
+        true
+      ],
+      "network.dns_cname_chain": [
+        "observed",
+        "2 entries"
+      ],
+      "network.dns_canonical_name": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.dns_nameservers": [
+        "observed",
+        "4 items"
+      ],
+      "network.dns_soa_primary": [
+        "observed",
+        "Value recorded"
+      ],
+      "infrastructure.edge_provider": [
+        "observed",
+        "1 items"
+      ],
+      "infrastructure.edge_service_hints": [
+        "no_evidence",
+        null
+      ],
+      "infrastructure.dns_provider": [
+        "observed",
+        "1 items"
+      ],
+      "infrastructure.hosting_provider": [
+        "no_evidence",
+        null
+      ],
+      "agent.tollbit_gateway": [
+        "no_evidence",
+        null
+      ],
+      "crawler.bot_categories": [
+        "observed",
+        "2 entries"
+      ],
+      "crawler.declared_path_policies": [
+        "observed",
+        "2 entries"
+      ],
+      "crawler.robots_exists": [
+        "observed",
+        true
+      ],
+      "crawler.robots_status": [
+        "observed",
+        200
+      ],
+      "crawler.user_agents": [
+        "observed",
+        "6 items"
+      ],
+      "crawler.ai_specific_user_agents": [
+        "observed",
+        "0 items"
+      ],
+      "crawler.ai_homepage_policies": [
+        "observed",
+        "19 yes / 0 no"
+      ],
+      "crawler.crawl_delays": [
+        "observed",
+        "0 entries"
+      ],
+      "crawler.sitemaps": [
+        "observed",
+        "0 items"
+      ],
+      "crawler.homepage_policy_allowed": [
+        "observed",
+        true
+      ],
+      "metadata.sitemap_exists": [
+        "observed",
+        false
+      ],
+      "metadata.sitemap_document_type": [
+        "no_evidence",
+        null
+      ],
+      "metadata.sitemap_url_count": [
+        "no_evidence",
+        null
+      ],
+      "metadata.sitemap_child_sitemap_count": [
+        "no_evidence",
+        null
+      ],
+      "metadata.sitemap_status": [
+        "observed",
+        404
+      ],
+      "human.homepage_accessible": [
+        "observed",
+        true
+      ],
+      "human.homepage_status": [
+        "observed",
+        200
+      ],
+      "human.homepage_final_url": [
+        "observed",
+        "Value recorded"
+      ],
+      "human.homepage_content_type": [
+        "observed",
+        "Value recorded"
+      ],
+      "network.http_version": [
+        "observed",
+        "HTTP/2"
+      ],
+      "infrastructure.response_headers": [
+        "observed",
+        "12 entries"
+      ],
+      "infrastructure.server_header": [
+        "observed",
+        "Value recorded"
+      ],
+      "infrastructure.security_headers": [
+        "observed",
+        "2 items"
+      ],
+      "infrastructure.cache_headers": [
+        "observed",
+        "2 entries"
+      ],
+      "infrastructure.cdn_hints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.cdn": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.edge_response_hints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.waf": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.challenge_response": [
+        "no_evidence",
+        null
+      ],
+      "infrastructure.cache_status": [
+        "observed",
+        "1 items"
+      ],
+      "infrastructure.edge_location_hints": [
+        "no_evidence",
+        "0 entries"
+      ],
+      "infrastructure.http3_advertised": [
+        "no_evidence",
+        null
+      ],
+      "infrastructure.content_encoding": [
+        "observed",
+        "Value recorded"
+      ],
+      "infrastructure.response_cookie_fingerprints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.bot_management_hints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.load_balancer_hints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "infrastructure.acceleration_hints": [
+        "no_evidence",
+        "0 items"
+      ],
+      "human.http_access_disposition": [
+        "observed",
+        "reachable"
+      ],
+      "human.authentication_challenge": [
+        "no_evidence",
+        false
+      ],
+      "human.login_required": [
+        "no_evidence",
+        null
+      ],
+      "human.rate_limited": [
+        "observed",
+        false
+      ],
+      "human.geographic_restriction": [
+        "no_evidence",
+        null
+      ],
+      "preservation.cache_header_hints": [
+        "observed",
+        "2 entries"
+      ],
+      "metadata.json_ld": [
+        "observed",
+        true
+      ],
+      "metadata.json_ld_types": [
+        "observed",
+        "2 items"
+      ],
+      "metadata.open_graph": [
+        "observed",
+        true
+      ],
+      "metadata.feeds": [
+        "observed",
+        "5 items"
+      ],
+      "metadata.html_title": [
+        "observed",
+        "Value recorded"
+      ],
+      "metadata.html_language": [
+        "observed",
+        "en"
+      ],
+      "metadata.canonical_url": [
+        "no_evidence",
+        null
+      ],
+      "metadata.generator": [
+        "no_evidence",
+        null
+      ],
+      "metadata.web_manifest_url": [
+        "no_evidence",
+        null
+      ],
+      "metadata.opensearch_url": [
+        "no_evidence",
+        null
+      ],
+      "agent.interface_links": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.openapi": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.graphql": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.oauth_metadata": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.mcp": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.a2a": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.agent_card": [
+        "no_evidence",
+        "0 items"
+      ],
+      "agent.api_documentation": [
+        "no_evidence",
+        "0 items"
+      ],
+      "legal.policy_links": [
+        "observed",
+        "2 items"
+      ],
+      "legal.license_links": [
+        "observed",
+        "1 items"
+      ],
+      "economic.pricing_links": [
+        "observed",
+        "2 items"
+      ],
+      "economic.registration_links": [
+        "no_evidence",
+        "0 items"
+      ],
+      "human.paywall_detected": [
+        "no_evidence",
+        null
+      ],
+      "human.cookie_wall_detected": [
+        "no_evidence",
+        null
+      ],
+      "human.captcha_detected": [
+        "no_evidence",
+        null
+      ],
+      "human.javascript_required": [
+        "no_evidence",
+        null
+      ],
+      "legal.license": [
+        "no_evidence",
+        "0 items"
+      ],
+      "economic.subscription_required": [
+        "no_evidence",
+        null
+      ],
+      "legal.scraping_restrictions": [
+        "no_evidence",
+        null
+      ],
+      "legal.ai_restrictions": [
+        "no_evidence",
+        null
+      ],
+      "economic.registration_required": [
+        "skipped",
+        null
+      ],
+      "economic.metering": [
+        "skipped",
+        null
+      ],
+      "economic.api_pricing": [
+        "skipped",
+        null
+      ],
+      "crawler.browser_http_difference": [
+        "skipped",
+        null
+      ],
+      "browser.navigation": [
+        "skipped",
+        null
+      ],
+      "browser.rendered_document": [
+        "skipped",
+        null
+      ],
+      "browser.network_summary": [
+        "skipped",
+        null
+      ],
+      "human.browser_login_marker_visible": [
+        "skipped",
+        null
+      ],
+      "human.browser_paywall_marker_visible": [
+        "skipped",
+        null
+      ],
+      "human.browser_cookie_wall_marker_visible": [
+        "skipped",
+        null
+      ],
+      "human.browser_captcha_marker_visible": [
+        "skipped",
+        null
+      ],
+      "metadata.llms_txt_status": [
+        "observed",
+        404
+      ],
+      "metadata.llms_txt_exists": [
+        "observed",
+        false
+      ],
+      "preservation.archive_coverage": [
+        "skipped",
+        null
+      ],
+      "preservation.archive_blocked": [
+        "skipped",
+        null
+      ],
+      "preservation.cache_behavior": [
+        "skipped",
+        null
+      ],
+      "crawler.http_status_distribution": [
+        "observed",
+        "2 entries"
+      ],
+      "crawler.http_403_frequency": [
+        "observed",
+        "3 entries"
+      ],
+      "crawler.http_429_frequency": [
+        "observed",
+        "3 entries"
+      ]
+    }
+  }
+]

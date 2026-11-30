@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153b38">
+  <meta name="description" content="A field atlas of web access: what people can read, what named crawlers are allowed to request, and what the evidence actually shows.">
+  <title>Access Atlas · Web Openness Observatory</title>
+  <style>
+    :root {
+      color-scheme:light; --paper:#f8f8f4; --sheet:#fff; --ink:#162d2a;
+      --teal:#00594f; --deep:#133d39; --leaf:#c1dacd; --pale:#e6eee7;
+      --rust:#9c432b; --clay:#faebe3; --muted:#52635d; --line:#c9d0c8;
+      --serif:Georgia,"Times New Roman",serif; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+    }
+    *,*::before,*::after {box-sizing:border-box}
+    html {scroll-behavior:smooth;scroll-padding-top:1rem}
+    body {margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--sans);-webkit-text-size-adjust:100%}
+    h1,h2,h3,h4,p,figure,ul,ol,dl {margin:0}
+    a {color:var(--teal);text-underline-offset:.19em;text-decoration-thickness:.075em;overflow-wrap:anywhere}
+    a:hover {color:var(--rust)}
+    :focus-visible {outline:3px solid #b94e2c;outline-offset:3px;border-radius:2px}
+    [hidden] {display:none!important}
+    .skip {position:fixed;left:1rem;top:-6rem;padding:.65rem 1rem;background:white;z-index:10}
+    .skip:focus {top:1rem}
+    .wrap {width:min(79rem,100%);margin-inline:auto;padding-inline:clamp(1rem,4.8vw,4.5rem)}
+    .mast {border-bottom:1px solid var(--line);background:var(--paper)}
+    .mast-inner {display:flex;align-items:center;justify-content:space-between;min-height:4.65rem;gap:1.2rem}
+    .brand {display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink);font-size:.98rem;font-weight:720;letter-spacing:-.023em}
+    .mark {display:grid;grid-template-columns:repeat(3,4px);align-items:end;gap:3px;height:22px;margin-right:.13rem;transform:skewY(-12deg)}
+    .mark i {background:var(--teal);height:13px}.mark i:nth-child(2){height:21px}.mark i:last-child{height:16px}
+    nav {display:flex;flex-wrap:wrap;gap:.25rem 1.35rem}
+    nav a {display:inline-block;padding:.3rem 0;color:var(--muted);font-size:.91rem;font-weight:550;text-decoration:none}
+    nav a:hover {text-decoration:underline}
+    .hero {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(2rem,5.5vw,5.8rem);padding-block:clamp(2.8rem,6.2vw,5.7rem) clamp(2.7rem,4.7vw,4.4rem)}
+    .eyebrow,.kicker,.overline,.field-label,.card-label {display:block;color:var(--teal);font:650 .78rem/1.35 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+    .folio {display:flex;align-items:center;gap:.65rem;margin-bottom:1.1rem}
+    .folio::before {content:"";width:1.85rem;height:2px;background:var(--rust)}
+    h1,h2,.case-grid h3,.case-grid h4 {font-family:var(--serif);font-weight:400;letter-spacing:-.04em}
+    h1 {font-size:clamp(3.05rem,5.4vw,5rem);line-height:.99;max-width:12.5em}
+    h1 .result-line {display:block;color:var(--teal)}
+    .keep-together {white-space:nowrap}
+    .lede {font-size:clamp(1.07rem,1.35vw,1.24rem);line-height:1.5;max-width:43rem;color:#364b45;margin-top:1.3rem}
+    .plate {position:relative;background:var(--deep);border:1px solid var(--deep);color:#eef5ed;padding:clamp(1.05rem,2.1vw,1.65rem);overflow:hidden}
+    .plate::before {content:"";position:absolute;inset:0;opacity:.25;background:repeating-linear-gradient(0deg,transparent 0,transparent 23px,#71938a 24px,transparent 25px);pointer-events:none}
+    .plate-top,.plate-bottom,.specimens {position:relative}
+    .plate-top,.plate-bottom {display:flex;gap:.6rem;align-items:center;justify-content:space-between}
+    .plate-top {border-bottom:1px solid #6a8a7f;padding-bottom:.7rem;font:600 .78rem/1.4 var(--mono);letter-spacing:.055em;text-transform:uppercase}
+    .plate-top span:last-child {color:#cfdbd2}
+    .specimens {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.4rem,1.45vw,1.1rem);padding:1.2rem 0 1.05rem}
+    .specimen {min-width:0}
+    .slip {position:relative;background:#f0f0dc;color:var(--deep);padding:.7rem .65rem .65rem;height:6.75rem;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+    .slip::after {position:absolute;content:"";top:0;right:0;width:12px;height:12px;background:#97b5a7}
+    .slip b {display:block;font:700 .9rem/1.2 var(--mono);letter-spacing:.01em}
+    .lines {display:block;margin-top:.7rem;height:2.85rem;width:84%;background:repeating-linear-gradient(to bottom,#63867b 0,#63867b 2px,transparent 2px,transparent 8px)}
+    .slip.preview .lines {height:1.13rem}
+    .slip.preview::before {content:"";position:absolute;bottom:.65rem;left:.65rem;right:.65rem;height:1.1rem;border:1px solid #ab795c;background:repeating-linear-gradient(135deg,#f4e1c7 0,#f4e1c7 3px,#bd906d 3px,#bd906d 4px)}
+    .specimen-label {display:block;font-size:.86rem;font-weight:600;line-height:1.3;margin-top:.55rem}
+    .plate-bottom {border-top:1px solid #6a8a7f;padding-top:.65rem;color:#dfebe2;font-size:.83rem;line-height:1.4}
+    .section {padding-block:clamp(2.4rem,4.5vw,4.4rem);border-top:1px solid var(--line)}
+    .section-heading {display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:2.5rem;align-items:end;margin-bottom:1.55rem}
+    .section-heading .eyebrow,.section-heading .kicker {margin-bottom:.35rem}
+    h2 {font-size:clamp(2.12rem,3.55vw,3.1rem);line-height:1.06}
+    .section-heading p {color:var(--muted);max-width:48rem}
+    .case-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+    .case-grid>* {min-width:0;border:1px solid var(--line);border-top:3px solid var(--teal);padding:clamp(1rem,2.1vw,1.55rem);background:var(--sheet);overflow-wrap:anywhere}
+    .case-grid h3,.case-grid h4 {font-size:clamp(1.45rem,2vw,1.85rem);line-height:1.15;margin:.25rem 0 .5rem}
+    .case-grid p+p,.case-grid p+small,.case-grid p+.meta {margin-top:.55rem}
+    .case-grid blockquote {border-left:2px solid var(--line);padding-left:.7rem;margin:.8rem 0;color:var(--muted)}
+    .case-grid .meta,.case-grid small,.source,.source-line,.footnote {font-size:.83rem;color:var(--muted);line-height:1.45}
+    .badge,.pill,.tag,.state {display:inline-block;vertical-align:middle;padding:.16rem .46rem;border:1px solid #bdc9c1;background:#f2f4ef;color:#365349;font:600 .8rem/1.35 var(--sans);border-radius:.2rem}
+    .allow,.allowed,.positive,.observed,.ready {color:#005347;background:#e0eee4}
+    .deny,.denied,.restricted,.negative,.blocked {color:#80351e;background:var(--clay)}
+    .unknown,.unavailable,.not-measured,.neutral {color:#48564f;background:#e9ece7}
+    .limited,.partial,.testing {color:#63451c;background:#f4ecd8}
+    .controls {display:flex;align-items:end;flex-wrap:wrap;gap:.8rem;padding-block:.15rem 1rem}
+    label {font-size:.9rem;font-weight:600}
+    label>span {display:block;margin-bottom:.3rem}
+    select,input[type=search] {display:block;min-height:2.8rem;width:100%;max-width:100%;padding:.6rem .8rem;border:1px solid #8b9d91;border-radius:.2rem;background-color:#fff;color:var(--ink);font:inherit;font-size:1rem}
+    select {appearance:none;padding-right:2.5rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23153b38' stroke-width='1.7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .74rem center;cursor:pointer}
+    input::placeholder {color:#65716a}
+    .table-scroll,#field-list {min-width:0}
+    .table-scroll {overflow-x:auto;overscroll-behavior-inline:contain;border-block:1px solid #9faea2;background:var(--sheet)}
+    table {border-collapse:collapse;width:100%;font-size:.95rem;line-height:1.4;text-align:left}
+    th,td {padding:.72rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+    th {font-weight:630}
+    thead th {color:#355448;background:#e8eee7;font-size:.87rem}
+    tbody tr:last-child>:is(th,td) {border-bottom:none}
+    tbody tr:hover {background:#f7f9f5}
+    table caption {text-align:left;font-size:.9rem;padding:.5rem .8rem;color:var(--muted)}
+    #rules-matrix table {min-width:32rem}
+    #rules-matrix :is(td,th):first-child {font-weight:600}
+    .matrix-note {margin-top:.7rem}
+    .takeaway {border-left:3px solid var(--teal);background:var(--pale);padding:.7rem .9rem;margin-bottom:1.15rem;max-width:61rem;color:#27453b}
+    .takeaway:empty {display:none}
+    .case-total {color:var(--muted);font-size:.93rem}
+    .machine-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.1rem,3vw,2.3rem)}
+    .machine-group {min-width:0;border-top:2px solid var(--deep)}
+    .machine-title {padding:1rem 0 .65rem;font:600 1.1rem/1.3 var(--sans);letter-spacing:-.015em}
+    .machine-group .case-grid {display:block}
+    .machine-group .case-grid>* {border:0;border-bottom:1px solid var(--line);padding:.85rem 0;background:transparent}
+    .machine-group .case-grid :is(h3,h4) {font-family:var(--sans);font-size:1.02rem;line-height:1.3;letter-spacing:0;font-weight:650}
+    .search-filters {padding:.9rem 1rem 1rem;background:#e8eee7;border:1px solid var(--line);align-items:end}
+    .search-filters label {flex:1 1 10rem;min-width:0}
+    .search-filters .search {flex:2.5 1 16rem}
+    #field-count {display:block;min-height:1.5rem;color:var(--muted);margin:.85rem 0 .4rem;font-size:.9rem}
+    #field-list {border-top:1px solid var(--line)}
+    #field-list:has(>table) {overflow-x:auto}
+    #field-list>article,#field-list>details,#field-list>.field-row {border-bottom:1px solid var(--line);padding:.85rem .3rem}
+    #field-list :is(h3,h4) {font-size:1.05rem;line-height:1.35}
+    #field-list summary .badge {margin-left:.4rem}
+    #field-list details[open] {padding:.85rem .8rem}
+    #field-list details[open]>p {max-width:74ch;margin:.38rem 0}
+    #field-list details[open]>h4 {margin:.95rem 0 .35rem}
+    #field-list details>ul {max-width:80ch;padding-left:1.3rem}
+    #field-list details li+li {margin-top:.55rem}
+    #field-list details li .meta {font-size:.86rem;color:var(--muted)}
+    #field-list button {font:inherit;color:var(--teal);background:var(--sheet);border:1px solid var(--line);border-radius:.2rem;padding:.3rem .6rem;cursor:pointer}
+    #field-list code,#field-list a,.case-grid code {overflow-wrap:anywhere;word-break:normal}
+    #field-list details[open] {background:#fff}
+    details>summary {cursor:pointer;font-weight:600}
+    details>summary+* {margin-top:.65rem}
+    details:not([open]) > :not(summary) {display:none}
+    .notes {padding:clamp(1.3rem,3vw,2.2rem);background:var(--deep);color:#f4f5ed}
+    .notes .eyebrow {color:#bed9cd;margin-bottom:.5rem}
+    .notes h2 {font-size:clamp(1.9rem,2.9vw,2.5rem)}
+    .notes details {margin-top:1.25rem;border-top:1px solid #739187;padding-top:.8rem}
+    .notes details p {max-width:61rem;color:#e0ebe3}
+    .notes details p+p {margin-top:.55rem}
+    .notes summary {font-size:1rem}
+    .notes a {color:#d0ecda}
+    footer {display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-block:1.35rem 2.5rem;font-size:.86rem;color:var(--muted)}
+    noscript p {padding:.85rem 1rem;background:var(--clay);border-left:3px solid var(--rust)}
+    @media (max-width:850px) {
+      .hero {gap:1.7rem;grid-template-columns:1fr 1fr}
+      .section-heading {gap:1.3rem}
+      nav {gap:.1rem .8rem}
+      .plate {padding:1rem}.specimens{gap:.45rem}
+    }
+    @media (max-width:680px) {
+      .mast-inner {display:block;padding-block:.65rem .5rem}
+      nav {margin-top:.35rem;gap:.05rem .65rem}
+      nav a {font-size:.86rem}
+      .hero,.section-heading,.machine-grid {grid-template-columns:1fr}
+      .hero {padding-top:2.3rem;gap:1.3rem}
+      .section-heading {gap:.65rem}
+      .case-grid {grid-template-columns:1fr;gap:.65rem}
+      .plate {max-width:34rem;width:100%}
+      .specimens {gap:.8rem}
+      .section {padding-block:2.2rem}
+      #rules-matrix {max-width:100%}
+      .search-filters label,.search-filters .search {flex-basis:100%}
+      footer {align-items:flex-start}
+    }
+    @media (prefers-reduced-motion:reduce) {html{scroll-behavior:auto}}
+    @media print {
+      body {background:#fff;color:#000;font-size:10pt}
+      nav,.skip,.controls,footer a {display:none}
+      .wrap {max-width:none;padding:0 1rem}.section,.hero{padding-block:1.2rem}
+      .hero{grid-template-columns:1.15fr .85fr}.case-grid{grid-template-columns:repeat(3,1fr)}
+      h1{font-size:36pt}h2{font-size:24pt}
+      .plate,.notes,.slip,.badge,.pill {-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      article,.machine-group>* {break-inside:avoid}
+      .table-scroll,#field-list {overflow:visible}
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to findings</a>
+  <header class="mast">
+    <div class="mast-inner wrap">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Web Openness Observatory</a>
+      <nav aria-label="Atlas sections">
+        <a href="#lead">Readers</a><a href="#rules">Crawlers</a><a href="#machines">Machines</a><a href="#evidence">Field guide</a><a href="#notes">Methods</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow folio">Access atlas · November 2026</p>
+        <h1>Three pages loaded. <span class="result-line">Only one let you read to the end.</span></h1>
+        <p class="lede">On one publisher’s demo, a free checklist, a members’ guide and a paid template all sent the same success code: 200. One opened in full. The others asked readers to sign up or pay.</p>
+      </div>
+      <figure class="plate" aria-label="Three works on the same demo. All returned status 200; only the free work was visible in full.">
+        <div class="plate-top" aria-hidden="true"><span>Response comparison</span><span>HTTP</span></div>
+        <div class="specimens" aria-hidden="true">
+          <div class="specimen"><div class="slip"><b>200</b><i class="lines"></i></div><span class="specimen-label">Full work</span></div>
+          <div class="specimen"><div class="slip preview"><b>200</b><i class="lines"></i></div><span class="specimen-label">Member preview</span></div>
+          <div class="specimen"><div class="slip preview"><b>200</b><i class="lines"></i></div><span class="specimen-label">Paid preview</span></div>
+        </div>
+        <figcaption class="plate-bottom">Logged-out HTML · LetterHarbor theme demo</figcaption>
+      </figure>
+    </div>
+    <noscript><p>The headline comparison is available without JavaScript. Enable JavaScript to explore the individual evidence records and field guide.</p></noscript>
+    <section id="lead" class="section" aria-labelledby="readers-title">
+      <div class="section-heading">
+        <div><span class="eyebrow">Human access</span><h2 id="readers-title">What the reader gets</h2></div>
+        <p>These are three works from the same site. The comparison reads the returned pages themselves: a signup link alone does not make a work members-only.</p>
+      </div>
+      <div id="publisher-cases" class="case-grid"></div>
+      <details class="footnote"><summary>A meter and a price tag are different gates</summary>
+        <p><a href="https://demo.fingerprint.com/paywall/article/1">Fingerprint’s demo</a> announces a meter: reading is free until an article threshold. The scanner found that notice; it did not exhaust the allowance. <a href="https://www.paperwall.app/demo">Paperwall</a> prices a single work at one cent. Our scanner missed the paid signal. We did not pay, log in or test what payment unlocks.</p>
+      </details>
+    </section>
+    <section id="rules" class="section" aria-labelledby="rules-title">
+      <div class="section-heading">
+        <div><span class="eyebrow">Crawler access</span><h2 id="rules-title">Same site, different rules</h2></div>
+        <p>A site’s <code>robots.txt</code> can give different instructions to an ordinary crawler, a training bot, a search bot or a user-requested fetcher. Compare their published instructions at the root path, <code>/</code>.</p>
+      </div>
+      <p id="rules-takeaway" class="takeaway"></p>
+      <div class="controls"><label><span>Named crawler comparison</span><select id="bots-select"></select></label></div>
+      <div id="rules-matrix" class="table-scroll" role="region" aria-label="Crawler rules by site" tabindex="0"></div>
+      <p class="footnote matrix-note">A rule is a declaration, not a visit. An unreadable rules file leaves the answer unknown.</p>
+    </section>
+    <section id="machines" class="section" aria-labelledby="machines-title">
+      <div class="section-heading">
+        <div><span class="eyebrow">Machine access</span><h2 id="machines-title">Interfaces &amp; intermediaries</h2></div>
+        <p>An API description tells software what it could request. A delivery or challenge marker tells us something about a response already received. Neither establishes who is entitled to the content.</p>
+      </div>
+      <div class="machine-grid">
+        <div class="machine-group"><h3 class="machine-title">Advertised API descriptions</h3><p id="api-total" class="case-total"></p><div id="api-cases" class="case-grid"></div></div>
+        <div class="machine-group"><h3 class="machine-title">Provider evidence in responses</h3><p id="provider-total" class="case-total"></p><div id="provider-cases" class="case-grid"></div></div>
+      </div>
+    </section>
+    <section id="reuse" class="section" aria-labelledby="reuse-title">
+      <div class="section-heading"><div><span class="eyebrow">Reuse &amp; preservation</span><h2 id="reuse-title">Reading is not a license</h2></div>
+        <p>Permission to read, permission to reuse and the existence of a saved copy are three separate findings.</p></div>
+      <div class="case-grid">
+        <article><span class="kicker">A license on a work</span><h3>Credit the source</h3><p>The <a href="https://zenodo.org/records/15271756">IRIS dataset record</a> declares a Creative Commons attribution license for the dataset. That declaration does not license every image on the site.</p></article>
+        <article><span class="kicker">A publisher’s terms</span><h3>Permission is not silence</h3><p><a href="https://plos.org/text-and-data-mining/">PLOS invites text and data mining</a> of its articles. Our restriction detector found no prohibition there. That same scanner answer on another site would not establish permission.</p></article>
+        <article><span class="kicker">An archive’s index</span><h3>No coverage estimate yet</h3><p>Archive availability is tracked per URL. No validated result in this pilot tells us how much of a site was preserved, or whether a reader can replay it.</p></article>
+      </div>
+    </section>
+    <section id="evidence" class="section" aria-labelledby="fields-title">
+      <div class="section-heading">
+        <div><span class="eyebrow">Evidence index</span><h2 id="fields-title">The field guide</h2></div>
+        <p>Search all 113 scanner fields by name or research question. The status describes how well the field has been checked—not how open any site is.</p>
+      </div>
+      <div class="controls search-filters" role="search" aria-label="Filter the field guide">
+        <label class="search"><span>Find a field</span><input id="field-search" type="search" placeholder="Try “paywall” or “training”" autocomplete="off"></label>
+        <label><span>Access type</span><select id="field-access"><option value="">All access types</option></select></label>
+        <label><span>Validation status</span><select id="field-status"><option value="">All statuses</option></select></label>
+      </div>
+      <details><summary>Compare two whole homepage scans</summary>
+        <p>Two examples from November 28, 2026, not a web-wide sample. Each field below opens to readings from both sites. These are scanner outputs, not independent labels.</p>
+        <div class="table-scroll" id="comparison-table"></div>
+      </details>
+      <p id="field-count" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="field-list"></div>
+    </section>
+    <section id="notes" class="notes" aria-labelledby="notes-title">
+      <span class="eyebrow">Scope &amp; methods</span>
+      <h2 id="notes-title">What these cases can tell us</h2>
+      <details id="methods">
+        <summary>How to read the evidence</summary>
+        <p>These deliberately chosen pages test specific claims. Different panels use different sites and units: a work, a rule at a path, an API link, or a received response. They do not estimate the fraction of the web that is open.</p>
+        <p>“No marker seen” describes material that could actually be inspected. A skipped request, a failed fetch, or incomplete evidence is a different outcome. Published rules are not a record of crawler visits; delivery headers do not explain why a response was blocked.</p>
+      </details>
+    </section>
+  </main>
+  <div class="wrap"><footer><span>Web Openness Observatory · Access Atlas</span><a href="#top">Back to top</a></footer></div>
+  <!-- ATLAS_DATA -->
+  <!-- ATLAS_JS -->
+</body>
+</html>

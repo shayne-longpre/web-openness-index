@@ -1,0 +1,49 @@
+{
+  "labels_sha256": "26a7c878332b4baeb4aed8df13cfccb385ca51f5edd1bdd86a879168aac69006",
+  "capture_code_sha256": "f7ba3c62400680b070a6c4f636ff0f3060c4d16da76bf83c7f5b4b63659470c9",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 2,
+    "mismatch": 1
+  },
+  "signal_count": 1,
+  "case_count": 3,
+  "results": [
+    {
+      "case": "niconico-film",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "The self-referencing VideoObject for the Yu-Gi-Oh! film declares literal true; the other two nodes are WebSite and BreadcrumbList.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "68234e54-eacd-4e2f-86f3-5bb2ffd9b45c"
+    },
+    {
+      "case": "niconico-episode",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The self-referencing VideoObject for episode 1 of Haven't You Heard? I'm Sakamoto declares literal false; the other two nodes are WebSite and BreadcrumbList.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "59dd75db-8010-48e7-984f-ce48df3219e3"
+    },
+    {
+      "case": "dailymotion-teaser",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Dailymotion's own DayOne official teaser page has a top-level VideoObject with the matching work URL and literal false.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "mismatch",
+      "snapshot_run_id": "83b8314a-5919-4f94-8932-14f3cab9e5ae"
+    }
+  ]
+}

@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from web_openness.article_text import article_fingerprint
 from web_openness.browser_policy import (
     AuthorizedBrowserRequest,
     BrowserPolicy,
@@ -34,6 +35,13 @@ def fixture_url() -> Iterator[str]:
             )
             if self.path == "/large":
                 body += b"x" * 200_000
+            if self.path in {"/static", "/dynamic"}:
+                body += b"<article><p>Morning report</p></article>"
+                if self.path == "/dynamic":
+                    body += (
+                        b"<script>document.querySelector('article p').textContent="
+                        b"'Evening report'</script>"
+                    )
             body += b"</html>"
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
@@ -69,6 +77,21 @@ class LoopbackFixtureGate(BrowserRequestGate):
             raise BrowserPolicyError("not the local fixture")
         self.request_count += 1
         return AuthorizedBrowserRequest(url, ("127.0.0.1",), False)
+
+
+@pytest.mark.parametrize(("path", "changed"), [("/static", False), ("/dynamic", True)])
+async def test_same_length_article_edit_in_real_browser(
+    fixture_url: str, path: str, changed: bool
+) -> None:
+    url = fixture_url + path
+    result = await PlaywrightBrowserWorker(user_agent="LocalFixture", settle_milliseconds=0).render(
+        url, LoopbackFixtureGate(url, BrowserPolicy(enabled=True))
+    )
+    assert result.article_fingerprint is not None
+    assert (
+        result.article_fingerprint
+        != article_fingerprint("<article><p>Morning report</p></article>")
+    ) == changed
 
 
 @pytest.mark.asyncio

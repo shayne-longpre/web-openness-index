@@ -192,6 +192,22 @@ async def test_bad_license_link_does_not_discard_other_page_signals() -> None:
     assert values["legal.license"].outcome == ObservationOutcome.NO_EVIDENCE
 
 
+@pytest.mark.parametrize("required", [True, False])
+async def test_video_declaration_with_separate_site_and_breadcrumb_nodes(required: bool) -> None:
+    # The two niconico controls have distinct scripts; only the video describes this URL.
+    page = "https://www.example.org/article"
+    docs = [
+        {"@type": "VideoObject", "@id": page, "url": page, "requiresSubscription": required},
+        {"@type": "WebSite", "url": "https://www.example.org/"},
+        {"@type": "BreadcrumbList"},
+    ]
+    html = "".join(f'<script type="application/ld+json">{json.dumps(doc)}</script>' for doc in docs)
+    observations = await PageSignalsProbe().collect(_context(html))
+    observation = observations["economic.subscription_required"]
+    assert observation.outcome == ObservationOutcome.OBSERVED
+    assert observation.value is required
+
+
 @pytest.mark.parametrize("related", ["ImageObject", "NewsArticle"])
 async def test_read_primary_work_not_its_illustration_or_recommendation(related: str) -> None:
     graph = {
@@ -243,6 +259,17 @@ async def test_subscription_scope_and_ambiguity(payload: str, expected: str) -> 
         ),
         ('<div class="cta-section"></div><h2>This post is for paying subscribers only</h2>', False),
         ('<div class="cta-section"><h2>This post is for subscribers only</h2></div>', False),
+        (
+            '<aside aria-label="Subscriber content"><h2>The rest of this article is for '
+            "<b>paid</b> subscribers.</h2></aside>",
+            True,
+        ),
+        (
+            '<aside aria-label="Subscriber content"><h2>The rest of this article is for '
+            "subscribers</h2></aside>",
+            False,
+        ),
+        ("<nav><h2>The rest of this article is for paid subscribers</h2></nav>", False),
     ],
 )
 async def test_paid_notice_needs_the_gate_and_paid_wording(html: str, detected: bool) -> None:

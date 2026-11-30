@@ -186,25 +186,34 @@ async def test_unschedulable_delay_never_authorizes_a_followup(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "filename,action,status,date_key",
+    [
+        ("operator-headers-2026-11-29.json", "challenge", 202, "response_date"),
+        ("operator-headers-aws-captcha.json", "captcha", 405, "publication_date"),
+    ],
+)
 async def test_operator_published_waf_response(
     site: tuple[str, dict[str, Reply], list[str]],
+    filename: str,
+    action: str,
+    status: int,
+    date_key: str,
 ) -> None:
-    sample = json.loads(
-        (
-            Path(__file__).resolve().parents[1] / "validation/operator-headers-2026-11-29.json"
-        ).read_text()
-    )
+    sample = json.loads((Path(__file__).resolve().parents[1] / "validation" / filename).read_text())
     # The public fixture is an allowlist, not a redacted HAR.
     assert set(sample) == {
         "source",
         "source_kind",
-        "response_date",
+        date_key,
         "label",
         "label_basis",
         "status",
         "headers",
     }
-    assert sample["headers"] == {"x-amzn-waf-action": "challenge"}
+    assert sample["status"] == status
+    assert sample["label"] == {"provider": "aws_waf", "type": action}
+    assert sample["headers"] == {"x-amzn-waf-action": action}
     origin, replies, requests = site
     replies["/page"] = sample["status"], sample["headers"], b""
     values = (await scanner().scan(origin + "/page")).observations

@@ -2,13 +2,13 @@
 
 We study how websites allow, restrict, and describe access to their public content. The scanner checks a site's homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.
 
-[Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Latest validation](docs/readiness-priority.md) · [Dashboard sketch](docs/plots.md#the-original-dashboard-in-miniature)
+[Open the Access Atlas](docs/access-atlas.html) · [Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Publisher pilot](docs/publisher-pilot.md)
 
-For a nontechnical overview, open [the progress page](docs/web-openness-review.html) from your local checkout in a browser. It includes searchable questions, possible answers, access types, tests, and all supporting documents. GitHub displays its source; download the HTML to view it.
+Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The [progress page](docs/web-openness-review.html) tracks the evidence for each field. Rebuild the atlas with `python3 scripts/build_atlas.py`.
 
 ## What works today
 
-The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. **63 fields have matching live comparisons; 42 are Ready within defined scopes** ([latest validation](docs/readiness-priority.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. **66 fields have matching live comparisons; 42 are Ready within defined scopes** ([latest validation](docs/readiness-priority.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
 
 Choose sites from the [ranked site catalog](docs/site-catalog.md): 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.
 

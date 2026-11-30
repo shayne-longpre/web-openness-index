@@ -28,9 +28,11 @@ jobs:
         run: uv run mypy src tests
       - name: Test
         run: uv run pytest
+      - name: Check static atlas against its source records
+        run: uv run python scripts/build_atlas.py --check
       - name: Test HTTP collection against local fixtures only
         run: WOI_HTTP_TESTS=1 uv run pytest tests/test_http_local.py
       - name: Install Chromium for local-fixture tests
         run: uv run playwright install --with-deps chromium
       - name: Test browser and review page locally only
-        run: WOI_BROWSER_TESTS=1 uv run pytest tests/test_browser_local.py tests/test_review_page.py
+        run: WOI_BROWSER_TESTS=1 uv run pytest tests/test_browser_local.py tests/test_review_page.py tests/test_atlas.py

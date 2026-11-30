@@ -1,6 +1,7 @@
 from typing import cast
 from urllib.parse import urlsplit
 
+from web_openness.article_text import article_fingerprint
 from web_openness.browser_policy import (
     BrowserPolicyError,
     BrowserRender,
@@ -170,6 +171,7 @@ def _http_comparison(homepage: object, rendered: BrowserRender) -> dict[str, obj
             "browser_status": rendered.status_code,
             "browser_final_url": rendered.final_url,
             "rendered_document_chars": rendered.document_chars,
+            "article_paragraphs_changed": None,
         }
 
     http_final_url = homepage.final_url or homepage.requested_url
@@ -187,14 +189,27 @@ def _http_comparison(homepage: object, rendered: BrowserRender) -> dict[str, obj
             "http_document_chars": None,
             "rendered_document_chars": rendered.document_chars,
             "document_char_delta": None,
+            "article_paragraphs_changed": None,
         }
 
     http_status = homepage.status_code
     assert http_status is not None
     http_accessible = 200 <= http_status < 400
     browser_status = rendered.status_code
+    direct_article = (
+        article_fingerprint(homepage.text)
+        if http_status == browser_status == 200
+        and not homepage.truncated
+        and http_final_url == rendered.final_url
+        and rendered.article_fingerprint
+        and "html" in homepage.headers.get("content-type", "").lower()
+        else None
+    )
     return {
         "http_available": True,
+        "article_paragraphs_changed": (
+            direct_article != rendered.article_fingerprint if direct_article else None
+        ),
         "http_status": homepage.status_code,
         "browser_status": rendered.status_code,
         "status_changed": http_status != browser_status if browser_status is not None else None,

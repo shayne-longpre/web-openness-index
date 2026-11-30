@@ -1,0 +1,9 @@
+{
+  "source": "https://d2908q01vomqb2.cloudfront.net/5b384ce32d8cdef02bc3a139d4cac0a22bb029e8/2023/07/11/17215-9.png",
+  "source_kind": "operator_published_figure",
+  "publication_date": "2023-07-13",
+  "label": {"provider": "aws_waf", "type": "captcha"},
+  "label_basis": "Figure 9 of AWS's cross-origin API walkthrough labels the client-side CAPTCHA response and displays the response-header name and value. Date is the article publication date, not a claimed capture date.",
+  "status": 405,
+  "headers": {"x-amzn-waf-action": "captcha"}
+}

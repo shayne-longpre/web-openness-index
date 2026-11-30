@@ -1,0 +1,8 @@
+{
+  "method": "Before inspecting scanner output, read JSON-LD from the public work pages and checked the work type, self URL, title and actual JSON boolean. No player, media, subscriber account or access-enforcement test was used. The niconico distributor's published announcement and Dailymotion's own official account establish the identities of the works. These are declaration labels, not playback or price labels.",
+  "labels": [
+    {"case": "niconico-film", "signal": "economic.subscription_required", "expected_outcome": "observed", "expected_value": true, "evidence": "The self-referencing VideoObject for the Yu-Gi-Oh! film declares literal true; the other two nodes are WebSite and BreadcrumbList."},
+    {"case": "niconico-episode", "signal": "economic.subscription_required", "expected_outcome": "observed", "expected_value": false, "evidence": "The self-referencing VideoObject for episode 1 of Haven't You Heard? I'm Sakamoto declares literal false; the other two nodes are WebSite and BreadcrumbList."},
+    {"case": "dailymotion-teaser", "signal": "economic.subscription_required", "expected_outcome": "observed", "expected_value": false, "evidence": "Dailymotion's own DayOne official teaser page has a top-level VideoObject with the matching work URL and literal false."}
+  ]
+}

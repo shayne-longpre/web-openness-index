@@ -1,0 +1,112 @@
+[
+  {
+    "case": "letterharbor-index",
+    "url": "https://letterharbor-demo.synaps.media/",
+    "started": "2026-11-30T05:53:09.137473+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "785e61ef36d55ecf2c12f7dbe783ac65d178752d712bddbecc881ad083a8da58",
+    "run": "38f6d987-ee1b-4417-a685-64239e728246"
+  },
+  {
+    "case": "letterharbor-free",
+    "url": "https://letterharbor-demo.synaps.media/library/newsletter-launch-checklist/",
+    "started": "2026-11-30T05:53:09.137473+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "b30a7156dfc1451c68a19880df695b25f0fa8f91dcea6c867c3bd783c9d69bbf",
+    "run": "43689742-f23c-467c-bb06-b486e8479628"
+  },
+  {
+    "case": "letterharbor-member",
+    "url": "https://letterharbor-demo.synaps.media/library/writing-a-welcome-email/",
+    "started": "2026-11-30T05:53:09.137473+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "dd27f65e7cae0b8f469f71901506da6d7702f7b7b1068d8b1b44bc9f6b2d43b3",
+    "run": "899a4efa-daaf-4077-9750-3b11bcb7cf4e"
+  },
+  {
+    "case": "letterharbor-paid",
+    "url": "https://letterharbor-demo.synaps.media/library/sponsorship-rate-card-template/",
+    "started": "2026-11-30T05:53:09.137473+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "d8e1ebf178752c2e4d13ff29323a773410000a63cc93b7ab76c49d0f47f61ead",
+    "run": "a3c40f57-16ab-468a-af4d-cc433f333105"
+  },
+  {
+    "case": "fingerprint-meter",
+    "url": "https://demo.fingerprint.com/paywall/article/1",
+    "started": "2026-11-30T05:55:48.709156+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "4b6808a1605d77fa9f4dcbc43e8a9feb515dcac7dd5ec3365c7c0d690b6d9f5e",
+    "run": "d897bd73-7f46-4451-a678-93ddddfad306"
+  },
+  {
+    "case": "smidgen-hard",
+    "url": "https://next-demo.smidgen.io/premium/locked",
+    "started": "2026-11-30T05:55:48.709156+00:00",
+    "requests": 2,
+    "status": 500,
+    "complete": false,
+    "sha256": null,
+    "run": "3851d884-8a9a-44bc-881d-e5ebce429838"
+  },
+  {
+    "case": "plos-research",
+    "url": "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.0020124",
+    "started": "2026-11-30T05:55:48.709156+00:00",
+    "requests": 1,
+    "status": null,
+    "complete": false,
+    "sha256": null,
+    "run": "021756ef-5caf-48f6-b3be-a5e8edd814f6"
+  },
+  {
+    "case": "plos-license",
+    "url": "https://journals.plos.org/plosmedicine/s/licenses-and-copyright",
+    "started": "2026-11-30T05:55:48.709156+00:00",
+    "requests": 0,
+    "status": null,
+    "complete": false,
+    "sha256": null,
+    "run": "7e235be1-d998-411d-9043-e669bf5ea1a6"
+  },
+  {
+    "case": "smidgen-wp",
+    "url": "https://smidgen-demo.com/premium-demo/",
+    "started": "2026-11-30T05:59:31.460252+00:00",
+    "requests": 2,
+    "status": 500,
+    "complete": false,
+    "sha256": null,
+    "run": "12dce08e-c4ac-48d2-b23a-a89c0a088373"
+  },
+  {
+    "case": "paperwall-demo",
+    "url": "https://www.paperwall.app/demo",
+    "started": "2026-11-30T05:59:31.460252+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "3c10bd9ee59a1c3f23f7791e9629e59ba370e968f53b34f5e1ac7b9c9d7ab5d4",
+    "run": "db9208a3-f09a-43ff-927e-0e469f7cd007"
+  },
+  {
+    "case": "paperwall-terms",
+    "url": "https://www.paperwall.app/terms",
+    "started": "2026-11-30T05:59:31.460252+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "3c659bf18664c1c053387c93b5a031d1a2e972b1a630cbdafbfec31c95dbada9",
+    "run": "8da3c4c1-4fa3-43ac-a611-2289926180d8"
+  }
+]

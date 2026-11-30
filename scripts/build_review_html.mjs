@@ -9,6 +9,9 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
+  ['publisher', 'Publisher pilot: what matched and what failed', 'docs/publisher-pilot.md'],
+  ['publisher-policy', 'Evidence for publisher policy clauses', 'docs/readiness-publisher-policy.md'],
+  ['subscription', 'Subscription declarations on real works', 'docs/readiness-subscription.md'],
   ['latest', 'Latest validation: ten-signal research pilot', 'docs/readiness-priority.md'],
   ['access-evidence', 'Earlier validation: AI root rules and HTTP access', 'docs/readiness-access-evidence.md'],
   ['rules-report', 'Earlier validation: crawler rules and provider evidence', 'docs/readiness-rules.md'],
@@ -84,7 +87,9 @@ const articles = documents.map(doc => {
   }});
   const markdown = readFileSync(doc.absolute, 'utf8');
   if (doc.path.startsWith('docs/readiness-')) {
-    for (const [, key] of markdown.matchAll(/^\| `([a-z_]+\.[a-z_0-9]+)` \|/gm)) {
+    // Only scope tables define Ready fields; testing reports can also name fields in column one.
+    const scopeTable = markdown.match(/^\| (?:Field|Ready field) \|[^\n]*\n(?:\|[^\n]*\n?)+/m)?.[0] ?? '';
+    for (const [, key] of scopeTable.matchAll(/^\| `([a-z_]+\.[a-z_0-9]+)` \|/gm)) {
       if (scopeLinks.has(key)) throw new Error(`Duplicate Ready scope for ${key}`);
       scopeLinks.set(key, '#' + doc.id);
     }

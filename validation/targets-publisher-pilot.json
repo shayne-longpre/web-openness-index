@@ -1,0 +1,13 @@
+[
+  {"id":"letterharbor-index","url":"https://letterharbor-demo.synaps.media/"},
+  {"id":"letterharbor-free","url":"https://letterharbor-demo.synaps.media/library/newsletter-launch-checklist/"},
+  {"id":"letterharbor-member","url":"https://letterharbor-demo.synaps.media/library/writing-a-welcome-email/"},
+  {"id":"letterharbor-paid","url":"https://letterharbor-demo.synaps.media/library/sponsorship-rate-card-template/"},
+  {"id":"fingerprint-meter","url":"https://demo.fingerprint.com/paywall/article/1"},
+  {"id":"smidgen-hard","url":"https://next-demo.smidgen.io/premium/locked"},
+  {"id":"plos-research","url":"https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.0020124"},
+  {"id":"plos-license","url":"https://journals.plos.org/plosmedicine/s/licenses-and-copyright"},
+  {"id":"smidgen-wp","url":"https://smidgen-demo.com/premium-demo/"},
+  {"id":"paperwall-demo","url":"https://www.paperwall.app/demo"},
+  {"id":"paperwall-terms","url":"https://www.paperwall.app/terms"}
+]

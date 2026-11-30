@@ -1,0 +1,28 @@
+{
+  "started_at_utc": "2026-11-30T06:03:58.257455+00:00",
+  "measurement": "One production page-only capture for each prelabelled work, using the project identity. Six live HTTP attempts total: three robots checks, three permitted pages; no redirects, retries, browser, media, credentials or interactions. Separate manual source discovery is not included. Replay made zero network requests.",
+  "limits": {"request_delay_seconds": 5, "max_attempts_per_work": 3, "max_response_bytes": 500000, "concurrency": 1},
+  "cases": [
+    {
+      "id": "niconico-film",
+      "direct_run_id": "d54835b4-9c88-4c2e-8af2-ddeb80388d16",
+      "robots": {"url": "https://www.nicovideo.jp/robots.txt", "status": 200, "truncated": false, "sha256": "7e812546c9a10cda5d8d57776cb8bb2074f19a41b197ea3b035ce80393f667a2", "observed_at": "2026-11-30T06:03:58.408078+00:00"},
+      "page": {"url": "https://www.nicovideo.jp/watch/so35736631", "status": 200, "truncated": false, "bytes": 47580, "sha256": "eab2c24c2964511adaac5425c8489a5ad688d4148ef5292d0fc566812d5978a6", "observed_at": "2026-11-30T06:04:03.604019+00:00"},
+      "metadata": {"work_type": "VideoObject", "self_url_matches": true, "requiresSubscription": true, "other_nodes": ["WebSite", "BreadcrumbList"]}
+    },
+    {
+      "id": "niconico-episode",
+      "direct_run_id": "bfaee19b-d93f-4e01-9b0b-1a6340f3bd66",
+      "robots": {"url": "https://www.nicovideo.jp/robots.txt", "status": 200, "truncated": false, "sha256": "7e812546c9a10cda5d8d57776cb8bb2074f19a41b197ea3b035ce80393f667a2", "observed_at": "2026-11-30T06:04:08.604285+00:00"},
+      "page": {"url": "https://www.nicovideo.jp/watch/so28635525", "status": 200, "truncated": false, "bytes": 46861, "sha256": "306f9beab0a398d70f2a71b70af139de6180e7d832457649f110e0382e4c94fc", "observed_at": "2026-11-30T06:04:13.855268+00:00"},
+      "metadata": {"work_type": "VideoObject", "self_url_matches": true, "requiresSubscription": false, "other_nodes": ["WebSite", "BreadcrumbList"]}
+    },
+    {
+      "id": "dailymotion-teaser",
+      "direct_run_id": "fe44782a-23f1-41e3-abc1-ca951a998849",
+      "robots": {"url": "https://www.dailymotion.com/robots.txt", "status": 200, "truncated": false, "sha256": "979cbac212374658d3951dbdb1170ce8d1bcdd919ad78286381752ca44f96125", "observed_at": "2026-11-30T06:04:14.178203+00:00"},
+      "page": {"url": "https://www.dailymotion.com/video/xb53wii", "status": 200, "truncated": false, "bytes": 157334, "sha256": "1b90d40a16af8a4406d5d66698b63c0aa497bdf0b8e7c33bb88ebbc40f9bb2cd", "observed_at": "2026-11-30T06:04:19.400704+00:00"},
+      "metadata": {"html_title": "Dailymotion", "contains_work_title": false, "json_ld_scripts": 0}
+    }
+  ]
+}
