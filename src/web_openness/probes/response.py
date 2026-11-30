@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urlsplit
 from urllib.request import parse_http_list
 
 from web_openness.client import FetchResult
@@ -9,6 +10,7 @@ from web_openness.models import (
     ObservationOutcome,
 )
 from web_openness.probes.base import ProbeContext, evidence_from_request, observation
+from web_openness.probes.page_signals import PageSignalsHTMLParser
 from web_openness.probes.provider_signals import provider_observations
 
 SECURITY_HEADERS = (
@@ -88,6 +90,19 @@ class ResponseProbe:
             HTTP3_ALTERNATIVE.fullmatch(item) for item in alternatives
         )
         status = value.status_code
+        html = context.shared.get("homepage_html")
+        form_wall = False
+        if (
+            status == 200
+            and isinstance(html, str)
+            and value.final_url
+            and value.final_url != value.requested_url
+            and urlsplit(value.final_url).path.rstrip("/").rsplit("/", 1)[-1].lower()
+            in {"login", "signin", "sign-in"}
+        ):
+            parser = PageSignalsHTMLParser()
+            parser.feed(html)
+            form_wall = parser.has_password and parser.login_notice
         final_evidence = [evidence_from_request(value.evidence, note="final page response")]
         http_version = getattr(value, "http_version", None)
         authentication_challenge = status == 401 or any(
@@ -181,10 +196,14 @@ class ResponseProbe:
                 evidence=final_evidence,
             ),
             "human.login_required": observation(
-                True if status == 401 else None,
-                confidence=Confidence.CONFIRMED if status == 401 else Confidence.NO_EVIDENCE,
-                score=1.0,
-                method="only 401 requires HTTP authentication; form-based login not evaluated",
+                True if status == 401 or form_wall else None,
+                confidence=Confidence.CONFIRMED
+                if status == 401
+                else Confidence.LIKELY
+                if form_wall
+                else Confidence.NO_EVIDENCE,
+                score=0.8 if form_wall else 1.0,
+                method="final 401 or redirect to a password form with an explicit login notice",
                 evidence=final_evidence,
             ),
             "human.rate_limited": rate_limit,

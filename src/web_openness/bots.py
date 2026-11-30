@@ -23,6 +23,18 @@ DIRECTORY = BotDirectory.model_validate_json(
     files("web_openness").joinpath("data/radar-bots.json").read_text()
 )
 DIRECTORY_TOKENS = DIRECTORY.token_index()
+_PURPOSES = json.loads(files("web_openness").joinpath("data/operator-purposes.json").read_text())
+
+
+def operator_purpose(token: str) -> dict[str, object] | None:
+    """No operator-reviewed entry means unknown, not 'not used for AI'."""
+    entry = _PURPOSES["tokens"].get(token.lower())
+    if entry is None:
+        return None
+    operator, kind, uses = entry
+    return {"kind": kind, "uses": uses, "source": _PURPOSES["sources"][operator]}
+
+
 AI_AGENTS = frozenset(
     token
     for token, category in CATALOG.tokens.items()

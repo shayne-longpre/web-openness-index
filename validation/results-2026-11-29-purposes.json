@@ -1,0 +1,384 @@
+{
+  "labels_sha256": "26d59c1d8cbbd08635ad40efd50eb5f46abcc753ef85e3ee39a0627365f961c2",
+  "capture_code_sha256": "0dfc8eda8b1633b3e11c7e16219c65d101f823964180f7b41f657538267b3abb",
+  "mode": "offline_discovery_replay",
+  "counts": {
+    "match": 15
+  },
+  "signal_count": 1,
+  "case_count": 5,
+  "results": [
+    {
+      "case": "daring",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "crawler",
+        "uses": [
+          "search"
+        ],
+        "source": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      },
+      "value_path": [
+        "operator_purposes",
+        "perplexitybot"
+      ],
+      "evidence": "Captured robots file names perplexitybot; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "crawler",
+        "uses": [
+          "search"
+        ],
+        "source": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      },
+      "result": "match",
+      "snapshot_run_id": "cd454c4e-85ce-420e-9c35-cf6b1edae365"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "policy_only",
+        "uses": [
+          "grounding",
+          "training"
+        ],
+        "source": "https://developers.google.com/crawling/docs/google-extended"
+      },
+      "value_path": [
+        "operator_purposes",
+        "google-extended"
+      ],
+      "evidence": "Captured robots file names google-extended; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "policy_only",
+        "uses": [
+          "grounding",
+          "training"
+        ],
+        "source": "https://developers.google.com/crawling/docs/google-extended"
+      },
+      "result": "match",
+      "snapshot_run_id": "5ed9c7ec-1a95-4b5b-8398-ac0cb1ecceab"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "policy_only",
+        "uses": [
+          "training"
+        ],
+        "source": "https://support.apple.com/en-us/119829"
+      },
+      "value_path": [
+        "operator_purposes",
+        "applebot-extended"
+      ],
+      "evidence": "Captured robots file names applebot-extended; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "policy_only",
+        "uses": [
+          "training"
+        ],
+        "source": "https://support.apple.com/en-us/119829"
+      },
+      "result": "match",
+      "snapshot_run_id": "5ed9c7ec-1a95-4b5b-8398-ac0cb1ecceab"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "crawler",
+        "uses": [
+          "training"
+        ],
+        "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      },
+      "value_path": [
+        "operator_purposes",
+        "claudebot"
+      ],
+      "evidence": "Captured robots file names claudebot; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "crawler",
+        "uses": [
+          "training"
+        ],
+        "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      },
+      "result": "match",
+      "snapshot_run_id": "5ed9c7ec-1a95-4b5b-8398-ac0cb1ecceab"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "crawler",
+        "uses": [
+          "training"
+        ],
+        "source": "https://developers.openai.com/api/docs/bots"
+      },
+      "value_path": [
+        "operator_purposes",
+        "gptbot"
+      ],
+      "evidence": "Captured robots file names gptbot; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "crawler",
+        "uses": [
+          "training"
+        ],
+        "source": "https://developers.openai.com/api/docs/bots"
+      },
+      "result": "match",
+      "snapshot_run_id": "5ed9c7ec-1a95-4b5b-8398-ac0cb1ecceab"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "fetcher",
+        "uses": [
+          "user_requested"
+        ],
+        "source": "https://developers.openai.com/api/docs/bots"
+      },
+      "value_path": [
+        "operator_purposes",
+        "chatgpt-user"
+      ],
+      "evidence": "Captured robots file names chatgpt-user; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "fetcher",
+        "uses": [
+          "user_requested"
+        ],
+        "source": "https://developers.openai.com/api/docs/bots"
+      },
+      "result": "match",
+      "snapshot_run_id": "5ed9c7ec-1a95-4b5b-8398-ac0cb1ecceab"
+    },
+    {
+      "case": "linkedin-rules",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "crawler",
+        "uses": [
+          "grounding",
+          "search",
+          "training"
+        ],
+        "source": "https://support.apple.com/en-us/119829"
+      },
+      "value_path": [
+        "operator_purposes",
+        "applebot"
+      ],
+      "evidence": "Captured robots file names applebot; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "crawler",
+        "uses": [
+          "grounding",
+          "search",
+          "training"
+        ],
+        "source": "https://support.apple.com/en-us/119829"
+      },
+      "result": "match",
+      "snapshot_run_id": "af1689c9-4324-4eed-ba13-9d167de596af"
+    },
+    {
+      "case": "linkedin-rules",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "crawler",
+        "uses": [
+          "search"
+        ],
+        "source": "https://developers.openai.com/api/docs/bots"
+      },
+      "value_path": [
+        "operator_purposes",
+        "oai-searchbot"
+      ],
+      "evidence": "Captured robots file names oai-searchbot; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "crawler",
+        "uses": [
+          "search"
+        ],
+        "source": "https://developers.openai.com/api/docs/bots"
+      },
+      "result": "match",
+      "snapshot_run_id": "af1689c9-4324-4eed-ba13-9d167de596af"
+    },
+    {
+      "case": "linkedin-rules",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "crawler",
+        "uses": [
+          "search"
+        ],
+        "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      },
+      "value_path": [
+        "operator_purposes",
+        "claude-searchbot"
+      ],
+      "evidence": "Captured robots file names claude-searchbot; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "crawler",
+        "uses": [
+          "search"
+        ],
+        "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      },
+      "result": "match",
+      "snapshot_run_id": "af1689c9-4324-4eed-ba13-9d167de596af"
+    },
+    {
+      "case": "linkedin-rules",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "fetcher",
+        "uses": [
+          "user_requested"
+        ],
+        "source": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      },
+      "value_path": [
+        "operator_purposes",
+        "perplexity-user"
+      ],
+      "evidence": "Captured robots file names perplexity-user; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "fetcher",
+        "uses": [
+          "user_requested"
+        ],
+        "source": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      },
+      "result": "match",
+      "snapshot_run_id": "af1689c9-4324-4eed-ba13-9d167de596af"
+    },
+    {
+      "case": "linkedin-rules",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "kind": "fetcher",
+        "uses": [
+          "user_requested"
+        ],
+        "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      },
+      "value_path": [
+        "operator_purposes",
+        "claude-user"
+      ],
+      "evidence": "Captured robots file names claude-user; compare the cited operator's description, not the directory's label.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "kind": "fetcher",
+        "uses": [
+          "user_requested"
+        ],
+        "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      },
+      "result": "match",
+      "snapshot_run_id": "af1689c9-4324-4eed-ba13-9d167de596af"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": null,
+      "value_path": [
+        "operator_purposes",
+        "puf"
+      ],
+      "evidence": "Literal name in Python\u2019s rules, no first-party purpose in this review.",
+      "actual_outcome": "observed",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "5d90beb3-049e-4727-9027-076afb2ec50a"
+    },
+    {
+      "case": "python",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": "wildcard",
+      "value_path": [
+        "tokens",
+        "*"
+      ],
+      "evidence": "The wildcard is not a specific bot.",
+      "actual_outcome": "observed",
+      "actual_value": "wildcard",
+      "result": "match",
+      "snapshot_run_id": "5d90beb3-049e-4727-9027-076afb2ec50a"
+    },
+    {
+      "case": "nature",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "slug": "gptbot",
+        "operator": "OpenAI",
+        "categories": [
+          "AI_CRAWLER"
+        ]
+      },
+      "value_path": [
+        "directory_matches",
+        "gptbot"
+      ],
+      "evidence": "Pinned Radar row: directory label is retained separately from first-party training purpose.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "slug": "gptbot",
+        "operator": "OpenAI",
+        "categories": [
+          "AI_CRAWLER"
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "5ed9c7ec-1a95-4b5b-8398-ac0cb1ecceab"
+    },
+    {
+      "case": "akamai-site",
+      "signal": "crawler.bot_categories",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Robots returned 403; no names observed.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "b50fe9e9-10a2-4147-99a9-9aa11e188725"
+    }
+  ]
+}

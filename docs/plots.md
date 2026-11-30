@@ -1,5 +1,19 @@
 # Plots to make
 
+## The original dashboard, in miniature
+
+The [original proposal](https://github.com/shayne-longpre/web-openness-index/blob/8e31fd0/README.md) asked who can access a site, under what conditions, through which interfaces, and how that changes. Its hypothesis was that some sites might become harder to crawl while offering more structured access to agents. That is a question, not a finding.
+
+Start with a **dated site comparison**. A row is a site; a column answers one access question. These are [real rules](../validation/labels-2026-11-29-ai-root.json) from November 28–29, 2026 and [feed evidence](readiness-access.md), not a representative sample.
+
+| Site | Did our scanner fetch the homepage? | AI search: OAI-SearchBot at / | AI training: GPTBot at / | Feed advertised |
+| --- | --- | --- | --- | --- |
+| Daring Fireball | Yes, HTTP 200 | Allowed by rules | Allowed by rules | Atom |
+| LinkedIn | Not visited in this check | Allowed by rules | Denied by rules | Not checked |
+| Reddit | Not visited in this check | Denied by rules | Denied by rules | Not checked |
+
+Select a cell to see the exact URL, date, rule or response, and what it does **not** prove. A 200 does not establish readability; a robots rule is not an observed bot visit. Add a **changes** view after a second comparable scan: for example, which sites newly denied training but still allowed search? Later, compare those changes by sector and track verified agent interfaces. The [implementation tracker](web-openness-review.html) answers a different question: which instruments can we trust?
+
 Start with quality checks. Use the [analysis exports](analysis.md), the target list, and validation labels. State the dates, sample, vantage point, method, and denominator. Show unknowns rather than treating them as negatives.
 
 | Plot | What it tells us | Requirement |

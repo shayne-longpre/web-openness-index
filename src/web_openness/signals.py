@@ -33,6 +33,7 @@ PROBE_SIGNALS: dict[str, tuple[str, ...]] = {
         "crawler.http_403_frequency",
         "crawler.http_429_frequency",
     ),
+    "openapi": ("agent.openapi",),
     "homepage_metadata": (
         "metadata.json_ld",
         "metadata.json_ld_types",
@@ -45,7 +46,6 @@ PROBE_SIGNALS: dict[str, tuple[str, ...]] = {
         "metadata.web_manifest_url",
         "metadata.opensearch_url",
         "agent.interface_links",
-        "agent.openapi",
         "agent.graphql",
         "agent.oauth_metadata",
         "agent.mcp",

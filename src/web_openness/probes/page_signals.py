@@ -1,17 +1,14 @@
-import json
 import re
-from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 from web_openness.client import FetchResult
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
 from web_openness.probes.base import ProbeContext, mark_absences_inconclusive, observation
+from web_openness.work_declarations import MAX_LICENSE_VALUES, MAX_VALUE_CHARS, work_declarations
 
 MAX_JSON_LD_CHARS = 100_000
 MAX_NOSCRIPT_CHARS = 4_096
-MAX_LICENSE_VALUES = 50
-MAX_VALUE_CHARS = 4_096
 
 ATTRIBUTE_MARKERS: dict[str, tuple[str, ...]] = {
     "paywall": (
@@ -70,13 +67,16 @@ JAVASCRIPT_REQUIRED = re.compile(
     r"\brequires javascript\b",
     re.IGNORECASE,
 )
-
-
-@dataclass(slots=True)
-class StructuredFindings:
-    licenses: set[str] = field(default_factory=set)
-    accessible_for_free: list[bool] = field(default_factory=list)
-    requires_subscription: list[bool] = field(default_factory=list)
+PAID_NOTICE = re.compile(
+    r"^(?:this is a preview of subscription content|subscribe to "
+    r"(?:continue reading|read the full (?:article|story)))\b",
+    re.I,
+)
+LOGIN_NOTICE = re.compile(
+    r"^(?:you must |please )?(?:log ?in|sign in) to "
+    r"(?:view the secure area|read (?:this|the full) article|continue reading)\b",
+    re.I,
+)
 
 
 class PageSignalsHTMLParser(HTMLParser):
@@ -93,6 +93,13 @@ class PageSignalsHTMLParser(HTMLParser):
         self._noscript_depth = 0
         self._noscript_parts: list[str] = []
         self._noscript_chars = 0
+        self._inert: list[str] = []
+        self._figure_depth = 0
+        self.base_href: str | None = None
+        self.has_password = False
+        self.login_notice = False
+        self.paid_notice = False
+        self._ignore_text = False
 
     @property
     def noscript_text(self) -> str:
@@ -100,16 +107,43 @@ class PageSignalsHTMLParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
-        values = {key.lower(): value or "" for key, value in attrs}
+        if tag in {"template", "svg", "math"}:
+            self._inert.append(tag)
+        if self._inert:
+            return
+        values = {key.lower(): value or "" for key, value in reversed(attrs)}
+        if tag in {"script", "style", "textarea", "title"}:
+            self._ignore_text = True
+        if (
+            tag == "input"
+            and values.get("type", "").lower() == "password"
+            and not self._noscript_depth
+        ):
+            self.has_password = True
+        if tag == "base" and self.base_href is None and "href" in values:
+            self.base_href = values["href"]
+        if tag == "figure":
+            self._figure_depth += 1
         self._record_attribute_markers(values)
         self._record_url_markers(values.get("src", ""))
 
         rels = {part.lower() for part in values.get("rel", "").split()}
         href = values.get("href", "").strip()
-        if "license" in rels and href and len(self.license_hrefs) < MAX_LICENSE_VALUES:
+        if (
+            tag in {"a", "link", "area"}
+            and not self._figure_depth
+            and not self._noscript_depth
+            and "license" in rels
+            and href
+            and len(self.license_hrefs) < MAX_LICENSE_VALUES
+        ):
             self.license_hrefs.append(href[:MAX_VALUE_CHARS])
 
-        if tag == "script" and values.get("type", "").lower() == "application/ld+json":
+        if (
+            tag == "script"
+            and not self._noscript_depth
+            and values.get("type", "").partition(";")[0].strip().lower() == "application/ld+json"
+        ):
             self._in_json_ld = True
             self._json_ld_parts = []
             self._json_ld_chars = 0
@@ -118,6 +152,14 @@ class PageSignalsHTMLParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
+        if self._inert:
+            if self._inert[-1] == tag:
+                self._inert.pop()
+            return
+        if tag in {"script", "style", "textarea", "title"}:
+            self._ignore_text = False
+        if tag == "figure" and self._figure_depth:
+            self._figure_depth -= 1
         if tag == "script" and self._in_json_ld:
             document = "".join(self._json_ld_parts).strip()
             if document:
@@ -128,6 +170,10 @@ class PageSignalsHTMLParser(HTMLParser):
             self._noscript_depth -= 1
 
     def handle_data(self, data: str) -> None:
+        if not self._ignore_text and not self._noscript_depth and not self._inert:
+            text = " ".join(data[:512].split())
+            self.login_notice |= bool(LOGIN_NOTICE.match(text))
+            self.paid_notice |= bool(PAID_NOTICE.match(text))
         if self._in_json_ld:
             chunk = data[: MAX_JSON_LD_CHARS - self._json_ld_chars]
             if chunk:
@@ -183,17 +229,23 @@ class PageSignalsProbe:
 
         parser = PageSignalsHTMLParser()
         parser.feed(html)
-        structured = _structured_findings(parser.json_ld_documents)
         response = context.shared.get("homepage_response")
         base_url = (
             response.final_url
             if isinstance(response, FetchResult) and response.final_url
             else context.origin
         )
-        licenses = _license_values(base_url, parser.license_hrefs, structured.licenses)
+        structured = work_declarations(parser.json_ld_documents, base_url)
+        try:
+            link_base = urljoin(base_url, parser.base_href or "")
+        except ValueError:
+            link_base = base_url
+        licenses = _license_values(link_base, parser.license_hrefs, structured.licenses)
 
         paywall_markers = set(parser.markers["paywall"])
-        if False in structured.accessible_for_free:
+        if parser.paid_notice:
+            paywall_markers.add("text:subscription-notice")
+        if set(structured.accessible_for_free) == {False}:
             paywall_markers.add("jsonld:isAccessibleForFree=false")
 
         javascript_markers = (
@@ -207,7 +259,9 @@ class PageSignalsProbe:
                 paywall_markers,
                 "homepage structured-data declaration or known paywall markup/resource marker",
                 evidence,
-                score=0.8 if "jsonld:isAccessibleForFree=false" in paywall_markers else 0.6,
+                score=0.8
+                if parser.paid_notice or "jsonld:isAccessibleForFree=false" in paywall_markers
+                else 0.6,
             ),
             "human.cookie_wall_detected": _possible_detection(
                 parser.markers["cookie_wall"],
@@ -238,6 +292,16 @@ class PageSignalsProbe:
                 evidence,
             ),
         }
+        if structured.ambiguous or (isinstance(response, FetchResult) and response.truncated):
+            for key in ("legal.license", "economic.subscription_required"):
+                observations[key] = observation(
+                    None,
+                    confidence=Confidence.UNKNOWN,
+                    score=0.0,
+                    method="primary-work declarations are incomplete or ambiguous",
+                    evidence=evidence,
+                    outcome=ObservationOutcome.ERROR,
+                )
         if isinstance(response, FetchResult) and response.truncated:
             return mark_absences_inconclusive(
                 observations,
@@ -273,6 +337,15 @@ def _possible_detection(
 
 
 def _subscription_observation(values: list[bool], evidence: list[Evidence]) -> Observation:
+    if len(set(values)) > 1:
+        return observation(
+            None,
+            confidence=Confidence.UNKNOWN,
+            score=0.0,
+            method="conflicting primary-work subscription declarations",
+            evidence=evidence,
+            outcome=ObservationOutcome.ERROR,
+        )
     if not values:
         return observation(
             None,
@@ -288,61 +361,6 @@ def _subscription_observation(values: list[bool], evidence: list[Evidence]) -> O
         method="explicit homepage JSON-LD requiresSubscription declaration",
         evidence=evidence,
     )
-
-
-def _structured_findings(documents: list[str]) -> StructuredFindings:
-    findings = StructuredFindings()
-    for document in documents:
-        try:
-            payload = json.loads(document)
-        except (json.JSONDecodeError, RecursionError):
-            continue
-        stack = [payload]
-        while stack:
-            value = stack.pop()
-            if isinstance(value, dict):
-                _record_licenses(findings, value.get("license"))
-                if (parsed := _schema_bool(value.get("isAccessibleForFree"))) is not None:
-                    findings.accessible_for_free.append(parsed)
-                subscription = value.get("requiresSubscription")
-                if isinstance(subscription, dict):
-                    findings.requires_subscription.append(True)
-                elif (parsed := _schema_bool(subscription)) is not None:
-                    findings.requires_subscription.append(parsed)
-                stack.extend(value.values())
-            elif isinstance(value, list):
-                stack.extend(value)
-    return findings
-
-
-def _record_licenses(findings: StructuredFindings, value: object) -> None:
-    if len(findings.licenses) >= MAX_LICENSE_VALUES:
-        return
-    if isinstance(value, str):
-        bounded = " ".join(value.split())[:MAX_VALUE_CHARS]
-        if bounded:
-            findings.licenses.add(bounded)
-    elif isinstance(value, list):
-        for item in value:
-            _record_licenses(findings, item)
-    elif isinstance(value, dict):
-        for key in ("@id", "url", "name"):
-            candidate = value.get(key)
-            if isinstance(candidate, str):
-                _record_licenses(findings, candidate)
-                break
-
-
-def _schema_bool(value: object) -> bool | None:
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, str):
-        normalized = value.strip().lower()
-        if normalized == "true":
-            return True
-        if normalized == "false":
-            return False
-    return None
 
 
 def _license_values(base_url: str, hrefs: list[str], declared: set[str]) -> list[str]:

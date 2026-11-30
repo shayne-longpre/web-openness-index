@@ -192,13 +192,15 @@ def _http_comparison(homepage: object, rendered: BrowserRender) -> dict[str, obj
     http_status = homepage.status_code
     assert http_status is not None
     http_accessible = 200 <= http_status < 400
-    browser_accessible = rendered.status_code is not None and 200 <= rendered.status_code < 400
+    browser_status = rendered.status_code
     return {
         "http_available": True,
         "http_status": homepage.status_code,
         "browser_status": rendered.status_code,
-        "status_changed": homepage.status_code != rendered.status_code,
-        "access_disposition_changed": http_accessible != browser_accessible,
+        "status_changed": http_status != browser_status if browser_status is not None else None,
+        "access_disposition_changed": (
+            http_accessible != (200 <= browser_status < 400) if browser_status is not None else None
+        ),
         "http_final_url": http_final_url,
         "browser_final_url": rendered.final_url,
         "final_url_changed": http_final_url != rendered.final_url,

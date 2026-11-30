@@ -1,0 +1,152 @@
+{
+  "labels_sha256": "488b65d4e355e5016374c265eb75c93dd6698f99f83c8d7ed2bad554bbed2a6b",
+  "capture_code_sha256": "0dfc8eda8b1633b3e11c7e16219c65d101f823964180f7b41f657538267b3abb",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 8
+  },
+  "signal_count": 3,
+  "case_count": 5,
+  "results": [
+    {
+      "case": "guardian-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "detected": true,
+        "declarations": [
+          {
+            "source_url": "https://www.theguardian.com/help/terms-of-service",
+            "rule": "automated_access_prohibited",
+            "detail": "qualifying language in matched sentence; review the source"
+          }
+        ]
+      },
+      "value_path": [],
+      "evidence": "Section 3 restricts this activity subject to written approval. This tests recognition of qualified wording, not an interpretation of the terms.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "detected": true,
+        "declarations": [
+          {
+            "source_url": "https://www.theguardian.com/help/terms-of-service",
+            "rule": "automated_access_prohibited",
+            "detail": "qualifying language in matched sentence; review the source"
+          }
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "cbbc88a1-2da1-4532-a8ee-1fb0b7615d67"
+    },
+    {
+      "case": "guardian-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "detected": true,
+        "declarations": [
+          {
+            "source_url": "https://www.theguardian.com/help/terms-of-service",
+            "rule": "machine_learning_use_restricted",
+            "detail": "qualifying language in matched sentence; review the source"
+          }
+        ]
+      },
+      "value_path": [],
+      "evidence": "Section 3 restricts this activity subject to written approval. This tests recognition of qualified wording, not an interpretation of the terms.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "detected": true,
+        "declarations": [
+          {
+            "source_url": "https://www.theguardian.com/help/terms-of-service",
+            "rule": "machine_learning_use_restricted",
+            "detail": "qualifying language in matched sentence; review the source"
+          }
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "cbbc88a1-2da1-4532-a8ee-1fb0b7615d67"
+    },
+    {
+      "case": "example",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Example Domain explains its purpose; no restriction clause or terms link.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "d80706f4-7f8c-47d3-a7b3-463881aed8a1"
+    },
+    {
+      "case": "example",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Example Domain explains its purpose; no restriction clause or terms link.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "d80706f4-7f8c-47d3-a7b3-463881aed8a1"
+    },
+    {
+      "case": "gnu",
+      "signal": "legal.license",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "http://creativecommons.org/licenses/by-nd/4.0/"
+      ],
+      "value_path": [],
+      "evidence": "Explicit license relationship on the selected page.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "http://creativecommons.org/licenses/by-nd/4.0/"
+      ],
+      "result": "match",
+      "snapshot_run_id": "67a0d3f0-a823-4a77-9dd6-c1fd59725382"
+    },
+    {
+      "case": "microblog-author",
+      "signal": "legal.license",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "value_path": [],
+      "evidence": "Explicit license relationship on the selected page.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "result": "match",
+      "snapshot_run_id": "1fdda283-6ac3-488b-82e8-a76f7aedf67b"
+    },
+    {
+      "case": "python",
+      "signal": "legal.license",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "No license relationship on the page; a navigation link is not a declaration.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "a5d62ba0-4d2a-429e-85b5-6f3125c2937c"
+    },
+    {
+      "case": "example",
+      "signal": "legal.license",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "No license relationship on the page; a navigation link is not a declaration.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "d80706f4-7f8c-47d3-a7b3-463881aed8a1"
+    }
+  ]
+}

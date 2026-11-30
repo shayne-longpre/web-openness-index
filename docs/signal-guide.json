@@ -363,7 +363,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Source categories (possibly several) / wildcard / unknown; names do not verify bot identity"
+      "answers": "Directory categories and documented uses: search, grounding, training, user-requested, or unknown; a policy name need not crawl"
     },
     "crawler.declared_path_policies": {
       "label": "What do the rules say for each named bot?",
@@ -548,13 +548,13 @@
       "answers": "401 or advertised HTTP scheme / none seen / unknown; a 200 can advertise a scheme"
     },
     "human.login_required": {
-      "label": "Did HTTP require authentication?",
+      "label": "Did this request require login?",
       "access": [
         "human",
         "agent"
       ],
       "kind": "Hint",
-      "answers": "401 / no evidence of a requirement / unknown; sign-in forms are not tested"
+      "answers": "HTTP 401 / likely form gate (redirect, password and access notice) / no evidence / unknown"
     },
     "human.rate_limited": {
       "label": "Did the page's request chain encounter rate limiting?",
@@ -823,12 +823,12 @@
       "answers": "Candidate links with relation, type and source tag / none"
     },
     "agent.openapi": {
-      "label": "Are there links that look like API specifications?",
+      "label": "Could we read an advertised API description?",
       "access": [
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Candidate OpenAPI or Swagger URLs / none"
+      "answers": "Recognized JSON description / no evidence in the checked candidate / unavailable or unchecked"
     },
     "agent.graphql": {
       "label": "Are there links that look related to GraphQL?",
@@ -920,7 +920,7 @@
         "agent"
       ],
       "kind": "Declaration",
-      "answers": "License URLs/text from rel=license or JSON-LD / none"
+      "answers": "HTML license links and primary-work license labels / none declared / ambiguous or incomplete"
     },
     "legal.scraping_restrictions": {
       "label": "Does selected text mention scraping restrictions?",
@@ -971,7 +971,7 @@
         "agent"
       ],
       "kind": "Declaration",
-      "answers": "Any requirement declared / only false declarations / no declaration; mixed values count as required"
+      "answers": "Primary work declares true / false / no declaration / ambiguous or incomplete"
     },
     "economic.registration_required": {
       "label": "Does selected text say an account is required?",

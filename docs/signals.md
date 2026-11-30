@@ -4,7 +4,7 @@ This is the full 113-field registry, not 113 independent measures of openness. N
 
 **Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **113 code paths, 58 fields with matching live comparisons, 38 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [AI policy and HTTP access results, plus the top ten gaps](readiness-access-evidence.md), [crawler rules](readiness-rules.md), [feeds and HTTP refusals](readiness-access.md), [page declarations and DNS](readiness-html-dns.md), [seven response fields](readiness-responses.md), [earlier ten](readiness-discovery.md) and [first four](readiness-core.md).
+Current totals: **113 code paths, 60 fields with matching live comparisons, 40 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [ten-signal pilot](readiness-priority.md), [AI policy and HTTP access results, plus the top ten gaps](readiness-access-evidence.md), [crawler rules](readiness-rules.md), [feeds and HTTP refusals](readiness-access.md), [page declarations and DNS](readiness-html-dns.md), [seven response fields](readiness-responses.md), [earlier ten](readiness-discovery.md) and [first four](readiness-core.md).
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
@@ -51,7 +51,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `crawler.robots_exists` | Crawlers | Whether the checked robots URL appears to supply a robots file. | Recognize a complete text policy (including empty); distinguish a 404/410 from a refusal or fallback. | Y | Y | Ready |
 | `crawler.robots_status` | Diagnostic | The status returned when fetching crawler rules. | Record the robots response's HTTP status. | Y | Y | Ready |
 | `crawler.user_agents` | Crawlers | All user-agent tokens declared in the robots file. | Parse User-agent directives independently of the AI shortlist. | Y | Y | Ready |
-| `crawler.bot_categories` | Crawlers | Source-provided purposes for recognized declared bot names. | Match pinned Radar literal-token candidates and the curated supplement; preserve multiple directory categories and unknowns. | Y | Y | Limited |
+| `crawler.bot_categories` | Crawlers | Source-provided purposes for recognized declared bot names. | Keep the directory match separate from operator-reviewed uses for 11 names; retain multiple purposes, policy-only names and unknowns. | Y | Y | Ready |
 | `crawler.declared_path_policies` | Crawlers | Rules at the selected path for declared bots and the unmatched-bot default. | Evaluate named groups and wildcard fallback with Protego; record the path and default-rule basis. | Y | Y | Ready |
 | `crawler.ai_specific_user_agents` | Crawlers | Declared tokens that match the current AI shortlist. | Match declared tokens to the pinned external catalog; its selection is not exhaustive. | Y | Y | Ready |
 | `crawler.ai_homepage_policies` | Crawlers | Homepage permission for the listed AI-related tokens. | Use Protego to evaluate the homepage for cataloged AI-related tokens; this is declared permission, not tested bot access. | Y | Y | Ready |
@@ -71,10 +71,10 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `human.homepage_content_type` | Diagnostic | The response's Content-Type declaration, not a verified file format. | Record the bounded header string or its absence on a completed fetch. | Y | Y | Ready |
 | `human.http_access_disposition` | Humans | What does the final response status say about this request? | Classify that status, not earlier redirects or whether the content is readable. | Y | Y | Ready |
 | `human.authentication_challenge` | Humans | Did the final response indicate HTTP authentication? | Check for 401 or an advertised scheme in the bounded WWW-Authenticate header. | Y | Y | Ready |
-| `human.login_required` | Humans | A narrow HTTP-auth requirement, not a general login-wall detector. | Record 401 only; a 200 advertising a scheme is not evidence of required login. | Y | Y | Limited |
+| `human.login_required` | Humans | Evidence that this request required a login. | Record a 401 or a redirect to a password login page with an explicit notice; optional sign-in alone does not count. | Y | Y | Limited |
 | `human.rate_limited` | Humans | Whether the homepage request chain encountered HTTP rate limiting. | Inspect 429 evidence from its redirects/retries, not every request in the scan. | Y | Y | Ready |
 | `human.geographic_restriction` | Humans | An HTTP 451 legal-restriction hint, not proven geographic blocking. | Record the response marker; geography requires comparable scans from different locations. | Y | N | Limited |
-| `human.paywall_detected` | Humans | Paywall-related markup or resources, not necessarily an active wall. | Match known HTML and resource markers on the homepage. | Y | N | Limited |
+| `human.paywall_detected` | Humans | Paywall-related markup or resources, not necessarily an active wall. | Distinguish an explicit subscription notice, a paid-work declaration, and weaker markup/resource hints. | Y | N | Limited |
 | `human.cookie_wall_detected` | Humans | Consent-related markup, often just a nonblocking banner. | Match known consent-management markers; blocking is not measured. | Y | N | Limited |
 | `human.captcha_detected` | Humans | CAPTCHA-related markup or resources. | Match known challenge widgets/resources without proving that access requires solving them. | Y | N | Limited |
 | `human.javascript_required` | Humans | A page statement asking the visitor to enable JavaScript. | Search bounded noscript text for explicit phrases, not functional dependence. | Y | N | Limited |
@@ -99,7 +99,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `metadata.web_manifest_url` | Discovery | A linked web-app manifest. | Extract the manifest link without checking installability. | Y | Y | Ready |
 | `metadata.opensearch_url` | Discovery | A linked machine-readable search description. | Extract an OpenSearch description link without exercising search. | Y | Y | Ready |
 | `agent.interface_links` | Discovery | The combined set of candidate machine-interface links. | Classify selected homepage links by URL patterns. | Y | N | Limited |
-| `agent.openapi` | Discovery | Links that look like OpenAPI descriptions. | Match candidate URLs; do not parse or verify an API schema. | Y | N | Limited |
+| `agent.openapi` | Discovery | A linked description recognized as OpenAPI JSON. | Check one permitted advertised description within budget; no API operations or remote references. | Y | N | Limited |
 | `agent.graphql` | Discovery | Links that look related to GraphQL. | Match candidate URLs, which may lead to documentation rather than an endpoint. | Y | N | Limited |
 | `agent.oauth_metadata` | Discovery | Links resembling OAuth or OpenID discovery metadata. | Match linked discovery paths without authenticating or verifying them. | Y | N | Limited |
 | `agent.mcp` | Discovery | Links that look related to Model Context Protocol. | Match candidate URLs without establishing an operating MCP service. | Y | N | Limited |
@@ -109,12 +109,12 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `agent.tollbit_gateway` | Discovery | DNS evidence of a possible conventional TollBit gateway. | Distinguish provider-named DNS from a generic alias or delegation; never infer payment enforcement. | Y | Y | Limited |
 | `legal.policy_links` | Policy | Candidate terms, privacy, or other policy links. | Extract strongly named links from homepage HTML. | Y | N | MVP |
 | `legal.license_links` | Policy | Candidate links to licensing information. | Extract homepage links whose URL suggests licensing information. | Y | Y | MVP |
-| `legal.license` | Policy | Explicit license declarations in homepage metadata. | Read rel=license links and bounded JSON-LD license values. | Y | Y | MVP |
-| `legal.scraping_restrictions` | Policy | Text matching a small set of scraping-restriction phrases. | Search bounded homepage and selected policy text, not the site's complete terms. | Y | N | Limited |
-| `legal.ai_restrictions` | Policy | Text matching a small set of AI-use restriction phrases. | Apply English phrase rules to bounded selected text, retaining uncertainty about scope. | Y | N | Limited |
+| `legal.license` | Policy | Explicit license declarations in homepage metadata. | Read HTML license relationships outside figures and metadata of an identifiable primary work; abstain on ambiguity. | Y | Y | Ready |
+| `legal.scraping_restrictions` | Policy | Text matching a small set of scraping-restriction phrases. | Check limited English clauses, flag qualifying language, and link to the source. | Y | Y | Limited |
+| `legal.ai_restrictions` | Policy | Text matching a small set of AI-use restriction phrases. | Check limited English clauses, flag qualifying language, and link to the source. | Y | Y | Limited |
 | `economic.pricing_links` | Cost | Candidate pricing-page links. | Extract strongly named pricing links from homepage HTML. | Y | N | MVP |
 | `economic.registration_links` | Cost | Candidate registration or sign-up links. | Extract strongly named registration links without assuming registration is required. | Y | N | MVP |
-| `economic.subscription_required` | Cost | Subscription declarations in homepage structured data. | Read requiresSubscription in bounded JSON-LD; the code does not yet isolate the primary work. | Y | N | Limited |
+| `economic.subscription_required` | Cost | Subscription declarations in homepage structured data. | Read requiresSubscription on the selected work; conflicting, ambiguous, or incomplete declarations are not a confirmed requirement. | Y | N | Limited |
 | `economic.registration_required` | Cost | Text that appears to require registration. | Match explicit phrases in bounded selected text, not actual access behavior. | Y | N | Limited |
 | `economic.metering` | Cost | Text describing usage limits or metered access. | Match a small English phrase set on selected pages. | Y | N | Limited |
 | `economic.api_pricing` | Cost | Text suggesting an API price or paid tier. | Match phrases on a selected pricing/API page without deriving complete costs. | Y | N | Limited |

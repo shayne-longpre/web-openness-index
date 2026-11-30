@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime
 
 import pytest
@@ -189,3 +190,62 @@ async def test_bad_license_link_does_not_discard_other_page_signals() -> None:
     )
     assert values["human.paywall_detected"].outcome == ObservationOutcome.OBSERVED
     assert values["legal.license"].outcome == ObservationOutcome.NO_EVIDENCE
+
+
+@pytest.mark.parametrize("related", ["ImageObject", "NewsArticle"])
+async def test_read_primary_work_not_its_illustration_or_recommendation(related: str) -> None:
+    graph = {
+        "@graph": [
+            {"@type": "WebPage", "mainEntity": {"@id": "#work"}},
+            {"@id": "#work", "@type": "Article", "license": "CC BY", "requiresSubscription": False},
+            {"@type": related, "license": "Photo only", "requiresSubscription": True},
+        ]
+    }
+    html = (
+        '<base href="/research/"><link rel="license" href="terms">'
+        '<figure><a rel="license" href="/photo"></a></figure>'
+        '<template><a rel="license" href="/hidden"></a></template>'
+        f'<script type="application/ld+json; charset=utf-8">{json.dumps(graph)}</script>'
+    )
+    result = await PageSignalsProbe().collect(_context(html))
+    assert result["economic.subscription_required"].value is False
+    assert result["legal.license"].value == ["CC BY", "https://www.example.org/research/terms"]
+
+
+@pytest.mark.parametrize(
+    "payload,expected",
+    [
+        ('[{"@type":"Article","license":"A"},{"@type":"Article","license":"B"}]', "error"),
+        ('{"@type":"Article","requiresSubscription":[true,false]}', "error"),
+        ('{"@type":"Article","isAccessibleForFree":false}', "no_evidence"),
+        ('{"@type":"ImageObject","requiresSubscription":true}', "no_evidence"),
+        ('{"@type":"Article","requiresSubscription":{"@type":"MediaSubscription"}}', "observed"),
+    ],
+)
+async def test_subscription_scope_and_ambiguity(payload: str, expected: str) -> None:
+    values = await PageSignalsProbe().collect(
+        _context(f'<script type="application/ld+json">{payload}</script>')
+    )
+    assert values["economic.subscription_required"].outcome.value == expected
+
+
+async def test_subscription_notice_is_distinct_from_optional_subscription_link() -> None:
+    result = await PageSignalsProbe().collect(
+        _context(
+            "<a>Subscribe to our newsletter</a><script>Subscribe to continue reading.</script>"
+        )
+    )
+    assert result["human.paywall_detected"].value is None
+    result = await PageSignalsProbe().collect(
+        _context("<p>This is a preview of subscription content.</p>")
+    )
+    assert result["human.paywall_detected"].value["markers"] == ["text:subscription-notice"]
+
+
+async def test_zenodo_uses_a_full_schema_iri_not_a_short_type_name() -> None:
+    html = (
+        '<script type="application/ld+json">{"@type":"https://schema.org/Dataset",'
+        '"url":"https://www.example.org/article","license":"CC BY 4.0"}</script>'
+    )
+    result = await PageSignalsProbe().collect(_context(html))
+    assert result["legal.license"].value == ["CC BY 4.0"]

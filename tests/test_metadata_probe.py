@@ -85,7 +85,10 @@ async def test_extracts_bounded_metadata_and_interface_candidates() -> None:
         "https://www.example.org/graphql",
     ]
     assert values["agent.interface_links"].confidence == Confidence.POSSIBLE
-    assert values["agent.openapi"].value == ["https://www.example.org/openapi.json"]
+    assert any(
+        link["url"] == "https://www.example.org/openapi.json"
+        for link in values["agent.interface_links"].value
+    )
     assert values["agent.graphql"].value == ["https://www.example.org/graphql"]
     assert values["agent.mcp"].confidence == Confidence.NO_EVIDENCE
     assert values["legal.policy_links"].value == [
