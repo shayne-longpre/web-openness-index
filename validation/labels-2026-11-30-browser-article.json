@@ -1,0 +1,16 @@
+{
+  "method": "Predictions frozen from MDN's published source before running the two live page pairs. No reader interaction. This labels text in article paragraphs, not whether paragraphs are editorial copy, whether CSS hides them or whether a wall is present.",
+  "sources": {
+    "mdn-word-count": [
+      "https://github.com/mdn/web-components-examples/blob/7e588e43bb8ed439716c413a3bd42466112155c8/word-count-web-component/index.html",
+      "https://github.com/mdn/web-components-examples/blob/7e588e43bb8ed439716c413a3bd42466112155c8/word-count-web-component/main.js"
+    ],
+    "mdn-static-article": [
+      "https://github.com/mdn/learning-area/blob/21973263ba859ff3477919087b488157f9d618a6/html/introduction-to-html/document_and_website_structure/index.html"
+    ]
+  },
+  "labels": [
+    {"case":"mdn-word-count","signal":"crawler.browser_http_difference","value_path":["article_paragraphs_changed"],"expected_outcome":"observed","expected_value":true,"evidence":"An existing article ends with an empty paragraph. On initial load the operator's script adds its computed word count to that paragraph's open shadow root. The original prose stays the same; the paragraph gains a textual annotation."},
+    {"case":"mdn-static-article","signal":"crawler.browser_http_difference","value_path":["article_paragraphs_changed"],"expected_outcome":"observed","expected_value":false,"evidence":"The operator's example has one article with five hard-coded paragraphs and no script. Its navigation, related links, fonts and footer are not article paragraphs."}
+  ]
+}

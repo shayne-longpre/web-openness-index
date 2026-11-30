@@ -1,0 +1,39 @@
+{
+  "labels_sha256": "d9bf5d7dd07d2b3dcf9d63eddde268cbaef5cdc755389fbc8cd803ca441eb040",
+  "capture_code_sha256": "c1e60d20d72cf2bdf277b38df2ea11aff515d591d433f960986f54e54df790ec",
+  "mode": "live_capture",
+  "counts": {
+    "mismatch": 1,
+    "unavailable": 1
+  },
+  "signal_count": 1,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "record-article",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The interviewee identifies paid access for this exact Daily Record article.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "mismatch",
+      "snapshot_run_id": "3c6126f8-5453-42d3-a734-bae02ad8f2cc"
+    },
+    {
+      "case": "holland-interview",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The interviewee\u2019s own public write-up warns about a different publisher\u2019s article, not access to this page.",
+      "actual_outcome": "error",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "b7ca4807-d554-42a0-8c99-5d59bcae8f02"
+    }
+  ]
+}

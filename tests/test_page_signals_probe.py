@@ -233,6 +233,10 @@ async def test_read_primary_work_not_its_illustration_or_recommendation(related:
     [
         ('[{"@type":"Article","license":"A"},{"@type":"Article","license":"B"}]', "error"),
         ('{"@type":"Article","requiresSubscription":[true,false]}', "error"),
+        (
+            '{"@type":"VideoObject","requiresSubscription":[true,"https://schema.org/False"]}',
+            "error",
+        ),
         ('{"@type":"Article","isAccessibleForFree":false}', "no_evidence"),
         ('{"@type":"ImageObject","requiresSubscription":true}', "no_evidence"),
         ('{"@type":"Article","requiresSubscription":{"@type":"MediaSubscription"}}', "observed"),

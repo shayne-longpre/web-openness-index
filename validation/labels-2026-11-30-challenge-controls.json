@@ -1,0 +1,8 @@
+{
+  "method":"Post-capture review of the original completed pages and robots responses in the purchase cohort. The expected publisher work and tier were independently checked on each complete page. Inspect supported headers separately, without probing a challenge URL or treating a paywall as a browser challenge. The two Nano URLs share an implementation; these are not new scans or an AWS same-service off control.",
+  "labels":[
+    {"case":"nano-bread","signal":"infrastructure.challenge_response","expected_outcome":"no_evidence","expected_value":null,"evidence":"Ordinary public recipe preview with a one-time price; neither the page nor the rules response included a supported challenge marker."},
+    {"case":"nano-prices","signal":"infrastructure.challenge_response","expected_outcome":"no_evidence","expected_value":null,"evidence":"Public article about pricing, no challenge marker on either acquired response."},
+    {"case":"mill-archive","signal":"infrastructure.challenge_response","expected_outcome":"no_evidence","expected_value":null,"evidence":"Logged-out newspaper story with a paid-subscriber notice, not an infrastructure challenge. No supported marker on the page or rules response."}
+  ]
+}

@@ -15,8 +15,13 @@ class _Article(HTMLParser):
         self.in_article = False
         self.in_paragraph = False
         self.excluded: list[str] = []
+        self.has_declarative_shadow = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "template" and self.in_article and "shadowrootmode" in dict(attrs):
+            # A browser may consume this source tree before serializing its DOM. Do
+            # not call that a change until both sides can resolve its slots equally.
+            self.has_declarative_shadow = True
         if tag in {"script", "style", "template", "noscript", "nav", "aside", "footer", "header"}:
             self.excluded.append(tag)
         if tag == "h1" and self.in_article and all(t == "header" for t in self.excluded):
@@ -53,7 +58,13 @@ def article_fingerprint(html: str) -> str | None:
     parser = _Article()
     parser.feed(html)
     parser.close()
-    if not parser.works or parser.nested or parser.in_article or parser.excluded:
+    if (
+        not parser.works
+        or parser.nested
+        or parser.in_article
+        or parser.excluded
+        or parser.has_declarative_shadow
+    ):
         return None
     if len(parser.works) > 1 and len(parser.headlined) != 1:
         return None

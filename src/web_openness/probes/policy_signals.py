@@ -68,6 +68,16 @@ SCRAPING_PATTERNS = (
         ),
     ),
     (
+        "collection_by_automated_tools_restricted",
+        re.compile(
+            r"\b(?:you (?:agree not to|may not|shall not|must not)|do not) "
+            r"(?:copy|collect|download|obtain|retrieve|access|harvest|extract)\b"
+            r"[^.;:]{0,75}\b(?:by|via|with|using|through)\s+(?:the |any |an? )?"
+            r"(?:robots?|spiders?|scripts?|scrapers?|crawlers?|automated (?:tools?|means))\b",
+            re.I,
+        ),
+    ),
+    (
         "automated_access_requires_permission",
         re.compile(
             r"\b(?:access|collect|extract|download)\b.{0,100}"
@@ -79,6 +89,19 @@ SCRAPING_PATTERNS = (
 )
 
 AI_PATTERNS = (
+    (
+        "negative_subject_ai_training_restricted",
+        re.compile(
+            r"\bno (?:part|portion|content|material) (?:of |from )?"
+            r"(?:this|the|our|these)?[^.;:]{0,55}?\b(?:may|can|shall) (?:be )?"
+            r"(?:used|copied|reproduced|distributed)\b[^.;:]{0,80}?"
+            r"\b(?:to|for (?:the )?(?:purpose of )?)\s*"
+            r"(?:train(?:ing)?|fine[- ]tun(?:e|ing)|develop(?:ing)?)\s*"
+            r"(?:of )?(?:(?:an?|any|the|our|your) )?"
+            r"(?:artificial intelligence|machine learning|large language models?|ai models?)\b",
+            re.I,
+        ),
+    ),
     (
         "operator_restricts_ai_use",
         re.compile(
@@ -349,6 +372,14 @@ class _DocumentTextParser(HTMLParser):
         del attrs
         if not self.truncated:
             self.clauses.start(tag.lower())
+        # Only the structural recognizer may supply authority from a different block.
+        # A nearby paragraph may instead describe a permission, another work, or another actor.
+        if (
+            tag.lower() in _LEGAL_BLOCK_BREAK
+            and self.policy_parts
+            and self.policy_parts[-1] != ". "
+        ):
+            self.policy_parts.append(". ")
         if tag.lower() in {"script", "style", "svg", "template"}:
             self._ignored_depth += 1
         if tag.lower() in {"blockquote", "q", "code", "pre"}:
@@ -359,6 +390,12 @@ class _DocumentTextParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if not self.truncated:
             self.clauses.end(tag.lower())
+        if (
+            tag.lower() in _LEGAL_BLOCK_BREAK
+            and self.policy_parts
+            and self.policy_parts[-1] != ". "
+        ):
+            self.policy_parts.append(". ")
         if tag.lower() in {"script", "style", "svg", "template"} and self._ignored_depth:
             self._ignored_depth -= 1
         if tag.lower() in {"blockquote", "q", "code", "pre"} and self._quoted_depth:
@@ -545,8 +582,8 @@ def analyze_public_text(
             Declaration(
                 source_url,
                 f"{signal}_{scope}_in_adjacent_block",
-                "qualifying language in governing heading; review the source"
-                if scope == "permission"
+                "qualifying language in governing heading or item; review the source"
+                if scope in {"permission", "qualified_restriction"}
                 else None,
             )
         )
@@ -771,6 +808,26 @@ _REPORTED_POLICY = re.compile(
     r"|\b(?:for (?:our )?(?:authors|reviewers|editors)|(?:authors|reviewers|editors):)\s*",
     re.I,
 )
+_LEGAL_BLOCK_BREAK = {
+    "article",
+    "aside",
+    "blockquote",
+    "section",
+    "p",
+    "li",
+    "div",
+    "td",
+    "th",
+    "tr",
+    "dt",
+    "dd",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+}
 _QUALIFIED_POLICY = re.compile(
     r"\b(?:except(?:ion)?|unless|other than|approved in writing|permitted by law)\b"
     r"|\bwithout\b(?! (?:limitation|doubt)\b)[^.;:]{0,80}"

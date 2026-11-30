@@ -62,14 +62,35 @@ _PROHIBITION = re.compile(
     r"prohibited (?:uses|activities))\s*[:.]?",
     re.I,
 )
+_UNDERTAKING = re.compile(
+    r"\byou (?:(?:agree|undertake) (?:that you )?)?(?:shall not|may not|must not|not to)\b",
+    re.I,
+)
+_EXPLICIT_LIST = re.compile(r"\b(?:do|engage in|undertake) (?:any (?:of )?)?the following\b", re.I)
+_QUALIFIER = re.compile(
+    r"\b(?:except(?:ion)?|unless|absent|other than|with(?:out)? (?:our |their |express |"
+    r"explicit |prior |written )*(?:consent|authorization|permission|approval|licen[cs]e))\b"
+    r"|\bwithout\s+[^,.;:]{0,55}\b(?:consent|approval|permission|licen[cs]e)\b",
+    re.I,
+)
+_NUMBERED = re.compile(r"^\s*(\d+(?:\.\d+)+|\d+)[.)]?\s+")
+_LANGUAGE_SCOPE = re.compile(
+    r"\b(?:for (?:authors?|reviewers?|editors?)|(?:they|we) (?:agree|promise|undertake)|"
+    r"(?:say|says|said|claim|claims|example|illustration|hypothetical)|your own|"
+    r"another publisher|other (?:sites?|publishers?)|third[- ]party material)\b",
+    re.I,
+)
 _ITEM = re.compile(
     r"^(?:\([\divx]+\)\s*|[\divx]+[.)]\s*)?(?:to use|use|using|training|train|"
     r"developing|develop|scrape|scraping|crawl|crawling|collect|copy|download|harvest|"
-    r"extract|access|automated access|data mining|text and data mining|any use)\b",
+    r"extract|access|apply|conduct|automated access|data mining|text and data mining|any use)\b",
     re.I,
 )
 _CONTENT = re.compile(
-    r"\b(?:our|the|this|these) (?:websites?|sites?|services?|content|articles?|materials?|data)\b",
+    r"\b(?:our|the|this|these|any) "
+    r"(?:websites?|sites?|services?|content|articles?|materials?|data)\b"
+    r"|\b(?:on|to|through|of) (?:any )?[A-Z][\w-]*(?: [A-Z][\w-]*)? (?:Content|Sites)\b"
+    r"|\b(?:any|these|our) (?:digital applications?|sites)\b",
     re.I,
 )
 _AI = re.compile(
@@ -79,16 +100,66 @@ _AI = re.compile(
     r"|\b(?:ai|artificial intelligence|machine learning|model) training\b",
     re.I,
 )
+_AI_TOOL_USE = re.compile(
+    r"\b(?:apply|use|using) (?:any )?(?:artificial intelligence|machine learning|generative ai)"
+    r" (?:tools?|models?|technolog(?:y|ies))\b"
+    r"|\b(?:training|development|operation)(?: (?:or|and) (?:training|development|operation))?"
+    r" of (?:any |a |an )?(?:software|system|model)\b[^.;]{0,100}"
+    r"\b(?:incorporates?|uses?|includes?) (?:any |an? )?(?:large language model|machine learning|"
+    r"artificial intelligence|generative ai)\b",
+    re.I,
+)
 _SCRAPE = re.compile(
     r"\b(?:scrap(?:e|ing)|crawl(?:ing|ers?)?|spiders?|robots?|scrapers?|data min(?:e|ing)|"
     r"automated (?:means|access|collection|extraction))\b",
     re.I,
 )
 _ABSTAIN = re.compile(
-    r"\b(?:except|unless|without|but|allowed|permitted|encouraged|not|example|"
+    r"\b(?:allowed|permitted|encouraged|you may|you can|not required|need not|example|"
     r"hypothetical|authors?|reviewers?|editors?|teach|discuss|critici[sz]e)\b",
     re.I,
 )
+
+
+def _governor(text: str) -> str:
+    if _LANGUAGE_SCOPE.search(text) or text.startswith(('"', "\u201c", "\u2018")):
+        return ""
+    if _PERMISSION.fullmatch(text):
+        return "permission"
+    # An explicit list introduction (not merely a prohibition somewhere above an article).
+    # A separate, earlier sentence in the same paragraph cannot supply the list's actor.
+    tail = re.split(r"(?<=[.!?;])\s+", text)[-1]
+    undertaking = _UNDERTAKING.search(tail)
+    if _PROHIBITION.fullmatch(tail) or (
+        undertaking
+        and len(tail) <= 420
+        and tail.endswith((":", "…", "..."))
+        and (
+            not tail[undertaking.end() :].strip(" :.…")
+            or _EXPLICIT_LIST.search(tail[undertaking.end() :])
+        )
+    ):
+        return "permission" if _QUALIFIER.search(tail) else "prohibition"
+    return ""
+
+
+def _number(text: str) -> tuple[str, int] | None:
+    found = _NUMBERED.match(text)
+    if not found or len(found[1]) > 30:
+        return None
+    group, _, index = found[1].rpartition(".")
+    return group, int(index)
+
+
+def _operative_text(text: str) -> str:
+    # Never count an activity named only as the permitted exception. In a clause with a
+    # carveout, preserve the leading prohibited action, but abstain on an ambiguous tail.
+    return re.split(
+        r"\b(?:except(?: for)?|other than|unless|but (?:you )?(?:can|may))\b",
+        text,
+        maxsplit=1,
+        flags=re.I,
+    )[0]
 
 
 @dataclass(slots=True)
@@ -100,6 +171,9 @@ class _Frame:
     chunks: list[str] = field(default_factory=list)
     length: int = 0
     audience_rank: int = 7
+    series: tuple[str, int] | None = None
+    series_scope: str = ""
+    predecessor: tuple[str, int] | None = None
 
 
 class ScopedPolicyClauses:
@@ -122,6 +196,10 @@ class ScopedPolicyClauses:
             self.disabled = True
             return
         scope, parent.next_sibling = parent.next_sibling, ""
+        predecessor = parent.series if tag == "p" else None
+        if predecessor is not None:
+            scope = parent.series_scope
+        parent.series, parent.series_scope = None, ""
         if tag in _HEADINGS - {"p"} and int(tag[1]) <= parent.audience_rank < 7:
             parent.audience_rank = 7
         if parent.tag in {"ol", "ul"} and tag == "li":
@@ -133,6 +211,7 @@ class ScopedPolicyClauses:
                 tag,
                 parent.blocked or parent.audience_rank < 7 or tag in _EXCLUDED,
                 scope if tag in {"p", "ol", "ul", "li"} else "",
+                predecessor=predecessor,
             )
         )
 
@@ -141,9 +220,10 @@ class ScopedPolicyClauses:
             return
         current = self.stack[-1]
         current.next_sibling = ""  # intervening non-whitespace text, not the adjacent block
+        current.series, current.series_scope = None, ""
         if not current.blocked and current.tag in _HEADINGS | {"li"}:
             current.length += len(text)
-            if current.length <= 600:
+            if current.length <= 1800:
                 current.chunks.append(text)
             else:
                 current.blocked = True
@@ -161,17 +241,29 @@ class ScopedPolicyClauses:
         if frame.tag in _HEADINGS and _OTHER_AUDIENCE.fullmatch(text):
             self.stack[-1].audience_rank = int(frame.tag[1]) if frame.tag != "p" else 6
             return
-        if frame.tag in _HEADINGS and (_PERMISSION.fullmatch(text) or _PROHIBITION.fullmatch(text)):
-            self.stack[-1].next_sibling = (
-                "permission" if _PERMISSION.fullmatch(text) or "," in text else "prohibition"
-            )
+        if frame.tag in _HEADINGS:
+            self.stack[-1].next_sibling = _governor(text)
+        number = _number(text) if frame.tag == "p" else None
+        if frame.predecessor and (
+            not number or number[0] != frame.predecessor[0] or number[1] <= frame.predecessor[1]
+        ):
+            return
+        if number and frame.governing:
+            self.stack[-1].series, self.stack[-1].series_scope = number, frame.governing
+            text = _NUMBERED.sub("", text, count=1)
+        operative = _operative_text(text)
         if (
             frame.governing
             and frame.tag in {"li", "p"}
-            and _ITEM.search(text)
+            and _ITEM.search(operative)
             and _CONTENT.search(text)
-            and not _ABSTAIN.search(text)
+            and not _ABSTAIN.search(operative)
+            and not _LANGUAGE_SCOPE.search(text)
         ):
-            for signal, action in (("ai", _AI), ("scraping", _SCRAPE)):
-                if action.search(text):
-                    self.rules.add((signal, frame.governing))
+            scope = frame.governing
+            if _QUALIFIER.search(text) and scope != "permission":
+                scope = "qualified_restriction"
+            if _AI.search(operative) or _AI_TOOL_USE.search(operative):
+                self.rules.add(("ai", scope))
+            if _SCRAPE.search(operative):
+                self.rules.add(("scraping", scope))

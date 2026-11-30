@@ -1,0 +1,10 @@
+{
+  "method":"Marker-specific regressions on unchanged, complete saved work responses. The prospective URL-level labels and mismatches remain in the separate holdout reports. Check the actual marker family: an ordinary paid subscription must not masquerade as a one-time purchase, and a free article can mention a price.",
+  "labels":[
+    {"case":"paperwall-demo","signal":"human.paywall_detected","value_path":["markers"],"expected_outcome":"observed","expected_value":["text:single-purchase-notice"],"evidence":"The operator charges a penny for this work, not a recurring subscription."},
+    {"case":"nano-bread","signal":"human.paywall_detected","value_path":["markers"],"expected_outcome":"observed","expected_value":["text:single-purchase-notice"],"evidence":"A separate implementation publishes a price on this recipe; its button is in the article."},
+    {"case":"nano-prices","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"The independently priced template sets no price on this article about charging readers."},
+    {"case":"letterharbor-free","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"The free checklist links to other paid resources. It does not itself require payment."},
+    {"case":"mill-archive","signal":"human.paywall_detected","value_path":["markers"],"expected_outcome":"observed","expected_value":["text:subscription-notice"],"evidence":"The publisher reserves the story for paying members, not a one-off purchase."}
+  ]
+}

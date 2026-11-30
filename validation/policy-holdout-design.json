@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-30",
+  "policy_files_sha256": {
+    "src/web_openness/probes/policy_signals.py": "4551b4310b3c2f88bc05d76751c2e3530b2cb97b815f6f1b6eb19451407fb6ca",
+    "src/web_openness/probes/policy_clauses.py": "4f19f4c2241c66735349a726bb7e2027e148a284d9e839a350f2d23651bf1bb4"
+  },
+  "selection": "Freeze these files before retrieving or replaying the reserved source excerpts. No tuning on the outcomes. This is a purposive, publisher-disjoint test, not a random sample or a legal audit.",
+  "held_out_sources": {
+    "zuva": {
+      "url": "https://zuva.ai/blog/llm-breach-of-terms-of-use/",
+      "published": "2023-07-18",
+      "sites": ["Conde Nast", "The Economist", "Scribd", "Frontiers", "IPFS"],
+      "selection": "All remaining sites the published human review codes as explicitly preventing AI training, plus its first two sites in the No Restriction column with stated reuse or mining permission. Use each original operative excerpt, not the reviewer's paraphrase. Preserve cases with ambiguous scope and review-to-text mismatch."
+    },
+    "tosdr": {
+      "url": "https://edit.tosdr.org/cases/150",
+      "sites": ["Craigslist", "McDonald's", "W3Schools"],
+      "selection": "Three distinct publicly human-approved scraping points from case 150. Keep the distinction between the exact annotated text and a newer full version of the policy. Never reconstruct an absent prohibition lead-in from the human label."
+    }
+  },
+  "live_transfer": "At most one current terms target for each of those three ToS;DR sites; use the scanner's page-only profile, robots first, ordinary user agent, no retries/browser, at most 3 attempts/target and 5 seconds between requests. Missing/unmatched/changed wording is not independent confirmation. No expansion when a site refuses access."
+}

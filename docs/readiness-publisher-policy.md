@@ -2,6 +2,10 @@
 
 **Keep both policy fields in Testing.** The scanner can point to English wording worth reviewing. It does not determine whether a particular reader can collect an article, why an exception applies, or whether training, search and retrieval have the same terms.
 
+The [November 30 follow-up](readiness-policy-holdout.md) restored the BBC case and tested two disjoint panels. On the second panel the revised scanner detected one of four comparable scraping restrictions and one of three AI restrictions. The November 29 development results below are retained as a baseline, not the current score.
+
+## November 29 development panel
+
 | Signal | Before → after, same labels | What the comparisons establish |
 | --- | --- | --- |
 | `legal.scraping_restrictions` | 3/5 → 5/5 | The dated Guardian and NYT restrictions were found and flagged as qualified. So was The Nation's much longer enumeration. PLOS's affirmative mining permission did not trigger a prohibition. The detector does **not** output “permitted”; silence would look the same. |
