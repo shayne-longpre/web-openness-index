@@ -7,6 +7,7 @@ from web_openness.client import FetchResult, RequestBudgetExceeded
 from web_openness.domains import registrable_domain
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
+from web_openness.probes.policy_clauses import ScopedPolicyClauses
 from web_openness.probes.robots import policy_allows
 
 SIGNAL_KEYS = (
@@ -39,7 +40,8 @@ SCRAPING_PATTERNS = (
     (
         "automated_access_prohibited",
         re.compile(
-            r"\b(?:you|users?|visitors?)\s+(?:may|must|shall|can)\s+(?:also\s+)?not\b"
+            r"\b(?:you|users?|visitors?)\s+(?:(?:may|must|shall|can)\s+(?:also\s+)?not"
+            r"|(?:agree|undertake) not to|are (?:not (?:allowed|permitted) to|prohibited from))\b"
             r"(?:.{0,160}\b(?:scrap(?:e|ing)|crawl(?:er|ing)?|spider(?:ing)?|"
             r"automated (?:means|access|collection|extraction))\b"
             r"|\s+use(?:,? or (?:facilitate|authori[sz]e|permit)[^.;:]{0,80}?the use of,?)?"
@@ -333,6 +335,7 @@ class _DocumentTextParser(HTMLParser):
         self.truncated = False
         self._ignored_depth = 0
         self._quoted_depth = 0
+        self.clauses = ScopedPolicyClauses()
 
     @property
     def text(self) -> str:
@@ -344,6 +347,8 @@ class _DocumentTextParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         del attrs
+        if not self.truncated:
+            self.clauses.start(tag.lower())
         if tag.lower() in {"script", "style", "svg", "template"}:
             self._ignored_depth += 1
         if tag.lower() in {"blockquote", "q", "code", "pre"}:
@@ -352,6 +357,8 @@ class _DocumentTextParser(HTMLParser):
             self._quoted_depth += 1
 
     def handle_endtag(self, tag: str) -> None:
+        if not self.truncated:
+            self.clauses.end(tag.lower())
         if tag.lower() in {"script", "style", "svg", "template"} and self._ignored_depth:
             self._ignored_depth -= 1
         if tag.lower() in {"blockquote", "q", "code", "pre"} and self._quoted_depth:
@@ -370,6 +377,7 @@ class _DocumentTextParser(HTMLParser):
             self.parts.append(chunk)
             if not self._quoted_depth:
                 self.policy_parts.append(chunk)
+                self.clauses.data(chunk)
             self.chars += len(chunk)
         if len(value) > remaining:
             self.truncated = True
@@ -404,6 +412,7 @@ class PolicySignalsProbe:
                 homepage_parser.text,
                 homepage_evidence.source_url,
                 policy_text=homepage_parser.policy_text,
+                scoped_rules=homepage_parser.clauses.rules,
             )
         )
         if homepage_parser.truncated or (isinstance(response, FetchResult) and response.truncated):
@@ -454,7 +463,10 @@ class PolicySignalsProbe:
                 parser.feed(result.text)
             findings.extend(
                 analyze_public_text(
-                    parser.text, candidate_evidence.source_url, policy_text=parser.policy_text
+                    parser.text,
+                    candidate_evidence.source_url,
+                    policy_text=parser.policy_text,
+                    scoped_rules=parser.clauses.rules,
                 )
             )
             if result.truncated or parser.truncated:
@@ -514,7 +526,11 @@ def discover_candidates(html: str, base_url: str) -> list[Candidate]:
 
 
 def analyze_public_text(
-    text: str, source_url: str, *, policy_text: str | None = None
+    text: str,
+    source_url: str,
+    *,
+    policy_text: str | None = None,
+    scoped_rules: set[tuple[str, str]] | None = None,
 ) -> TextFindings:
     normalized = " ".join(text.split())[:MAX_DOCUMENT_TEXT_CHARS]
     legal = normalized
@@ -523,6 +539,17 @@ def analyze_public_text(
     findings = TextFindings()
     findings.scraping = _rule_matches(legal, source_url, SCRAPING_PATTERNS, policy=True)
     findings.ai = _rule_matches(legal, source_url, AI_PATTERNS, policy=True)
+    for signal, scope in sorted(scoped_rules or set()):
+        declarations = findings.ai if signal == "ai" else findings.scraping
+        declarations.append(
+            Declaration(
+                source_url,
+                f"{signal}_{scope}_in_adjacent_block",
+                "qualifying language in governing heading; review the source"
+                if scope == "permission"
+                else None,
+            )
+        )
     findings.registration_required = _presence_matches(
         normalized,
         source_url,

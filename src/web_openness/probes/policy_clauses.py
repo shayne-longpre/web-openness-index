@@ -1,0 +1,177 @@
+"""Short, explicit policy lead-ins governing an adjacent paragraph or flat HTML list."""
+
+import re
+from dataclasses import dataclass, field
+
+_INLINE = {"a", "b", "em", "i", "span", "strong", "sup", "sub", "small", "u", "mark"}
+_VOID = set(
+    [
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr",
+    ]
+)
+_EXCLUDED = set(
+    [
+        "aside",
+        "blockquote",
+        "code",
+        "dialog",
+        "footer",
+        "form",
+        "head",
+        "header",
+        "nav",
+        "pre",
+        "q",
+        "script",
+        "style",
+        "svg",
+        "template",
+    ]
+)
+_HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p"}
+_OTHER_AUDIENCE = re.compile(
+    r"(?:for |(?:instructions|terms|guidance) for )?(?:authors?|reviewers?|editors?|moderators?)"
+    r"(?: and (?:authors?|reviewers?|editors?|moderators?))?[:.]?",
+    re.I,
+)
+_PERMISSION = re.compile(
+    r"(?:(?:[a-z]|\d+|[ivx]+)[.)]\s*)?(?:when you (?:need|require) (?:our )?"
+    r"(?:written )?(?:permission|consent)|(?:uses?|activities) (?:that )?requir(?:e|ing) "
+    r"(?:our )?(?:prior )?(?:written )?(?:permission|consent)|(?:prior )?(?:written )?"
+    r"(?:permission|consent) (?:is )?required|you (?:must|need to) (?:obtain|get) "
+    r"(?:our )?(?:prior )?(?:written )?(?:permission|consent)(?: (?:for|before) the following)?)"
+    r"\s*[:.]?",
+    re.I,
+)
+_PROHIBITION = re.compile(
+    r"(?:(?:without|except with) [^:.;]{0,70}(?:permission|approval|consent),\s*)?"
+    r"(?:you (?:agree (?:that you )?)?(?:shall not|may not|must not|not to)|"
+    r"prohibited (?:uses|activities))\s*[:.]?",
+    re.I,
+)
+_ITEM = re.compile(
+    r"^(?:\([\divx]+\)\s*|[\divx]+[.)]\s*)?(?:to use|use|using|training|train|"
+    r"developing|develop|scrape|scraping|crawl|crawling|collect|copy|download|harvest|"
+    r"extract|access|automated access|data mining|text and data mining|any use)\b",
+    re.I,
+)
+_CONTENT = re.compile(
+    r"\b(?:our|the|this|these) (?:websites?|sites?|services?|content|articles?|materials?|data)\b",
+    re.I,
+)
+_AI = re.compile(
+    r"\b(?:train(?:ing)?|develop(?:ing)?|fine[- ]tun(?:e|ing)) (?:of )?"
+    r"(?:(?:an?|any|the|our|your) )?(?:artificial intelligence|machine learning|"
+    r"(?:generative )?ai(?: models?| systems?| tools?)?|large language models?|llms?)\b"
+    r"|\b(?:ai|artificial intelligence|machine learning|model) training\b",
+    re.I,
+)
+_SCRAPE = re.compile(
+    r"\b(?:scrap(?:e|ing)|crawl(?:ing|ers?)?|spiders?|robots?|scrapers?|data min(?:e|ing)|"
+    r"automated (?:means|access|collection|extraction))\b",
+    re.I,
+)
+_ABSTAIN = re.compile(
+    r"\b(?:except|unless|without|but|allowed|permitted|encouraged|not|example|"
+    r"hypothetical|authors?|reviewers?|editors?|teach|discuss|critici[sz]e)\b",
+    re.I,
+)
+
+
+@dataclass(slots=True)
+class _Frame:
+    tag: str
+    blocked: bool = False
+    governing: str = ""
+    next_sibling: str = ""
+    chunks: list[str] = field(default_factory=list)
+    length: int = 0
+    audience_rank: int = 7
+
+
+class ScopedPolicyClauses:
+    """Do not carry a lead-in across sibling sections, tables, quotes, roles or documents."""
+
+    def __init__(self) -> None:
+        self.stack = [_Frame("root")]
+        self.rules: set[tuple[str, str]] = set()
+        self.disabled = False
+
+    def start(self, tag: str) -> None:
+        if self.disabled or tag in _INLINE:
+            return
+        parent = self.stack[-1]
+        if tag in _VOID:
+            if tag not in {"br", "wbr"}:
+                parent.next_sibling = ""
+            return
+        if len(self.stack) >= 96:
+            self.disabled = True
+            return
+        scope, parent.next_sibling = parent.next_sibling, ""
+        if tag in _HEADINGS - {"p"} and int(tag[1]) <= parent.audience_rank < 7:
+            parent.audience_rank = 7
+        if parent.tag in {"ol", "ul"} and tag == "li":
+            scope = parent.governing
+        if parent.tag in _HEADINGS | {"li"}:
+            parent.blocked = True  # complex/mixed content is not an unambiguous lead-in or item
+        self.stack.append(
+            _Frame(
+                tag,
+                parent.blocked or parent.audience_rank < 7 or tag in _EXCLUDED,
+                scope if tag in {"p", "ol", "ul", "li"} else "",
+            )
+        )
+
+    def data(self, text: str) -> None:
+        if self.disabled or not text.strip():
+            return
+        current = self.stack[-1]
+        current.next_sibling = ""  # intervening non-whitespace text, not the adjacent block
+        if not current.blocked and current.tag in _HEADINGS | {"li"}:
+            current.length += len(text)
+            if current.length <= 600:
+                current.chunks.append(text)
+            else:
+                current.blocked = True
+
+    def end(self, tag: str) -> None:
+        if self.disabled or tag in _INLINE or tag in _VOID or len(self.stack) == 1:
+            return
+        if self.stack[-1].tag != tag:
+            self.disabled = True  # cannot safely recover quotation or sibling scope
+            return
+        frame = self.stack.pop()
+        if frame.blocked or not frame.chunks:
+            return
+        text = " ".join("".join(frame.chunks).split())
+        if frame.tag in _HEADINGS and _OTHER_AUDIENCE.fullmatch(text):
+            self.stack[-1].audience_rank = int(frame.tag[1]) if frame.tag != "p" else 6
+            return
+        if frame.tag in _HEADINGS and (_PERMISSION.fullmatch(text) or _PROHIBITION.fullmatch(text)):
+            self.stack[-1].next_sibling = (
+                "permission" if _PERMISSION.fullmatch(text) or "," in text else "prohibition"
+            )
+        if (
+            frame.governing
+            and frame.tag in {"li", "p"}
+            and _ITEM.search(text)
+            and _CONTENT.search(text)
+            and not _ABSTAIN.search(text)
+        ):
+            for signal, action in (("ai", _AI), ("scraping", _SCRAPE)):
+                if action.search(text):
+                    self.rules.add((signal, frame.governing))
