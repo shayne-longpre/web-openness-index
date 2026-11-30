@@ -1,0 +1,39 @@
+{
+  "revision": "689a3ea2d8217e64d73a5058913fa43ad15e81aa",
+  "scope": "common_crawl-* only",
+  "population_shards": 36936,
+  "tree_url": "https://huggingface.co/api/datasets/allenai/dolma3_mix-6T/revision/689a3ea2d8217e64d73a5058913fa43ad15e81aa?expand=siblings",
+  "frame_sha256": "4c14f2b862edc5596bc87d3acb01c13ed541dfe411e928bfdd01e26be789088d",
+  "seed": "woi-release-1",
+  "shards": [
+    {
+      "url": "https://huggingface.co/datasets/allenai/dolma3_mix-6T/resolve/689a3ea2d8217e64d73a5058913fa43ad15e81aa/data/common_crawl-health-0019/shard_00000181.jsonl.zst",
+      "sha256": "bbb0a7de6ba5750b61197cb378906669068e3a7eef05bdd77913193952085567",
+      "documents": 213367,
+      "compressed_bytes": 97826099
+    },
+    {
+      "url": "https://huggingface.co/datasets/allenai/dolma3_mix-6T/resolve/689a3ea2d8217e64d73a5058913fa43ad15e81aa/data/common_crawl-crime_and_law-0019/shard_00000138.jsonl.zst",
+      "sha256": "163a1f6b42c792caf76e108ad478a59cb7798475e6806f8413d308c751baff5a",
+      "documents": 223244,
+      "compressed_bytes": 81740876
+    },
+    {
+      "url": "https://huggingface.co/datasets/allenai/dolma3_mix-6T/resolve/689a3ea2d8217e64d73a5058913fa43ad15e81aa/data/common_crawl-history_and_geography-0018/shard_00000053.jsonl.zst",
+      "sha256": "4eee68e97bad372bba61a90ddb90622a12a5b7acedc845ed64e16751ab561caa",
+      "documents": 19136,
+      "compressed_bytes": 89929626
+    },
+    {
+      "url": "https://huggingface.co/datasets/allenai/dolma3_mix-6T/resolve/689a3ea2d8217e64d73a5058913fa43ad15e81aa/data/common_crawl-science_math_and_technology-0015/shard_00000056.jsonl.zst",
+      "sha256": "1ea895e8f162e608245b59443b395c79529deec3ceb7a549ef7db8927d5d3423",
+      "documents": 46004,
+      "compressed_bytes": 98327718
+    }
+  ],
+  "documents": 501751,
+  "text_bytes": 3257610220,
+  "missing_host_docs": 16,
+  "missing_host_bytes": 45154,
+  "aggregate_sha256": "4d18669dad525e91fb08bafa671870f8eef6fd9d64331b037242a83154ec3b1c"
+}

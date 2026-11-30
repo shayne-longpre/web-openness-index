@@ -12,6 +12,7 @@ class StructuredFindings:
     licenses: set[str] = field(default_factory=set)
     accessible_for_free: list[bool] = field(default_factory=list)
     requires_subscription: list[bool] = field(default_factory=list)
+    subscription_unrecognized: bool = False
     ambiguous: bool = False
 
 
@@ -27,6 +28,8 @@ WORK_TYPES = {
     "WebPage",
     "WebSite",
     "VideoObject",
+    "AudioObject",
+    "MediaObject",
     "Course",
 }
 
@@ -97,13 +100,19 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
     _record_licenses(findings, work.get("license"))
     if (free := _schema_bool(work.get("isAccessibleForFree"))) is not None:
         findings.accessible_for_free.append(free)
-    sub = work.get("requiresSubscription")
-    if isinstance(sub, dict) and sub.get("@type") == "MediaSubscription":
-        findings.requires_subscription.append(True)
-    else:
+    if "requiresSubscription" in work:
+        sub = work["requiresSubscription"]
         for value in sub if isinstance(sub, list) else [sub]:
-            if (parsed := _schema_bool(value)) is not None:
+            if isinstance(value, dict) and value.get("@type") in (
+                "MediaSubscription",
+                "https://schema.org/MediaSubscription",
+                "http://schema.org/MediaSubscription",
+            ):
+                findings.requires_subscription.append(True)
+            elif (parsed := _schema_bool(value)) is not None:
                 findings.requires_subscription.append(parsed)
+            else:
+                findings.subscription_unrecognized = True
     return findings
 
 

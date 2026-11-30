@@ -1,0 +1,68 @@
+{
+  "labels_sha256": "67139d2c73b4ff617e731283481bdcaed12b263a5e422f7f2bdef656b899c485",
+  "capture_code_sha256": "45564d92046431861a7681860f4513850287ce7bb9782542061b55be547bdabf",
+  "mode": "live_capture",
+  "counts": {
+    "match": 4
+  },
+  "signal_count": 1,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "quotes-static",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": 11021,
+      "value_path": [
+        "http_document_chars"
+      ],
+      "evidence": "Complete original static HTML body, counted after decoding.",
+      "actual_outcome": "observed",
+      "actual_value": 11021,
+      "result": "match",
+      "snapshot_run_id": "ff3c2c98-427c-474a-bb56-070badea2f54"
+    },
+    {
+      "case": "quotes-js",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": 5806,
+      "value_path": [
+        "http_document_chars"
+      ],
+      "evidence": "Complete original JS version HTML body, counted after decoding.",
+      "actual_outcome": "observed",
+      "actual_value": 5806,
+      "result": "match",
+      "snapshot_run_id": "5468401d-4be0-4932-8426-2dc9f0482854"
+    },
+    {
+      "case": "quotes-static",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "status_changed"
+      ],
+      "evidence": "Both requests returned the normal 200 document. Quotes are present as elements in the direct body.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "ff3c2c98-427c-474a-bb56-070badea2f54"
+    },
+    {
+      "case": "quotes-js",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "status_changed"
+      ],
+      "evidence": "Both requests returned 200 even though the operator says JS generates the quotes. The direct body contains the generation script, not quote elements.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "5468401d-4be0-4932-8426-2dc9f0482854"
+    }
+  ]
+}

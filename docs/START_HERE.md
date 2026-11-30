@@ -13,7 +13,7 @@ The current scanner visits a homepage and a small set of public resources. It re
 - An exporter produces scan, observation, and change tables.
 - Offline tests check known inputs; live checks expose failures on real websites.
 
-Many fields are debugging context rather than measures of openness. All 113 have code; 60 have matching real-site comparisons, and 40 are Ready within defined scopes. Start with the [progress page](web-openness-review.html), [latest test coverage](readiness-priority.md), and [reference catalogs](reference-sources.md). [Provider detection](provider-coverage.md) remains incomplete; do not read a product clue as proof of blocking.
+Many fields are debugging context rather than measures of openness. All 113 have code; 63 have matching real-site comparisons, and 42 are Ready within defined scopes. Start with the [progress page](web-openness-review.html), [latest test coverage](readiness-priority.md), and [reference catalogs](reference-sources.md). [Provider detection](provider-coverage.md) remains incomplete; do not read a product clue as proof of blocking.
 
 ## First hour
 

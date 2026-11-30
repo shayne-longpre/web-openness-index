@@ -1,0 +1,8 @@
+{
+  "method":"Checked the saved JSON-LD separately from payment notices. These negative controls do not validate a positive or an explicit false declaration.",
+  "labels":[
+    {"case":"off-grid-paid","signal":"economic.subscription_required","expected_outcome":"no_evidence","expected_value":null,"evidence":"The article has a paid-members notice and Article JSON-LD but no requiresSubscription property."},
+    {"case":"cascade-paid","signal":"economic.subscription_required","expected_outcome":"no_evidence","expected_value":null,"evidence":"Paid preview with Article JSON-LD, no explicit requiresSubscription declaration."},
+    {"case":"quotes-static","signal":"economic.subscription_required","expected_outcome":"no_evidence","expected_value":null,"evidence":"Public practice page without this property. Missing is not false."}
+  ]
+}

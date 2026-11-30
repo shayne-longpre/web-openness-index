@@ -46,13 +46,23 @@ def _same_json(left: Any, right: Any) -> bool:
     return bool(left == right)
 
 
-def compare_labels(labels_path: Path, capture_path: Path) -> dict[str, Any]:
+def compare_labels(
+    labels_path: Path, capture_path: Path, *, others: tuple[Path, ...] = ()
+) -> dict[str, Any]:
     raw_labels = labels_path.read_bytes()
     labels = [Label.model_validate(item) for item in json.loads(raw_labels)["labels"]]
     if not labels:
         raise ValueError("validation requires at least one label")
     capture = json.loads(capture_path.read_text())
     cases = {case["id"]: case for case in capture["cases"]}
+    revisions = {name: capture.get("code_sha256") for name in cases}
+    for path in others:
+        other = json.loads(path.read_bytes())
+        for case in other["cases"]:
+            if case["id"] in cases:
+                raise ValueError(f"ambiguous capture case: {case['id']}")
+            cases[case["id"]] = case
+            revisions[case["id"]] = other.get("code_sha256")
     snapshots = {
         name: load_domain_snapshot_json(Path(case["snapshot"]).read_text())
         for name, case in cases.items()
@@ -102,10 +112,13 @@ def compare_labels(labels_path: Path, capture_path: Path) -> dict[str, Any]:
                 "snapshot_run_id": snapshot.run_id if snapshot else None,
             }
         )
+    if others:
+        for row in results:
+            row["capture_code_sha256"] = revisions[row["case"]]
     return {
         "labels_sha256": hashlib.sha256(raw_labels).hexdigest(),
-        "capture_code_sha256": capture.get("code_sha256"),
-        "mode": capture.get("mode", "live_capture"),
+        "capture_code_sha256": capture.get("code_sha256") if not others else None,
+        "mode": "combined_snapshots" if others else capture.get("mode", "live_capture"),
         "counts": dict(Counter(row["result"] for row in results)),
         "signal_count": len({label.signal for label in labels}),
         "case_count": len({label.case for label in labels}),

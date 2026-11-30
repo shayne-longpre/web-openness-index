@@ -156,7 +156,7 @@
       <div class="section-head"><h2 id="references-title">Where the labels come from.</h2><a href="#sources">Sources, limits & refresh instructions</a></div>
       <div class="test-grid">
         <div><h3>Bot names and purposes</h3><p><b><!-- BOT COUNT --> Radar records</b> saved in a dated snapshot. Only literal names annotate robots rules; multiple categories and unknowns are preserved.</p><p>Refreshable now. No API requests during a crawl.</p></div>
-        <div><h3>Websites and categories</h3><p><b>Tranco list → Cloudflare labels → human review.</b> The smoke test saved ten domains and checked three categories without visiting those websites.</p><p>Popularity is a ranking, not an openness score.</p></div>
+        <div><h3>Which websites?</h3><p><b>100,000 popularity ranks; 66,072 hosts in the Dolma 3 web sample.</b> Rank sites without visiting them. Only 296 hosts have content or directory labels; unknown stays unknown.</p><p><a href="#site-index">Open the sampling and provenance guide</a></p></div>
         <div><h3>Provider clues</h3><p><b>Cloudflare:</b> the demo challenged us; its index did not. <b>AWS WAF:</b> a published Challenge response matched on replay. <b>Kasada:</b> the operator confirms use, but we have no labeled response headers that identify it.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
       </div>
     </section>
@@ -191,7 +191,7 @@
         <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
         <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
       </div>
-      <p class="note"><b>Two new Complete fields:</b> What do the named bots do, according to their operators? What reuse license does this page explicitly declare? Neither tells us who actually visited or whether a particular reuse is lawful.</p>
+      <p class="note"><b>Four of ten priorities Complete:</b> named bot purposes, declared licenses, explicit login gates and linked JSON API descriptions. A paid preview, an optional sign-in link and an HTTP login requirement are different observations.</p>
       <div class="callout"><b>From instruments to findings.</b> See the <a href="#plots--the-original-dashboard-in-miniature">three-site dashboard sketch</a> or <a href="#latest">what happened on all ten priority signals</a>.</div>
       <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
     </section>

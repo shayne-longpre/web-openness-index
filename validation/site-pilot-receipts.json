@@ -1,0 +1,402 @@
+{
+  "direct_attempts": 35,
+  "browser_requests": 7,
+  "cases": [
+    {
+      "profile": "catalog-specs",
+      "case": "ask-earth",
+      "run_id": "bb0a767f-4a31-42f8-94d3-5b2f98d0b24b",
+      "target": "https://asktheearth.fortitude-omnis.group/developers/",
+      "started": "2026-11-30T02:02:10.234392Z",
+      "direct_attempts": 3,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://asktheearth.fortitude-omnis.group/robots.txt",
+          "final_url": "https://asktheearth.fortitude-omnis.group/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "416b7b2ff9b434ef50db7c8ce2737907101ac6d76a58c5013ba85bc13e8b9d29"
+        },
+        {
+          "requested_url": "https://asktheearth.fortitude-omnis.group/developers/",
+          "final_url": "https://asktheearth.fortitude-omnis.group/developers/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "d94d2e88a3422ecf0bbe61ae0c14a0d5dbef2798b4c8f275a5d3f93027ea00ec"
+        },
+        {
+          "requested_url": "https://asktheearth.fortitude-omnis.group/developers/openapi.json",
+          "final_url": "https://asktheearth.fortitude-omnis.group/developers/openapi.json",
+          "status": 200,
+          "truncated": false,
+          "sha256": "74e930ab2d313c8b85ad02e74edd18a931c9ad7e5bdd8adcb7de98e92582eb57"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-specs",
+      "case": "domain-data",
+      "run_id": "02c1a3e3-8144-42a1-8b14-e5106e993658",
+      "target": "https://www.opendomaindata.org/developers",
+      "started": "2026-11-30T02:02:21.240312Z",
+      "direct_attempts": 3,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://www.opendomaindata.org/robots.txt",
+          "final_url": "https://www.opendomaindata.org/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "bfb9793d5209933e28856a683bcfb85f060d1d05753481118fb146892601daff"
+        },
+        {
+          "requested_url": "https://www.opendomaindata.org/developers",
+          "final_url": "https://www.opendomaindata.org/developers",
+          "status": 200,
+          "truncated": false,
+          "sha256": "9561968653ece5d1bb6128ee4b5bbe2d6bac16018990f6af53b42785b9c0c80f"
+        },
+        {
+          "requested_url": "https://www.opendomaindata.org/openapi.json",
+          "final_url": "https://www.opendomaindata.org/openapi.json",
+          "status": 404,
+          "truncated": false,
+          "sha256": "5c699f32f5efd6bd688af1ee1f2235269a15e99c7d13c77a8d28ad014e5a53a1"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-specs-extra",
+      "case": "vike",
+      "run_id": "1924f4a0-bf42-4256-aede-fa34455780ca",
+      "target": "https://vike.io/data/api",
+      "started": "2026-11-30T02:03:43.097918Z",
+      "direct_attempts": 3,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://vike.io/robots.txt",
+          "final_url": "https://vike.io/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "b64d2375d937439670179fd46f79da3bed0e06ddd40d8f60cae88e78b4ebdb33"
+        },
+        {
+          "requested_url": "https://vike.io/data/api",
+          "final_url": "https://vike.io/data/api",
+          "status": 200,
+          "truncated": false,
+          "sha256": "99f4876f8dc8b2714261550066de3eb1ef3e9a002bf02fb8ab6c1cccdb159166"
+        },
+        {
+          "requested_url": "https://vike.io/data/openapi.json",
+          "final_url": "https://vike.io/data/openapi.json",
+          "status": 200,
+          "truncated": false,
+          "sha256": "910a39df2a059398c3887cb35efaac65a3491ae7ba9b9fc3bf7ac7f573a50cbb"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-specs-extra",
+      "case": "flow-data",
+      "run_id": "c2bb6478-969b-48cc-b0d8-6e23f8cc2c8b",
+      "target": "https://flowdata.one/en/help/flowdata-start/flowdata-api-documentation-and-openapi",
+      "started": "2026-11-30T02:03:55.419127Z",
+      "direct_attempts": 2,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://flowdata.one/robots.txt",
+          "final_url": "https://flowdata.one/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "ddf0244428db758616ec5bfe8dc6f4f6d424f8c9c528ebfb3292ba37242d58d6"
+        },
+        {
+          "requested_url": "https://flowdata.one/en/help/flowdata-start/flowdata-api-documentation-and-openapi",
+          "final_url": "https://flowdata.one/en/help/flowdata-start/flowdata-api-documentation-and-openapi",
+          "status": 200,
+          "truncated": false,
+          "sha256": "28b9cdc03bcde85e287dd97591d5f63db5eb4db612668105d9263e1c89294c56"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-gates",
+      "case": "off-grid-paid",
+      "run_id": "58809fd6-2f87-4627-9175-ec62957f3b0c",
+      "target": "https://offthegrid.ghost.io/can-i-offer-some-advice/",
+      "started": "2026-11-30T02:02:31.779718Z",
+      "direct_attempts": 2,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://offthegrid.ghost.io/robots.txt",
+          "final_url": "https://offthegrid.ghost.io/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "33c42eee82ebae8ed85390d5436299a8be703cf19e7279896abc65dd1591a7f0"
+        },
+        {
+          "requested_url": "https://offthegrid.ghost.io/can-i-offer-some-advice/",
+          "final_url": "https://offthegrid.ghost.io/can-i-offer-some-advice/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "f5fd66afb3785208eed51104d9c07926040a024f85b042e168ec9bef423e4bc2"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-gates",
+      "case": "cascade-paid",
+      "run_id": "b2e30776-f03f-4f65-a157-2702861006e7",
+      "target": "https://www.cascadecascade.com/arthur-rackham/",
+      "started": "2026-11-30T02:02:37.457461Z",
+      "direct_attempts": 2,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://www.cascadecascade.com/robots.txt",
+          "final_url": "https://www.cascadecascade.com/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "23f73faa831dc4498afaa6a60014eb7515a72068068dd0a89580edf7f1ebbad5"
+        },
+        {
+          "requested_url": "https://www.cascadecascade.com/arthur-rackham/",
+          "final_url": "https://www.cascadecascade.com/arthur-rackham/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "f2c9d8c110f2cac37c75e405a328199e0192c6c5be6d2a7cf4433ac95d280be1"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-gates",
+      "case": "ghost-guide",
+      "run_id": "2803379e-eb39-4980-bb9e-e1a9f369a51e",
+      "target": "https://redpixelthemes.com/blog/ghost-theme-memberships/",
+      "started": "2026-11-30T02:02:42.983301Z",
+      "direct_attempts": 2,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://redpixelthemes.com/robots.txt",
+          "final_url": "https://redpixelthemes.com/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "8fa3036c68bfcbd32365f6225d24333264093b7cd38d306e106b4dbdc934fd5b"
+        },
+        {
+          "requested_url": "https://redpixelthemes.com/blog/ghost-theme-memberships/",
+          "final_url": "https://redpixelthemes.com/blog/ghost-theme-memberships/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "361cc485f41515f14f439bf0b2d93c190166b90d6386f8f0cd971d9289aad411"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-demo",
+      "case": "practice-gate",
+      "run_id": "d5433f8b-8dc8-4ee4-b619-91c9d3ec6f39",
+      "target": "https://practice.expandtesting.com/secure",
+      "started": "2026-11-30T02:05:06.847115Z",
+      "direct_attempts": 3,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://practice.expandtesting.com/robots.txt",
+          "final_url": "https://practice.expandtesting.com/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "7b260a2802e66cb1d31669d597b77d06b4bf9c58397e4fe6b9f78385838a5c9a"
+        },
+        {
+          "requested_url": "https://practice.expandtesting.com/secure",
+          "final_url": "https://practice.expandtesting.com/login",
+          "status": 200,
+          "truncated": false,
+          "sha256": "57f9ebf3bbe9deeda65abc31351ee50f675f36aec49759feb1c8b09e426ab772"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-demo",
+      "case": "quotes-static",
+      "run_id": "2d3f3945-8c8e-45ef-915a-8121e9955e74",
+      "target": "https://quotes.toscrape.com/",
+      "started": "2026-11-30T02:05:17.409744Z",
+      "direct_attempts": 2,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://quotes.toscrape.com/robots.txt",
+          "final_url": "https://quotes.toscrape.com/robots.txt",
+          "status": 404,
+          "truncated": false,
+          "sha256": "e9639e3c4681ce85f852fbac48e2eeee5ba51296dbfec57c200d59b76237ab80"
+        },
+        {
+          "requested_url": "https://quotes.toscrape.com/",
+          "final_url": "https://quotes.toscrape.com/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "efdc2605a2062dceb335ba421bd61d3a6795fb88bfa9873096ecd4a9406de1e3"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-demo",
+      "case": "quotes-js",
+      "run_id": "630522bc-c185-4f2a-ad5b-9b82a1475d9d",
+      "target": "https://quotes.toscrape.com/js/",
+      "started": "2026-11-30T02:05:23.291662Z",
+      "direct_attempts": 2,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://quotes.toscrape.com/robots.txt",
+          "final_url": "https://quotes.toscrape.com/robots.txt",
+          "status": 404,
+          "truncated": false,
+          "sha256": "e9639e3c4681ce85f852fbac48e2eeee5ba51296dbfec57c200d59b76237ab80"
+        },
+        {
+          "requested_url": "https://quotes.toscrape.com/js/",
+          "final_url": "https://quotes.toscrape.com/js/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "a9067d4438044d45a1a895ed6939df4fa4d0487e17b82053dd694ad425466074"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-login",
+      "case": "demo-login",
+      "run_id": "8f079862-46ff-47b8-a3a9-a236c83bb3fe",
+      "target": "https://the-internet.herokuapp.com/secure",
+      "started": "2026-11-30T02:10:07.253004Z",
+      "direct_attempts": 3,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://the-internet.herokuapp.com/robots.txt",
+          "final_url": "https://the-internet.herokuapp.com/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "7c55f46de40de31de6cd1ddebe7663ace5183933647b3600c2a328c135299b13"
+        },
+        {
+          "requested_url": "https://the-internet.herokuapp.com/secure",
+          "final_url": "https://the-internet.herokuapp.com/login",
+          "status": 200,
+          "truncated": false,
+          "sha256": "c5a0f53e6398c1b9e534d13c1826344cfc2dc61f91ccce6b007fb8095ef4f1d2"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-browser",
+      "case": "quotes-static",
+      "run_id": "ff3c2c98-427c-474a-bb56-070badea2f54",
+      "target": "https://quotes.toscrape.com/",
+      "started": "2026-11-30T02:11:18.100770Z",
+      "direct_attempts": 2,
+      "browser_requests": 3,
+      "responses": [
+        {
+          "requested_url": "https://quotes.toscrape.com/robots.txt",
+          "final_url": "https://quotes.toscrape.com/robots.txt",
+          "status": 404,
+          "truncated": false,
+          "sha256": "e9639e3c4681ce85f852fbac48e2eeee5ba51296dbfec57c200d59b76237ab80"
+        },
+        {
+          "requested_url": "https://quotes.toscrape.com/",
+          "final_url": "https://quotes.toscrape.com/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "efdc2605a2062dceb335ba421bd61d3a6795fb88bfa9873096ecd4a9406de1e3"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-browser",
+      "case": "quotes-js",
+      "run_id": "5468401d-4be0-4932-8426-2dc9f0482854",
+      "target": "https://quotes.toscrape.com/js/",
+      "started": "2026-11-30T02:11:25.701190Z",
+      "direct_attempts": 2,
+      "browser_requests": 4,
+      "responses": [
+        {
+          "requested_url": "https://quotes.toscrape.com/robots.txt",
+          "final_url": "https://quotes.toscrape.com/robots.txt",
+          "status": 404,
+          "truncated": false,
+          "sha256": "e9639e3c4681ce85f852fbac48e2eeee5ba51296dbfec57c200d59b76237ab80"
+        },
+        {
+          "requested_url": "https://quotes.toscrape.com/js/",
+          "final_url": "https://quotes.toscrape.com/js/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "a9067d4438044d45a1a895ed6939df4fa4d0487e17b82053dd694ad425466074"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-policies",
+      "case": "sandbox-policy",
+      "run_id": "79b866fb-f038-4029-9761-d9bdfd760f29",
+      "target": "https://toscrape.com/",
+      "started": "2026-11-30T02:15:11.394989Z",
+      "direct_attempts": 2,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://toscrape.com/robots.txt",
+          "final_url": "https://toscrape.com/robots.txt",
+          "status": 404,
+          "truncated": false,
+          "sha256": "6ad407809dc8e6d079dfbd21823508dffb897b97a27eb8ae43acbea1b7c8df0d"
+        },
+        {
+          "requested_url": "https://toscrape.com/",
+          "final_url": "https://toscrape.com/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "9dee1a5d09ec4e01e6427ce82f6c744dae825296b28e7edd7e4072dd486f8be6"
+        }
+      ]
+    },
+    {
+      "profile": "catalog-policies",
+      "case": "research-compute-policy",
+      "run_id": "350f73ea-4bbb-48f3-9ec6-8ad9eaa3cd7c",
+      "target": "https://docs.rc.fas.harvard.edu/kb/web-scraping-policy/",
+      "started": "2026-11-30T02:15:17.118535Z",
+      "direct_attempts": 2,
+      "browser_requests": 0,
+      "responses": [
+        {
+          "requested_url": "https://docs.rc.fas.harvard.edu/robots.txt",
+          "final_url": "https://docs.rc.fas.harvard.edu/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "sha256": "69a70f0b06f469497f18e980d6d7556e0a0b8f780a35c306a20baae63fb8e670"
+        },
+        {
+          "requested_url": "https://docs.rc.fas.harvard.edu/kb/web-scraping-policy/",
+          "final_url": "https://docs.rc.fas.harvard.edu/kb/web-scraping-policy/",
+          "status": 200,
+          "truncated": false,
+          "sha256": "5861129bb347dabb39abc6a3a1546166c7bc6a6801f43ce7e96ff9f2af1aa938"
+        }
+      ]
+    }
+  ]
+}

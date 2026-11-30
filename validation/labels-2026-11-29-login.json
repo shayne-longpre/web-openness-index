@@ -1,0 +1,12 @@
+{
+  "method":"One reviewer checked operator-described demo behavior, final URL, notice and form; HTTP labels are from the earlier reviewed authentication cases. None required signing in.",
+  "labels":[
+    {"case":"practice-gate","signal":"human.login_required","expected_outcome":"observed","expected_value":true,"evidence":"Expand Testing's protected demo redirected to a password form; the notice says login is required to view the secure area."},
+    {"case":"demo-login","signal":"human.login_required","expected_outcome":"observed","expected_value":true,"evidence":"The Internet's protected demo redirected to /login with a password control and an explicit gate notice."},
+    {"case":"github-unauthenticated","signal":"human.login_required","expected_outcome":"observed","expected_value":true,"evidence":"Anonymous resource returned HTTP 401."},
+    {"case":"http-auth","signal":"human.login_required","expected_outcome":"observed","expected_value":true,"evidence":"HTTPBin returned a 401 Basic authentication challenge."},
+    {"case":"fixture-auth-header","signal":"human.login_required","expected_outcome":"no_evidence","expected_value":null,"evidence":"200 with a Basic challenge header is not proof the request needed authentication."},
+    {"case":"off-grid-paid","signal":"human.login_required","expected_outcome":"no_evidence","expected_value":null,"evidence":"Paid preview with an optional sign-in link; no HTTP 401 or redirect to a password form. No assertion that the whole article is readable."},
+    {"case":"quotes-static","signal":"human.login_required","expected_outcome":"no_evidence","expected_value":null,"evidence":"Readable quote collection includes a login link; the page was not redirected."}
+  ]
+}

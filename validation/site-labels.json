@@ -1,0 +1,12 @@
+{
+  "reviewed_on": "2026-11-29",
+  "method": "One reviewer coded each operator's public description. These are exact-host labels, not operators' endorsements of our taxonomy.",
+  "sites": [
+    {"host":"www.theguardian.com","url":"https://www.theguardian.com/about","basis":"Describes itself as a global news organization and names its publisher. This does not label access or paywall status.","labels":{"service":"periodical","topic":"news"}},
+    {"host":"patents.google.com","url":"https://support.google.com/faqs/answer/7049475","basis":"Searches patent documents and prior art.","labels":{"service":"reference_database","topic":"legal"}},
+    {"host":"journals.plos.org","url":"https://plos.org/about/","basis":"PLOS publishes scientific research journals.","labels":{"service":"scholarly_publishing","topic":"academic"}},
+    {"host":"arxiv.org","url":"https://info.arxiv.org/about/index.html","basis":"Repository and distribution service for research articles.","labels":{"service":"research_repository","topic":"academic"}},
+    {"host":"www.sec.gov","url":"https://www.sec.gov/about","basis":"US federal securities regulator.","labels":{"operator":"government","topic":"business_finance"}},
+    {"host":"www.python.org","url":"https://www.python.org/psf/mission/","basis":"The Foundation supports the Python language and its community.","labels":{"operator":"nonprofit","topic":"technology_code"}}
+  ]
+}

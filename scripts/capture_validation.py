@@ -2,7 +2,8 @@
 
 The real scanner runs unchanged. A wrapper retains its bounded response inputs
 privately so labels can be made without consulting predictions or fetching again.
-No browser, archive requests, authentication, or challenge handling is enabled.
+No archive requests, authentication, or challenge handling. Browser is opt-in,
+with up to four first-party requests and no interactions.
 """
 
 import argparse
@@ -13,10 +14,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
+from web_openness.browser_policy import BrowserPolicy
 from web_openness.client import FetchResult, SiteClient
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
 from web_openness.probes import (
+    BrowserProbe,
     HomepageProbe,
     MetadataProbe,
     OpenAPIProbe,
@@ -34,13 +37,21 @@ async def capture(
     page_only: bool = False,
     robots_only: bool = False,
     openapi_only: bool = False,
+    browser_pair: bool = False,
 ) -> None:
     if not 1 <= len(targets) <= 8:
         raise ValueError("this laptop capture accepts one to eight explicit targets")
     output.mkdir(parents=True, exist_ok=False)
     config = ScanConfig(
         page_mode=True,
-        request_budget=2 if robots_only else 3 if page_only or openapi_only else 6,
+        request_budget=2 if robots_only or browser_pair else 3 if page_only or openapi_only else 6,
+        browser_policy=BrowserPolicy(
+            enabled=browser_pair,
+            max_requests=4,
+            max_third_party_requests=0,
+            max_response_bytes=250_000,
+            max_total_response_bytes=500_000,
+        ),
         request_delay_seconds=5,
         max_politeness_wait_seconds=10,
         timeout_seconds=10,
@@ -58,7 +69,8 @@ async def capture(
             "delay_seconds": 5,
             "response_bytes": 500_000,
             "retries": 0,
-            "browser": False,
+            "browser": browser_pair,
+            "browser_max_requests": 4 if browser_pair else 0,
             "archive": False,
             "page_only": page_only,
             "robots_only": robots_only,
@@ -103,6 +115,10 @@ async def capture(
             with patch.object(SiteClient, "get", record):
                 if robots_only:
                     scanner = Scanner(config, probes=(RobotsProbe(),))
+                elif browser_pair:
+                    scanner = Scanner(
+                        config, probes=(RobotsProbe(), HomepageProbe(), BrowserProbe())
+                    )
                 elif openapi_only:
                     scanner = Scanner(
                         config,
@@ -142,6 +158,11 @@ def main() -> None:
     parser.add_argument("--case", action="append", help="only these case IDs")
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument(
+        "--browser-pair",
+        action="store_true",
+        help="direct page and one fresh render; at most four browser requests, no third parties",
+    )
+    profiles.add_argument(
         "--openapi-only",
         action="store_true",
         help="robots, page, and at most one advertised description",
@@ -174,6 +195,7 @@ def main() -> None:
             page_only=args.page_only,
             robots_only=args.robots_only,
             openapi_only=args.openapi_only,
+            browser_pair=args.browser_pair,
         )
     )
 

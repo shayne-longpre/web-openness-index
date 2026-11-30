@@ -36,3 +36,8 @@ def registrable_domain(hostname: str) -> str:
     if not extracted.domain or not extracted.suffix:
         raise ValueError(f"hostname has no recognized public suffix: {hostname!r}")
     return f"{extracted.domain}.{extracted.suffix}"
+
+
+def suffix_apex(host: str) -> bool:
+    """A public/private suffix itself can be ranked, without being a registrant."""
+    return "." in host and _EXTRACT(host).suffix == host

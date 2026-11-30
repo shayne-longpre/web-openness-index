@@ -170,7 +170,8 @@ class ReferenceClient:
         ):
             raise ValueError("unexpected Tranco download URL")
         body = self._read(url, limit=40_000_000)
-        rows = parse_tranco(body, limit=limit)
+        exclusions: list[dict[str, Any]] = []
+        rows = parse_tranco(body, limit=limit, exclusions=exclusions)
         return {
             "list_id": list_id,
             "retrieved_at": datetime.now(UTC).isoformat(),
@@ -178,10 +179,13 @@ class ReferenceClient:
             "metadata_sha256": hashlib.sha256(metadata_body).hexdigest(),
             "download_sha256": hashlib.sha256(body).hexdigest(),
             "rows": rows,
+            "excluded_placeholders": exclusions,
         }
 
 
-def parse_tranco(body: bytes, *, limit: int) -> list[dict[str, Any]]:
+def parse_tranco(
+    body: bytes, *, limit: int, exclusions: list[dict[str, Any]] | None = None
+) -> list[dict[str, Any]]:
     if limit < 1:
         raise ValueError("Tranco limit must be positive")
     rows = []
@@ -189,6 +193,11 @@ def parse_tranco(body: bytes, *, limit: int) -> list[dict[str, Any]]:
     for expected_rank, row in enumerate(csv.reader(io.StringIO(body.decode("utf-8"))), 1):
         if len(row) != 2 or row[0] != str(expected_rank):
             raise ValueError("Tranco ranks must be consecutive positive integers")
+        if row[1].startswith("_wildcard_."):
+            canonical_hostname(row[1].removeprefix("_wildcard_."))
+            if exclusions is not None:
+                exclusions.append({"rank": expected_rank, "placeholder": row[1]})
+            continue
         domain = canonical_hostname(row[1])
         if domain != row[1] or domain in seen:
             raise ValueError("Tranco domains must be canonical and unique")

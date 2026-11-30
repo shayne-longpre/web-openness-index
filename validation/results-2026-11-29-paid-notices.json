@@ -1,0 +1,86 @@
+{
+  "labels_sha256": "66149cf79ff571b0724d24f30bbadaf5d600c94efa34dc9b98262e59ba78513f",
+  "capture_code_sha256": "45564d92046431861a7681860f4513850287ce7bb9782542061b55be547bdabf",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 3,
+    "mismatch": 1
+  },
+  "signal_count": 1,
+  "case_count": 4,
+  "results": [
+    {
+      "case": "off-grid-paid",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "detected": true,
+        "markers": [
+          "text:subscription-notice"
+        ]
+      },
+      "value_path": [],
+      "evidence": "Publisher calls the work exclusive to paid members; the logged-out preview ends at the paid signup box.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "detected": true,
+        "markers": [
+          "text:subscription-notice"
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "3738a043-01b4-432f-a218-2bdec6713bbe"
+    },
+    {
+      "case": "cascade-paid",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "detected": true,
+        "markers": [
+          "text:subscription-notice"
+        ]
+      },
+      "value_path": [],
+      "evidence": "The article marks its excerpt as a teaser, then shows a paying-subscribers-only heading and signup link.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "detected": true,
+        "markers": [
+          "text:subscription-notice"
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "a3c4d89c-9b5e-49d4-8635-4ec550c87bf2"
+    },
+    {
+      "case": "ghost-guide",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "A readable theme tutorial quotes the same notice in prose but does not gate itself.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "detected": true,
+        "markers": [
+          "dom:paywall"
+        ]
+      },
+      "result": "mismatch",
+      "snapshot_run_id": "68e372a1-c68b-4861-8a8b-ebdfaa649e26"
+    },
+    {
+      "case": "quotes-static",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Ten quotes displayed in the source. Optional login but no paid-content declaration or gate.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "0cd1fef4-bde3-43c4-897f-da5186b330cd"
+    }
+  ]
+}

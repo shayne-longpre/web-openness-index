@@ -8,7 +8,9 @@ For a nontechnical overview, open [the progress page](docs/web-openness-review.h
 
 ## What works today
 
-The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. **60 fields have matching live comparisons; 40 are Ready within defined scopes** ([latest validation](docs/readiness-priority.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. **63 fields have matching live comparisons; 42 are Ready within defined scopes** ([latest validation](docs/readiness-priority.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+
+Choose sites from the [ranked site catalog](docs/site-catalog.md): 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.
 
 [Reference catalogs](docs/reference-sources.md) now connect Cloudflare's bot directory and Tranco rankings to reproducible offline snapshots. Website categories still need human review before sampling. The [provider audit](docs/provider-coverage.md) separates documented markers, matching examples and unvalidated gaps.
 

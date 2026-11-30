@@ -81,6 +81,10 @@ def test_text_analysis_requires_explicit_declarations() -> None:
 
 
 def test_prohibition_does_not_cross_into_a_different_sentence() -> None:
+    example = analyze_public_text(
+        "Example: “You must not scrape this website.”", "https://example.org/terms"
+    )
+    assert not example.scraping
     findings = analyze_public_text(
         "You must not damage our servers. Scraping is permitted.",
         "https://example.org/terms",

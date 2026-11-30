@@ -22,6 +22,8 @@ The refresh follows pagination, rejects duplicate identities and incomplete/erro
 
 ## Website selection and categories
 
+For the current 176,647-host catalog, source-labeled facets, corpus estimates and offline ranking commands, use the [site catalog guide](site-catalog.md). The ten-domain run below documents the original Radar integration.
+
 Use a **fixed [Tranco list ID](https://tranco-list.eu/)**, not an unrecorded “latest” list. Tranco combines rankings; it is not a census of websites or a measure of visits. Some highly ranked domains are infrastructure, not readable websites.
 
 ```bash

@@ -11,9 +11,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("labels", type=Path)
     parser.add_argument("capture", type=Path)
+    parser.add_argument(
+        "--also",
+        action="append",
+        default=[],
+        type=Path,
+        help="additional capture with distinct case IDs",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    report = compare_labels(args.labels, args.capture)
+    report = compare_labels(args.labels, args.capture, others=args.also)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as handle:
         handle.write(json.dumps(report, indent=2) + "\n")
