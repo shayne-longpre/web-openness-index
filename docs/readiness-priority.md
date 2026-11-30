@@ -1,6 +1,6 @@
 # Who gets access? Ten-signal pilot
 
-**42 of 113 fields are Ready; 63 have matching real-site comparisons. Four of the ten priorities are Ready within the scopes below.** A failed fetch is not evidence that a work is free, closed, or unlicensed.
+**42 of 113 fields are Ready; 66 have matching real-site comparisons. See the [publisher pilot](publisher-pilot.md) for the latest evidence on all six gaps. Four of the ten priorities are Ready within the scopes below.** A failed fetch is not evidence that a work is free, closed, or unlicensed.
 
 | Field | What is Ready |
 | --- | --- |
@@ -10,6 +10,8 @@
 | `human.login_required` | Report a final HTTP 401, or a likely form gate after redirect to a password form with an explicit access notice. No evidence is not proof anyone can read the full page. [Seven comparisons](../validation/results-2026-11-29-login.json). |
 
 ## Which websites, and why?
+
+The table below records the earlier pilot. For current results, including the AWS CAPTCHA response, explicit video subscription metadata, and the BBC miss, see the [six remaining decisions](publisher-pilot.md#what-still-prevents-1010).
 
 | Research question | Pilot evidence | Decision |
 | --- | --- | --- |
@@ -30,4 +32,4 @@ The [capture receipts](../validation/priority-captures-2026-11-29.json) record d
 
 **Follow-up footprint:** [35 direct HTTP attempts and seven first-party browser requests](../validation/site-pilot-receipts.json). No credentials, clicks, challenge interactions, third-party browser requests or retries. The browser ran only on the operator’s scraping sandbox. [New policy controls](../validation/results-2026-11-29-policy-controls.json): the sandbox matched twice; the university compute-policy page was read, but linked terms were outside the budget, so both whole-scan judgments remained unavailable.
 
-**What will finish the other six?** A willing publisher can label a free, metered and fully gated work, including their actual logged-out response and any explicit subscription declaration. A second reader can independently label the actors, scope and exceptions in the two kinds of policy clauses. A consenting AWS operator can supply an anonymized CAPTCHA response with an ordinary control; a vendor manual is not a live example. For browser differences, compare the work itself, not just status or byte length. The [site sampling guide](site-catalog.md) is separate from these access measurements.
+**Earlier plan (superseded by the [publisher pilot](publisher-pilot.md)).** A willing publisher can label a free, metered and fully gated work, including their actual logged-out response and any explicit subscription declaration. A second reader can independently label the actors, scope and exceptions in the two kinds of policy clauses. A consenting AWS operator can supply an anonymized CAPTCHA response with an ordinary control; a vendor manual is not a live example. For browser differences, compare the work itself, not just status or byte length. The [site sampling guide](site-catalog.md) is separate from these access measurements.

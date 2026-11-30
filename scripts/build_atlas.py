@@ -1,0 +1,244 @@
+"""Build the offline Access Atlas from public validation records only."""
+
+import argparse
+import json
+from collections import defaultdict
+from pathlib import Path
+from urllib.parse import quote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+VALIDATION = ROOT / "validation"
+GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
+# Version of the public evidence for the November edition. Links survive branch deletion.
+EDITION = "51dbc04048344a0a46db9b71f267bc9615e5fc63"
+
+
+def read(path: Path):
+    return json.loads(path.read_text())
+
+
+def short_value(value):
+    if value is None:
+        return ""
+    if isinstance(value, dict) and value and all(isinstance(v, bool) for v in value.values()):
+        return f"{sum(value.values())} true, {len(value) - sum(value.values())} false"
+    text = json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value
+    return text if len(text) <= 180 else text[:177] + "…"
+
+
+def atlas(revision: str):
+    base = GITHUB + quote(revision, safe="/") + "/validation/"
+    guide = read(ROOT / "docs/signal-guide.json")
+    urls = {r["id"]: r["url"] for p in sorted(VALIDATION.glob("targets*.json")) for r in read(p)}
+    samples = defaultdict(list)
+    for path in sorted(VALIDATION.glob("results-*.json")):
+        # Keep corrected runs for display; earlier versions remain in the repository.
+        if any(x in path.stem for x in ("-before", "-initial", "-unfixed")) or path.stem.endswith(
+            (
+                "11-28-original",
+                "11-28-providers",
+                "11-29-paid-notices",
+                "work-subscription-replay",
+                "11-30-article-paragraphs",
+            )
+        ):
+            continue
+        report = read(path)
+        for r in report.get("results", []):
+            samples[r["signal"]].append(
+                {
+                    "case": r["case"],
+                    "outcome": r["actual_outcome"],
+                    "value": short_value(r["actual_value"]),
+                    "evidence": r["evidence"],
+                    "report": base + path.name,
+                    "result": r["result"],
+                    "path": ".".join(map(str, r["value_path"])),
+                }
+            )
+        if path.stem.endswith("-publisher-policy"):
+            notes = {
+                case["id"]: case["note"]
+                for case in read(VALIDATION / "publisher-policy-replay.json")["cases"]
+            }
+            for case in report["cases"]:
+                for action, comparison in case["results"].items():
+                    samples[f"legal.{action}_restrictions"].append(
+                        {
+                            "case": case["id"],
+                            "outcome": comparison["outcome"],
+                            "value": ", ".join(comparison["rules"]),
+                            "report": base + path.name,
+                            "evidence": "Offline policy-text comparison. " + notes[case["id"]],
+                            "result": "match" if comparison["match"] else "mismatch",
+                            "path": "",
+                        }
+                    )
+    examples = read(VALIDATION / "atlas-homepages.json")
+    if any(set(case["fields"]) != set(guide["fields"]) for case in examples):
+        raise ValueError("example snapshots do not cover this edition's field guide")
+    fields = []
+    for line in (ROOT / "docs/signals.md").read_text().splitlines():
+        if not line.startswith("| `"):
+            continue
+        key, group, what, how, _code, live, status = [s.strip() for s in line[1:-1].split("|")]
+        key = key.strip("`")
+        fields.append(
+            dict(
+                key=key,
+                **guide["fields"][key],
+                group=group,
+                what=what,
+                how=how,
+                status=status,
+                live=live == "Y",
+                samples=samples[key],
+                readings=[
+                    {
+                        "site": case["site"],
+                        "outcome": case["fields"][key][0],
+                        "value": case["fields"][key][1],
+                    }
+                    for case in examples
+                ],
+            )
+        )
+    if {f["key"] for f in fields} != set(guide["fields"]) or len(fields) != len(guide["fields"]):
+        raise ValueError("registry and field guide disagree")
+
+    def results(stem):
+        return read(VALIDATION / f"results-2026-11-29-{stem}.json")["results"]
+
+    neutral = {
+        r["case"]: r["actual_value"]
+        for r in results("rules")
+        if r["signal"] == "crawler.homepage_policy_allowed"
+    }
+    rule_sources = read(VALIDATION / "labels-2026-11-29-ai-root.json")["sources"]
+    bots = [
+        dict(
+            site=urlsplit(rule_sources[r["case"]]["requested_url"]).hostname.removeprefix("www."),
+            case=r["case"],
+            values=r["actual_value"],
+            neutral=neutral.get(r["case"]),
+        )
+        for r in results("ai-root")
+    ]
+
+    def cards(rows, titles, filename):
+        return [
+            dict(
+                case=r["case"],
+                title=titles[r["case"]],
+                description=r["evidence"],
+                positive=r["actual_outcome"] == "observed",
+                url=base + filename,
+            )
+            for r in rows
+        ]
+
+    apis = cards(
+        results("specs"),
+        {
+            "ask-earth": "Ask the Earth",
+            "vike": "Vike",
+            "domain-data": "Open Domain Data",
+            "flow-data": "FlowData",
+        },
+        "results-2026-11-29-specs.json",
+    )
+    providers = cards(
+        [
+            r
+            for r in results("challenge-pair")
+            if r["signal"] == "infrastructure.challenge_response"
+        ],
+        {"course-index": "Ordinary response", "course-challenge": "Challenge response"},
+        "results-2026-11-29-challenge-pair.json",
+    )
+    pilot = read(VALIDATION / "results-2026-11-30-publisher.json")["results"]
+    receipts = {r["case"]: r for r in read(VALIDATION / "publisher-receipts.json")}
+    people = []
+    for key, title, tier, reading in (
+        (
+            "letterharbor-free",
+            "Newsletter launch checklist",
+            "Open",
+            "The full checklist is public. Paid links below it lead to other works.",
+        ),
+        (
+            "letterharbor-member",
+            "Writing a welcome email",
+            "Free account",
+            "The introduction is public. The rest requires free membership.",
+        ),
+        (
+            "letterharbor-paid",
+            "Sponsorship rate card",
+            "Paid membership",
+            "The introduction is public. A notice reserves the template for paying subscribers.",
+        ),
+    ):
+        comparisons = [
+            r for r in pilot if r["case"] == key and r["signal"] == "human.paywall_detected"
+        ]
+        (row,) = comparisons
+        receipt = receipts[key]
+        if not receipt["complete"] or receipt["status"] != 200:
+            raise ValueError("lead no longer supported by pilot receipts")
+        measurement = "Paid notice found." if row["actual_value"] else "No paid marker found."
+        if key == "letterharbor-member" and any(
+            r["case"] == key
+            and r["signal"] == "economic.registration_required"
+            and r["actual_value"] is True
+            for r in pilot
+        ):
+            measurement += " Free registration notice found."
+        people.append(
+            dict(
+                case=key,
+                title=title,
+                tier=tier,
+                reading=reading,
+                measurement=measurement,
+                source=urls["letterharbor-index"],
+                url=receipt["url"],
+            )
+        )
+    return dict(
+        access=guide["access_types"],
+        fields=fields,
+        bots=bots,
+        apis=apis,
+        providers=providers,
+        people=people,
+        examples_url=base + "atlas-homepages.json",
+    )
+
+
+def render(revision: str):
+    data = json.dumps(atlas(revision), ensure_ascii=False, separators=(",", ":")).replace(
+        "<", "\\u003c"
+    )
+    source = (ROOT / "scripts/atlas_template.html").read_text()
+    return source.replace(
+        "<!-- ATLAS_DATA -->", f'<script type="application/json" id="atlas-data">{data}</script>'
+    ).replace(
+        "<!-- ATLAS_JS -->", "<script>" + (ROOT / "scripts/atlas.js").read_text() + "</script>"
+    )
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument(
+        "--revision", default=EDITION, help="GitHub commit containing this edition's evidence"
+    )
+    cli.add_argument("--output", default=ROOT / "docs/access-atlas.html", type=Path)
+    cli.add_argument("--check", action="store_true", help="fail if the checked-in HTML is stale")
+    args = cli.parse_args()
+    html = render(args.revision)
+    if args.check:
+        if not args.output.exists() or args.output.read_text() != html:
+            cli.exit(1, "Atlas is stale: run python3 scripts/build_atlas.py\n")
+    else:
+        args.output.write_text(html)

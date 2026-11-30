@@ -1,0 +1,123 @@
+"""Contract and opt-in offline Chromium coverage for the public Access Atlas."""
+
+import json
+import os
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = ROOT / "docs/access-atlas.html"
+
+
+class _DataScript(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.inside = False
+        self.chunks: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "script":
+            self.inside = dict(attrs).get("id") == "atlas-data"
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script":
+            self.inside = False
+
+    def handle_data(self, data: str) -> None:
+        if self.inside:
+            self.chunks.append(data)
+
+
+def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
+    script = _DataScript()
+    script.feed(PAGE.read_text())
+    data = json.loads("".join(script.chunks))
+    registry = json.loads((ROOT / "docs/signal-guide.json").read_text())["fields"]
+    assert {f["key"] for f in data["fields"]} == set(registry)
+    assert len(data["fields"]) == len(registry)
+    assert {row["tier"] for row in data["people"]} == {"Open", "Free account", "Paid membership"}
+    policies = {r["case"]: r for r in data["bots"]}
+    assert policies["akamai-site"]["values"] is None
+    assert policies["akamai-site"]["neutral"] is None
+    assert policies["linkedin-rules"]["values"]["gptbot"] is False
+    assert policies["linkedin-rules"]["values"]["oai-searchbot"] is True
+    assert all(s["report"].startswith("https://") for f in data["fields"] for s in f["samples"])
+    fields = {row["key"]: row for row in data["fields"]}
+    assert all(len(f["readings"]) == 2 for f in fields.values())
+    assert [r["outcome"] for r in fields["metadata.feeds"]["readings"]] == [
+        "no_evidence",
+        "observed",
+    ]
+    assert all(
+        r["outcome"] == "skipped" for r in fields["preservation.archive_coverage"]["readings"]
+    )
+
+
+@pytest.mark.skipif(os.getenv("WOI_BROWSER_TESTS") != "1", reason="opt-in offline Chromium")
+@pytest.mark.parametrize("width", [1440, 390])
+def test_atlas_controls_and_offline_layout(width: int) -> None:
+    from playwright.sync_api import sync_playwright
+
+    guide = json.loads((ROOT / "docs/signal-guide.json").read_text())["fields"]
+    registry = (ROOT / "docs/signals.md").read_text()
+    ready = set(re.findall(r"^\| `([^`]+)` \|.*\| Ready \|$", registry, re.MULTILINE))
+    expected = {key for key in ready if "ai-training" in guide[key]["access"]}
+    errors: list[str] = []
+    requests: list[str] = []
+    with sync_playwright() as runtime:
+        browser = runtime.chromium.launch()
+        context = browser.new_context(offline=True, viewport={"width": width, "height": 900})
+        page = context.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: requests.append(r.url))
+        # No server, browser visit to a publisher, or network even for the main document.
+        page.set_content(PAGE.read_text())
+        visible = page.locator("#field-list details:not([hidden])")
+        assert set(visible.evaluate_all("rows => rows.map(r => r.dataset.key)")) == set(guide)
+        assert page.get_by_role("heading", name="Three pages loaded.", exact=False).is_visible()
+        assert page.locator("#publisher-cases article").count() == 3
+        assert page.get_by_text("Look at LinkedIn.", exact=True).is_visible()
+        assert "2 of 4" in page.locator("#api-total").inner_text()
+        assert "1 of 2" in page.locator("#provider-total").inner_text()
+        assert page.locator("#comparison-table tbody tr").count() == 5
+
+        matrix = page.locator("#rules-matrix")
+        assert matrix.locator("tbody tr").count() == 7
+        assert matrix.get_by_role("columnheader", name="AI training").count() == 1
+        bots = page.locator("#bots-select")
+        assert bots.locator('optgroup[label="Individual named tokens"] option').count() == 67
+        bots.select_option("Anthropic")
+        assert "Claude-SearchBot" in matrix.locator("caption").inner_text()
+        bots.select_option("@oai-searchbot")
+        assert matrix.locator('tr[data-case="linkedin-rules"] td').all_text_contents() == [
+            "Disallowed",
+            "Allowed",
+        ]
+        assert matrix.locator('tr[data-case="akamai-site"] td').all_text_contents() == [
+            "Unknown",
+            "Unknown",
+        ]
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        page.locator("#field-status").select_option("Ready")
+        page.locator("#field-access").select_option("ai-training")
+        assert set(visible.evaluate_all("rows => rows.map(r => r.dataset.key)")) == expected
+        search = page.locator("#field-search")
+        search.fill("unfindable-field-tag")
+        assert visible.count() == 0
+        page.get_by_role("button", name="Clear filters").click()
+        assert visible.count() == len(guide)
+        search.fill("human.paywall_detected")
+        item = visible.locator("summary")
+        assert item.count() == 1
+        item.focus()
+        page.keyboard.press("Enter")
+        assert visible.locator("h4", has_text="Case evidence").is_visible()
+        assert visible.get_by_role("link", name="Validation record for letterharbor paid").count()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors
+        assert not requests
+        browser.close()
