@@ -35,6 +35,8 @@ READY_REPORTS = {
     },
     "dns": {"network.dns_canonical_name"},
     "feeds": {"metadata.feeds"},
+    "ai-root": {"crawler.ai_homepage_policies"},
+    "disposition": {"human.http_access_disposition", "human.authentication_challenge"},
     "rules": {
         "crawler.robots_exists",
         "crawler.homepage_policy_allowed",
@@ -79,8 +81,12 @@ def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
         "dns": "html-dns",
         "feeds": "access",
         "language": "discovery",
+        "ai-root": "access-evidence",
+        "disposition": "access-evidence",
     }.get(tranche, tranche)
-    date = "2026-11-29" if tranche in {"html", "dns", "feeds", "access", "rules"} else "2026-11-28"
+    date = (
+        "2026-11-28" if tranche in {"core", "discovery", "language", "responses"} else "2026-11-29"
+    )
     scope = (ROOT / f"docs/readiness-{scope_name}.md").read_text()
     report = json.loads((ROOT / f"validation/results-{date}-{tranche}.json").read_text())
     labels = ROOT / f"validation/labels-{date}-{tranche}.json"
@@ -119,6 +125,27 @@ def test_rule_comparisons_cover_presence_absence_and_unavailable(signal: str) ->
             )
             >= 2
         )
+
+
+def test_priorities_are_ten_distinct_registered_unfinished_signals() -> None:
+    report = (ROOT / "docs/readiness-access-evidence.md").read_text()
+    priorities = re.findall(r"^\| (\d+) \| `([a-z_.]+)`", report, re.MULTILINE)
+    assert [int(rank) for rank, _ in priorities] == list(range(1, 11))
+    fields = {field for _, field in priorities}
+    ready = {field for group in READY_REPORTS.values() for field in group}
+    assert len(fields) == 10 and fields <= set(SIGNAL_KEYS) - ready
+
+
+def test_login_claim_correction_uses_unchanged_labels() -> None:
+    final, before = [
+        json.loads((ROOT / f"validation/results-2026-11-29-disposition{suffix}.json").read_text())
+        for suffix in ("", "-before")
+    ]
+    assert final["labels_sha256"] == before["labels_sha256"]
+    assert [(r["case"], r["signal"]) for r in before["results"] if r["result"] != "match"] == [
+        ("fixture-auth-header", "human.login_required")
+    ]
+    assert final["counts"] == {"match": len(final["results"])}
 
 
 def test_refusal_counts_cover_zero_partial_full_and_page_skip() -> None:

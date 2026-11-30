@@ -397,7 +397,7 @@
         "agent"
       ],
       "kind": "Declaration",
-      "answers": "Allowed / disallowed at the homepage for each catalog token"
+      "answers": "Allowed / disallowed at / for every pinned name, or rules unknown"
     },
     "crawler.crawl_delays": {
       "label": "What waiting times do the rules request?",
@@ -545,16 +545,16 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "HTTP authentication evidence / none; not a general login detector"
+      "answers": "401 or advertised HTTP scheme / none seen / unknown; a 200 can advertise a scheme"
     },
     "human.login_required": {
-      "label": "Was an HTTP login challenge seen?",
+      "label": "Did HTTP require authentication?",
       "access": [
         "human",
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Challenge seen / none seen; form-based login is not tested"
+      "answers": "401 / no evidence of a requirement / unknown; sign-in forms are not tested"
     },
     "human.rate_limited": {
       "label": "Did the page's request chain encounter rate limiting?",

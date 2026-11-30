@@ -14,6 +14,7 @@ import httpx
 import pytest
 
 from web_openness.analysis import export_analysis
+from web_openness.bots import AI_AGENTS
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
 from web_openness.probes import (
@@ -303,19 +304,41 @@ async def test_headers_survive_body_limit_but_not_a_transport_failure(
     replies["/page"] = 0, {}, b""
     failed = await scanner().scan(origin + "/page")
     assert failed.observations["infrastructure.cache_status"].outcome.value == "error"
+    for key in ["human.http_access_disposition", "human.authentication_challenge"]:
+        assert (
+            failed.observations[key].value is None
+            and failed.observations[key].outcome.value == "error"
+        )
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "status", [200, 204, 301, 304, 401, 402, 403, 404, 410, 429, 451, 500, 503]
+    "status,disposition",
+    [
+        (200, "reachable"),
+        (204, "reachable"),
+        (301, "reachable"),
+        (304, "reachable"),
+        (401, "authentication_required"),
+        (402, "payment_required"),
+        (403, "forbidden"),
+        (404, "other_client_error"),
+        (410, "other_client_error"),
+        (429, "rate_limited"),
+        (451, "unavailable_for_legal_reasons"),
+        (500, "server_error"),
+        (503, "server_error"),
+        (600, "other_status"),
+    ],
 )
 async def test_status_and_missing_or_present_content_type(
-    site: tuple[str, dict[str, Reply], list[str]], status: int
+    site: tuple[str, dict[str, Reply], list[str]], status: int, disposition: str
 ) -> None:
     origin, replies, requests = site
     headers = {"Content-Type": "text/plain; charset=utf-8"} if status != 204 else {}
     replies["/page"] = status, headers, b""
     snapshot = await scanner().scan(origin + "/page")
+    assert snapshot.observations["human.http_access_disposition"].value == disposition
     assert snapshot.observations["human.homepage_status"].value == status
     assert snapshot.observations["human.homepage_status"].outcome.value == "observed"
     media_type = snapshot.observations["human.homepage_content_type"]
@@ -325,6 +348,57 @@ async def test_status_and_missing_or_present_content_type(
     )
     assert snapshot.observations["metadata.feeds"].outcome.value == "skipped"
     assert requests == ["/robots.txt", "/page"]  # Includes no retries for 429/503.
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "header,expected",
+    [
+        ("", False),
+        (" , ", False),
+        ('realm="not a scheme"', False),
+        ('Basic realm="one,two", Bearer', True),
+        ("New-Scheme", True),
+    ],
+)
+async def test_authentication_is_final_response_evidence(
+    site: tuple[str, dict[str, Reply], list[str]], header: str, expected: bool
+) -> None:
+    origin, replies, requests = site
+    replies["/start"] = 302, {"Location": "/end", "WWW-Authenticate": "Basic"}, b""
+    replies["/end"] = 200, {"WWW-Authenticate": header}, b""
+    values = (await scanner().scan(origin + "/start")).observations
+    for key, answer in [
+        ("authentication_challenge", expected),
+        ("http_access_disposition", "reachable"),
+    ]:
+        field = values[f"human.{key}"]
+        assert field.value == answer
+        assert [item.source_url for item in field.evidence] == [origin + "/end"]
+    assert values["human.login_required"].value is None  # A 200 may advertise optional auth.
+    assert requests == ["/robots.txt", "/start", "/end"]
+
+
+@pytest.mark.asyncio
+async def test_ai_policy_map_is_for_the_root_not_the_selected_path(
+    site: tuple[str, dict[str, Reply], list[str]],
+) -> None:
+    origin, replies, requests = site
+    replies["/robots.txt"] = (
+        200,
+        {},
+        (
+            b"User-agent: *\nDisallow: /\nAllow: /article\n"
+            b"User-agent: gPTbOt\nAllow: /$\nDisallow: /article"
+        ),
+    )
+    replies["/article"] = 200, {}, b""
+    values = (await scanner().scan(origin + "/article")).observations
+    assert values["crawler.ai_homepage_policies"].value == {
+        bot: bot == "gptbot" for bot in AI_AGENTS
+    }
+    assert values["crawler.declared_path_policies"].value["tokens"] == {"*": True, "gptbot": False}
+    assert requests == ["/robots.txt", "/article"]  # One scanner identity, not one visit per bot.
 
 
 @pytest.mark.asyncio

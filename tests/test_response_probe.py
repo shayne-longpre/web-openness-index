@@ -1,4 +1,6 @@
+import json
 from datetime import UTC, datetime
+from pathlib import Path
 
 import httpx
 import pytest
@@ -45,6 +47,25 @@ def _context(
         cookie_names=cookie_names,
     )
     return context
+
+
+@pytest.mark.asyncio
+async def test_replay_public_status_and_scheme_inputs() -> None:
+    """Repeat the captured final-response checks without any network or private bodies."""
+    path = Path(__file__).resolve().parents[1] / "validation/labels-2026-11-29-disposition.json"
+    data = json.loads(path.read_text())
+    for case, row in data["sources"].items():
+        if row["requested_url"].endswith("/robots.txt"):
+            continue  # A policy stop is not a final page response.
+        headers = {"www-authenticate": row["auth_scheme"]} if row["auth_scheme"] else {}
+        values = await ResponseProbe().collect(_context(row["status"], headers))
+        for label in data["labels"]:
+            if label["case"] == case:
+                found = values[label["signal"]]
+                assert (found.outcome.value, found.value) == (
+                    label["expected_outcome"],
+                    label["expected_value"],
+                ), (case, label["signal"])
 
 
 @pytest.mark.asyncio

@@ -22,6 +22,7 @@ SECURITY_HEADERS = (
 CACHE_HEADERS = ("age", "cache-control", "cf-cache-status", "x-cache")
 MAX_HEADER_VALUE_CHARS = 2_048
 HTTP3_ALTERNATIVE = re.compile(r'h3(?:-[0-9]+)?="[^"\\]*:[0-9]+"(?:\s*;.*)?')
+AUTH_SCHEME = re.compile(r"^[!#$%&'*+.^_`|~\w-]+(?:$|[ \t]+(?=[^= \t]))", re.ASCII)
 
 
 class ResponseProbe:
@@ -87,9 +88,12 @@ class ResponseProbe:
             HTTP3_ALTERNATIVE.fullmatch(item) for item in alternatives
         )
         status = value.status_code
-        disposition = _access_disposition(status)
+        final_evidence = [evidence_from_request(value.evidence, note="final page response")]
         http_version = getattr(value, "http_version", None)
-        authentication_challenge = bool(status == 401 or "www-authenticate" in headers)
+        authentication_challenge = status == 401 or any(
+            AUTH_SCHEME.match(part.strip())
+            for part in parse_http_list(headers.get("www-authenticate", ""))
+        )
         legal_restriction_attempts = tuple(
             record for record in attempts if record.status_code == 451
         )
@@ -161,11 +165,11 @@ class ResponseProbe:
                 evidence,
             ),
             "human.http_access_disposition": observation(
-                disposition,
-                confidence=(Confidence.CONFIRMED if status is not None else Confidence.UNKNOWN),
-                score=1.0 if status is not None else 0.0,
-                method="homepage HTTP status class",
-                evidence=evidence,
+                _access_disposition(status),
+                confidence=Confidence.CONFIRMED,
+                score=1.0,
+                method="final page HTTP status class; not a test of readable content",
+                evidence=final_evidence,
             ),
             "human.authentication_challenge": observation(
                 authentication_challenge,
@@ -173,21 +177,15 @@ class ResponseProbe:
                     Confidence.CONFIRMED if authentication_challenge else Confidence.NO_EVIDENCE
                 ),
                 score=1.0,
-                method="HTTP 401 or WWW-Authenticate response header",
-                evidence=evidence,
+                method="final page status 401 or scheme in bounded WWW-Authenticate header",
+                evidence=final_evidence,
             ),
             "human.login_required": observation(
-                True if authentication_challenge else None,
-                confidence=(
-                    Confidence.CONFIRMED if authentication_challenge else Confidence.NO_EVIDENCE
-                ),
+                True if status == 401 else None,
+                confidence=Confidence.CONFIRMED if status == 401 else Confidence.NO_EVIDENCE,
                 score=1.0,
-                method=(
-                    "HTTP authentication challenge"
-                    if authentication_challenge
-                    else "no HTTP authentication challenge; form-based login not yet evaluated"
-                ),
-                evidence=evidence,
+                method="only 401 requires HTTP authentication; form-based login not evaluated",
+                evidence=final_evidence,
             ),
             "human.rate_limited": rate_limit,
             "human.geographic_restriction": observation(
@@ -234,9 +232,7 @@ def _edge_location_hints(headers: dict[str, str]) -> dict[str, str]:
     return locations
 
 
-def _access_disposition(status: int | None) -> str | None:
-    if status is None:
-        return None
+def _access_disposition(status: int) -> str:
     if status == 401:
         return "authentication_required"
     if status == 402:
@@ -251,7 +247,7 @@ def _access_disposition(status: int | None) -> str | None:
         return "reachable"
     if 400 <= status < 500:
         return "other_client_error"
-    if status >= 500:
+    if 500 <= status < 600:
         return "server_error"
     return "other_status"
 
