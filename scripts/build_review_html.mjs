@@ -15,6 +15,7 @@ const documents = [
   ['access-report', 'Earlier validation: feeds and HTTP refusals', 'docs/readiness-access.md'],
   ['html-dns', 'Earlier validation: four page declarations and the first DNS alias', 'docs/readiness-html-dns.md'],
   ['responses', 'Earlier validation: seven response fields', 'docs/readiness-responses.md'],
+  ['site-index', 'Site catalog: popularity, content and training data', 'docs/site-catalog.md'],
   ['sources', 'Bot directory, website rankings and categories', 'docs/reference-sources.md'],
   ['providers', 'Provider coverage: evidence and gaps', 'docs/provider-coverage.md'],
   ['discovery', 'Earlier validation: ten discovery fields', 'docs/readiness-discovery.md'],

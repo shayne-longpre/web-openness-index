@@ -1,0 +1,14 @@
+[
+  {"id":"ask-earth","url":"https://asktheearth.fortitude-omnis.group/developers/"},
+  {"id":"domain-data","url":"https://www.opendomaindata.org/developers"},
+  {"id":"vike","url":"https://vike.io/data/api"},
+  {"id":"flow-data","url":"https://flowdata.one/en/help/flowdata-start/flowdata-api-documentation-and-openapi"},
+  {"id":"practice-gate","url":"https://practice.expandtesting.com/secure"},
+  {"id":"quotes-static","url":"https://quotes.toscrape.com/"},
+  {"id":"quotes-js","url":"https://quotes.toscrape.com/js/"},
+  {"id":"sandbox-policy","url":"https://toscrape.com/"},
+  {"id":"research-compute-policy","url":"https://docs.rc.fas.harvard.edu/kb/web-scraping-policy/"},
+  {"id":"off-grid-paid","url":"https://offthegrid.ghost.io/can-i-offer-some-advice/"},
+  {"id":"cascade-paid","url":"https://www.cascadecascade.com/arthur-rackham/"},
+  {"id":"ghost-guide","url":"https://redpixelthemes.com/blog/ghost-theme-memberships/"}
+]

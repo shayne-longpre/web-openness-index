@@ -1,0 +1,72 @@
+{
+  "labels_sha256": "e018692b1eda2428bae1565e95b75604aec601e848b710109e7df5bba394fa3a",
+  "capture_code_sha256": null,
+  "mode": "combined_snapshots",
+  "counts": {
+    "match": 4
+  },
+  "signal_count": 1,
+  "case_count": 4,
+  "results": [
+    {
+      "case": "ask-earth",
+      "signal": "agent.openapi",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://asktheearth.fortitude-omnis.group/developers/openapi.json"
+      ],
+      "value_path": [],
+      "evidence": "The linked JSON identifies the Ask the Earth API, version 3.1.0 of OpenAPI, with paths. No operation was called.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://asktheearth.fortitude-omnis.group/developers/openapi.json"
+      ],
+      "result": "match",
+      "snapshot_run_id": "bb0a767f-4a31-42f8-94d3-5b2f98d0b24b",
+      "capture_code_sha256": "b77208524f63240a2ef0495361375ed013a226fd032edddd458f678f6eb1a435"
+    },
+    {
+      "case": "vike",
+      "signal": "agent.openapi",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://vike.io/data/openapi.json"
+      ],
+      "value_path": [],
+      "evidence": "Vike labels its keyless specification. The linked document declares the vike.io Data API, OpenAPI 3.1.0.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://vike.io/data/openapi.json"
+      ],
+      "result": "match",
+      "snapshot_run_id": "1924f4a0-bf42-4256-aede-fa34455780ca",
+      "capture_code_sha256": "b77208524f63240a2ef0495361375ed013a226fd032edddd458f678f6eb1a435"
+    },
+    {
+      "case": "domain-data",
+      "signal": "agent.openapi",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "The advertised file returned a 404 HTML page, not the claimed specification.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "02c1a3e3-8144-42a1-8b14-e5106e993658",
+      "capture_code_sha256": "b77208524f63240a2ef0495361375ed013a226fd032edddd458f678f6eb1a435"
+    },
+    {
+      "case": "flow-data",
+      "signal": "agent.openapi",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "This help article prints file locations. None is an eligible hyperlink or typed service description; that is not evidence of no API.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "c2bb6478-969b-48cc-b0d8-6e23f8cc2c8b",
+      "capture_code_sha256": "b77208524f63240a2ef0495361375ed013a226fd032edddd458f678f6eb1a435"
+    }
+  ]
+}

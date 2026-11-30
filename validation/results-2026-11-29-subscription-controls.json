@@ -1,0 +1,48 @@
+{
+  "labels_sha256": "4ec95c6ab6af0e6d8c7ff24c484ee4ae48653b223e4ddf5bc0a7464e453ddb56",
+  "capture_code_sha256": "f73570c8ef9111c7e8bd7a4a3678cfc7b7378db36194e601ea2ffc19fb0f14d6",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 3
+  },
+  "signal_count": 1,
+  "case_count": 3,
+  "results": [
+    {
+      "case": "off-grid-paid",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The article has a paid-members notice and Article JSON-LD but no requiresSubscription property.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "ac393b3b-3fb5-4d29-8872-f8156667357e"
+    },
+    {
+      "case": "cascade-paid",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Paid preview with Article JSON-LD, no explicit requiresSubscription declaration.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "2ee07c09-304f-4e0b-85e0-4294f8d1a7ae"
+    },
+    {
+      "case": "quotes-static",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Public practice page without this property. Missing is not false.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "01c39482-3765-413c-94ae-3160b29bf2f3"
+    }
+  ]
+}

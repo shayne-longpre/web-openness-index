@@ -9,6 +9,8 @@ from web_openness.signals import SIGNAL_KEYS
 
 ROOT = Path(__file__).resolve().parents[1]
 READY_REPORTS = {
+    "specs": {"agent.openapi"},
+    "login": {"human.login_required"},
     "purposes": {"crawler.bot_categories"},
     "licenses": {"legal.license"},
     "core": {
@@ -79,6 +81,8 @@ def test_ready_labels_have_scopes_and_varied_matching_evidence() -> None:
 @pytest.mark.parametrize("tranche", READY_REPORTS)
 def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
     scope_name = {
+        "specs": "priority",
+        "login": "priority",
         "purposes": "priority",
         "licenses": "priority",
         "html": "html-dns",
@@ -137,7 +141,11 @@ def test_historical_priorities_were_distinct_and_unfinished_at_publication() -> 
     assert [int(rank) for rank, _ in priorities] == list(range(1, 11))
     fields = {field for _, field in priorities}
     ready = set.union(
-        *(group for key, group in READY_REPORTS.items() if key not in {"purposes", "licenses"})
+        *(
+            group
+            for key, group in READY_REPORTS.items()
+            if key not in {"purposes", "licenses", "specs", "login"}
+        )
     )
     assert len(fields) == 10 and fields <= set(SIGNAL_KEYS) - ready
 

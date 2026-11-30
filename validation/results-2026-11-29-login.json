@@ -1,0 +1,103 @@
+{
+  "labels_sha256": "553e7f63b5ae061685c4fa42f9cda04f3f8e4ac12df8c3e73ef82e9e0020b6d1",
+  "capture_code_sha256": null,
+  "mode": "combined_snapshots",
+  "counts": {
+    "match": 7
+  },
+  "signal_count": 1,
+  "case_count": 7,
+  "results": [
+    {
+      "case": "practice-gate",
+      "signal": "human.login_required",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Expand Testing's protected demo redirected to a password form; the notice says login is required to view the secure area.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "d5433f8b-8dc8-4ee4-b619-91c9d3ec6f39",
+      "capture_code_sha256": "f385ee1bf25fe4ef63254d26aaa59dbcb992349004d4eb042b6a8c42c483358f"
+    },
+    {
+      "case": "demo-login",
+      "signal": "human.login_required",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "The Internet's protected demo redirected to /login with a password control and an explicit gate notice.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "8f079862-46ff-47b8-a3a9-a236c83bb3fe",
+      "capture_code_sha256": "45564d92046431861a7681860f4513850287ce7bb9782542061b55be547bdabf"
+    },
+    {
+      "case": "github-unauthenticated",
+      "signal": "human.login_required",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "Anonymous resource returned HTTP 401.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "b32f4e74-6755-4371-8ef1-d461b09f5e18",
+      "capture_code_sha256": "22cfcb3aa415a5a25048f0e01479291d3692601d837fa59ef87443c60641565b"
+    },
+    {
+      "case": "http-auth",
+      "signal": "human.login_required",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "HTTPBin returned a 401 Basic authentication challenge.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "cde389ab-b3ce-4fcb-ad7b-c36a815a48c7",
+      "capture_code_sha256": "22cfcb3aa415a5a25048f0e01479291d3692601d837fa59ef87443c60641565b"
+    },
+    {
+      "case": "fixture-auth-header",
+      "signal": "human.login_required",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "200 with a Basic challenge header is not proof the request needed authentication.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "6b9e9ba3-c8d3-4df4-994a-c3d971353482",
+      "capture_code_sha256": "22cfcb3aa415a5a25048f0e01479291d3692601d837fa59ef87443c60641565b"
+    },
+    {
+      "case": "off-grid-paid",
+      "signal": "human.login_required",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Paid preview with an optional sign-in link; no HTTP 401 or redirect to a password form. No assertion that the whole article is readable.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "58809fd6-2f87-4627-9175-ec62957f3b0c",
+      "capture_code_sha256": "b77208524f63240a2ef0495361375ed013a226fd032edddd458f678f6eb1a435"
+    },
+    {
+      "case": "quotes-static",
+      "signal": "human.login_required",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Readable quote collection includes a login link; the page was not redirected.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "2d3f3945-8c8e-45ef-915a-8121e9955e74",
+      "capture_code_sha256": "f385ee1bf25fe4ef63254d26aaa59dbcb992349004d4eb042b6a8c42c483358f"
+    }
+  ]
+}

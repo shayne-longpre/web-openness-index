@@ -38,7 +38,7 @@ async def test_logged_out_redirect(
         return httpx.Response(
             200,
             headers={"content-type": "text/html"},
-            text=f"<p>{notice}</p>" + ('<input type="password">' if password else ""),
+            text=f"<p>{notice}</p>" + ('<form><input type="password"></form>' if password else ""),
         )
 
     scan = await Scanner(

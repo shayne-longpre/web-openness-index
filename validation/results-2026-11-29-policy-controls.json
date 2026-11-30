@@ -1,0 +1,61 @@
+{
+  "labels_sha256": "fe2a96faeebe81b45f85784ca0cd6d122fc4891d4f8a724025be4b6e72eef273",
+  "capture_code_sha256": "3864384013d5a24f0e6981cfa496c1a32e42247a4fbd6b623fbb7848a16e73a5",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 2,
+    "unavailable": 2
+  },
+  "signal_count": 2,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "sandbox-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The operator explicitly invites scraping its practice sites. The field reports prohibitions, not grants.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "a1f2c221-c434-45d5-bae7-6f87b58c32ee"
+    },
+    {
+      "case": "sandbox-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The sandbox landing page describes scraping exercises; no rule about training on the page itself.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "a1f2c221-c434-45d5-bae7-6f87b58c32ee"
+    },
+    {
+      "case": "research-compute-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Harvard FASRC discusses use of its compute cluster to collect other sites. This is not a prohibition on collecting its own documentation.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "f4cead9b-6f7b-4f22-8652-6cdf7ec130e7"
+    },
+    {
+      "case": "research-compute-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The policy advises researchers to respect third parties' AI-training preferences; it does not set that preference for this documentation.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "f4cead9b-6f7b-4f22-8652-6cdf7ec130e7"
+    }
+  ]
+}

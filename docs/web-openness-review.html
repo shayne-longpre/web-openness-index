@@ -146,10 +146,10 @@
     </header>
     <div class="stats">
   <div><strong>113</strong><span>fields with code</span><small>Includes context and 2 duplicates</small></div>
-  <div><strong>60</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
-  <div><strong>40</strong><span>Complete within scope</span><small>Each links to its evidence below</small></div>
-</div><div class="progress" aria-label="Implementation progress"><span class="mvp" style="flex:51" title="MVP: 51"></span><span class="testing" style="flex:20" title="Testing: 20"></span><span class="complete" style="flex:40" title="Complete: 40"></span><span class="reference" style="flex:2" title="Reference: 2"></span></div>
-<div class="progress-key"><span class="pill mvp">51 MVP</span><span class="pill testing">20 Testing</span><span class="pill complete">40 Complete</span><span class="pill reference">2 Reference</span></div>
+  <div><strong>63</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
+  <div><strong>42</strong><span>Complete within scope</span><small>Each links to its evidence below</small></div>
+</div><div class="progress" aria-label="Implementation progress"><span class="mvp" style="flex:48" title="MVP: 48"></span><span class="testing" style="flex:21" title="Testing: 21"></span><span class="complete" style="flex:42" title="Complete: 42"></span><span class="reference" style="flex:2" title="Reference: 2"></span></div>
+<div class="progress-key"><span class="pill mvp">48 MVP</span><span class="pill testing">21 Testing</span><span class="pill complete">42 Complete</span><span class="pill reference">2 Reference</span></div>
     <div class="milestones">
       <div><b>01 · MVP</b><p>Code exists. No matching, inspected real-site baseline yet.</p></div>
       <div><b>02 · Testing</b><p>Real examples match, but the range of cases is not complete.</p></div>
@@ -161,7 +161,7 @@
       <div class="section-head"><h2 id="references-title">Where the labels come from.</h2><a href="#sources">Sources, limits & refresh instructions</a></div>
       <div class="test-grid">
         <div><h3>Bot names and purposes</h3><p><b>1,612 Radar records</b> saved in a dated snapshot. Only literal names annotate robots rules; multiple categories and unknowns are preserved.</p><p>Refreshable now. No API requests during a crawl.</p></div>
-        <div><h3>Websites and categories</h3><p><b>Tranco list → Cloudflare labels → human review.</b> The smoke test saved ten domains and checked three categories without visiting those websites.</p><p>Popularity is a ranking, not an openness score.</p></div>
+        <div><h3>Which websites?</h3><p><b>100,000 popularity ranks; 66,072 hosts in the Dolma 3 web sample.</b> Rank sites without visiting them. Only 296 hosts have content or directory labels; unknown stays unknown.</p><p><a href="#site-index">Open the sampling and provenance guide</a></p></div>
         <div><h3>Provider clues</h3><p><b>Cloudflare:</b> the demo challenged us; its index did not. <b>AWS WAF:</b> a published Challenge response matched on replay. <b>Kasada:</b> the operator confirms use, but we have no labeled response headers that identify it.</p><p><a href="#providers">See each provider's evidence and gaps</a></p></div>
       </div>
     </section>
@@ -170,15 +170,15 @@
       <div class="section-head"><h2 id="access-title">Different access, different questions.</h2><a href="#validation">How we decide what is Complete</a></div>
       <p class="note">Tags describe who a field is relevant to. We use our identified scanner—not a set of disguised bots. Reading an AI rule does not test whether AI traffic is actually blocked.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Access types and implementation coverage"><table class="access-matrix"><thead><tr><th>Relevant to</th><th>What that means</th><th class="number">Complete</th><th class="number">Testing</th><th class="number">MVP</th><th class="number">Fields</th></tr></thead><tbody><tr><th scope="row"><span class="pill access-human">People</span></th><td>A person reading or using a page.</td>
-    <td class="number">6</td><td class="number">6</td><td class="number">20</td>
+    <td class="number">7</td><td class="number">6</td><td class="number">19</td>
     <td class="number">32</td></tr><tr><th scope="row"><span class="pill access-crawler">General crawlers</span></th><td>Software collecting or indexing pages.</td>
-    <td class="number">27</td><td class="number">7</td><td class="number">2</td>
+    <td class="number">27</td><td class="number">8</td><td class="number">1</td>
     <td class="number">36</td></tr><tr><th scope="row"><span class="pill access-ai-search">AI search</span></th><td>Retrieving pages to answer a current question.</td>
     <td class="number">24</td><td class="number">8</td><td class="number">1</td>
     <td class="number">33</td></tr><tr><th scope="row"><span class="pill access-ai-training">AI training</span></th><td>Collecting material to train or update models.</td>
     <td class="number">11</td><td class="number">4</td><td class="number">1</td>
     <td class="number">16</td></tr><tr><th scope="row"><span class="pill access-agent">Agents</span></th><td>Software using pages, tools or APIs to perform a task.</td>
-    <td class="number">29</td><td class="number">12</td><td class="number">28</td>
+    <td class="number">31</td><td class="number">12</td><td class="number">26</td>
     <td class="number">69</td></tr><tr><th scope="row"><span class="pill access-archive">Archives</span></th><td>Saving copies for later access.</td>
     <td class="number">6</td><td class="number">0</td><td class="number">3</td>
     <td class="number">10</td></tr><tr><th scope="row"><span class="pill access-context">Shared context</span></th><td>Network, security and diagnostic facts—not access scores.</td>
@@ -354,17 +354,17 @@
     <td data-label="Possible answers">429 count / response count / fraction; unknown with no responses</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler" data-stage="MVP" data-key="crawler.browser_http_difference">
+<tr data-access="crawler" data-stage="Testing" data-key="crawler.browser_http_difference">
     <td data-label="Question"><details class="field"><summary>Did a browser and direct request differ?</summary>
       <div><p>Differences between direct HTTP and the optional browser run.</p><p><b>How:</b> Compare observed statuses and dispositions while leaving missing comparisons unknown.</p>
-      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">crawler.browser_http_difference · Humans</p></div></details>
       <span class="kind">Observation</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span></td>
     <td data-label="Possible answers">Both response summaries + same / different; optional</td>
-    <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
+    <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="human agent" data-stage="Testing" data-key="human.homepage_accessible">
     <td data-label="Question"><details class="field"><summary>Did the page return a nominally successful status?</summary>
@@ -438,17 +438,17 @@
     <td data-label="Possible answers">401 or advertised HTTP scheme / none seen / unknown; a 200 can advertise a scheme</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="human agent" data-stage="Testing" data-key="human.login_required">
+<tr data-access="human agent" data-stage="Complete" data-key="human.login_required">
     <td data-label="Question"><details class="field"><summary>Did this request require login?</summary>
       <div><p>Evidence that this request required a login.</p><p><b>How:</b> Record a 401 or a redirect to a password login page with an explicit notice; optional sign-in alone does not count.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+      <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
-      <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">human.login_required · Humans</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
     <td data-label="Possible answers">HTTP 401 / likely form gate (redirect, password and access notice) / no evidence / unknown</td>
-    <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
+    <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
 <tr data-access="human agent" data-stage="Complete" data-key="human.rate_limited">
     <td data-label="Question"><details class="field"><summary>Did the page&#39;s request chain encounter rate limiting?</summary>
@@ -474,17 +474,17 @@
     <td data-label="Possible answers">451 seen / not seen; geographic blocking is unproven</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="human.paywall_detected">
+<tr data-access="human agent" data-stage="Testing" data-key="human.paywall_detected">
     <td data-label="Question"><details class="field"><summary>Are there signs of a paywall?</summary>
       <div><p>Paywall-related markup or resources, not necessarily an active wall.</p><p><b>How:</b> Distinguish an explicit subscription notice, a paid-work declaration, and weaker markup/resource hints.</p>
-      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">human.paywall_detected · Humans</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
     <td data-label="Possible answers">Known markup, resource or structured-data markers / none seen</td>
-    <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
+    <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="human agent" data-stage="MVP" data-key="human.cookie_wall_detected">
     <td data-label="Question"><details class="field"><summary>Are there signs of a cookie-consent interface?</summary>
@@ -786,17 +786,17 @@
     <td data-label="Possible answers">Candidate links with relation, type and source tag / none</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="agent" data-stage="MVP" data-key="agent.openapi">
+<tr data-access="agent" data-stage="Complete" data-key="agent.openapi">
     <td data-label="Question"><details class="field"><summary>Could we read an advertised API description?</summary>
       <div><p>A linked description recognized as OpenAPI JSON.</p><p><b>How:</b> Check one permitted advertised description within budget; no API operations or remote references.</p>
-      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+      <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
-      <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">agent.openapi · Discovery</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-agent">Agents</span></td>
     <td data-label="Possible answers">Recognized JSON description / no evidence in the checked candidate / unavailable or unchecked</td>
-    <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
+    <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
 <tr data-access="agent" data-stage="MVP" data-key="agent.graphql">
     <td data-label="Question"><details class="field"><summary>Are there links that look related to GraphQL?</summary>
@@ -1565,7 +1565,7 @@
         <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
         <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
       </div>
-      <p class="note"><b>Two new Complete fields:</b> What do the named bots do, according to their operators? What reuse license does this page explicitly declare? Neither tells us who actually visited or whether a particular reuse is lawful.</p>
+      <p class="note"><b>Four of ten priorities Complete:</b> named bot purposes, declared licenses, explicit login gates and linked JSON API descriptions. A paid preview, an optional sign-in link and an HTTP login requirement are different observations.</p>
       <div class="callout"><b>From instruments to findings.</b> See the <a href="#plots--the-original-dashboard-in-miniature">three-site dashboard sketch</a> or <a href="#latest">what happened on all ten priority signals</a>.</div>
       <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
     </section>
@@ -1576,7 +1576,7 @@
     <summary>Latest validation: ten-signal research pilot</summary><div class="document-body">
     <div class="source-line">docs/readiness-priority.md · <a href="#top">Back to top</a></div>
     <h2 id="latest--who-gets-access-ten-signal-pilot">Who gets access? Ten-signal pilot</h2>
-<p><strong>40 of 113 fields are Ready; 60 have matching real-site comparisons.</strong> Two of the ten research priorities passed within the scopes below. We found concrete errors by testing first-party examples. A failed fetch never counts as evidence that a work is free, closed, or unlicensed.</p>
+<p><strong>42 of 113 fields are Ready; 63 have matching real-site comparisons. Four of the ten priorities are Ready within the scopes below.</strong> A failed fetch is not evidence that a work is free, closed, or unlicensed.</p>
 <table>
 <thead>
 <tr>
@@ -1591,6 +1591,14 @@
 <tr>
 <td><code>legal.license</code></td>
 <td>Report explicit HTML license relationships outside figures and license declarations on a single identifiable work in supported schema.org JSON-LD. Preserve multiple labels; abstain on ambiguous graphs and incomplete documents. This reads metadata, not contracts, license compatibility, or the rights to every asset.</td>
+</tr>
+<tr>
+<td><code>agent.openapi</code></td>
+<td>Recognize one permitted, explicitly linked, structurally recognizable JSON description. Not YAML, text-only documentation, a validator for the entire spec, or proof an operation works. <a href="../validation/results-2026-11-29-specs.json">Four real cases</a>.</td>
+</tr>
+<tr>
+<td><code>human.login_required</code></td>
+<td>Report a final HTTP 401, or a likely form gate after redirect to a password form with an explicit access notice. No evidence is not proof anyone can read the full page. <a href="../validation/results-2026-11-29-login.json">Seven comparisons</a>.</td>
 </tr>
 </tbody></table>
 <h3 id="latest--which-websites-and-why">Which websites, and why?</h3>
@@ -1614,13 +1622,13 @@
 </tr>
 <tr>
 <td>Can a reader read the work without paying?</td>
-<td>Springer labels an <a href="https://link.springer.com/article/10.1007/s10956-024-10117-9" target="_blank" rel="noopener noreferrer">open article</a> and a <a href="https://link.springer.com/chapter/10.1007/978-3-031-45468-4_1" target="_blank" rel="noopener noreferrer">subscription preview</a>. Redirect policy stopped the collector at both.</td>
-<td>Not verified. Explicit preview copy and weak vendor markers are distinguished; neither measures a logged-out reader&#39;s actual access. Need a permitted matched pair and a hard wall.</td>
+<td>Off the Grid and Cascade Cascade each showed a paying-subscribers-only preview. A Ghost tutorial quoted the same copy and had a heading slug containing “paywall”; Quotes to Scrape was readable.</td>
+<td>Testing. The first replay <a href="../validation/results-2026-11-29-paid-notices.json">misclassified the tutorial</a>; the <a href="../validation/results-2026-11-29-paid-notices-fixed.json">same four labels now match</a>. Still need a hard wall and a metered/open pair from another platform.</td>
 </tr>
 <tr>
 <td>Must a reader log in?</td>
-<td>The <a href="https://the-internet.herokuapp.com/secure" target="_blank" rel="noopener noreferrer">public login demo</a> redirected to a password form with a notice saying login was required. Offline replay of its hash-checked final body identified the form gate; optional sign-in controls did not. Existing GitHub and HTTPBin examples cover HTTP auth.</td>
-<td>Testing. One form pattern on one operator, no password submitted. Need a second real form wall and a readable article with optional login.</td>
+<td>Expand Testing and The Internet both redirected their protected demo to a password form with a notice. GitHub/HTTPBin supplied 401s; a 200 with an auth header, optional login and a paid preview were controls.</td>
+<td>Ready for the two specified indicators only. No credentials submitted. Magic links, SSO and most membership walls are outside the claim.</td>
 </tr>
 <tr>
 <td>Do the terms restrict scraping?</td>
@@ -1629,8 +1637,8 @@
 </tr>
 <tr>
 <td>Does a browser get different content?</td>
-<td>Saved pairs from Apple and llmstxt.org both returned 200/200 with different document lengths. The <a href="#browser">browser canary</a> includes interrupted renders. Missing browser status no longer counts as a denial.</td>
-<td>Not Ready for readability. Need independently labeled shell/article and challenge pairs. No new browser traffic.</td>
+<td>On <a href="https://toscrape.com/" target="_blank" rel="noopener noreferrer">the operator’s static and JS examples</a>, direct HTML contained ten quote elements versus zero. Browser and HTTP both got 200 on both URLs. <a href="../validation/results-2026-11-29-browser-pair.json">Four comparison checks</a>.</td>
+<td>Testing. A status match does not imply identical content; markup length does not establish readability. Truncated direct bodies no longer produce a misleading size difference. Need a validated semantic content comparison.</td>
 </tr>
 <tr>
 <td>Did this response challenge the request?</td>
@@ -1639,8 +1647,8 @@
 </tr>
 <tr>
 <td>Does the <strong>work</strong> require a subscription?</td>
-<td>Springer’s bodies were unavailable; a free-work notice alone would not prove a JSON-LD subscription declaration. Offline tests now separate the primary work from related works, conflicting values, and “not free.”</td>
-<td>Not Ready. Need permitted real works explicitly declaring true and false, not just a publisher’s pricing page.</td>
+<td>Both paid previews omit the structured subscription property. An open page also omits it: <a href="../validation/results-2026-11-29-subscription-controls.json">three negative controls</a>. The collector now checks audio/media and conflicting subscription objects.</td>
+<td>Not Ready. Missing is not false. Need real works explicitly declaring true and false, not just pricing pages or visible paywalls.</td>
 </tr>
 <tr>
 <td>Is a license explicitly declared?</td>
@@ -1649,13 +1657,14 @@
 </tr>
 <tr>
 <td>Is there a machine-readable API description?</td>
-<td>Canada’s <a href="https://api.weather.gc.ca/?f=html" target="_blank" rel="noopener noreferrer">GeoMet</a> and the <a href="https://demo.pygeoapi.io/master/?f=html" target="_blank" rel="noopener noreferrer">pygeoapi demo</a> advertised descriptions but served Swagger HTML at their generic URLs. GeoMet’s explicit JSON exceeded the byte cap; pygeoapi’s robots rules disallow its explicit JSON URL.</td>
-<td>Not Ready. Local tests distinguish JSON descriptions from UIs, 404s and YAML. Need small permitted live documents from independent implementations. Do not infer that either site lacks an API.</td>
+<td>Ask the Earth and Vike linked valid JSON. Open Domain Data’s link returned 404. FlowData printed URLs but did not link a JSON description. Earlier GeoMet and pygeoapi examples hit the size and robots limits.</td>
+<td>Ready for eligible advertised JSON; unavailable stays distinct from a checked negative. No API operations called.</td>
 </tr>
 </tbody></table>
-<p><strong>Footprint:</strong> 28 HTTP attempts, eight selected URLs, one at a time, at least five seconds apart on each site, zero retries. No browser, login, dataset download, API operation or challenge interaction. The second catalog pass checked published links; existing rules, headers and page captures were replayed without contacting those sites. <a href="../validation/targets-priority.json">Targets</a> · <a href="../validation/labels-2026-11-29-purposes.json">bot labels</a> · <a href="../validation/labels-2026-11-29-licenses.json">license labels</a>. Raw pages and cookies are not published.</p>
+<p><strong>First pilot:</strong> 28 HTTP attempts, eight selected URLs, one at a time, at least five seconds apart on each site, zero retries. No browser, login, dataset download, API operation or challenge interaction. The second catalog pass checked published links; existing rules, headers and page captures were replayed without contacting those sites. <a href="../validation/targets-priority.json">Targets</a> · <a href="../validation/labels-2026-11-29-purposes.json">bot labels</a> · <a href="../validation/labels-2026-11-29-licenses.json">license labels</a>. Raw pages and cookies are not published.</p>
 <p>The <a href="../validation/priority-captures-2026-11-29.json">capture receipts</a> record dated URLs, status, truncation, run IDs and body hashes without republishing the pages. Zenodo’s first offline replay <a href="../validation/results-2026-11-29-licenses-before.json">stopped on its ten-second crawl delay</a>; fixing the replay’s wait limit then exposed the type-name bug. No second live visit was needed.</p>
-<p><strong>Most useful next sample:</strong> a willing publisher providing one free article, one registration wall, and one subscription preview with dated logged-out labels. That comparison tests the three reader-facing questions together. It is worth more than another hundred unlabeled homepages.</p>
+<p><strong>Follow-up footprint:</strong> <a href="../validation/site-pilot-receipts.json">35 direct HTTP attempts and seven first-party browser requests</a>. No credentials, clicks, challenge interactions, third-party browser requests or retries. The browser ran only on the operator’s scraping sandbox. <a href="../validation/results-2026-11-29-policy-controls.json">New policy controls</a>: the sandbox matched twice; the university compute-policy page was read, but linked terms were outside the budget, so both whole-scan judgments remained unavailable.</p>
+<p><strong>What will finish the other six?</strong> A willing publisher can label a free, metered and fully gated work, including their actual logged-out response and any explicit subscription declaration. A second reader can independently label the actors, scope and exceptions in the two kinds of policy clauses. A consenting AWS operator can supply an anonymized CAPTCHA response with an ordinary control; a vendor manual is not a live example. For browser differences, compare the work itself, not just status or byte length. The <a href="#site-index">site sampling guide</a> is separate from these access measurements.</p>
 
     </div></details>
 <details class="document" id="access-evidence">
@@ -2060,6 +2069,90 @@
 <p>Final local verification: <strong>489 tests passed</strong>, including 37 real-HTTP loopback cases and four local-browser cases. Formatting, lint, types and schema consistency passed. Desktop and phone screenshots were inspected; filters, document links and offline operation are also checked by browser tests.</p>
 
     </div></details>
+<details class="document" id="site-index">
+    <summary>Site catalog: popularity, content and training data</summary><div class="document-body">
+    <div class="source-line">docs/site-catalog.md · <a href="#top">Back to top</a></div>
+    <h2 id="site-index--which-websites-should-we-study">Which websites should we study?</h2>
+<p>Use the <strong>site catalog</strong> to choose a sample. Use the <strong>scanner</strong> to measure access on a particular URL, on a particular date. Popularity, corpus presence and website purpose are different things; none establishes that a site is open.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What we have</th>
+<th>What it does not tell us</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Which sites are popular?</td>
+<td>100,000 usable entries from <a href="https://tranco-list.eu/list/PY4VJ" target="_blank" rel="noopener noreferrer">Tranco PY4VJ</a>. Lower rank comes first. Two wildcard placeholders are excluded without renumbering the rest.</td>
+<td>Visits, a complete website census, or whether a ranked host serves readable pages.</td>
+</tr>
+<tr>
+<td>Where did older training data come from?</td>
+<td><a href="https://github.com/Data-Provenance-Initiative/Data-Provenance-Collection/tree/ce6662deccf011574427b6f112df479d261960b8" target="_blank" rel="noopener noreferrer">Data Provenance Initiative</a>: published host token counts for C4, RefinedWeb and Dolma, plus URL counts for the C4 top 2,000. All 1,999 overlapping C4 token counts agree.</td>
+<td>Counts for unlisted hosts. This is the published subset, not three complete corpus inventories.</td>
+</tr>
+<tr>
+<td>What about a newer model?</td>
+<td>From AI2’s <a href="https://huggingface.co/datasets/allenai/dolma3_mix-6T" target="_blank" rel="noopener noreferrer">Dolma 3 6T release for Olmo 3 32B</a>, four random whole shards out of 36,936 Common Crawl shards: <strong>501,751 documents; 66,072 named hosts</strong>. Count documents and UTF-8 text bytes; estimate document totals <strong>with sampling error</strong>.</td>
+<td>Exact tokens, the rest of the mix, model memorization, commercial model exposure, or a reliable order among close-ranked hosts.</td>
+</tr>
+<tr>
+<td>What do sites do?</td>
+<td>Keep historical content labels, dated operator-description reviews and Radar directory entries side by side. <strong>296 of 176,647 hosts</strong> have at least one label; 287 have a topic.</td>
+<td>Absence of a label is not “Other.” A CDN or a hosting platform does not describe its tenants.</td>
+</tr>
+</tbody></table>
+<h3 id="site-index--use-it">Use it</h3>
+<p>From a checkout with dependencies installed:</p>
+<pre><code class="language-bash">uv run python scripts/site_catalog.py --db data/catalogs/sites.sqlite init
+uv run python scripts/site_catalog.py --db data/catalogs/sites.sqlite rank --by tranco --limit 100000
+uv run python scripts/site_catalog.py --db data/catalogs/sites.sqlite rank --by c4_tokens --label topic news --limit 100
+uv run python scripts/site_catalog.py --db data/catalogs/sites.sqlite cohort --label topic news --limit 100
+uv run python scripts/site_catalog.py --db data/catalogs/sites.sqlite rank --by dolma3_docs --parent --limit 1000
+uv run python scripts/site_catalog.py --db data/catalogs/sites.sqlite explain patents.google.com
+uv run python scripts/site_catalog.py --db data/catalogs/sites.sqlite estimate www.theguardian.com
+</code></pre>
+<p><code>init</code> makes four requests to reference publishers, none to ranked websites; no account or token. It refuses to replace a database. All other commands are offline. Top 100, 1k, 10k and 100k by Tranco each took under 0.4 seconds on the pilot laptop, excluding output to the terminal. Other rankings return fewer rows when fewer hosts have measurements. Ranking is not permission to crawl.</p>
+<p>To analyze access, run <code>join SNAPSHOT.json --signal human.login_required</code> after the same script and database arguments. The result keeps the requested URL, run ID, observation time and outcome alongside <strong>exact requested-host</strong> evidence. A redirected page is still an observation about that request, not a policy of its whole domain. Missing measurements stay missing.</p>
+<h3 id="site-index--taxonomy-and-joins">Taxonomy and joins</h3>
+<table>
+<thead>
+<tr>
+<th>Facet</th>
+<th>Examples and unit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Topic: what is published?</td>
+<td>News, law, health, education, books, technology, business. Keep all three historical topic slots and free-text detail; mixed sites can have several.</td>
+</tr>
+<tr>
+<td>Service: what does a visitor do there?</td>
+<td>Read a periodical, search a reference database, buy goods, use social media, read research or retrieve a preprint. Preserve historical “Other” and its detail separately.</td>
+</tr>
+<tr>
+<td>Operator: who runs it?</td>
+<td>Government, nonprofit, etc., only when supported by the <a href="../validation/site-labels.json">reviewed source</a>. A site about government is not necessarily run by government.</td>
+</tr>
+<tr>
+<td>User content</td>
+<td>Historical source’s moderation label, including explicit “None”; a blank cell is unknown. No claim about current moderation.</td>
+</tr>
+<tr>
+<td>Directory category</td>
+<td>Radar’s own category and ID, not our sector judgment. The <a href="../validation/reference-pipeline-2026-11-28.json">three saved responses</a> are not a classification of the top 100k.</td>
+</tr>
+</tbody></table>
+<p>Every label retains its raw wording, source and row/column or URL. Six exact hosts have new operator-sourced reviews, not six independent annotators. We do not import annotator names or sensitive-content judgments. <code>explain</code> lists both sources when they overlap. The same count from two sources counts once; if they disagree, the host is excluded from that metric’s rank until resolved. Ties sort by host. Corpus and popularity tables form a union, not an intersection.</p>
+<p>Use exact hosts by default: <code>patents.google.com</code> is not <code>google.com</code>. Optional <code>--parent</code> sums corpus counts across listed hosts but takes the <strong>best</strong> observed popularity rank. Filtering first includes only hosts that actually carry the label. The bundled public suffix list keeps hosting tenants separate; a suffix apex can have an exact rank without a registrable parent. Non-host corpus labels such as <code>s2</code> are audited exclusions, not sites.</p>
+<p>For “popular news sites,” <code>cohort</code> keeps the label on the exact host and shows <strong>which host the rank belongs to</strong>. For example, <code>news.yahoo.com</code> can use the published rank for <code>yahoo.com</code>; its siblings can share that rank. This does not estimate traffic on Yahoo News or label all Yahoo services as news.</p>
+<h3 id="site-index--how-much-confidence-in-dolma-3">How much confidence in Dolma 3?</h3>
+<p>We ranked the frozen web shard paths by SHA-256 of a fixed seed and path and read the first four <strong>in full</strong>. This is a reproducible equal-probability cluster sample; documents are not independent draws. We did not pool an earlier exploratory art-only sample with it. We checked each compressed file’s digest and reconciled every document and byte. Sixteen rows lack a usable named host, have conflicting origins, or contain an IP literal; they remain in the denominator. We never visited the URLs in the corpus.</p>
+<p>For an observed host, multiply its sampled document count by 36,936 / 4. The standard error uses the variance of the four <strong>shard totals including zeros</strong>, with finite-population correction. For example, the Guardian contributed 1,034 sampled documents: estimated 9.55 million <strong>±6.84 million standard error</strong>. That uncertainty is too large for a model-exposure leaderboard. Sites unseen in four shards get no estimate. The next useful run would draw more shards across topic and quality strata, record inclusion probabilities, and compare rank stability on a held-out draw.</p>
+<p>The <a href="../validation/dolma3-web/manifest.json">release receipt</a> records the selected files and hashes. The <a href="../validation/dolma3-web/hosts.csv.gz">compressed host totals</a> contain only host, four shard counts and text bytes; no text, URLs, credentials or literal IPs. Derived from AI2’s ODC-By-licensed release; credit AI2 and its upstream sources. To reproduce from raw files, download the receipt’s tree URL and four shard URLs, name each local shard <code>&lt;directory&gt;--&lt;filename&gt;</code>, and run <code>scripts/dolma3_sample.py TREE_JSON SHARD_DIR NEW_OUTPUT_DIR</code> with Python and <code>zstd</code>. The receipt hashes the uncompressed CSV. Retain <a href="https://tranco-list.eu/" target="_blank" rel="noopener noreferrer">Tranco&#39;s source terms</a>, <a href="https://github.com/Data-Provenance-Initiative/Data-Provenance-Collection" target="_blank" rel="noopener noreferrer">DPI attribution</a>, and <a href="#sources">Radar attribution</a> in downstream work.</p>
+
+    </div></details>
 <details class="document" id="sources">
     <summary>Bot directory, website rankings and categories</summary><div class="document-body">
     <div class="source-line">docs/reference-sources.md · <a href="#top">Back to top</a></div>
@@ -2075,6 +2168,7 @@
 <p>Create <code>data/catalogs/</code> first if needed. <code>--keychain</code> reads the project&#39;s macOS Keychain item; other systems use <code>CLOUDFLARE_API_TOKEN</code> supplied by a secret manager. Never put tokens in command arguments, tracked files or logs. The old <code>scripts/update_bot_catalog.py</code> refreshes the small documentation-based supplement, not the Radar directory.</p>
 <p>The refresh follows pagination, rejects duplicate identities and incomplete/error responses, caps bytes and pages, spaces requests by at least two seconds, and never retries or follows redirects. One live response exposed a null operator; the importer now preserves that unknown rather than inventing an owner. The successful refresh used four requests; the initial schema check used one.</p>
 <h3 id="sources--website-selection-and-categories">Website selection and categories</h3>
+<p>For the current 176,647-host catalog, source-labeled facets, corpus estimates and offline ranking commands, use the <a href="#site-index">site catalog guide</a>. The ten-domain run below documents the original Radar integration.</p>
 <p>Use a <strong>fixed <a href="https://tranco-list.eu/" target="_blank" rel="noopener noreferrer">Tranco list ID</a></strong>, not an unrecorded “latest” list. Tranco combines rankings; it is not a census of websites or a measure of visits. Some highly ranked domains are infrastructure, not readable websites.</p>
 <pre><code class="language-bash">uv run python scripts/refresh_catalogs.py --keychain frame \
   --list-id PY4VJ --limit 10 --categories 3 \
@@ -2677,7 +2771,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
     <h2 id="signals--signal-table">Signal table</h2>
 <p>This is the full 113-field registry, not 113 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.</p>
 <p><strong>Code exists</strong> answers whether a collector path is implemented. <strong>Live checked</strong> answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. <strong>Maturity</strong> describes the claim&#39;s limits: MVP, Limited, Alias, or Ready; see <a href="#validation">the criteria</a>.</p>
-<p>Current totals: <strong>113 code paths, 60 fields with matching live comparisons, 40 Ready</strong>. These are separate counts. The <a href="web-openness-review.html">readable progress page</a> shows each field&#39;s question, possible answers, relevant access types, and progress. It calls scoped Ready fields <strong>Complete</strong>; this does not mean universal coverage. See the <a href="#latest">ten-signal pilot</a>, <a href="#access-evidence">AI policy and HTTP access results, plus the top ten gaps</a>, <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">page declarations and DNS</a>, <a href="#responses">seven response fields</a>, <a href="#discovery">earlier ten</a> and <a href="#ready">first four</a>.</p>
+<p>Current totals: <strong>113 code paths, 63 fields with matching live comparisons, 42 Ready</strong>. These are separate counts. The <a href="web-openness-review.html">readable progress page</a> shows each field&#39;s question, possible answers, relevant access types, and progress. It calls scoped Ready fields <strong>Complete</strong>; this does not mean universal coverage. See the <a href="#latest">ten-signal pilot</a>, <a href="#access-evidence">AI policy and HTTP access results, plus the top ten gaps</a>, <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">page declarations and DNS</a>, <a href="#responses">seven response fields</a>, <a href="#discovery">earlier ten</a> and <a href="#ready">first four</a>.</p>
 <p>Groups describe use: <strong>Crawlers</strong>, <strong>Humans</strong>, <strong>Discovery</strong>, <strong>Policy</strong>, <strong>Cost</strong>, <strong>Preservation</strong>, <strong>Context</strong> (infrastructure), and <strong>Diagnostic</strong> (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With <code>--page</code>, they concern the selected <code>target_url</code>, including legacy <code>homepage_*</code> keys; they never describe the whole site.</p>
 <table>
 <thead>
@@ -3156,7 +3250,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td>Differences between direct HTTP and the optional browser run.</td>
 <td>Compare observed statuses and dispositions while leaving missing comparisons unknown.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
+<td align="center">Y</td>
 <td>Limited</td>
 </tr>
 <tr>
@@ -3247,7 +3341,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td>Record a 401 or a redirect to a password login page with an explicit notice; optional sign-in alone does not count.</td>
 <td align="center">Y</td>
 <td align="center">Y</td>
-<td>Limited</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>human.rate_limited</code></td>
@@ -3273,7 +3367,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td>Paywall-related markup or resources, not necessarily an active wall.</td>
 <td>Distinguish an explicit subscription notice, a paid-work declaration, and weaker markup/resource hints.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
+<td align="center">Y</td>
 <td>Limited</td>
 </tr>
 <tr>
@@ -3498,8 +3592,8 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td>A linked description recognized as OpenAPI JSON.</td>
 <td>Check one permitted advertised description within budget; no API operations or remote references.</td>
 <td align="center">Y</td>
-<td align="center">N</td>
-<td>Limited</td>
+<td align="center">Y</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>agent.graphql</code></td>
@@ -4009,7 +4103,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <li>An exporter produces scan, observation, and change tables.</li>
 <li>Offline tests check known inputs; live checks expose failures on real websites.</li>
 </ul>
-<p>Many fields are debugging context rather than measures of openness. All 113 have code; 60 have matching real-site comparisons, and 40 are Ready within defined scopes. Start with the <a href="web-openness-review.html">progress page</a>, <a href="#latest">latest test coverage</a>, and <a href="#sources">reference catalogs</a>. <a href="#providers">Provider detection</a> remains incomplete; do not read a product clue as proof of blocking.</p>
+<p>Many fields are debugging context rather than measures of openness. All 113 have code; 63 have matching real-site comparisons, and 42 are Ready within defined scopes. Start with the <a href="web-openness-review.html">progress page</a>, <a href="#latest">latest test coverage</a>, and <a href="#sources">reference catalogs</a>. <a href="#providers">Provider detection</a> remains incomplete; do not read a product clue as proof of blocking.</p>
 <h3 id="start--first-hour">First hour</h3>
 <pre><code class="language-bash">git clone https://github.com/shayne-longpre/web-openness-index.git
 cd web-openness-index
@@ -4102,7 +4196,7 @@ make check
 <p>Inspect declarations, raw headers/markup, or documented operator behavior—not just the collector&#39;s own output. For a paywall, label the page and whether content is actually blocked; a loaded vendor script is a different claim. Preserve only necessary evidence, not full pages or cookie values.</p>
 <p>Keep live comparisons outside CI: websites change. Use offline fixtures in CI and repeat the live cases before changing a readiness label. Publish counts of matches, mismatches, and unavailable cases; do not convert hand-assigned confidence scores into accuracy estimates.</p>
 <h3 id="validation--current-evidence">Current evidence</h3>
-<p>The <a href="#latest">ten-signal pilot</a> validates scoped bot purposes and explicit licenses; the <a href="#access-evidence">prior tranche</a> covers AI root policies and final HTTP responses. Together with the <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">HTML/DNS</a>, <a href="#responses">response</a>, <a href="#discovery">discovery</a> and <a href="#ready">core</a> tranches, <strong>40 fields are Ready; 60 have matching live evidence</strong>. The <a href="#providers">provider audit</a> retains its initial label mismatches and unvalidated products. The <a href="#live">earlier record</a> preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
+<p>The <a href="#latest">ten-signal pilot</a> validates scoped bot purposes and explicit licenses; the <a href="#access-evidence">prior tranche</a> covers AI root policies and final HTTP responses. Together with the <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">HTML/DNS</a>, <a href="#responses">response</a>, <a href="#discovery">discovery</a> and <a href="#ready">core</a> tranches, <strong>42 fields are Ready; 63 have matching live evidence</strong>. The <a href="#providers">provider audit</a> retains its initial label mismatches and unvalidated products. The <a href="#live">earlier record</a> preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
 <p>Abigail&#39;s descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.</p>
 
     </div></details>
@@ -4114,7 +4208,8 @@ make check
 <p><a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#latest">Latest validation</a> · <a href="#plots--the-original-dashboard-in-miniature">Dashboard sketch</a></p>
 <p>For a nontechnical overview, open <a href="web-openness-review.html">the progress page</a> from your local checkout in a browser. It includes searchable questions, possible answers, access types, tests, and all supporting documents. GitHub displays its source; download the HTML to view it.</p>
 <h3 id="readme--what-works-today">What works today</h3>
-<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>60 fields have matching live comparisons; 40 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
+<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>63 fields have matching live comparisons; 42 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
+<p>Choose sites from the <a href="#site-index">ranked site catalog</a>: 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.</p>
 <p><a href="#sources">Reference catalogs</a> now connect Cloudflare&#39;s bot directory and Tranco rankings to reproducible offline snapshots. Website categories still need human review before sampling. The <a href="#providers">provider audit</a> separates documented markers, matching examples and unvalidated gaps.</p>
 <p>We do not publish an openness score. The next task is to extend the small labeled validation set, fix mismatches, and report remaining uncertainty.</p>
 <h3 id="readme--run-locally">Run locally</h3>

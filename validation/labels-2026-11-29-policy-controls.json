@@ -1,0 +1,9 @@
+{
+  "method":"Single-reviewer controls, not independent legal review. Labels concern restrictions on collecting each site's own content, not advice about other sites.",
+  "labels":[
+    {"case":"sandbox-policy","signal":"legal.scraping_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"The operator explicitly invites scraping its practice sites. The field reports prohibitions, not grants."},
+    {"case":"sandbox-policy","signal":"legal.ai_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"The sandbox landing page describes scraping exercises; no rule about training on the page itself."},
+    {"case":"research-compute-policy","signal":"legal.scraping_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"Harvard FASRC discusses use of its compute cluster to collect other sites. This is not a prohibition on collecting its own documentation."},
+    {"case":"research-compute-policy","signal":"legal.ai_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"The policy advises researchers to respect third parties' AI-training preferences; it does not set that preference for this documentation."}
+  ]
+}

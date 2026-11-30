@@ -1,0 +1,9 @@
+{
+  "method":"One reviewer inspected two publishers' actual teasers, headings and subscription controls, and a theme tutorial that quotes the phrase.",
+  "labels":[
+    {"case":"off-grid-paid","signal":"human.paywall_detected","expected_outcome":"observed","expected_value":{"detected":true,"markers":["text:subscription-notice"]},"evidence":"Publisher calls the work exclusive to paid members; the logged-out preview ends at the paid signup box."},
+    {"case":"cascade-paid","signal":"human.paywall_detected","expected_outcome":"observed","expected_value":{"detected":true,"markers":["text:subscription-notice"]},"evidence":"The article marks its excerpt as a teaser, then shows a paying-subscribers-only heading and signup link."},
+    {"case":"ghost-guide","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"A readable theme tutorial quotes the same notice in prose but does not gate itself."},
+    {"case":"quotes-static","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"Ten quotes displayed in the source. Optional login but no paid-content declaration or gate."}
+  ]
+}

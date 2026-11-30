@@ -1,0 +1,9 @@
+{
+  "method":"The sandbox operator identifies static versus JavaScript-generated quotes. The bounded direct response status and markup length are checked against saved raw bodies. Markup lengths do not measure article readability.",
+  "labels":[
+    {"case":"quotes-static","signal":"crawler.browser_http_difference","value_path":["http_document_chars"],"expected_outcome":"observed","expected_value":11021,"evidence":"Complete original static HTML body, counted after decoding."},
+    {"case":"quotes-js","signal":"crawler.browser_http_difference","value_path":["http_document_chars"],"expected_outcome":"observed","expected_value":5806,"evidence":"Complete original JS version HTML body, counted after decoding."},
+    {"case":"quotes-static","signal":"crawler.browser_http_difference","value_path":["status_changed"],"expected_outcome":"observed","expected_value":false,"evidence":"Both requests returned the normal 200 document. Quotes are present as elements in the direct body."},
+    {"case":"quotes-js","signal":"crawler.browser_http_difference","value_path":["status_changed"],"expected_outcome":"observed","expected_value":false,"evidence":"Both requests returned 200 even though the operator says JS generates the quotes. The direct body contains the generation script, not quote elements."}
+  ]
+}

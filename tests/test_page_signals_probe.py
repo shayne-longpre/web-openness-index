@@ -229,6 +229,54 @@ async def test_subscription_scope_and_ambiguity(payload: str, expected: str) -> 
     assert values["economic.subscription_required"].outcome.value == expected
 
 
+@pytest.mark.parametrize(
+    ("html", "detected"),
+    [
+        (
+            '<aside class="gh-post-upgrade-cta">'
+            "<h2>This post is for paying subscribers only</h2></aside>",
+            True,
+        ),
+        (
+            '<h2 id="put-a-paywall-on-gated-posts">This post is for paying subscribers only</h2>',
+            False,
+        ),
+        ('<div class="cta-section"></div><h2>This post is for paying subscribers only</h2>', False),
+        ('<div class="cta-section"><h2>This post is for subscribers only</h2></div>', False),
+    ],
+)
+async def test_paid_notice_needs_the_gate_and_paid_wording(html: str, detected: bool) -> None:
+    result = await PageSignalsProbe().collect(_context(html))
+    assert bool(result["human.paywall_detected"].value) is detected
+
+
+def test_standalone_password_and_quoted_login_examples_are_not_form_gates() -> None:
+    from web_openness.probes.page_signals import PageSignalsHTMLParser
+
+    parser = PageSignalsHTMLParser()
+    parser.feed('<input type="password"><code>You must login to view the secure area!</code>')
+    assert not parser.has_password and not parser.login_notice
+
+
+@pytest.mark.parametrize(
+    ("sub", "expected"),
+    [
+        ([{"@type": "https://schema.org/MediaSubscription"}], "observed"),
+        ([False, {"@type": "MediaSubscription"}], "error"),
+        ([False, {"@type": "Offer"}], "error"),
+    ],
+)
+async def test_mixed_subscription_values_do_not_invalidate_a_license(
+    sub: object, expected: str
+) -> None:
+    work = {"@type": "AudioObject", "license": "CC0", "requiresSubscription": sub}
+    values = await PageSignalsProbe().collect(
+        _context(f'<script type="application/ld+json">{json.dumps(work)}</script>')
+    )
+    assert values["economic.subscription_required"].outcome.value == expected
+    assert values["legal.license"].value == ["CC0"]
+
+
 async def test_subscription_notice_is_distinct_from_optional_subscription_link() -> None:
     result = await PageSignalsProbe().collect(
         _context(

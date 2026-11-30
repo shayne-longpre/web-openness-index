@@ -1,0 +1,9 @@
+{
+  "method":"One reviewer inspected the publishers' descriptions, actual link attributes and saved responses; this tests linked JSON discovery only.",
+  "labels":[
+    {"case":"ask-earth","signal":"agent.openapi","expected_outcome":"observed","expected_value":["https://asktheearth.fortitude-omnis.group/developers/openapi.json"],"evidence":"The linked JSON identifies the Ask the Earth API, version 3.1.0 of OpenAPI, with paths. No operation was called."},
+    {"case":"vike","signal":"agent.openapi","expected_outcome":"observed","expected_value":["https://vike.io/data/openapi.json"],"evidence":"Vike labels its keyless specification. The linked document declares the vike.io Data API, OpenAPI 3.1.0."},
+    {"case":"domain-data","signal":"agent.openapi","expected_outcome":"no_evidence","expected_value":[],"evidence":"The advertised file returned a 404 HTML page, not the claimed specification."},
+    {"case":"flow-data","signal":"agent.openapi","expected_outcome":"no_evidence","expected_value":[],"evidence":"This help article prints file locations. None is an eligible hyperlink or typed service description; that is not evidence of no API."}
+  ]
+}

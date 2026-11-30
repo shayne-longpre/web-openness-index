@@ -97,8 +97,11 @@ class PageSignalsHTMLParser(HTMLParser):
         self._figure_depth = 0
         self.base_href: str | None = None
         self.has_password = False
+        self._inside_form = False
         self.login_notice = False
         self.paid_notice = False
+        self._cta_wrappers: list[str] = []
+        self._cta_heading = False
         self._ignore_text = False
 
     @property
@@ -107,15 +110,25 @@ class PageSignalsHTMLParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
-        if tag in {"template", "svg", "math"}:
+        if tag in {"template", "svg", "math", "code", "pre"}:
             self._inert.append(tag)
         if self._inert:
             return
         values = {key.lower(): value or "" for key, value in reversed(attrs)}
+        if tag == "form":
+            self._inside_form = True
+        if tag in {"div", "aside", "section"} and (
+            self._cta_wrappers
+            or {"gh-post-upgrade-cta", "cta-section"} & set(values.get("class", "").split())
+        ):
+            self._cta_wrappers.append(tag)
+        if tag in {"h1", "h2", "h3", "h4"}:
+            self._cta_heading = bool(self._cta_wrappers)
         if tag in {"script", "style", "textarea", "title"}:
             self._ignore_text = True
         if (
             tag == "input"
+            and self._inside_form
             and values.get("type", "").lower() == "password"
             and not self._noscript_depth
         ):
@@ -156,6 +169,12 @@ class PageSignalsHTMLParser(HTMLParser):
             if self._inert[-1] == tag:
                 self._inert.pop()
             return
+        if self._cta_wrappers and tag == self._cta_wrappers[-1]:
+            self._cta_wrappers.pop()
+        if tag == "form":
+            self._inside_form = False
+        if tag in {"h1", "h2", "h3", "h4"}:
+            self._cta_heading = False
         if tag in {"script", "style", "textarea", "title"}:
             self._ignore_text = False
         if tag == "figure" and self._figure_depth:
@@ -174,6 +193,11 @@ class PageSignalsHTMLParser(HTMLParser):
             text = " ".join(data[:512].split())
             self.login_notice |= bool(LOGIN_NOTICE.match(text))
             self.paid_notice |= bool(PAID_NOTICE.match(text))
+            if self._cta_heading and self._cta_wrappers:
+                self.paid_notice |= text.casefold() in {
+                    "this post is for paying subscribers only",
+                    "this page is for paying subscribers only",
+                }
         if self._in_json_ld:
             chunk = data[: MAX_JSON_LD_CHARS - self._json_ld_chars]
             if chunk:
@@ -190,6 +214,8 @@ class PageSignalsHTMLParser(HTMLParser):
         normalized = "-".join(re.findall(r"[a-z0-9]+", haystack))
         for category, markers in ATTRIBUTE_MARKERS.items():
             for marker in markers:
+                if marker == "paywall" and marker not in haystack.split():
+                    continue  # A heading slug such as "how-to-add-a-paywall" is not a wall.
                 if _bounded_marker_match(normalized, marker):
                     self.markers[category].add(f"dom:{marker}")
 
@@ -292,6 +318,15 @@ class PageSignalsProbe:
                 evidence,
             ),
         }
+        if structured.subscription_unrecognized:
+            observations["economic.subscription_required"] = observation(
+                None,
+                confidence=Confidence.UNKNOWN,
+                score=0.0,
+                method="unrecognized primary-work subscription value",
+                evidence=evidence,
+                outcome=ObservationOutcome.ERROR,
+            )
         if structured.ambiguous or (isinstance(response, FetchResult) and response.truncated):
             for key in ("legal.license", "economic.subscription_required"):
                 observations[key] = observation(

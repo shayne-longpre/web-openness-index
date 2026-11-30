@@ -688,6 +688,12 @@ def _rule_matches(
         for sentence in sentences:
             if (found := pattern.search(sentence)) is None:
                 continue
+            if policy and re.search(
+                r"\b(?:example|illustration|sample clause)\s*:\s*[“\"]?\s*$",
+                sentence[: found.start()],
+                re.I,
+            ):
+                continue  # An explicitly labeled example is not the operator's own rule.
             value = " ".join(found.group(0).split())[:160] if detail else None
             if policy and re.search(
                 r"\b(?:without|except|unless|approved in writing)\b", sentence, re.I

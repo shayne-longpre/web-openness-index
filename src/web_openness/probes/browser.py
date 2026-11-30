@@ -110,7 +110,7 @@ def _browser_observations(
     if isinstance(homepage, FetchResult):
         evidence.insert(0, evidence_from_fetch(homepage, note="direct HTTP homepage response"))
 
-    accessible = rendered.status_code is not None and 200 <= rendered.status_code < 400
+    accessible = None if rendered.status_code is None else 200 <= rendered.status_code < 400
     observations = {
         "crawler.browser_http_difference": observation(
             _http_comparison(homepage, rendered),
@@ -204,9 +204,11 @@ def _http_comparison(homepage: object, rendered: BrowserRender) -> dict[str, obj
         "http_final_url": http_final_url,
         "browser_final_url": rendered.final_url,
         "final_url_changed": http_final_url != rendered.final_url,
-        "http_document_chars": len(homepage.text),
+        "http_document_chars": None if homepage.truncated else len(homepage.text),
         "rendered_document_chars": rendered.document_chars,
-        "document_char_delta": rendered.document_chars - len(homepage.text),
+        "document_char_delta": None
+        if homepage.truncated
+        else rendered.document_chars - len(homepage.text),
     }
 
 
