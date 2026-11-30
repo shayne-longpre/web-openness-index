@@ -21,6 +21,8 @@ from web_openness.pipeline import Scanner, normalize_target
 from web_openness.probes import (
     HomepageProbe,
     MetadataProbe,
+    PageSignalsProbe,
+    PolicySignalsProbe,
     ResponseProbe,
     RobotsProbe,
     SitemapProbe,
@@ -92,7 +94,9 @@ async def replay(
             probes.extend((HomepageProbe(), ResponseProbe()))
         else:
             urls.add(case["target"])
-            probes.extend((HomepageProbe(), MetadataProbe()))
+            probes.extend(
+                (HomepageProbe(), MetadataProbe(), PageSignalsProbe(), PolicySignalsProbe())
+            )
         responses = {}
         for row in rows:
             if row["requested_url"] not in urls:
@@ -138,7 +142,14 @@ async def replay(
             return response
 
         snapshot = await Scanner(
-            ScanConfig(page_mode=True, request_delay_seconds=0, transient_retry_limit=0),
+            ScanConfig(
+                page_mode=True,
+                request_budget=len(urls),
+                request_delay_seconds=0,
+                politeness_db_path=None,
+                max_politeness_wait_seconds=10,
+                transient_retry_limit=0,
+            ),
             probes=probes,
             transport=httpx.MockTransport(respond),
         ).scan(case["target"])

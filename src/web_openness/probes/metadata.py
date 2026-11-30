@@ -3,7 +3,7 @@ import re
 from collections.abc import Iterable
 from html import unescape
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qsl, urljoin, urlsplit
 
 from web_openness.client import FetchResult
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
@@ -241,6 +241,38 @@ class MetadataProbe:
         interface_links = _absolute_interface_links(base_url, parser.interface_links)
         discovery_links = _classify_discovery_links(base_url, parser.page_links)
         interface_kinds = _classify_interface_links(interface_links)
+        candidates = interface_kinds.pop("agent.openapi")
+        # Prefer an explicitly advertised machine representation over a human Swagger UI.
+        preferred = [
+            link["url"]
+            for link in interface_links
+            if isinstance(link.get("url"), str)
+            and isinstance(rel := link.get("rel"), list)
+            and "service-desc" in rel
+            and "openapi" in str(link.get("type")).lower()
+        ]
+        named_specs = [
+            url
+            for url in candidates
+            if (parts := urlsplit(url)).path.lower().rsplit("/", 1)[-1]
+            in {
+                "openapi.json",
+                "swagger.json",
+                "openapi.yaml",
+                "swagger.yaml",
+                "openapi.yml",
+                "swagger.yml",
+            }
+            or (
+                parts.path.lower().endswith(("/openapi", "/swagger"))
+                and ("f", "json") in parse_qsl(parts.query)
+            )
+        ]
+        if (
+            not (isinstance(response, FetchResult) and response.truncated)
+            and len(parser.interface_links) < MAX_DISCOVERED_LINKS
+        ):
+            context.shared["openapi_candidates"] = list(dict.fromkeys([*named_specs, *preferred]))
         json_ld_types, parsed_json_ld = _json_ld_types(parser.json_ld_documents)
 
         observations = {
@@ -398,7 +430,6 @@ def _unknown_metadata(
             "metadata.web_manifest_url",
             "metadata.opensearch_url",
             "agent.interface_links",
-            "agent.openapi",
             "agent.graphql",
             "agent.oauth_metadata",
             "agent.mcp",

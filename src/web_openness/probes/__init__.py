@@ -3,6 +3,7 @@ from web_openness.probes.dns_metadata import DNSMetadataProbe
 from web_openness.probes.homepage import HomepageProbe
 from web_openness.probes.metadata import MetadataProbe
 from web_openness.probes.network import NetworkProbe
+from web_openness.probes.openapi import OpenAPIProbe
 from web_openness.probes.page_signals import PageSignalsProbe
 from web_openness.probes.policy_signals import PolicySignalsProbe
 from web_openness.probes.preservation import PreservationProbe
@@ -17,6 +18,7 @@ __all__ = [
     "HomepageProbe",
     "MetadataProbe",
     "NetworkProbe",
+    "OpenAPIProbe",
     "PageSignalsProbe",
     "PolicySignalsProbe",
     "PreservationProbe",

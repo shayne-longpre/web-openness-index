@@ -9,6 +9,8 @@ from web_openness.signals import SIGNAL_KEYS
 
 ROOT = Path(__file__).resolve().parents[1]
 READY_REPORTS = {
+    "purposes": {"crawler.bot_categories"},
+    "licenses": {"legal.license"},
     "core": {
         "human.homepage_status",
         "human.homepage_content_type",
@@ -77,6 +79,8 @@ def test_ready_labels_have_scopes_and_varied_matching_evidence() -> None:
 @pytest.mark.parametrize("tranche", READY_REPORTS)
 def test_ready_report_has_integrity_and_varied_cases(tranche: str) -> None:
     scope_name = {
+        "purposes": "priority",
+        "licenses": "priority",
         "html": "html-dns",
         "dns": "html-dns",
         "feeds": "access",
@@ -127,12 +131,14 @@ def test_rule_comparisons_cover_presence_absence_and_unavailable(signal: str) ->
         )
 
 
-def test_priorities_are_ten_distinct_registered_unfinished_signals() -> None:
+def test_historical_priorities_were_distinct_and_unfinished_at_publication() -> None:
     report = (ROOT / "docs/readiness-access-evidence.md").read_text()
     priorities = re.findall(r"^\| (\d+) \| `([a-z_.]+)`", report, re.MULTILINE)
     assert [int(rank) for rank, _ in priorities] == list(range(1, 11))
     fields = {field for _, field in priorities}
-    ready = {field for group in READY_REPORTS.values() for field in group}
+    ready = set.union(
+        *(group for key, group in READY_REPORTS.items() if key not in {"purposes", "licenses"})
+    )
     assert len(fields) == 10 and fields <= set(SIGNAL_KEYS) - ready
 
 
@@ -146,6 +152,27 @@ def test_login_claim_correction_uses_unchanged_labels() -> None:
         ("fixture-auth-header", "human.login_required")
     ]
     assert final["counts"] == {"match": len(final["results"])}
+
+
+def test_license_repair_uses_the_same_zenodo_label() -> None:
+    before, after = [
+        json.loads((ROOT / f"validation/results-2026-11-29-licenses{suffix}.json").read_text())
+        for suffix in ("-unfixed", "")
+    ]
+    assert before["labels_sha256"] == after["labels_sha256"]
+    assert [r["case"] for r in before["results"] if r["result"] != "match"] == ["zenodo-license"]
+    assert after["counts"] == {"match": 6}
+
+
+def test_operator_purpose_checks_cover_every_reviewed_name() -> None:
+    catalog = json.loads((ROOT / "src/web_openness/data/operator-purposes.json").read_text())
+    labels = json.loads((ROOT / "validation/labels-2026-11-29-purposes.json").read_text())["labels"]
+    names = {
+        row["value_path"][1]
+        for row in labels
+        if row["value_path"][:1] == ["operator_purposes"] and row["expected_value"] is not None
+    }
+    assert names == set(catalog["tokens"])
 
 
 def test_refusal_counts_cover_zero_partial_full_and_page_skip() -> None:

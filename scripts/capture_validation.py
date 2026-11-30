@@ -16,7 +16,13 @@ from unittest.mock import patch
 from web_openness.client import FetchResult, SiteClient
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
-from web_openness.probes import HomepageProbe, MetadataProbe, ResponseProbe, RobotsProbe
+from web_openness.probes import (
+    HomepageProbe,
+    MetadataProbe,
+    OpenAPIProbe,
+    ResponseProbe,
+    RobotsProbe,
+)
 from web_openness.storage import write_snapshot
 from web_openness.validation import collector_fingerprint
 
@@ -27,13 +33,14 @@ async def capture(
     *,
     page_only: bool = False,
     robots_only: bool = False,
+    openapi_only: bool = False,
 ) -> None:
     if not 1 <= len(targets) <= 8:
         raise ValueError("this laptop capture accepts one to eight explicit targets")
     output.mkdir(parents=True, exist_ok=False)
     config = ScanConfig(
         page_mode=True,
-        request_budget=2 if robots_only else 3 if page_only else 6,
+        request_budget=2 if robots_only else 3 if page_only or openapi_only else 6,
         request_delay_seconds=5,
         max_politeness_wait_seconds=10,
         timeout_seconds=10,
@@ -55,6 +62,7 @@ async def capture(
             "archive": False,
             "page_only": page_only,
             "robots_only": robots_only,
+            "openapi_only": openapi_only,
         },
         "cases": [],
     }
@@ -95,6 +103,11 @@ async def capture(
             with patch.object(SiteClient, "get", record):
                 if robots_only:
                     scanner = Scanner(config, probes=(RobotsProbe(),))
+                elif openapi_only:
+                    scanner = Scanner(
+                        config,
+                        probes=(RobotsProbe(), HomepageProbe(), MetadataProbe(), OpenAPIProbe()),
+                    )
                 elif page_only:
                     scanner = Scanner(
                         config,
@@ -129,6 +142,11 @@ def main() -> None:
     parser.add_argument("--case", action="append", help="only these case IDs")
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument(
+        "--openapi-only",
+        action="store_true",
+        help="robots, page, and at most one advertised description",
+    )
+    profiles.add_argument(
         "--page-only", action="store_true", help="robots + page only; no DNS/TLS probes"
     )
     profiles.add_argument(
@@ -150,7 +168,13 @@ def main() -> None:
     if len({target["id"] for target in targets}) != len(targets):
         parser.error("case IDs must be unique")
     asyncio.run(
-        capture(targets, args.output, page_only=args.page_only, robots_only=args.robots_only)
+        capture(
+            targets,
+            args.output,
+            page_only=args.page_only,
+            robots_only=args.robots_only,
+            openapi_only=args.openapi_only,
+        )
     )
 
 

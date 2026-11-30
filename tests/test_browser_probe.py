@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import httpx
@@ -207,3 +208,8 @@ def test_browser_comparison_does_not_treat_missing_http_result_as_denial() -> No
     assert comparison["access_disposition_changed"] is None
     assert comparison["final_url_changed"] is None
     assert comparison["document_char_delta"] is None
+    comparison = _http_comparison(
+        replace(homepage, error=None, status_code=200), replace(rendered, status_code=None)
+    )
+    assert comparison["status_changed"] is None
+    assert comparison["access_disposition_changed"] is None

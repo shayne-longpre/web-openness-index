@@ -1,0 +1,23 @@
+{
+  "reviewed": "2026-11-29",
+  "sources": {
+    "apple": "https://support.apple.com/en-us/119829",
+    "anthropic": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+    "google": "https://developers.google.com/crawling/docs/google-extended",
+    "openai": "https://developers.openai.com/api/docs/bots",
+    "perplexity": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+  },
+  "tokens": {
+    "applebot": ["apple", "crawler", ["grounding", "search", "training"]],
+    "applebot-extended": ["apple", "policy_only", ["training"]],
+    "chatgpt-user": ["openai", "fetcher", ["user_requested"]],
+    "claude-searchbot": ["anthropic", "crawler", ["search"]],
+    "claude-user": ["anthropic", "fetcher", ["user_requested"]],
+    "claudebot": ["anthropic", "crawler", ["training"]],
+    "google-extended": ["google", "policy_only", ["grounding", "training"]],
+    "gptbot": ["openai", "crawler", ["training"]],
+    "oai-searchbot": ["openai", "crawler", ["search"]],
+    "perplexity-user": ["perplexity", "fetcher", ["user_requested"]],
+    "perplexitybot": ["perplexity", "crawler", ["search"]]
+  }
+}

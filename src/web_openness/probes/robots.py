@@ -7,7 +7,14 @@ from urllib.parse import urljoin
 import httpx
 from protego import Protego
 
-from web_openness.bots import AI_AGENTS, CATALOG, DIRECTORY, DIRECTORY_TOKENS, category
+from web_openness.bots import (
+    AI_AGENTS,
+    CATALOG,
+    DIRECTORY,
+    DIRECTORY_TOKENS,
+    category,
+    operator_purpose,
+)
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
 
@@ -170,6 +177,9 @@ class RobotsProbe:
                 {
                     "catalog_version": CATALOG.version,
                     "tokens": {token: category(token) for token in parsed.user_agents},
+                    "operator_purposes": {
+                        token: operator_purpose(token) for token in parsed.user_agents
+                    },
                     "directory_retrieved_at": DIRECTORY.retrieved_at,
                     "directory_matches": {
                         token: {
@@ -184,8 +194,8 @@ class RobotsProbe:
                 confidence=Confidence.CONFIRMED,
                 score=1.0,
                 method=(
-                    "pinned Radar literal-token candidates plus curated policy tokens; "
-                    "not identity verification"
+                    "pinned directory categories and separately sourced operator uses for "
+                    "literal declared names; no identity verification"
                 ),
                 evidence=evidence,
             ),

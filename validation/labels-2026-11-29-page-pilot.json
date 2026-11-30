@@ -1,0 +1,13 @@
+{
+  "method": "Single-reviewer labels from the published Guardian terms and saved HTML for the other pages; no blind second review. These are clause hints and link declarations, not legal advice.",
+  "labels": [
+    {"case":"guardian-policy","signal":"legal.scraping_restrictions","expected_outcome":"observed","expected_value":{"detected":true,"declarations":[{"source_url":"https://www.theguardian.com/help/terms-of-service","rule":"automated_access_prohibited","detail":"qualifying language in matched sentence; review the source"}]},"evidence":"Section 3 restricts this activity subject to written approval. This tests recognition of qualified wording, not an interpretation of the terms."},
+    {"case":"guardian-policy","signal":"legal.ai_restrictions","expected_outcome":"observed","expected_value":{"detected":true,"declarations":[{"source_url":"https://www.theguardian.com/help/terms-of-service","rule":"machine_learning_use_restricted","detail":"qualifying language in matched sentence; review the source"}]},"evidence":"Section 3 restricts this activity subject to written approval. This tests recognition of qualified wording, not an interpretation of the terms."},
+    {"case":"example","signal":"legal.scraping_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"Example Domain explains its purpose; no restriction clause or terms link."},
+    {"case":"example","signal":"legal.ai_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"Example Domain explains its purpose; no restriction clause or terms link."},
+    {"case":"gnu","signal":"legal.license","expected_outcome":"observed","expected_value":["http://creativecommons.org/licenses/by-nd/4.0/"],"evidence":"Explicit license relationship on the selected page."},
+    {"case":"microblog-author","signal":"legal.license","expected_outcome":"observed","expected_value":["https://creativecommons.org/licenses/by/4.0/"],"evidence":"Explicit license relationship on the selected page."},
+    {"case":"python","signal":"legal.license","expected_outcome":"no_evidence","expected_value":[],"evidence":"No license relationship on the page; a navigation link is not a declaration."},
+    {"case":"example","signal":"legal.license","expected_outcome":"no_evidence","expected_value":[],"evidence":"No license relationship on the page; a navigation link is not a declaration."}
+  ]
+}

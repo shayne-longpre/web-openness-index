@@ -75,6 +75,14 @@ SCRAPING_PATTERNS = (
 
 AI_PATTERNS = (
     (
+        "machine_learning_use_restricted",
+        re.compile(
+            r"\byou (?:may|must|shall) not (?:use|copy)\b.{0,130}\b(?:content|materials?|data)\b"
+            r".{0,35}\bfor (?:any )?machine learning\b",
+            re.I,
+        ),
+    ),
+    (
         "ai_training_prohibited",
         re.compile(
             r"\b(?:you|users?|third parties)\s+(?:may|must|shall|can)\s+not\b"
@@ -450,8 +458,8 @@ def discover_candidates(html: str, base_url: str) -> list[Candidate]:
 def analyze_public_text(text: str, source_url: str) -> TextFindings:
     normalized = " ".join(text.split())[:MAX_DOCUMENT_TEXT_CHARS]
     findings = TextFindings()
-    findings.scraping = _rule_matches(normalized, source_url, SCRAPING_PATTERNS)
-    findings.ai = _rule_matches(normalized, source_url, AI_PATTERNS)
+    findings.scraping = _rule_matches(normalized, source_url, SCRAPING_PATTERNS, policy=True)
+    findings.ai = _rule_matches(normalized, source_url, AI_PATTERNS, policy=True)
     findings.registration_required = _presence_matches(
         normalized,
         source_url,
@@ -672,14 +680,21 @@ def _rule_matches(
     patterns: tuple[tuple[str, re.Pattern[str]], ...],
     *,
     detail: bool = False,
+    policy: bool = False,
 ) -> list[Declaration]:
     matches: list[Declaration] = []
     sentences = re.split(r"(?<=[.!?;])\s+", text)
     for rule, pattern in patterns:
-        found = next((match for sentence in sentences if (match := pattern.search(sentence))), None)
-        if found is not None:
+        for sentence in sentences:
+            if (found := pattern.search(sentence)) is None:
+                continue
             value = " ".join(found.group(0).split())[:160] if detail else None
+            if policy and re.search(
+                r"\b(?:without|except|unless|approved in writing)\b", sentence, re.I
+            ):
+                value = "qualifying language in matched sentence; review the source"
             matches.append(Declaration(source_url=source_url, rule=rule, detail=value))
+            break
     return matches[:MAX_MATCHES_PER_SIGNAL]
 
 

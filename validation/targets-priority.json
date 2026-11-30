@@ -1,0 +1,10 @@
+[
+  {"id":"springer-open","url":"https://link.springer.com/article/10.1007/s10956-024-10117-9"},
+  {"id":"springer-preview","url":"https://link.springer.com/chapter/10.1007/978-3-031-45468-4_1"},
+  {"id":"geomet","url":"https://api.weather.gc.ca/?f=html"},
+  {"id":"pygeo","url":"https://demo.pygeoapi.io/master/?f=html"},
+  {"id":"gutenberg-policy","url":"https://www.gutenberg.org/policy/robot_access.html"},
+  {"id":"guardian-policy","url":"https://www.theguardian.com/help/terms-of-service"},
+  {"id":"demo-login","url":"https://the-internet.herokuapp.com/secure"},
+  {"id":"zenodo-license","url":"https://zenodo.org/records/15271756"}
+]

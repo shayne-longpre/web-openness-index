@@ -1,0 +1,96 @@
+{
+  "labels_sha256": "06b990f49a6bd29611ab995cb10d239fc5e6ca1721d5618b999960735988db6c",
+  "capture_code_sha256": "05f3b556789657335485a6c11ef5f4f5ee43b49cf11eb12e3b2d7d39c2aa5230",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 6
+  },
+  "signal_count": 1,
+  "case_count": 6,
+  "results": [
+    {
+      "case": "gnu",
+      "signal": "legal.license",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "http://creativecommons.org/licenses/by-nd/4.0/"
+      ],
+      "value_path": [],
+      "evidence": "GNU gettext: an explicit rel=license anchor.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "http://creativecommons.org/licenses/by-nd/4.0/"
+      ],
+      "result": "match",
+      "snapshot_run_id": "58f2cfbe-90ff-464d-92ef-38cfb3542999"
+    },
+    {
+      "case": "microblog-author",
+      "signal": "legal.license",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "value_path": [],
+      "evidence": "Manton Reece\u2019s about page: rel=license anchor.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "result": "match",
+      "snapshot_run_id": "ce512416-c440-4675-ac05-1e63abff0fbf"
+    },
+    {
+      "case": "zenodo-license",
+      "signal": "legal.license",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "https://creativecommons.org/licenses/by/4.0/legalcode"
+      ],
+      "value_path": [],
+      "evidence": "IRIS dataset: depositors specify CC BY 4.0, and the Dataset JSON-LD node for this record gives the legalcode URL.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://creativecommons.org/licenses/by/4.0/legalcode"
+      ],
+      "result": "match",
+      "snapshot_run_id": "83f38843-2bcd-487c-8608-f776a0e74a65"
+    },
+    {
+      "case": "python",
+      "signal": "legal.license",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Python\u2019s navigation link is not rel=license; structured data does not declare a license.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "d5b0505f-0769-4324-8565-9f22e47f757c"
+    },
+    {
+      "case": "example",
+      "signal": "legal.license",
+      "expected_outcome": "no_evidence",
+      "expected_value": [],
+      "value_path": [],
+      "evidence": "Example Domain links to information but declares no license.",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "bdd23241-2d79-45d0-b421-c4b1449d845a"
+    },
+    {
+      "case": "imperva-site",
+      "signal": "legal.license",
+      "expected_outcome": "error",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "One graph names a WebPage, WebSite and separate video without an explicit primary work. Abstain on work-level metadata.",
+      "actual_outcome": "error",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "087b640d-44dc-448e-9b4d-f01747e96db1"
+    }
+  ]
+}
