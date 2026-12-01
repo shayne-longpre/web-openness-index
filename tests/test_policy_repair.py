@@ -2,8 +2,12 @@ import hashlib
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 
+from web_openness.config import ScanConfig
+from web_openness.pipeline import Scanner
+from web_openness.probes import HomepageProbe, PolicySignalsProbe, RobotsProbe
 from web_openness.probes.policy_clauses import plain_text_policy_rules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,11 +160,90 @@ def test_following_search_exception_qualifies_preceding_automation_rule() -> Non
     assert plain_text_policy_rules(text) == {("scraping", "qualified_restriction")}
 
 
+def test_negative_anaphor_resolves_publisher_material_and_purpose() -> None:
+    text = (
+        "The articles, diagrams, and tutorials are original work. None of it may be copied, "
+        "scraped, or stored to train or fine-tune an AI model."
+    )
+
+    assert plain_text_policy_rules(text) == {
+        ("ai", "prohibition"),
+        ("scraping", "prohibition"),
+    }
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        (
+            "My articles and diagrams are original work. All of it may be copied and used to "
+            "train AI models with attribution."
+        ),
+        (
+            "Third-party submissions are displayed for readers. None of them may be copied or "
+            "used to train an AI model."
+        ),
+        (
+            "Your account data and private messages remain yours. None of it may be copied or "
+            "used to train an AI model."
+        ),
+    ],
+)
+def test_anaphor_does_not_reverse_grants_or_attach_to_other_referents(text: str) -> None:
+    assert plain_text_policy_rules(text) == set()
+
+
+def test_machine_learning_hyphen_preserves_written_consent() -> None:
+    text = (
+        "You may not use our content to train, fine-tune, or evaluate machine-learning or AI "
+        "systems without prior written consent."
+    )
+
+    assert plain_text_policy_rules(text) == {("ai", "qualified_restriction")}
+
+
+@pytest.mark.asyncio
+async def test_complete_policy_html_survives_unavailable_link_budget() -> None:
+    records = json.loads(
+        (
+            ROOT / "data/validation/2026-12-01-policy-html-pair/sewing-ai-policy-inputs.json"
+        ).read_text()
+    )
+    by_url = {row["requested_url"]: row for row in records}
+    target = next(url for url in by_url if url.endswith("/ai-and-crawlers/"))
+    origin = "https://www.ohsewfearless.com"
+    requested: list[str] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        requested.append(url)
+        row = by_url[url]
+        return httpx.Response(
+            row["status"],
+            headers={"content-type": row["headers"]["content-type"]},
+            text=row["text"],
+        )
+
+    snapshot = await Scanner(
+        ScanConfig(
+            page_mode=True,
+            request_budget=2,
+            request_delay_seconds=0,
+            transient_retry_limit=0,
+            politeness_db_path=None,
+        ),
+        probes=(RobotsProbe(), HomepageProbe(), PolicySignalsProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan(target)
+
+    assert requested == [origin + "/robots.txt", target]
+    assert snapshot.observations["legal.scraping_restrictions"].outcome == "observed"
+    assert snapshot.observations["legal.ai_restrictions"].outcome == "observed"
+
+
 def test_prior_panel_v1_receipt_retains_its_locked_rules() -> None:
     labels = (ROOT / "validation/full-policy-panel.json").read_bytes()
-    report = json.loads(
-        (ROOT / "validation/results-2026-12-01-policy-repair.json").read_text()
-    )
+    report = json.loads((ROOT / "validation/results-2026-12-01-policy-repair.json").read_text())
     assert report["live_requests"] == 0
     assert report["labels_sha256"] == hashlib.sha256(labels).hexdigest()
     assert report["implementation_sha256"] == {
@@ -171,7 +254,74 @@ def test_prior_panel_v1_receipt_retains_its_locked_rules() -> None:
     for field in ("scraping", "ai"):
         scored = sum(report["summary"][split][field]["scored"] for split in report["summary"])
         supported = sum(
-            report["summary"][split][field]["span_supported_matches"]
-            for split in report["summary"]
+            report["summary"][split][field]["span_supported_matches"] for split in report["summary"]
         )
         assert (supported, scored) == (11, 11)
+
+
+@pytest.mark.parametrize(
+    ("report_name", "labels_name", "expected"),
+    [
+        ("results-2026-12-01-policy-repair-v2.json", "full-policy-panel.json", 11),
+        ("results-2026-12-01-primary-repair-v2.json", "fresh-policy-panel.json", 13),
+    ],
+)
+def test_v2_development_receipts_retain_locked_rules(
+    report_name: str, labels_name: str, expected: int
+) -> None:
+    labels = (ROOT / "validation" / labels_name).read_bytes()
+    report = json.loads((ROOT / "validation" / report_name).read_text())
+    assert report["live_requests"] == 0
+    assert report["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+    assert report["implementation_sha256"] == {
+        "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+        "policy_clauses.py": "38a47b7e6b8d35ec5b1cc84f641e5390b9335c9c07ce85964e83f73a51a5073f",
+    }
+    for field in ("scraping", "ai"):
+        scored = sum(split[field]["scored"] for split in report["summary"].values())
+        supported = sum(
+            split[field]["span_supported_matches"] for split in report["summary"].values()
+        )
+        assert (supported, scored) == (expected, expected)
+
+    if report_name == "results-2026-12-01-primary-repair-v2.json":
+        checks = report["supplemental_grants_not_in_denominators"]
+        assert len(checks) == 2
+        assert all(check["result"]["outcome"] == "no_evidence" for check in checks)
+
+
+def test_v3_regression_receipt_retains_tested_rules_and_source_hashes() -> None:
+    report = json.loads(
+        (ROOT / "validation/results-2026-12-01-policy-regression-v3.json").read_text()
+    )
+    assert report["live_requests"] == 0
+    assert report["implementation_sha256"] == {
+        "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+        "policy_clauses.py": "da2788dd93324c4a3b98fa9acc9714392ce16ad8330c29c47363808480cefc6c",
+    }
+    for cohort, labels_name, expected in (
+        ("original_panel", "full-policy-panel.json", 11),
+        ("primary_panel", "fresh-policy-panel.json", 13),
+        ("reserve_panel", "reserve-policy-panel.json", 6),
+    ):
+        result = report["cohorts"][cohort]
+        labels = (ROOT / "validation" / labels_name).read_bytes()
+        assert result["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+        for field in ("scraping", "ai"):
+            assert result[field] == {
+                "scored": expected,
+                "span_supported_matches": expected,
+            }
+
+    historical = report["historical_secondary"]
+    labels = (ROOT / historical["labels"]).read_bytes()
+    assert historical["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+    assert (historical["matches"], historical["comparable"]) == (7, 7)
+
+    html = report["disclosed_html_pair"]
+    labels = (ROOT / html["labels"]).read_bytes()
+    assert html["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+    for result in (html["writer_ai_grant"], html["sewing_ai_policy"]):
+        inputs = (ROOT / result["inputs"]).read_bytes()
+        assert result["inputs_sha256"] == hashlib.sha256(inputs).hexdigest()
+        assert result["requests"] == 2

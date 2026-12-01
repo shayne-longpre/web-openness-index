@@ -1,0 +1,40 @@
+{
+  "labels_sha256": "714181f3881c2dc1fc1628da700138d3c41954f11b7cfd310301ba250abb3a33",
+  "capture_code_sha256": "8b46adcec17a4a95972f966cfdb9862eebb011744bdc398a35f821d496be5e96",
+  "mode": "live_capture",
+  "counts": {
+    "unavailable": 2
+  },
+  "signal_count": 2,
+  "case_count": 1,
+  "results": [
+    {
+      "case": "confirmation-policy-one",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Artiga Partners distinguishes limited discovery from bulk extraction requiring express written authorization.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "39e5c9a7-2882-47cd-9bb5-c4e11f6b1d88"
+    },
+    {
+      "case": "confirmation-policy-one",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Artiga Partners requires express written authorization to train or fine-tune third-party models on its material. Statutory exceptions remain.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "39e5c9a7-2882-47cd-9bb5-c4e11f6b1d88"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "labels_sha256": "1c00b8ded49b183fe7eafcb52707677875d6da4d48f4dab98b0960e205903979",
+  "capture_code_sha256": "8b46adcec17a4a95972f966cfdb9862eebb011744bdc398a35f821d496be5e96",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 4
+  },
+  "signal_count": 2,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "writer-ai-grant",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Rolfje explicitly welcomes crawling and indexing of the author's articles subject to attribution and links. This detector does not emit an affirmative grant.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "187b9b92-1ef9-4d3e-b4b1-5e915bc090da"
+    },
+    {
+      "case": "writer-ai-grant",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Rolfje expressly permits model training on original text subject to provenance conditions. The listed duties do not ban training.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "187b9b92-1ef9-4d3e-b4b1-5e915bc090da"
+    },
+    {
+      "case": "sewing-ai-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Oh Sew Fearless prohibits scraping its work to train or benchmark a model. Search indexing and cited answers are allowed. This is a purpose-specific restriction.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "2253683b-503a-4575-a13f-92cd673f8d46"
+    },
+    {
+      "case": "sewing-ai-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The author's model-training section prohibits training on the site's writing and patterns. The adjacent search-and-assistants section allows a different use.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "2253683b-503a-4575-a13f-92cd673f8d46"
+    }
+  ]
+}

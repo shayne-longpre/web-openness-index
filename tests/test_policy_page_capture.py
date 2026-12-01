@@ -1,5 +1,6 @@
 """Exercise the two-request pilot profile without contacting a publisher."""
 
+import hashlib
 import importlib
 import json
 from dataclasses import replace
@@ -47,3 +48,25 @@ async def test_policy_page_profile_does_not_follow_other_terms(
     snapshot = json.loads(Path(case["snapshot"]).read_text())["observations"]
     assert paths == ["/robots.txt", "/article-policy/"]
     assert snapshot["legal.scraping_restrictions"]["outcome"] == "skipped"
+
+
+def test_published_html_comparisons_keep_skips_and_replays_distinct() -> None:
+    data = Path(__file__).resolve().parents[1] / "validation"
+    for name, cohort, mode, counts in (
+        ("policy-html-pair", "policy-html-pair", "live_capture", {"match": 2, "unavailable": 2}),
+        ("policy-html-v3-replay", "policy-html-pair", "offline_http_replay", {"match": 4}),
+        (
+            "policy-html-confirmation",
+            "policy-html-confirmation",
+            "live_capture",
+            {"unavailable": 2},
+        ),
+    ):
+        report = json.loads((data / f"results-2026-12-01-{name}.json").read_text())
+        labels = (data / f"labels-2026-12-01-{cohort}.json").read_bytes()
+        assert report["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+        assert (report["mode"], report["counts"]) == (mode, counts)
+        if mode == "live_capture":
+            pages = json.loads((data / f"receipts-2026-12-01-{cohort}.json").read_text())
+            assert {p["run"] for p in pages} == {r["snapshot_run_id"] for r in report["results"]}
+            assert all(p["complete"] and p["requests"] == 2 for p in pages)

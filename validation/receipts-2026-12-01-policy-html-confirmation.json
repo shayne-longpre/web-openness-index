@@ -1,0 +1,12 @@
+[
+  {
+    "case": "confirmation-policy-one",
+    "url": "https://artigapartners.com/ai-policy/",
+    "started": "2026-12-01T05:36:47.968132+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "dfd38a1444c7bd06d80dd30150c2ff42d701ebe561d71b9a7967dfdc2c4d1088",
+    "run": "39e5c9a7-2882-47cd-9bb5-c4e11f6b1d88"
+  }
+]

@@ -315,9 +315,7 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
             and not line.endswith((".", ";", ":", ","))
             and (line.istitle() or line.isupper())
         )
-        if governor and (
-            heading or re.match(r"^(?:you|users?|visitors?)\b", line, re.I)
-        ):
+        if governor and (heading or re.match(r"^(?:you|users?|visitors?)\b", line, re.I)):
             governor = ""
             remaining = 0
         if governor and remaining:

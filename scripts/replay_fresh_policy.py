@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COHORT_SHA256 = {
     "primary": "da2c33c745a01fa699baa73f0e7a777c82949e5e13d594c43a39edd565c65347",
     "reserve": "6496c409f6bdc7dbebf3279807679c34764c7d6a02eba7e15d7fdf2ce7869a7d",
+    "final": "cbb8c7c72d376d23243ccbd264807130f4edaa7aac8bc8a12f82aa4afda73e93",
 }
 
 

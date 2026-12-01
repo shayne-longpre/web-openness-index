@@ -12,6 +12,8 @@
 
 ## Which websites, and why?
 
+**Latest:** both English policy fields remain Testing after [three rounds on unseen operators](fresh-policy-benchmark.md). The final detector matched 9/10 scraping and 10/11 AI decisions; a [separate live policy](policy-html-pilot.md) exposed a missed authorization clause in both fields. Results after tuning the same cases are development evidence only.
+
 The table below records the earlier pilot. For later results see the [first publisher pilot](publisher-pilot.md) and its [validation follow-up](publisher-validation.md).
 
 | Research question | Pilot evidence | Decision |

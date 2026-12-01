@@ -110,8 +110,8 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `legal.policy_links` | Policy | Candidate terms, privacy, or other policy links. | Extract strongly named links from homepage HTML. | Y | N | MVP |
 | `legal.license_links` | Policy | Candidate links to licensing information. | Extract homepage links whose URL suggests licensing information. | Y | Y | MVP |
 | `legal.license` | Policy | Explicit license declarations in homepage metadata. | Read HTML license relationships outside figures and metadata of an identifiable primary work; abstain on ambiguity. | Y | Y | Ready |
-| `legal.scraping_restrictions` | Policy | Text matching a small set of scraping-restriction phrases. | Check limited English clauses, flag qualifying language, and link to the source. | Y | Y | Limited |
-| `legal.ai_restrictions` | Policy | Text matching a small set of AI-use restriction phrases. | Check limited English clauses, flag qualifying language, and link to the source. | Y | Y | Limited |
+| `legal.scraping_restrictions` | Policy | Whether the examined text says visitors may not collect material automatically, or need permission to do so. | Look for a prohibition or permission requirement governing collection in English policy text; silence is not a grant. | Y | Y | Limited |
+| `legal.ai_restrictions` | Policy | Whether the examined text restricts visitors’ use of the publisher’s material for AI. | Look for a restriction tied to AI use of the material; a rule for staff using AI to write is not a rule for readers. | Y | Y | Limited |
 | `economic.pricing_links` | Cost | Candidate pricing-page links. | Extract strongly named pricing links from homepage HTML. | Y | N | MVP |
 | `economic.registration_links` | Cost | Candidate registration or sign-up links. | Extract strongly named registration links without assuming registration is required. | Y | N | MVP |
 | `economic.subscription_required` | Cost | Subscription declarations in homepage structured data. | Read requiresSubscription on the selected work; conflicting, ambiguous, or incomplete declarations are not a confirmed requirement. | Y | Y | Limited |
