@@ -10,7 +10,19 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 # Version of the public evidence for the November edition. Links survive branch deletion.
-EDITION = "a0c9bb4015c67019fe37a971fcd0a9648f6b517b"
+EDITION = "767d7c872246c87ab3a7ff14ca2ce14139ba2896"
+PRIORITIES = (
+    "crawler.bot_categories",
+    "human.login_required",
+    "legal.license",
+    "agent.openapi",
+    "crawler.browser_http_difference",
+    "legal.ai_restrictions",
+    "legal.scraping_restrictions",
+    "infrastructure.challenge_response",
+    "human.paywall_detected",
+    "economic.subscription_required",
+)
 
 
 def read(path: Path):
@@ -47,6 +59,29 @@ def atlas(revision: str):
         ):
             continue
         report = read(path)
+        if report.get("mode") == "offline_complete_archive_text_through_linked_policy_probe":
+            for case in report["cases"]:
+                for action, comparison in case["fields"].items():
+                    verdict = comparison["span_supported_match"]
+                    note = (
+                        "The document matched, but not on the labeled passage."
+                        if comparison["result"] == "document_positive_only"
+                        else comparison["result"].replace("_", " ").capitalize() + "."
+                    )
+                    samples[f"legal.{action}_restrictions"].append(
+                        {
+                            "case": case["id"],
+                            "outcome": comparison["outcome"],
+                            "value": ", ".join(r["id"] for r in comparison["rules"]),
+                            "report": base + path.name,
+                            "mode": report["mode"],
+                            "evidence": f"{case['split'].capitalize()} archive text. {note}",
+                            "result": {True: "match", False: "mismatch", None: "not comparable"}[
+                                verdict
+                            ],
+                            "path": "",
+                        }
+                    )
         for r in report.get("results", []):
             samples[r["signal"]].append(
                 {
@@ -226,12 +261,14 @@ def atlas(revision: str):
 
 
 def render(revision: str):
-    data = json.dumps(atlas(revision), ensure_ascii=False, separators=(",", ":")).replace(
-        "<", "\\u003c"
-    )
+    edition = atlas(revision)
+    status = {f["key"]: f["status"] for f in edition["fields"]}
+    priority_ready = sum(status[key] == "Ready" for key in PRIORITIES)
+    data = json.dumps(edition, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     source = (ROOT / "scripts/atlas_template.html").read_text()
     return (
         source.replace("<!-- EVIDENCE_ROOT -->", GITHUB + quote(revision, safe="/"))
+        .replace("<!-- PRIORITY_COUNT -->", f"{priority_ready} of {len(PRIORITIES)}")
         .replace(
             "<!-- ATLAS_DATA -->",
             f'<script type="application/json" id="atlas-data">{data}</script>',

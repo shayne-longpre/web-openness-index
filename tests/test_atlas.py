@@ -46,8 +46,24 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
     assert policies["linkedin-rules"]["values"]["oai-searchbot"] is True
     assert all(s["report"].startswith("https://") for f in data["fields"] for s in f["samples"])
     fields = {row["key"]: row for row in data["fields"]}
+    assert "5 of 10 priority measures are Ready" in PAGE.read_text()
+    assert fields["crawler.browser_http_difference"]["status"] == "Ready"
+    for field, case, result in (
+        ("scraping", "apnews.com", "mismatch"),
+        ("ai", "foxnews.com", "match"),
+        ("ai", "rawstory.com", "not comparable"),
+    ):
+        assert any(
+            s["case"] == case and s["result"] == result and "archive text" in s["evidence"]
+            for s in fields[f"legal.{field}_restrictions"]["samples"]
+        )
     paywall = fields["human.paywall_detected"]["samples"]
     prose = fields["crawler.browser_http_difference"]["samples"]
+    assert any(
+        s["case"] == "mchorse-hidden-section"
+        and (s["mode"], s["result"], s["value"]) == ("live_capture", "match", "true")
+        for s in prose
+    )
     assert {(s["path"], s["value"]) for s in prose if s["case"] == "hackdown-welcome"} == {
         ("main_paragraphs_changed", "true"),
         ("article_paragraphs_changed", "Unknown"),
