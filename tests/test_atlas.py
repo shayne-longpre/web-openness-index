@@ -58,6 +58,14 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
             for s in fields[f"legal.{field}_restrictions"]["samples"]
         )
     paywall = fields["human.paywall_detected"]["samples"]
+    assert {
+        (s["case"], s["outcome"], s["result"])
+        for s in paywall
+        if s["report"].endswith("/results-operator-evidence-followup-live.json")
+    } == {
+        ("stratechery-paid-update", "no_evidence", "mismatch"),
+        ("stratechery-free-article", "no_evidence", "match"),
+    }
     prose = fields["crawler.browser_http_difference"]["samples"]
     assert any(
         s["case"] == "mchorse-hidden-section"
@@ -128,7 +136,22 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         assert set(visible.evaluate_all("rows => rows.map(r => r.dataset.key)")) == set(guide)
         assert page.get_by_role("heading", name="Three pages loaded.", exact=False).is_visible()
         assert page.locator("#publisher-cases article").count() == 3
-        assert page.locator("#progress tbody tr").count() == 6
+        assert (
+            page.get_by_role("region", name="Six priority measures in focus")
+            .locator("tbody tr")
+            .count()
+            == 6
+        )
+        cards = page.locator("#policy-scorecard tbody tr")
+        assert cards.count() == 6
+        for row in cards.all():
+            report = Path(row.get_by_role("link").get_attribute("href") or "").name
+            summary = json.loads((ROOT / "validation" / report).read_text())["summary"]
+            scores = summary["holdout"] if "holdout" in summary else next(iter(summary.values()))
+            assert row.locator("td").all_text_contents() == [
+                f"{scores[key]['span_supported_matches']} / {scores[key]['scored']}"
+                for key in ("scraping", "ai")
+            ]
         assert "docs/publisher-validation.md" in (
             page.locator("#progress a").first.get_attribute("href") or ""
         )

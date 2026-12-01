@@ -92,6 +92,8 @@
     #rules-matrix table {min-width:32rem}
     #rules-matrix :is(td,th):first-child {font-weight:600}
     .matrix-note {margin-top:.7rem}
+    #policy-scores {margin:2rem 0 .4rem;font:400 1.6rem/1.2 var(--serif)}
+    #policy-scores+p {max-width:55rem;margin-bottom:.8rem}
     .takeaway {border-left:3px solid var(--teal);background:var(--pale);padding:.7rem .9rem;margin-bottom:1.15rem;max-width:61rem;color:#27453b}
     .takeaway:empty {display:none}
     .case-total {color:var(--muted);font-size:.93rem}
@@ -236,17 +238,24 @@
     </section>
     <section id="progress" class="section" aria-labelledby="progress-title">
       <div class="section-heading"><div><span class="eyebrow">Validation ledger · 30 November</span><h2 id="progress-title">Which claims can we trust?</h2></div>
-        <p><strong><!-- PRIORITY_COUNT --> priority measures are Ready.</strong> Named bot purposes, explicit login gates, declared licenses and linked JSON API descriptions have passed within their stated scope. The six questions below are the focus of this edition. These tests tell us what the collector can measure, not how common a feature is.</p></div>
+        <p><strong><!-- PRIORITY_COUNT --> priority measures are Ready.</strong> Ready means the collector passed for the specific claim—not that a website is open or closed. The six questions below are the focus of this edition; the scorecard separates repaired examples from genuinely new publishers.</p></div>
       <div class="table-scroll" role="region" aria-label="Six priority measures in focus" tabindex="0"><table>
         <thead><tr><th scope="col">Research question</th><th scope="col">What the evidence shows</th><th scope="col">Where the claim ends</th></tr></thead><tbody>
-        <tr><th scope="row">Must a reader pay?</th><td>Hearst’s newspaper screenshots distinguish a priced “limit reached” notice from a paid offer with no limit. Testing the published wording caught two missed introductory prices.</td><td>Replaying wording tests the detector, not today’s page. We still need labeled article responses: an exhausted paid meter, a hard wall and a free control.</td></tr>
-        <tr><th scope="row">Do the terms restrict AI use?</th><td>On nine held-out policy texts, five AI decisions matched: two restrictions and three cases with no applicable restriction.</td><td>Four restrictions were missed. Silence, a different actor’s duties, and a license to use material are not the same thing.</td></tr>
-        <tr><th scope="row">Do the terms restrict scraping?</th><td>Six of nine whole-document decisions matched. Five were also supported by the labeled passage or the absence of a clause.</td><td>One apparently right answer didn’t reproduce on the cited clause; three restrictions were missed. The archived text test did not measure finding the terms on a live site.</td></tr>
+        <tr><th scope="row">Must a reader pay?</th><td>Stratechery labeled one work paid and another free. Both returned complete pages with subscription widgets; the scanner correctly left the free article unmarked.</td><td>It missed the paid one. A subscribe button can also sit under a fully readable story. Neither page showed an exhausted meter.</td></tr>
+        <tr><th scope="row">Do the terms restrict AI use?</th><td>The final test found four of five restrictions and correctly reported no restriction in six other policies.</td><td>It missed SoundCloud’s condition on third-party training. It also missed the written-authorization rule in Artiga Partners’ live policy. Still in testing.</td></tr>
+        <tr><th scope="row">Do the terms restrict scraping?</th><td>The final test found five of six restrictions and correctly reported no restriction in four other policies.</td><td>It missed JSTOR Daily’s restriction tied to load on its service. Artiga’s live page also showed why a permission clause and its list of uses must be read together. Still in testing.</td></tr>
         <tr><th scope="row">Does a browser get different text?</th><td><strong>Ready for this comparison.</strong> On Brianna McHorse’s essay, an explanatory passage disappeared from the article paragraphs while a nearby passage remained. Static articles stayed unchanged.</td><td>This compares one browser visit with one direct request. On Nicky Case’s essay, capped resources left two passages in place. It does not measure what every reader sees.</td></tr>
         <tr><th scope="row">Does the work declare a subscription?</th><td>Two videos on one site declared opposite answers. The collector also reads an older spelling of “false.”</td><td>Historical metadata did not yield another current declaration; a missing field does not mean free.</td></tr>
         <tr><th scope="row">Was this request challenged?</th><td>AWS published a CAPTCHA response and a later 200 on the same deployment. A separate AWS example shows ordinary headers and a block.</td><td>The first example hides the ordinary headers. The second tested a block, not CAPTCHA. Combining them would not validate a matched pair.</td></tr>
         </tbody></table></div>
-      <p class="footnote matrix-note"><a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Six decisions &amp; source records</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/article-prose-confirmation.md">Browser test</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/full-policy-benchmark.md">Policy benchmark</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/operator-evidence-crosschecks.md">Publisher and AWS evidence</a></p>
+      <p class="footnote matrix-note"><a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Six decisions &amp; source records</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/article-prose-confirmation.md">Browser test</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/fresh-policy-benchmark.md">Policy benchmark</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/operator-evidence-followup.md">Publisher and AWS evidence</a></p>
+      <h3 id="policy-scores">Can the collector read a new publisher’s terms?</h3>
+      <p>One point per comparable document: find a restriction supported by the labeled passage, or correctly report that no restriction was found. “Same” rows test a fix where we knew the answer. “New” rows test publishers whose labels the developer hadn’t seen.</p>
+      <div class="table-scroll" role="region" aria-labelledby="policy-scores" tabindex="0"><table id="policy-scorecard">
+        <thead><tr><th scope="col">Policy text tested</th><th scope="col">Scraping</th><th scope="col">AI use</th></tr></thead>
+        <tbody><!-- POLICY_SCORECARD --></tbody>
+      </table></div>
+      <p class="footnote matrix-note"><a href="<!-- EVIDENCE_ROOT -->/docs/fresh-policy-benchmark.md">Publishers, exclusions and labels</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/policy-html-pilot.md">What happened on real HTML</a>. No cases were replaced after seeing a prediction.</p>
     </section>
     <section id="evidence" class="section" aria-labelledby="fields-title">
       <div class="section-heading">

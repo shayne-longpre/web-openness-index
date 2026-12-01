@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 # Version of the public evidence for the November edition. Links survive branch deletion.
-EDITION = "767d7c872246c87ab3a7ff14ca2ce14139ba2896"
+EDITION = "92fa40c7f0c90494b3bcf4dbab89ac7071cd38b7"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -61,6 +61,11 @@ def atlas(revision: str):
         report = read(path)
         if report.get("mode") == "offline_complete_archive_text_through_linked_policy_probe":
             for case in report["cases"]:
+                split = (
+                    "Rechecked after repair (previously seen)"
+                    if path.stem.endswith(("-policy-repair", "-repair-v2"))
+                    else case["split"].capitalize()
+                )
                 for action, comparison in case["fields"].items():
                     verdict = comparison["span_supported_match"]
                     note = (
@@ -75,7 +80,7 @@ def atlas(revision: str):
                             "value": ", ".join(r["id"] for r in comparison["rules"]),
                             "report": base + path.name,
                             "mode": report["mode"],
-                            "evidence": f"{case['split'].capitalize()} archive text. {note}",
+                            "evidence": f"{split} archive text. {note}",
                             "result": {True: "match", False: "mismatch", None: "not comparable"}[
                                 verdict
                             ],
@@ -260,6 +265,30 @@ def atlas(revision: str):
     )
 
 
+def policy_scorecard():
+    """Each denominator is comparable documents, not clauses or sites crawled."""
+    rows = []
+    for label, name, split in (
+        ("Original test", "2026-11-30-full-policy-panel", "holdout"),
+        ("Same documents after repair 1", "2026-12-01-policy-repair", "holdout"),
+        ("New publishers after repair 1", "2026-12-01-fresh-policy-panel", "holdout"),
+        ("Same publishers after repair 2", "2026-12-01-primary-repair-v2", "holdout"),
+        ("New reserve publishers after repair 2", "2026-12-01-reserve-policy-panel", "reserve"),
+        ("Final new publishers after repair 3", "2026-12-01-final-policy-panel", "final"),
+    ):
+        filename = f"results-{name}.json"
+        scores = read(VALIDATION / filename)["summary"][split]
+        cells = "".join(
+            f"<td>{scores[key]['span_supported_matches']} / {scores[key]['scored']}</td>"
+            for key in ("scraping", "ai")
+        )
+        rows.append(
+            f'<tr><th scope="row"><a href="<!-- EVIDENCE_ROOT -->/validation/{filename}">'
+            f"{label}</a></th>{cells}</tr>"
+        )
+    return "".join(rows)
+
+
 def render(revision: str):
     edition = atlas(revision)
     status = {f["key"]: f["status"] for f in edition["fields"]}
@@ -267,7 +296,8 @@ def render(revision: str):
     data = json.dumps(edition, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     source = (ROOT / "scripts/atlas_template.html").read_text()
     return (
-        source.replace("<!-- EVIDENCE_ROOT -->", GITHUB + quote(revision, safe="/"))
+        source.replace("<!-- POLICY_SCORECARD -->", policy_scorecard())
+        .replace("<!-- EVIDENCE_ROOT -->", GITHUB + quote(revision, safe="/"))
         .replace("<!-- PRIORITY_COUNT -->", f"{priority_ready} of {len(PRIORITIES)}")
         .replace(
             "<!-- ATLAS_DATA -->",
