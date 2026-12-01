@@ -1,0 +1,38 @@
+{
+  "labels_sha256": "53ba9c2612365300c6611f271622157c67b356fafdb2de6ebdceed39d44f1ddd",
+  "capture_code_sha256": "a48f87a30c7550c39034c9ea1418377d77391163ba862be96c07237b7a2b91e6",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 2
+  },
+  "signal_count": 1,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "jank-racing",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The publisher's November 30 index labels this specific racing-game feature's continuation as reserved for paying subscribers. The site separately identifies paid, free-member and public articles. Expected: its public preview presents a paid notice, not proof of a completed payment.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "b9a512bb-7100-40e3-969c-1edbb51ffc95"
+    },
+    {
+      "case": "jank-free-games",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "In his November 28 newsletter editor Jon Hicks explicitly describes this named November 23 list as published free to read. Its subject matter is not the evidence that reading is free.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "1ad3734d-657b-470c-a2e1-cceab8f0d22e"
+    }
+  ]
+}

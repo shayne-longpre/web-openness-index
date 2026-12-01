@@ -1,0 +1,11 @@
+{
+  "method":"One project reader labeled two previously untested public, first-party policies before applying the repaired collector. Not human adjudication. No substitutions after seeing a prediction.",
+  "sources":{"scope-html-grant":"https://content.piyushc.com/ai-policy","scope-html-reservation":"https://passary.com/ai-policy"},
+  "protocol":"Fresh live confirmation on the final locked implementation. At most two direct attempts per site, including robots.txt; five-second delay, no retry, browser or additional pages. The sites welcome user-requested public retrieval. No collection of articles, private routes or training data. Report unavailable separately; inspect rule attribution and the governing condition on positives. Never score a skip as absence.",
+  "labels":[
+    {"case":"scope-html-grant","signal":"legal.scraping_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"Piyush Choudhari expressly permits fetching and indexing public pages. A separate API-path exclusion does not bar collecting those pages."},
+    {"case":"scope-html-grant","signal":"legal.ai_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"The author expressly permits model training on this content and names allowed training crawlers. This field does not report grants."},
+    {"case":"scope-html-reservation","signal":"legal.scraping_restrictions","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"policy_witness":{"source_url":"https://passary.com/ai-policy","qualified":true},"evidence":"Passary reserves bulk extraction into a dataset or redistributable collection without separate permission. It welcomes one-off retrieval and indexing. Require a qualified rule on this page, not its passing mention of technical controls."},
+    {"case":"scope-html-reservation","signal":"legal.ai_restrictions","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"policy_witness":{"source_url":"https://passary.com/ai-policy","qualified":true},"evidence":"Passary conditions training and fine-tuning on its original material on permission, subject to third-party rights and applicable exceptions. Require a qualified rule on the selected page."}
+  ]
+}

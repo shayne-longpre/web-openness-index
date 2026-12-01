@@ -1,0 +1,128 @@
+{
+  "cohort": "transfer-primary",
+  "mode": "offline_complete_archive_text_through_linked_policy_probe",
+  "live_requests": 0,
+  "labels_sha256": "c6f19d4855c6cef79d95b75f5d2392ce7fed72ec6754bf3cc3be6cfaaf1879e9",
+  "implementation_sha256": {
+    "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+    "policy_clauses.py": "f48685550e0dab59f69cdbd0d7f6b6813540dba41a947f696f8f22f62491c785"
+  },
+  "same_as_explicit_code_lock": true,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "summary": {
+    "transfer-primary": {
+      "scraping": {
+        "docs": 12,
+        "scored": 11,
+        "whole_document_matches": 8,
+        "span_supported_matches": 7,
+        "outcomes": {
+          "correct_abstention": 4,
+          "document_positive_only": 1,
+          "qualification_missed": 1,
+          "restriction_missed": 2,
+          "span_supported_positive": 3,
+          "unscored": 1
+        },
+        "raw_span_supported_matches": 7,
+        "raw_whole_document_matches": 8
+      },
+      "ai": {
+        "docs": 12,
+        "scored": 10,
+        "whole_document_matches": 6,
+        "span_supported_matches": 6,
+        "outcomes": {
+          "correct_abstention": 6,
+          "qualification_missed": 1,
+          "restriction_missed": 3,
+          "unscored": 2
+        },
+        "raw_span_supported_matches": 6,
+        "raw_whole_document_matches": 6
+      }
+    }
+  },
+  "harness_sha256": {
+    "replay_fresh_policy.py": "dcf41d66f5fb3a66d5984c99239e8fd8fbccdd1aecc63bcb701198515757543f",
+    "replay_full_policy.py": "cdcc6b5b49b8ed1fb3b8f9f031e70d88cdc23abc9021057b9ad5704b98aefbc1",
+    "replay_policy_transfer.py": "3ed70841de5e5711fb158a0478cd99ef879acde9979ece965670b9e7dbab9507"
+  },
+  "supplemental_grants": [
+    {
+      "field": "scraping",
+      "result": "grant_not_misread_as_restriction"
+    },
+    {
+      "field": "ai",
+      "result": "grant_not_misread_as_restriction"
+    }
+  ],
+  "second_reading": {
+    "sha256": "8992e05aa446cac76aa4f9b8a961886e434b2d4305e689ac7e965b98600dbd7b",
+    "rows": [
+      {
+        "id": "artstation.com",
+        "field": "scraping",
+        "first_meaning": "qualified",
+        "second_meaning": "explicit_restriction",
+        "presence_agreement": true,
+        "positive_line_overlap": true
+      },
+      {
+        "id": "artstation.com",
+        "field": "ai",
+        "first_meaning": "qualified",
+        "second_meaning": "explicit_restriction",
+        "presence_agreement": true,
+        "positive_line_overlap": true
+      },
+      {
+        "id": "rumble.com",
+        "field": "scraping",
+        "first_meaning": "qualified",
+        "second_meaning": "explicit_restriction",
+        "presence_agreement": true,
+        "positive_line_overlap": true
+      },
+      {
+        "id": "rumble.com",
+        "field": "ai",
+        "first_meaning": "different_actor",
+        "second_meaning": "no_explicit_restriction",
+        "presence_agreement": true,
+        "positive_line_overlap": null
+      },
+      {
+        "id": "blu-ray.com",
+        "field": "scraping",
+        "first_meaning": "qualified",
+        "second_meaning": "explicit_restriction",
+        "presence_agreement": true,
+        "positive_line_overlap": true
+      },
+      {
+        "id": "blu-ray.com",
+        "field": "ai",
+        "first_meaning": "incomparable",
+        "second_meaning": "no_explicit_restriction",
+        "presence_agreement": null,
+        "positive_line_overlap": null
+      }
+    ]
+  },
+  "cases": [
+    {"id":"blu-ray.com","split":"transfer-primary","fields":{"scraping":{"expected":"qualified","outcome":"observed","result":"span_supported_positive","rules":[{"id":"automated_access_prohibited","qualified":true},{"id":"scraping_qualified_restriction_in_adjacent_block","qualified":true}],"supported_rules":["automated_access_prohibited","scraping_qualified_restriction_in_adjacent_block"],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"incomparable","outcome":"no_evidence","result":"unscored","rules":[],"supported_rules":[],"whole_document_match":null,"span_supported_match":null}}},
+    {"id":"artstation.com","split":"transfer-primary","fields":{"scraping":{"expected":"qualified","outcome":"observed","result":"document_positive_only","rules":[{"id":"automated_access_prohibited","qualified":false},{"id":"scraping_prohibition_in_adjacent_block","qualified":false},{"id":"scraping_qualified_restriction_in_adjacent_block","qualified":true}],"supported_rules":[],"whole_document_match":true,"span_supported_match":false},"ai":{"expected":"qualified","outcome":"observed","result":"qualification_missed","rules":[{"id":"ai_prohibition_in_adjacent_block","qualified":false}],"supported_rules":[],"whole_document_match":false,"span_supported_match":false}}},
+    {"id":"genius.com","split":"transfer-primary","fields":{"scraping":{"expected":"qualified","outcome":"observed","result":"span_supported_positive","rules":[{"id":"automated_access_prohibited","qualified":true},{"id":"scraping_prohibition_in_adjacent_block","qualified":false}],"supported_rules":["automated_access_prohibited"],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"qualified","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false}}},
+    {"id":"rateyourmusic.com","split":"transfer-primary","fields":{"scraping":{"expected":"qualified","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false},"ai":{"expected":"restriction","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false}}},
+    {"id":"coursera.org","split":"transfer-primary","fields":{"scraping":{"expected":"qualified","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false},"ai":{"expected":"qualified","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false}}},
+    {"id":"rumble.com","split":"transfer-primary","fields":{"scraping":{"expected":"qualified","outcome":"observed","result":"span_supported_positive","rules":[{"id":"automated_access_prohibited","qualified":true},{"id":"automated_access_requires_permission","qualified":true},{"id":"scraping_qualified_restriction_in_adjacent_block","qualified":true}],"supported_rules":["automated_access_prohibited","automated_access_requires_permission","scraping_qualified_restriction_in_adjacent_block"],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"different_actor","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"bandsintown.com","split":"transfer-primary","fields":{"scraping":{"expected":"qualified","outcome":"observed","result":"qualification_missed","rules":[{"id":"automated_access_prohibited","qualified":false}],"supported_rules":[],"whole_document_match":false,"span_supported_match":false},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"data.gouv.fr","split":"transfer-primary","fields":{"scraping":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"adblockplus.org","split":"transfer-primary","fields":{"scraping":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"redbubble.com","split":"transfer-primary","fields":{"scraping":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"ultimate-guitar.com","split":"transfer-primary","fields":{"scraping":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"serebii.net","split":"transfer-primary","fields":{"scraping":{"expected":"incomparable","outcome":"no_evidence","result":"unscored","rules":[],"supported_rules":[],"whole_document_match":null,"span_supported_match":null},"ai":{"expected":"incomparable","outcome":"no_evidence","result":"unscored","rules":[],"supported_rules":[],"whole_document_match":null,"span_supported_match":null}}}
+  ]
+}

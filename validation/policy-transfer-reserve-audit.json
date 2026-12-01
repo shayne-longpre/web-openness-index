@@ -1,0 +1,27 @@
+{
+  "mode": "independent_reading_audit_after_score_no_rescan_or_relabeling",
+  "cohort": "transfer-reserve",
+  "frozen_report": "validation/results-2026-12-01-policy-transfer-reserve.json",
+  "frozen_report_sha256": "883b974b2193c3c0b46a64670697e6c018c8cf5f296d42529cabb45508e382eb",
+  "frozen_manifest_sha256": "b4eeb2b8d35d95aa89edbc9b001e8ac7a9855ebed0a1bdef31e5107c4a1bb9ff",
+  "second_reading": "validation/policy-transfer-reserve-second-reading.json",
+  "second_reading_sha256": "61da0f3127fed94400c013036180c1cc8add017834f0f1505615ef7dbbabc4bc",
+  "reader_comparison": {
+    "selection": "Three named documents selected after panel freeze and before scoring. Separate project AI reader with filenames only; not a human adjudication.",
+    "documents": 3, "field_judgments": 6, "presence_agreements": 5, "presence_disagreements": 1, "incomparable": 0,
+    "shared_positives": 3, "shared_positive_source_line_overlaps": 3,
+    "scope": "Both readers agree on Unsplash's authorized API/browser exceptions and prohibition on AI datasets of Images, on Edpuzzle's prior permission for automated access, and on both Service NSW abstentions. The separate reader found a missed customer-facing Edpuzzle AI rule."
+  },
+  "disputed": {
+    "id": "edpuzzle.com", "field": "ai", "member": "tos/edpuzzle.com.txt",
+    "source_sha256": "e70e07e92d17102aa66ce93659269785d46c79f7712186cca92c0ac2340a2111",
+    "source_url": "https://edpuzzle.com/terms", "source_version": "2025-03-03",
+    "original_meaning": "different_actor", "original_lines": [[248,249]],
+    "audited_meaning": "restriction", "additional_lines": [[226,226],[254,254]],
+    "resolution": "Line 249 grants Edpuzzle model-training rights over data submitted to Teacher Assist and limits onward use. The first reader correctly identified that actor but missed line 254: teachers/their institutions may not use Teacher Assist or its output to develop competing foundation models or other large-scale models. This is not a ban for every reader or on every item of educational content.",
+    "unchanged_prediction": "no_evidence", "frozen_result": "correct_abstention", "audited_result": "restriction_missed"
+  },
+  "frozen_ai": {"scored": 11, "span_supported_matches": 8, "positives": 4, "correct_positives": 1, "negatives": 7, "correct_negatives": 7, "unscored": 1},
+  "audited_ai": {"scored": 11, "span_supported_matches": 7, "positives": 5, "correct_positives": 1, "negatives": 6, "correct_negatives": 6, "unscored": 1},
+  "limits": "Sensitivity analysis of a specific verified annotation error. Counts outside the three double-read documents still rest on the first reader. Original manifest, classifier outputs, denominators and frozen receipt are unchanged. No new requests or predictions."
+}

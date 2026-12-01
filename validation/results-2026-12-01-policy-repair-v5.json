@@ -1,0 +1,86 @@
+{
+  "mode": "offline_opened_primary_repair_regression",
+  "live_requests": 0,
+  "implementation_sha256": {
+    "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+    "policy_clauses.py": "6349ac583f148381d8ace60a2f1f64d57ac3e34cb72a106d1cb361a3464bc8ab"
+  },
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "opened_primary": {
+    "labels": "validation/policy-transfer-primary.json",
+    "labels_sha256": "c6f19d4855c6cef79d95b75f5d2392ce7fed72ec6754bf3cc3be6cfaaf1879e9",
+    "immutable_v4_result_sha256": "e9c1cab933e6fba65c5bfb58436231970ec86819b1b7aec6ffcddfbbfbcf1e11",
+    "scraping": {
+      "scored": 11,
+      "whole_document_matches": 11,
+      "span_supported_matches": 10
+    },
+    "ai": {
+      "scored": 10,
+      "whole_document_matches": 10,
+      "span_supported_matches": 10
+    },
+    "case_results": {
+      "blu-ray.com": ["span_supported_positive", "unscored"],
+      "artstation.com": ["document_positive_only", "span_supported_positive"],
+      "genius.com": ["span_supported_positive", "span_supported_positive"],
+      "rateyourmusic.com": ["span_supported_positive", "span_supported_positive"],
+      "coursera.org": ["span_supported_positive", "span_supported_positive"],
+      "rumble.com": ["span_supported_positive", "correct_abstention"],
+      "bandsintown.com": ["span_supported_positive", "correct_abstention"],
+      "data.gouv.fr": ["correct_abstention", "correct_abstention"],
+      "adblockplus.org": ["correct_abstention", "correct_abstention"],
+      "redbubble.com": ["correct_abstention", "correct_abstention"],
+      "ultimate-guitar.com": ["correct_abstention", "correct_abstention"],
+      "serebii.net": ["unscored", "unscored"]
+    },
+    "case_result_order": ["scraping", "ai"],
+    "annotation_boundary": "ArtStation scraping is qualified in the whole document and in the complete section beginning with its reader prohibition. The frozen excerpts omit that governing line, so the strict span replay correctly remains document_positive_only rather than treating standalone list text as a ban.",
+    "supplemental_grants": {
+      "scraping": "grant_not_misread_as_restriction",
+      "ai": "grant_not_misread_as_restriction"
+    }
+  },
+  "earlier_disclosed_repairs": {
+    "v4_receipt": "validation/results-2026-12-01-policy-repair-v4.json",
+    "v4_receipt_sha256": "9c516f695f1f8ea697812bf94c8c38e8856c828d7db1c7c9c7479984def4d5ae",
+    "harmful_automated_collection": "qualified_restriction",
+    "third_party_rightsholder_ai": "qualified_restriction",
+    "governed_html_authorization": {
+      "offline_matches": 2,
+      "live_requests": 0
+    }
+  },
+  "opened_regressions": {
+    "original": {
+      "scraping": [11, 11],
+      "ai": [11, 11]
+    },
+    "prior_primary": {
+      "scraping": [13, 13],
+      "ai": [13, 13]
+    },
+    "prior_reserve": {
+      "scraping": [6, 6],
+      "ai": [6, 6]
+    },
+    "historical_secondary": {
+      "comparable_matches": [7, 7],
+      "not_comparable": 2
+    }
+  },
+  "contrast_scope": [
+    "A content tag qualifies only the tagged material; it is not a rule for all works.",
+    "An approved application exception is retained across soft-wrapped parenthetical examples.",
+    "A restrictive list requires its reader-facing governor and does not inherit across an omitted section boundary.",
+    "Operator use, affirmative grants, unrelated activities, and malformed carve-outs abstain."
+  ],
+  "verification": {
+    "targeted_tests_passed": 152,
+    "ruff_format": "passed",
+    "ruff_lint": "passed",
+    "mypy": "passed",
+    "diff_check": "passed"
+  },
+  "limitations": "All v5 repair inputs were opened development evidence. No sealed reserve identities, labels, or results were inspected. This receipt is not a fresh transfer estimate."
+}

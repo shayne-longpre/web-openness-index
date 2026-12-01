@@ -1,5 +1,7 @@
 # Blind full-policy benchmark: fresh operators
 
+This is the record for versions 1–3. See the [next blinded test](policy-transfer.md) for the later repairs.
+
 **Final decision: neither field met its preregistered Ready criterion.** On the last 12 unseen operators the locked v3 detector matched **9/10 comparable scraping documents** and **10/11 comparable AI documents**, both for the full document and on the labeled passage. It made no false-positive declarations but missed one explicit restriction in each field. A negative detector result therefore cannot be treated as evidence of permission. This tranche stopped at that predeclared test; there was no repair on its failures.
 
 | Final blind test, v3 | Scraping | AI use |

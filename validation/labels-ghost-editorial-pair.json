@@ -1,0 +1,8 @@
+{
+  "method":"Freeze both reader expectations from this independent publisher's index and a separate signed editorial newsletter before obtaining either production response. Classify the selected article rather than the site, the price of the games, or the benefit of signing up. Missing or truncated bodies are not full-body verification; stop on refusal and do not substitute URLs. Maximum two robots and two public article requests; no redirects, retry, browser, media or account.",
+  "sources":["https://www.jank.cool/","https://www.jank.cool/jank-mail-free-range/","https://www.jank.cool/editorial-policy/"],
+  "labels":[
+    {"case":"jank-racing","signal":"human.paywall_detected","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"The publisher's November 30 index labels this specific racing-game feature's continuation as reserved for paying subscribers. The site separately identifies paid, free-member and public articles. Expected: its public preview presents a paid notice, not proof of a completed payment."},
+    {"case":"jank-free-games","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"In his November 28 newsletter editor Jon Hicks explicitly describes this named November 23 list as published free to read. Its subject matter is not the evidence that reading is free."}
+  ]
+}

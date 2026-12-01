@@ -26,6 +26,8 @@ For each signal, save:
 5. **Comparison:** expected versus observed outcome and value; retain every mismatch and unavailable result.
 6. **Regression tests:** short synthetic fixtures for malformed, absent, blocked, and truncated inputs, and for each discovered bug.
 
+For a qualified policy clause, a positive boolean is not enough. A live label may require the declaration to cite the selected URL and flag a condition on that same finding (`policy_witness`). The [blinded text test](policy-transfer.md) also checks the governing passage. Neither test establishes enforceability or permission when no clause is detected.
+
 Start with at least two independent positive and two negative sites where applicable. That is a minimum sanity check, not a statistical accuracy guarantee. Add cases for every product/type the detector claims to recognize. A detector with known mismatches is not Ready.
 
 Inspect declarations, raw headers/markup, or documented operator behavior—not just the collector's own output. For a paywall, label the page and whether content is actually blocked; a loaded vendor script is a different claim. Preserve only necessary evidence, not full pages or cookie values.

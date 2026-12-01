@@ -18,6 +18,8 @@ COHORT_SHA256 = {
     "primary": "da2c33c745a01fa699baa73f0e7a777c82949e5e13d594c43a39edd565c65347",
     "reserve": "6496c409f6bdc7dbebf3279807679c34764c7d6a02eba7e15d7fdf2ce7869a7d",
     "final": "cbb8c7c72d376d23243ccbd264807130f4edaa7aac8bc8a12f82aa4afda73e93",
+    "transfer-primary": "c6f19d4855c6cef79d95b75f5d2392ce7fed72ec6754bf3cc3be6cfaaf1879e9",
+    "transfer-reserve": "b4eeb2b8d35d95aa89edbc9b001e8ac7a9855ebed0a1bdef31e5107c4a1bb9ff",
 }
 
 

@@ -92,6 +92,14 @@ _VOID = {
     "wbr",
 }
 _HIDDEN = re.compile(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b", re.I)
+_GHOST_PARTS = {
+    "body": "post-template",
+    "article": "single-post",
+    "div": "gh-content",
+    "section": "gh-cta",
+    **dict.fromkeys(("h2", "h3", "h4"), "gh-cta-title"),
+}
+_GHOST_PATH = ["post-template", "main", "single-post", "gh-content", "gh-cta"]
 
 
 @dataclass(slots=True)
@@ -105,6 +113,8 @@ class _Node:
     offer: bool = False
     alternative: bool = False
     blocks: int = 0
+    ghost_part: str = ""
+    ghost_heading: str = ""
 
 
 class MeterNotice:
@@ -116,6 +126,13 @@ class MeterNotice:
         self._remaining = False
         self._chars = 0
         self.disabled = False
+        self._ghost_articles = 0
+        self._ghost_heading = ""
+
+    @property
+    def selected_ghost_heading(self) -> str:
+        """A completed gate in one main post, not a card for a neighboring article."""
+        return self._ghost_heading if self._ghost_articles == 1 and not self.disabled else ""
 
     @property
     def found(self) -> bool:
@@ -137,7 +154,11 @@ class MeterNotice:
             or attrs.get("aria-hidden", "").casefold() == "true"
             or _HIDDEN.search(attrs.get("style", "")) is not None
         )
-        self.stack.append(_Node(tag, suppressed, self._chars))
+        part = _GHOST_PARTS.get(tag, "")
+        if suppressed or part not in attrs.get("class", "").split():
+            part = ""
+        self._ghost_articles += part == "single-post"
+        self.stack.append(_Node(tag, suppressed, self._chars, ghost_part=part))
 
     def data(self, value: str) -> None:
         self._chars += len(value)
@@ -164,6 +185,23 @@ class MeterNotice:
         del self.stack[index:]
         if item.suppressed or malformed:
             return
+        if item.ghost_part == "gh-cta-title" and len(item.block) <= 256 and self.stack:
+            path = [
+                p.ghost_part or p.tag
+                for p in self.stack
+                if p.ghost_part
+                or p.tag in {"article", "main", "aside", "header", "dialog", "details", "math"}
+            ]
+            if path == _GHOST_PATH and self.stack[-1].ghost_part == "gh-cta":
+                self.stack[-1].ghost_heading = " ".join(item.block.split())
+        elif item.ghost_part == "gh-cta" and item.ghost_heading:
+            # The full path was validated when the heading closed.
+            for parent in reversed(self.stack):
+                if parent.ghost_part == "single-post":
+                    parent.ghost_heading = item.ghost_heading
+                    break
+        elif item.ghost_part == "single-post" and item.ghost_heading:
+            self._ghost_heading = item.ghost_heading
         if tag in _PANELS:
             self._matched |= (
                 item.exhausted

@@ -1,0 +1,47 @@
+{
+  "method": "Independent, model-assisted second reading of the three complete assigned archived text members only; no network, primary labels, extractor, or predictions. Evidence lines are one-based, including blank lines. A restriction may be conditional or product-specific; no explicit restriction is a finding about this text, not permission or a legal judgment.",
+  "documents": [
+    {
+      "member": "tos/unsplash.com.txt",
+      "source_sha256": "821f66dc9fd5bd5aeb59f43f99a98c0fe929b6a022163650fc226d0f863e88ce",
+      "scraping": {
+        "classification": "explicit_restriction",
+        "evidence_lines": [68, 86],
+        "scope": "Users may not access the service with automated tools such as crawlers or scrapers; the terms except compliant use of the official API and exclude the user's browser and publisher-provided mobile apps from this tool prohibition."
+      },
+      "ai": {
+        "classification": "explicit_restriction",
+        "evidence_lines": [68, 92],
+        "scope": "Users may not use Images with ML/AI datasets, expressly including model training. The text points prospective users to a separate data offering, without itself granting permission. This is a restriction on Images, not all use of AI on the site."
+      }
+    },
+    {
+      "member": "tos/edpuzzle.com.txt",
+      "source_sha256": "e70e07e92d17102aa66ce93659269785d46c79f7712186cca92c0ac2340a2111",
+      "scraping": {
+        "classification": "explicit_restriction",
+        "evidence_lines": [98, 101],
+        "scope": "Users need Edpuzzle's prior permission to collect users' content or information, or otherwise access the service, by automated means. A separate institutional agreement can govern (line 16)."
+      },
+      "ai": {
+        "classification": "explicit_restriction",
+        "evidence_lines": [226, 254],
+        "scope": "Teacher Assist users (teachers or represented institutions) must not use that service or its output to develop foundation models or other large-scale models that compete with Edpuzzle or Teacher Assist. Not a site-wide training ban. Line 249 separately grants Edpuzzle rights to train its own models and limits its onward sharing; that is not the user-facing prohibition."
+      }
+    },
+    {
+      "member": "tos/nsw.gov.au.txt",
+      "source_sha256": "b80095c8ce127c4ccce3701800ca1846e96f7cfb6f5d0a561c0c1cbc8065cd07",
+      "scraping": {
+        "classification": "no_explicit_restriction",
+        "evidence_lines": [],
+        "scope": "The Service NSW website terms require lawful, non-disruptive use (lines 5, 8, 10), without naming automated access or collection. Separate app and service terms are outside this text (lines 13–17, 22–25)."
+      },
+      "ai": {
+        "classification": "no_explicit_restriction",
+        "evidence_lines": [],
+        "scope": "No visitor-facing provision names AI, model training, or use of material for that purpose. The general rights and conduct provisions and links to other terms do not establish a training policy for this document or the wider government domain."
+      }
+    }
+  ]
+}
