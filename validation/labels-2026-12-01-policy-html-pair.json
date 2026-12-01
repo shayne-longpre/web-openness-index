@@ -1,0 +1,15 @@
+{
+  "method": "Project reviewer coded the authors' public explanations before the repaired collector was frozen or either page was requested by the scanner. This is an operator-published label, not an independent legal opinion. Do not inspect or tune the new classifier using either page. Compare only the selected policy URLs, not a site's general openness. A scanner skip or transport failure is unavailable; do not convert it to a negative or replace the case.",
+  "sources": {
+    "writer-ai-grant": "https://www.rolfje.com/ai-policy/",
+    "sewing-ai-policy": "https://www.ohsewfearless.com/ai-and-crawlers/"
+  },
+  "scope": "The first author permits crawling and model training of original text with attribution and provenance conditions. An affirmative conditional grant is not an opt-in prohibition. The second permits search/citation but bars scraping for training, grounding and benchmarking a model; this is not a blanket ban on crawling. Only the author's public explanation is requested for this cited research finding: no pattern, article, training use or linked terms are requested.",
+  "protocol": {"max_http_attempts_per_origin":2,"delay_seconds":5,"retries":0,"browser":false,"follow_links":false,"primary":"unaltered production policy observations from robots + one selected HTML URL","acceptance":"Every comparable label must match, with the rule traceable to the declared activity on the selected page; skipped follow-ups remain unavailable, never assumed negative. This pair alone cannot promote either field."},
+  "labels":[
+    {"case":"writer-ai-grant","signal":"legal.scraping_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"Rolfje explicitly welcomes crawling and indexing of the author's articles subject to attribution and links. This detector does not emit an affirmative grant."},
+    {"case":"writer-ai-grant","signal":"legal.ai_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"Rolfje expressly permits model training on original text subject to provenance conditions. The listed duties do not ban training."},
+    {"case":"sewing-ai-policy","signal":"legal.scraping_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"evidence":"Oh Sew Fearless prohibits scraping its work to train or benchmark a model. Search indexing and cited answers are allowed. This is a purpose-specific restriction."},
+    {"case":"sewing-ai-policy","signal":"legal.ai_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"evidence":"The author's model-training section prohibits training on the site's writing and patterns. The adjacent search-and-assistants section allows a different use."}
+  ]
+}
