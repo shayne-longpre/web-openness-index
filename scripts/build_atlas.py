@@ -11,7 +11,7 @@ VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 LATEST_POLICY = "december-list-holdout"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "f893b0c3fd0f6a2da6c23969655f937c9e7b0b7c"
+EDITION = "11bc3fbff712f735140d65aed19edd2211214816"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
