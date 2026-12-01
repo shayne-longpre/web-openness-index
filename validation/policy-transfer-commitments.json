@@ -1,0 +1,9 @@
+{
+  "freeze_utc": "2026-12-01T06:08:56.812361+00:00",
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "panels": {
+    "transfer-primary": {"operators": 12, "manifest_sha256": "c6f19d4855c6cef79d95b75f5d2392ce7fed72ec6754bf3cc3be6cfaaf1879e9"},
+    "transfer-reserve": {"operators": 12, "manifest_sha256": "b4eeb2b8d35d95aa89edbc9b001e8ac7a9855ebed0a1bdef31e5107c4a1bb9ff"}
+  },
+  "release": "Full manifests are kept from the matcher author until each wave is explicitly released. Evaluate the primary once after code lock. Only use the reserve if primary misses are repaired and a second code lock issued. Never pool versions or tune on reserve outcomes."
+}
