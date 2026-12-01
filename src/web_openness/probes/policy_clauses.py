@@ -83,14 +83,23 @@ _CONTENT_GOVERNORS = {
 _UNDERTAKING = re.compile(
     rf"\b{_READER_SUBJECT}\b[^:.;]{{0,180}}?"
     r"(?:(?:agree|undertake) (?:that you )?)?"
-    r"(?:shall not|may not|must not|not to)\b",
+    r"(?:shall not|may not|must not|not to|(?:are not|aren['\u2019]t) allowed to)\b",
     re.I,
 )
 _EXPLICIT_LIST = re.compile(r"\b(?:do|engage in|undertake) (?:any (?:of )?)?the following\b", re.I)
+_UNACCEPTABLE_LIST = re.compile(
+    r"^(?=[^:]{0,420}\b(?:unacceptable|prohibited)\b)"
+    r"(?=[^:]{0,420}\b(?:you|users?|your account)\b)"
+    r"(?=[^:]{0,420}\b(?:following|these)\s+"
+    r"(?:activities|behaviou?r|conduct)\b)[^:]{1,420}:\s*$",
+    re.I,
+)
 _QUALIFIER = re.compile(
     r"\b(?:except(?:ion)?|unless|absent|other than|with(?:out)? (?:our |their |express |"
     r"explicit |prior |written )*(?:consent|authorization|permission|approval|licen[cs]e))\b"
-    r"|\bwithout\s+[^,.;:]{0,55}\b(?:consent|approval|permission|licen[cs]e)\b",
+    r"|\bwithout\s+[^,.;:]{0,55}\b(?:consent|approval|permission|licen[cs]e)\b"
+    r"|\bthrough\s+(?:any\s+)?means\s+not\s+(?:intentionally|purposely|expressly)\s+"
+    r"(?:made\s+)?(?:available|provided)\b",
     re.I,
 )
 _NUMBERED = re.compile(r"^\s*(\d+(?:\.\d+)+|\d+)[.)]?\s+")
@@ -103,7 +112,7 @@ _LANGUAGE_SCOPE = re.compile(
 )
 _ITEM = re.compile(
     r"^(?:\([\divx]+\)\s*|[\divx]+[.)]\s*)?(?:(?:bulk|systematic)\s+)?"
-    r"(?:to use|use|using|training|train|"
+    r"(?:to use|use|using|visit|training|train|"
     r"developing|develop|scrape|scraping|crawl|crawling|collect|copy|download|harvest|"
     r"extract|access|apply|conduct|automated access|data mining|text and data mining|any use)\b",
     re.I,
@@ -112,6 +121,7 @@ _CONTENT = re.compile(
     r"\b(?:our|the|this|these|any) (?:(?:subscribed|licensed|electronic) )?"
     r"(?:websites?|sites?|services?|content|articles?|materials?|data|products?)\b"
     r"|\b(?:on|to|through|of) (?:any )?[A-Z][\w-]*(?: [A-Z][\w-]*)? (?:Content|Sites)\b"
+    r"|\b[A-Z][\w-]{1,30} Content\b"
     r"|\b(?:any|these|our) (?:digital applications?|sites)\b",
     re.I,
 )
@@ -181,18 +191,20 @@ _SCRAPING_ACTIVITY = re.compile(
     re.I,
 )
 _AI_TERM = (
-    r"(?:artificial\s+intelligence|machine[- ]learning|generative\s+AI|"
+    r"(?:artificial\s+intelligence|machine[- ]learning|generative\s+AI|A\.I\.|"
     r"large\s+language\s+models?|LLMs?|AI(?:\s+(?:systems?|models?|tools?|algorithms?|"
     r"services?|technolog(?:y|ies)))?)"
 )
 _AI_ACTION = (
     r"(?:train(?:ing)?|develop(?:ing|ment)?|fine[- ]?tun(?:e|ing)|ground(?:ing)?|"
     r"build(?:ing)?|creat(?:e|ing)|generat(?:e|ing)|inform(?:ing)?|test(?:ing)?|"
-    r"validat(?:e|ing)|evaluat(?:e|ing)|benchmark(?:ing)?|improv(?:e|ing)|operat(?:e|ing|ion)|"
+    r"validat(?:e|ing)|evaluat(?:e|ing)|benchmark(?:ing)?|improv(?:e|ing|ement)|"
+    r"operat(?:e|ing|ion)|"
     r"commerciali[sz](?:e|ing|ation))"
 )
 _AI_ACTIVITY = re.compile(
-    rf"\b{_AI_ACTION}\b(?:\s*,?\s*(?:(?:or|and)\s+)?\b{_AI_ACTION}\b)*"
+    rf"\b{_AI_ACTION}\b(?:\s+of)?"
+    rf"(?:\s*,?\s*(?:(?:or|and)\s+)?\b{_AI_ACTION}\b(?:\s+of)?)*"
     rf"(?:\s*\([^.;:]{{0,100}}\))?\s*,?\s*(?:of\s+)?"
     rf"(?:(?:an?|any|the|our|your|third[- ]party)\s+)?\b{_AI_TERM}\b"
     rf"|\b{_AI_TERM}\b[^.;:]{{0,80}}\b(?:train(?:ed|ing)?|develop(?:ed|ing|ment)?|"
@@ -201,7 +213,13 @@ _AI_ACTIVITY = re.compile(
     rf"|\b(?:training|fine[- ]?tuning)\s+(?:data|datasets?|corpora|corpus)\b"
     rf"[^.;:]{{0,60}}\b(?:for|of)\s+(?:(?:an?|any|the)\s+)?{_AI_TERM}\b"
     rf"|\b(?:corpora|corpus|datasets?)\b[^.;:]{{0,60}}\b{_AI_ACTION}\b"
-    rf"\s+(?:(?:an?|any|the)\s+)?{_AI_TERM}\b",
+    rf"\s+(?:(?:an?|any|the)\s+)?{_AI_TERM}\b"
+    rf"|\b(?:for|including\s+for)\s+(?:any\s+)?purposes?\s+"
+    rf"(?:related\s+to|involving)\s+(?:{_AI_TERM}|AI\s+platforms?)\b"
+    rf"|\b(?:develop|train)(?:ing)?\s+(?:any\s+)?"
+    rf"(?:applications?|software|code|data\s+models?)\b[^.;:]{{0,120}}\b{_AI_TERM}\b"
+    rf"|\b(?:datasets?|inputs?)\b[^.;:]{{0,80}}\b(?:used|utilized|processed)\s+by\s+"
+    rf"(?:{_AI_TERM})\b",
     re.I,
 )
 _LOCAL_QUALIFIER = re.compile(
@@ -212,7 +230,9 @@ _LOCAL_QUALIFIER = re.compile(
     r"|\bwithout\b(?!\s+(?:limitation|doubt)\b)[^.;:]{0,80}"
     r"\b(?:permission|consent|approv\w*|licen[cs]e|authori[sz]ation)\b"
     r"|\b(?:prior|express|explicit)(?:\s+written)?\s+"
-    r"(?:permission|consent|approval|licen[cs]e|authori[sz]ation)\b",
+    r"(?:permission|consent|approval|licen[cs]e|authori[sz]ation)\b"
+    r"|\b(?:no[- ]?ai|do[- ]not[- ]train|opt[- ]out)\s+"
+    r"(?:content|materials?|works?|projects?)\b",
     re.I,
 )
 _LIST_GOVERNOR = re.compile(
@@ -267,6 +287,8 @@ def _governor(text: str) -> str:
     if _PASSIVE_CONTENT_GOVERNOR.fullmatch(text):
         scope = "qualified_restriction" if _QUALIFIER.search(text) else "prohibition"
         return f"content_{scope}"
+    if _UNACCEPTABLE_LIST.fullmatch(text):
+        return "prohibition"
     # An explicit list introduction (not merely a prohibition somewhere above an article).
     # A separate, earlier sentence in the same paragraph cannot supply the list's actor.
     tail = re.split(r"(?<=[.!?;])\s+", text)[-1]
@@ -292,7 +314,7 @@ def _number(text: str) -> tuple[str, int] | None:
     return group, int(index)
 
 
-def _operative_text(text: str) -> str:
+def _preserve_text_after_bounded_exception(text: str) -> str:
     # Never count an activity named only as the permitted exception. In a clause with a
     # carveout, preserve the leading prohibited action, but abstain on an ambiguous tail.
     # A search-index carveout can be followed by examples of still-prohibited purposes;
@@ -305,6 +327,18 @@ def _operative_text(text: str) -> str:
         count=1,
         flags=re.I,
     )
+    return re.sub(
+        r"\bother than\b[^.;:]{0,180}\b(?:approved|authorized|data applications?|clients?)\b"
+        r"(?:\s*\([^.;:]{0,160}\))?\s+(?=to\b)",
+        " ",
+        text,
+        count=1,
+        flags=re.I,
+    )
+
+
+def _operative_text(text: str) -> str:
+    text = _preserve_text_after_bounded_exception(text)
     return re.split(
         r"\b(?:except(?: for)?|other than|unless|but (?:you )?(?:can|may))\b",
         text,
@@ -333,6 +367,7 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
                 break
             _add_governed_item(rules, item, scope)
     governor = ""
+    governor_scope = ""
     remaining = 0
     blank_lines = 0
     lines = [" ".join(raw.split()) for raw in (text.splitlines() or [text])]
@@ -342,6 +377,7 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
                 blank_lines = 1
                 continue
             governor = ""
+            governor_scope = ""
             remaining = 0
             continue
         blank_lines = 0
@@ -357,6 +393,17 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
                     break
             if len(continuation) > 1:
                 _add_line_rules(rules, " ".join(continuation))
+        elif line.count("(") > line.count(")"):
+            continuation = [line]
+            balance = line.count("(") - line.count(")")
+            for following in lines[position + 1 : position + 8]:
+                if not following:
+                    break
+                continuation.append(following)
+                balance += following.count("(") - following.count(")")
+                if balance <= 0:
+                    _add_line_rules(rules, " ".join(continuation))
+                    break
 
         words = line.split()
         heading = (
@@ -366,22 +413,33 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
         )
         if governor and (heading or re.match(r"^(?:you|users?|visitors?)\b", line, re.I)):
             governor = ""
+            governor_scope = ""
             remaining = 0
         if governor and remaining:
-            _add_plain_rule(rules, f"{governor} {line}")
+            if governor_scope:
+                _add_governed_item(rules, line, governor_scope)
+            else:
+                _add_plain_rule(rules, f"{governor} {line}")
             remaining -= 1
 
-        if line.rstrip().endswith(":") and _LIST_GOVERNOR.search(line):
-            governor = line
-            remaining = 32
+        if line.rstrip().endswith(":"):
+            scope = _governor(line)
+            if scope or _LIST_GOVERNOR.search(line):
+                governor = line
+                governor_scope = "qualified_restriction" if scope == "permission" else scope
+                remaining = 32
         elif line.rstrip().endswith(";") and _SERIES_GOVERNOR.search(line):
             governor = "You agree:"
+            governor_scope = ""
             remaining = 32
 
     return rules
 
 
 def _add_line_rules(rules: set[tuple[str, str]], line: str) -> None:
+    line = re.sub(r"\bA\.I\.", "AI", line, flags=re.I)
+    line = re.sub(r"\be\.\s*g\.", "including", line, flags=re.I)
+    line = re.sub(r"\betc\s*\.", "similar tools", line, flags=re.I)
     clauses = re.split(r"(?<=[.!?;])\s+", line)
     for index, clause in enumerate(clauses):
         previous = clauses[index - 1] if index else ""
@@ -422,24 +480,25 @@ def _add_plain_rule(
                 material_context=material_context,
             )
         return
-    restriction = _RESTRICTION.search(clause)
-    scoped_clause = re.sub(r"\bfor example\b", "", clause, flags=re.I)
+    operative = _preserve_text_after_bounded_exception(clause)
+    restriction = _RESTRICTION.search(operative)
+    if restriction is not None:
+        tail = operative[restriction.start() :]
+        exception = re.search(
+            r"\b(?:except for|except that|other than|unless|but (?:you )?(?:can|may))\b",
+            tail,
+            flags=re.I,
+        )
+        if exception is not None and exception.start():
+            operative = operative[: restriction.start() + exception.start()]
+    scoped_clause = re.sub(r"\bfor example\b", "", operative, flags=re.I)
     if (
         _LANGUAGE_SCOPE.search(scoped_clause)
-        or _PUBLISHER_ACTOR.search(clause)
+        or _PUBLISHER_ACTOR.search(operative)
         or restriction is None
-        or not _MATERIAL.search(f"{clause} {material_context}")
+        or not _MATERIAL.search(f"{operative} {material_context}")
     ):
         return
-    operative = clause
-    parts = re.split(
-        r"\b(?:except for|other than|unless|but (?:you )?(?:can|may))\b",
-        clause,
-        maxsplit=1,
-        flags=re.I,
-    )
-    if len(parts) > 1 and _RESTRICTION.search(parts[0]):
-        operative = parts[0]
     scope = (
         "qualified_restriction"
         if _LOCAL_QUALIFIER.search(f"{clause} {qualifier_context}")
@@ -455,6 +514,8 @@ def _add_governed_item(rules: set[tuple[str, str]], text: str, governing: str) -
     operative = _operative_text(text)
     inherited_content = governing in _CONTENT_GOVERNORS
     scope = _CONTENT_GOVERNORS.get(governing, governing)
+    if scope != "permission" and (_QUALIFIER.search(text) or _LOCAL_QUALIFIER.search(text)):
+        scope = "qualified_restriction"
     if (
         not _ITEM.search(operative)
         or (not inherited_content and not _CONTENT.search(text))
@@ -462,7 +523,7 @@ def _add_governed_item(rules: set[tuple[str, str]], text: str, governing: str) -
         or _LANGUAGE_SCOPE.search(text)
     ):
         return
-    if _AI.search(operative) or _AI_TOOL_USE.search(operative):
+    if _AI.search(operative) or _AI_TOOL_USE.search(operative) or _AI_ACTIVITY.search(operative):
         rules.add(("ai", scope))
     if _SCRAPE.search(operative):
         rules.add(("scraping", scope))
@@ -558,11 +619,4 @@ class ScopedPolicyClauses:
             self.stack[-1].series, self.stack[-1].series_scope = number, frame.governing
             text = _NUMBERED.sub("", text, count=1)
         if frame.governing and frame.tag in {"li", "p"}:
-            governing = frame.governing
-            if _QUALIFIER.search(text) and governing != "permission":
-                governing = (
-                    "content_qualified_restriction"
-                    if governing in _CONTENT_GOVERNORS
-                    else "qualified_restriction"
-                )
-            _add_governed_item(self.rules, text, governing)
+            _add_governed_item(self.rules, text, frame.governing)

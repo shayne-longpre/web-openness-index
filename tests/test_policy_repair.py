@@ -328,6 +328,116 @@ def test_but_not_limited_to_does_not_split_the_operating_clause() -> None:
     }
 
 
+def test_labeled_no_ai_content_is_a_scope_condition() -> None:
+    text = (
+        "You shall not collect, scrape, or otherwise use NoAI Content in datasets used by "
+        "generative AI programs or in the development of generative AI programs."
+    )
+
+    assert plain_text_policy_rules(text) == {
+        ("ai", "qualified_restriction"),
+        ("scraping", "qualified_restriction"),
+    }
+    assert (
+        plain_text_policy_rules("Creators may label their projects NoAI Content if they prefer.")
+        == set()
+    )
+
+
+def test_approved_application_exception_survives_soft_wrapped_parentheses() -> None:
+    text = """You shall not use automated means (
+e.g.
+scraping, robots,
+etc.
+) other than approved data applications to collect our content from the service.
+"""
+
+    assert plain_text_policy_rules(text) == {("scraping", "qualified_restriction")}
+    assert (
+        plain_text_policy_rules("You shall not use our content other than with approved scrapers.")
+        == set()
+    )
+
+
+def test_malformed_bounded_exception_abstains() -> None:
+    text = "Other than you may not use approved data applications to access our content."
+
+    assert plain_text_policy_rules(text) == set()
+
+
+def test_unacceptable_conduct_intro_governs_collection_item() -> None:
+    text = (
+        "We consider the following behavior unacceptable conduct and may terminate your account "
+        "if you engage in the following activities:\n\n"
+        "Using an automatic device or equivalent manual process to page-scrape and obtain our "
+        "content through means not purposely made available by the site."
+    )
+
+    assert plain_text_policy_rules(text) == {("scraping", "qualified_restriction")}
+    assert (
+        plain_text_policy_rules(
+            "Our handbook describes the following unacceptable behavior:\n"
+            "Using robots to scrape another publisher's site."
+        )
+        == set()
+    )
+
+
+def test_written_consent_governs_scraping_and_model_items() -> None:
+    text = (
+        "Without prior written consent from us, you aren't allowed to:\n"
+        "Visit our services for content scraping through manual, mechanical, or automated means.\n"
+        "Use our content for data mining, or develop or train software and data models including "
+        "generative artificial intelligence models."
+    )
+
+    assert plain_text_policy_rules(text) == {
+        ("ai", "qualified_restriction"),
+        ("scraping", "qualified_restriction"),
+    }
+    assert (
+        plain_text_policy_rules(
+            "With prior written consent, you are allowed to use our content to train AI models."
+        )
+        == set()
+    )
+
+
+def test_ai_purpose_and_action_series_remain_operative() -> None:
+    assert plain_text_policy_rules(
+        "You agree not to use our content for the training, development of, or improvement of "
+        "any artificial intelligence model."
+    ) == {("ai", "prohibition")}
+    assert plain_text_policy_rules(
+        "Except as authorized in writing, you agree not to scrape our content, including for "
+        "purposes related to A.I. machine learning."
+    ) == {
+        ("ai", "qualified_restriction"),
+        ("scraping", "qualified_restriction"),
+    }
+    assert (
+        plain_text_policy_rules("Our handbook discusses purposes related to AI machine learning.")
+        == set()
+    )
+
+
+def test_outer_prohibition_is_required_for_nested_collection_items() -> None:
+    section = """You must not:
+
+Use our site for the following without prior written permission:
+collect, scrape, or otherwise use NoAI Content in datasets used by generative AI programs.
+"""
+    excerpt_without_governor = """Use our site for the following without prior written permission:
+collect, scrape, or otherwise use NoAI Content in datasets used by generative AI programs.
+"""
+
+    assert plain_text_policy_rules(section) == {
+        ("ai", "qualified_restriction"),
+        ("scraping", "qualified_restriction"),
+    }
+    assert plain_text_policy_rules(excerpt_without_governor) == set()
+
+
 @pytest.mark.asyncio
 async def test_passive_content_governor_applies_to_html_list_items() -> None:
     origin = "https://example.org"
