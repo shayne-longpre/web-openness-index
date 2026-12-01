@@ -1,0 +1,32 @@
+[
+  {
+    "case": "academy-recording",
+    "url": "https://rawkode.academy/watch/hands-on-introduction-to-docker-build-cloud",
+    "started": "2026-12-01T20:48:16.239807+00:00",
+    "requests": 2,
+    "status": 404,
+    "complete": false,
+    "sha256": "f31ec4d6020d6678837004e9065a232bc3239f740e2861e8250b20d801c14ad4",
+    "run": "6a7ffe5b-db2b-4c61-8f87-3c910175bfd3"
+  },
+  {
+    "case": "climate-policy",
+    "url": "https://www.climateandcapitalmedia.com/ai-policy/",
+    "started": "2026-12-01T20:48:16.239807+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "9f9fb00b5c54b7e4e0fadbf4e83ed61e8868475ea26d65498fab18bc53e502c3",
+    "run": "34dd5a92-e881-4028-83be-88fc19d5b623"
+  },
+  {
+    "case": "academy-policy",
+    "url": "https://docs.eaqbe.com/ai-policies",
+    "started": "2026-12-01T20:48:16.239807+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "e23170d2c263802711ebfc1b882e92cc93ca357c9c00b1adf3fb436dc3789483",
+    "run": "070946cc-7034-43f7-8e86-62050bda0191"
+  }
+]

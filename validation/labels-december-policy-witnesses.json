@@ -1,0 +1,8 @@
+{
+  "protocol":"Post-repair attribution audit, not a fresh test. Digest the expected sentence of whitespace-normalized policy text (HTML block separators included). Require a qualifying declaration from that URL with exactly that digest; matching a different clause on that page earns no credit.",
+  "labels":[
+    {"case":"climate-policy","signal":"legal.ai_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://www.climateandcapitalmedia.com/ai-policy/","qualified":true,"sentence_sha256":"e83c417d7e120f56de39880d5befaf94b423f1cb48e987708e31bb6f96e9c826"},"evidence":"Training on the newsroom’s work requires a written license."},
+    {"case":"academy-policy","signal":"legal.ai_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://docs.eaqbe.com/ai-policies","qualified":true,"sentence_sha256":"6ab9355e60252563ef18fca65573032bc96e7a9183221aa46d9fa1d5dc7a9488"},"evidence":"Training on the publisher’s content needs written permission; not the separate ban on using form data."},
+    {"case":"academy-policy","signal":"legal.scraping_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://docs.eaqbe.com/ai-policies","qualified":true,"sentence_sha256":"24ccf5d1158e5ac940b67dbe4ea73c0efa112e155d7c8720660bb7fa7ec7ab24"},"evidence":"The publisher restricts abusive scraping; it does not prohibit all retrieval."}
+  ]
+}

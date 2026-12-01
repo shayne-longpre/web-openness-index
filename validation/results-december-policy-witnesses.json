@@ -1,0 +1,73 @@
+{
+  "labels_sha256": "709b5429bc8a48c7f06c9eaaa1b700b3af2ad5379c3099ce4471df46f1b340b8",
+  "capture_code_sha256": "8185f7bd3fbed51aa55d8be807a78ecfd557388d686abb0f8b31b005ec8b7962",
+  "mode": "offline_http_replay",
+  "counts": {
+    "mismatch": 1,
+    "match": 2
+  },
+  "signal_count": 2,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "climate-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Training on the newsroom\u2019s work requires a written license.",
+      "policy_witness": {
+        "source_url": "https://www.climateandcapitalmedia.com/ai-policy/",
+        "qualified": true,
+        "sentence_sha256": "e83c417d7e120f56de39880d5befaf94b423f1cb48e987708e31bb6f96e9c826"
+      },
+      "policy_witness_matched": false,
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "mismatch",
+      "snapshot_run_id": "06bf2e3b-bb83-42b1-b6a6-d63cea302cd8"
+    },
+    {
+      "case": "academy-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Training on the publisher\u2019s content needs written permission; not the separate ban on using form data.",
+      "policy_witness": {
+        "source_url": "https://docs.eaqbe.com/ai-policies",
+        "qualified": true,
+        "sentence_sha256": "6ab9355e60252563ef18fca65573032bc96e7a9183221aa46d9fa1d5dc7a9488"
+      },
+      "policy_witness_matched": true,
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "4bdbc1c4-d954-43d2-9b0a-b7d18d8bff9e"
+    },
+    {
+      "case": "academy-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The publisher restricts abusive scraping; it does not prohibit all retrieval.",
+      "policy_witness": {
+        "source_url": "https://docs.eaqbe.com/ai-policies",
+        "qualified": true,
+        "sentence_sha256": "24ccf5d1158e5ac940b67dbe4ea73c0efa112e155d7c8720660bb7fa7ec7ab24"
+      },
+      "policy_witness_matched": true,
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "4bdbc1c4-d954-43d2-9b0a-b7d18d8bff9e"
+    }
+  ]
+}

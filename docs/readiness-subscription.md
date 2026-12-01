@@ -1,6 +1,8 @@
 # Does this work declare a subscription requirement?
 
-**Testing — explicit `true` and `false` both matched on one publisher platform.** Two of three work-level expectations agreed with the production capture. The third URL returned different HTML during labelling and measurement. This field describes the selected work's JSON-LD in the response received; a subscription may be free or paid. It does not test playback, a paywall, or the price of access. [Schema.org definition](https://schema.org/requiresSubscription)
+**Testing.** The scanner read both yes and no on one live publisher, and a named subscription plan on a second publisher’s archived page. It reads what an identifiable work declares in its JSON-LD, not whether a person could play it or what it costs. A subscription can be free. [Schema.org definition](https://schema.org/requiresSubscription)
+
+**December 1.** The [checksum-verified replay](../validation/results-archived-work-object.json) found a typed `MediaSubscription` on the primary video in an intact third-party HTML fixture. The publisher was not contacted; its current state and the capture date are unknown. To reproduce, pass the pinned source file in the [manifest](../validation/archived-work-object.json) to `python scripts/replay_archived_work.py validation/archived-work-object.json --output /tmp/new-work-receipt.json` on stdin. No raw page is redistributed here. Separately, the [public recording at Rawkode](../validation/receipts-2026-12-01-december-priority.json) returned 404 despite an explicit false declaration in the publisher’s watch-page template. No media was loaded and no alternate page substituted. Still missing: a current affirmative declaration on a second publisher’s identifiable work.
 
 | Public work | Prelabelled declaration | Collector and offline replay |
 | --- | --- | --- |
@@ -12,7 +14,7 @@
 
 **Footprint.** The production scan on November 29 Pacific (November 30 UTC) made six HTTP attempts: three robots checks and three permitted work-page GETs. All were complete 200 responses. The profile used a five-second delay, no retry and no browser; it did not load media, execute scripts or interact with an access barrier. Prior source discovery separately inspected six public work pages, one each on ARTE, Gaia, Criterion and Dailymotion and two on niconico. Two capped fragments of the [existing Web Data Commons JSON-LD archive](https://webdatacommons.org/structureddata/2024-12/stats/how_to_get_the_data.html) supplied leads. No alternate representation was sought after the scanner's mismatch.
 
-**Why not Ready?** The scanner has recovered both boolean values on one implementation, not two independent implementations. An identifiable work with a publisher-declared `MediaSubscription` object is still only covered by offline tests. The Dailymotion result shows why a 200 status or a visible free teaser cannot substitute for a declaration in the collected representation.
+**At this stage (November 29):** both boolean values had been recovered on one implementation. A publisher-declared subscription object was then covered only by synthetic tests. Dailymotion illustrates why a 200 status or a visible teaser cannot substitute for a declaration in the response.
 
 ## November 30: two independent archive leads checked
 

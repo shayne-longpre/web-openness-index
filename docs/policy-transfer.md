@@ -1,5 +1,7 @@
 # Transfer test: scope and exceptions in unfamiliar policies
 
+This is the **blinded v4/v5** benchmark. The [subsequent seven-operator v6 test and exact-sentence checks](publisher-validation.md) are reported separately; they do not replace the scores below.
+
 **Neither field passed the final archive gate.** On the twelve untouched reserve operators, the locked v5 rules matched **9/11 scraping** judgments and **8/11 AI** judgments against the frozen key. An independently identified error in that key changes the AI sensitivity result to **7/11**, not the denominator or any classifier output. The sample was selected to stress scope and exceptions, not to estimate accuracy across the web. A negative result means no explicit signal was found; it does not establish permission.
 
 | Final blind reserve, v5 | Scraping | AI, frozen key | AI, after independent label audit |

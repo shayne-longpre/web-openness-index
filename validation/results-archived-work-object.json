@@ -1,0 +1,12 @@
+{
+  "mode": "original_html_archive_replay",
+  "publisher_requests": 0,
+  "code_sha256": "d3291795241f444bf0b3330f937d8a0ad6896239f4422d7f415f6b066c24027b",
+  "sha256": "9cc4744fa7bd2153de4d3ce33f81fad94729f217f9a0c9cc707fd4c66e4048fc",
+  "url": "https://xcity.jp/avod/detail/?id=208587",
+  "outcome": "observed",
+  "value": true,
+  "expected": true,
+  "matched": true,
+  "source": "https://github.com/jooservices/crawlerx/blob/4063c2cc174d9eb1275401f487414500339e82fb/tests/Fixtures/xcity/detail-208587.html"
+}

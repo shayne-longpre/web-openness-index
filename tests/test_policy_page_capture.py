@@ -14,8 +14,9 @@ from web_openness.pipeline import Scanner
 from web_openness.probes.base import Probe
 
 
+@pytest.mark.parametrize("profile", ["policy_page", "selected_page"])
 async def test_policy_page_profile_does_not_follow_other_terms(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, profile: str
 ) -> None:
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
     tool = importlib.import_module("capture_validation")
@@ -41,7 +42,7 @@ async def test_policy_page_profile_does_not_follow_other_terms(
     monkeypatch.setattr(tool, "Scanner", scanner)
     dest = tmp_path / "policy-case"
     await tool.capture(
-        [{"id": "one", "url": "https://example.org/article-policy/"}], dest, policy_page=True
+        [{"id": "one", "url": "https://example.org/article-policy/"}], dest, **{profile: True}
     )
     case = json.loads((dest / "capture.json").read_text())["cases"][0]
     assert "failure" not in case, case.get("failure")

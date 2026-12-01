@@ -1,0 +1,265 @@
+{
+  "mode": "offline_complete_archive_text_through_linked_policy_probe",
+  "live_requests": 0,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "labels_sha256": "3f506dd8e7d9b9d0bb10fb98e04cfca9ba2ae743178f185441b17da20b6bae3f",
+  "implementation_sha256": {
+    "policy_signals.py": "30483ba364d9ef38b0f898af469576685153469fe7c23491618c6489b5acad54",
+    "policy_clauses.py": "891cd69bb5a247ab0d10a9d27ef32d0412f09e33e59b05a94448c724a5e0f2a2"
+  },
+  "same_as_frozen_implementation": true,
+  "summary": {
+    "december-transfer": {
+      "scraping": {
+        "docs": 7,
+        "scored": 7,
+        "whole_document_matches": 6,
+        "span_supported_matches": 6,
+        "outcomes": {
+          "correct_abstention": 2,
+          "restriction_missed": 1,
+          "span_supported_positive": 4
+        }
+      },
+      "ai": {
+        "docs": 7,
+        "scored": 7,
+        "whole_document_matches": 5,
+        "span_supported_matches": 5,
+        "outcomes": {
+          "correct_abstention": 5,
+          "restriction_missed": 2
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "newsweek.com",
+      "split": "december-transfer",
+      "body_bytes": 19228,
+      "body_lines": 220,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        }
+      }
+    },
+    {
+      "id": "shutterstock.com",
+      "split": "december-transfer",
+      "body_bytes": 14487,
+      "body_lines": 71,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "shopify.com",
+      "split": "december-transfer",
+      "body_bytes": 83719,
+      "body_lines": 410,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false
+            },
+            {
+              "id": "collection_by_automated_tools_restricted",
+              "qualified": false
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited",
+            "collection_by_automated_tools_restricted"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "imgur.com",
+      "split": "december-transfer",
+      "body_bytes": 11739,
+      "body_lines": 88,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "christianbook.com",
+      "split": "december-transfer",
+      "body_bytes": 80522,
+      "body_lines": 359,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        }
+      }
+    },
+    {
+      "id": "tribuna.com",
+      "split": "december-transfer",
+      "body_bytes": 4899,
+      "body_lines": 37,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "different_actor",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "state.md.us",
+      "split": "december-transfer",
+      "body_bytes": 3743,
+      "body_lines": 24,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    }
+  ]
+}

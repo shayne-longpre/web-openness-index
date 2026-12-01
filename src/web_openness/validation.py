@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from web_openness.schema import load_domain_snapshot_json
 from web_openness.signals import SIGNAL_KEYS
@@ -29,6 +29,7 @@ class PolicyWitness(BaseModel):
     model_config = ConfigDict(extra="forbid")
     source_url: str
     qualified: bool
+    sentence_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
     def matches(self, value: Any) -> bool:
         items = value.get("declarations") if isinstance(value, dict) else None
@@ -37,6 +38,9 @@ class PolicyWitness(BaseModel):
             and item.get("source_url") == self.source_url
             and bool(item.get("rule"))
             and ("qualifying language" in str(item.get("detail", ""))) == self.qualified
+            and (
+                self.sentence_sha256 is None or item.get("sentence_sha256") == self.sentence_sha256
+            )
             for item in items
         )
 
@@ -130,7 +134,7 @@ def compare_labels(
                 **label.model_dump(exclude={"policy_witness"}),
                 **(
                     {
-                        "policy_witness": witness.model_dump(),
+                        "policy_witness": witness.model_dump(exclude_none=True),
                         "policy_witness_matched": witness_match,
                     }
                     if witness is not None
