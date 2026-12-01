@@ -1,0 +1,24 @@
+{
+  "case": "mchorse-hidden-section",
+  "url": "https://bmchorse.com/posts/using-nutshell/",
+  "region": "article",
+  "method": "Frozen before any pilot HTTP request, from the author's searchable first-person account Giving Nutshell a try (2025-02-15) and Nutshell's source. No author-hosted site source repository was identified. Only eligible if complete direct HTML contains exactly one explicit article, both source-labeled passages, and a single explicitly named same-origin Nutshell script. Otherwise skip the browser rather than requesting third-party dependencies or treating unknown as unchanged.",
+  "sources": [
+    "https://bmchorse.com/posts/using-nutshell/",
+    "https://github.com/ncase/nutshell/blob/main/README.md",
+    "https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/scripts/nutshell-v1.0.5.js#L148-L169"
+  ],
+  "passages": [
+    {"id": "hidden-explanation", "short_phrase": "format your section header as a nutshell", "direct": true, "browser": false},
+    {"id": "retained-explanation", "short_phrase": "clarity in writing always requires effort", "direct": true, "browser": true}
+  ],
+  "protocol": {
+    "direct_requests": 2, "browser_max_requests": 4, "browser_wall_seconds": 20,
+    "effective_browser_max": 2, "direct_response_bytes": 500000, "browser_response_bytes": 250000,
+    "browser_total_bytes": 500000, "third_party": 0, "interactions": 0, "retries": 0,
+    "browser_same_origin_paths": ["/posts/using-nutshell/"], "require_declared_script": "nutshell"
+  },
+  "labels": [
+    {"case":"mchorse-hidden-section","signal":"crawler.browser_http_difference","value_path":["article_paragraphs_changed"],"expected_outcome":"observed","expected_value":true,"evidence":"The author marks an entire explanatory section with the :x hidden-section syntax and says it is absent from the regular reading view. The library removes that section on startup. An earlier paragraph about the difficulty of clear writing should remain. This expectation is not a label for an ineligible page or an unexecuted browser."}
+  ]
+}

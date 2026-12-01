@@ -17,12 +17,15 @@ from web_openness.probes.page_signals import PageSignalsHTMLParser
 NOTICE = "<h3>You\u2019ve reached your free article limit.</h3>"
 PRICE = "<p>$2 for 4 weeks</p>"
 ACTION = "<button>Subscribe</button>"
-ARTIFACTS = json.loads(
-    (Path(__file__).resolve().parents[1] / "validation/exhausted-meter-artifacts.json").read_text()
-)["cases"]
+VALIDATION = Path(__file__).resolve().parents[1] / "validation"
+ARTIFACTS = [
+    case
+    for name in ("exhausted-meter-artifacts.json", "operator-article-meter-artifacts.json")
+    for case in json.loads((VALIDATION / name).read_text())["cases"]
+]
 
 
-@pytest.mark.parametrize("case", ARTIFACTS, ids=[c["case"] for c in ARTIFACTS])
+@pytest.mark.parametrize("case", ARTIFACTS, ids=lambda case: case["case"])
 async def test_published_notice_text_in_reconstructed_blocks(case: dict[str, Any]) -> None:
     blocks = "".join(f"<{tag}>{escape(text)}</{tag}>" for tag, text in case["blocks"])
     paths: list[str] = []
@@ -65,6 +68,30 @@ def test_completed_positive_offer(html: str) -> None:
     parser = PageSignalsHTMLParser()
     parser.feed(html)
     assert parser.meter_notice.found and not parser.purchase_notice.found
+
+
+@pytest.mark.parametrize(
+    ("term", "expected"),
+    [
+        ("1¢ for 1 month", True),
+        ("Only 0¢ for 1 month", False),
+        ("Only 00¢ for 1 month", False),
+        ("Only -95¢ for 1 month", False),
+        ("Only 95¢ for 0 months", False),
+        ("Only 95¢", False),
+        ("Save 95¢ for 1 month", False),
+        ("It might be only 95¢ for 1 month", False),
+        ("Only 95¢ for 1 month if you upgrade", False),
+        ("0¢ for the first 3 months renews at $10/mo", False),
+        ("10¢ for the first 3 months renews at $0/mo", False),
+        ("10¢ for the first 3 months may renew at $10/mo", False),
+        ("10¢ for the first 3 months renews at $10/mo only if you upgrade", False),
+    ],
+)
+def test_only_an_affirmative_nonzero_term_price_counts(term: str, expected: bool) -> None:
+    parser = PageSignalsHTMLParser()
+    parser.feed("<aside>" + NOTICE + ACTION + "<p>" + term + "</p></aside>")
+    assert parser.meter_notice.found is expected
 
 
 @pytest.mark.parametrize(

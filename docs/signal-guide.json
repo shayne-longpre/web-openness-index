@@ -461,7 +461,9 @@
     "crawler.browser_http_difference": {
       "label": "Did a browser and direct request differ?",
       "access": [
-        "crawler"
+        "crawler",
+        "human",
+        "agent"
       ],
       "kind": "Observation",
       "answers": "Status, address and scoped paragraphs: same / different / unknown. Article and main are separate; not visual readability."

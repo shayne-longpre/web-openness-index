@@ -75,7 +75,34 @@ def test_signal_table_covers_registry_exactly_once() -> None:
 def test_ready_labels_have_scopes_and_varied_matching_evidence() -> None:
     table = (ROOT / "docs/signals.md").read_text()
     ready = set(re.findall(r"^\| `([^`]+)` \|.*\| Ready \|$", table, re.MULTILINE))
-    assert ready == set.union(*READY_REPORTS.values())
+    # The browser scope uses several independently dated reports (checked below).
+    assert ready == set.union(*READY_REPORTS.values(), {"crawler.browser_http_difference"})
+
+
+def test_browser_ready_scope_has_changed_unchanged_and_failed_predictions() -> None:
+    directory = ROOT / "validation"
+    checked = {}
+    for labels_name, report_name in (
+        ("2026-11-30-browser-article", "2026-11-30-browser-article"),
+        ("2026-11-30-article-paragraphs", "2026-11-30-article-paragraphs-confirm"),
+        ("2026-11-30-article-prose", "2026-11-30-article-prose"),
+        ("2026-12-01-mchorse-article", "2026-12-01-mchorse-article"),
+    ):
+        labels = (directory / f"labels-{labels_name}.json").read_bytes()
+        report = json.loads((directory / f"results-{report_name}.json").read_text())
+        assert report["mode"] == "live_capture"
+        assert hashlib.sha256(labels).hexdigest() == report["labels_sha256"]
+        for row in report["results"]:
+            assert row["signal"] == "crawler.browser_http_difference"
+            assert row["value_path"] == ["article_paragraphs_changed"]
+            checked[row["case"]] = (row["actual_value"], row["result"])
+    assert checked == {
+        "mdn-word-count": (True, "match"),
+        "mdn-static-article": (False, "match"),
+        "letterharbor-free": (False, "match"),
+        "ncase-autumn-polarization": (False, "mismatch"),
+        "mchorse-hidden-section": (True, "match"),
+    }
 
 
 @pytest.mark.parametrize("tranche", READY_REPORTS)

@@ -1,0 +1,13 @@
+{
+  "mode": "prior_labeled_excerpt_plaintext_control_not_panel_member",
+  "live_requests": 0,
+  "source": "https://plos.org/text-and-data-mining/",
+  "original_html_sha256": "b220a7c8acd821857b331e511b3186c0d6924fcb4698f801b7e1d5d0918f9a6b",
+  "plaintext_sha256": "787748402e8c0e45b372869ff2a015a33c410b9eb9640f620d04d95fec756d04",
+  "result": {
+    "expected": "explicit_grant",
+    "outcome": "no_evidence",
+    "rules": [],
+    "result": "grant_not_misread_as_restriction"
+  }
+}

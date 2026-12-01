@@ -15,12 +15,17 @@ _NOTICE = re.compile(
 )
 _OFFER = re.compile(
     r"(?:subscribe(?: now| for unlimited (?:digital )?access)?|"
-    r"go unlimited|join us|start (?:a|your) subscription)[.!]?",
+    r"go unlimited|join us|get digital only|start (?:a|your) subscription)[.!]?",
     re.I,
 )
 _AMOUNT = r"[€£$](?:[1-9]\d{0,4}(?:\.\d{1,2})?|0\.(?:0[1-9]|[1-9]\d?))"
+# A term price may be an introductory amount in cents. Keep this separate
+# from billing disclosures; a zero-cent authorization is not a purchase price.
+_TERM_AMOUNT = rf"(?:only )?(?:{_AMOUNT}|[1-9][0-9]?¢)"
 _PRICE = re.compile(
-    rf"{_AMOUNT} (?:for [1-9]\d* (?:weeks?|months?|years?)|per (?:month|year))[!.]?", re.I
+    rf"{_TERM_AMOUNT} (?:for [1-9]\d* (?:weeks?|months?|years?)|per (?:month|year)|"
+    rf"for the first [1-9]\d* months? renews at {_AMOUNT}/mo)[!.]?",
+    re.I,
 )
 _TRIAL = r"(?:the |your |a )?(?:free )?trial"
 _BILLING_TIME = (
