@@ -33,6 +33,7 @@ async def test_policy_page_profile_does_not_follow_other_terms(
 
     def scanner(config: ScanConfig, *, probes: tuple[Probe, ...]) -> Scanner:
         assert config.request_budget == 2 and config.transient_retry_limit == 0
+        assert config.max_redirects == 0
         local = replace(config, request_delay_seconds=0, politeness_db_path=None)
         return Scanner(local, probes=probes, transport=httpx.MockTransport(serve))
 

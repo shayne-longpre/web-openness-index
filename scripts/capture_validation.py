@@ -10,6 +10,7 @@ import argparse
 import asyncio
 import json
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
@@ -72,6 +73,8 @@ async def capture(
         transient_retry_limit=0,
         cease_list_path=Path("examples/cease_list.txt"),
     )
+    if policy_page:
+        config = replace(config, max_redirects=0)
     summary = {
         "code_sha256": collector_fingerprint(),
         "started_at": datetime.now(UTC).isoformat(),
@@ -79,6 +82,7 @@ async def capture(
             "concurrency": 1,
             "requests_per_target": config.request_budget,
             "delay_seconds": 5,
+            "max_redirects": config.max_redirects,
             "response_bytes": 500_000,
             "retries": 0,
             "browser": browser_pair,

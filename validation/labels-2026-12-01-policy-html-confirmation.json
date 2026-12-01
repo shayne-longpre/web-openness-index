@@ -1,0 +1,9 @@
+{
+  "sources":{"confirmation-policy-one":"https://artigapartners.com/ai-policy/"},
+  "method":"One previously unseen publisher. Project reader coded sections 1–3 of Artiga Partners’ own public explanation without consulting collector output. Original preregistration SHA-256 d90b4b2488e0347e9e3efcf5d58ebb810cea38921e336e77ac1d305624dca118. No substitutions; reserve for repair 3.",
+  "scope":"The page permits attributed limited retrieval for a particular query. Both bulk collection and third-party model training require written authorization. Report each presence decision and separately check attribution to this exact URL and recognition of the authorization condition. A positive without its qualifier is incomplete. No redirects, linked documents, retries or browser; maximum two GET attempts.",
+  "labels":[
+    {"case":"confirmation-policy-one","signal":"legal.scraping_restrictions","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"Artiga Partners distinguishes limited discovery from bulk extraction requiring express written authorization."},
+    {"case":"confirmation-policy-one","signal":"legal.ai_restrictions","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"Artiga Partners requires express written authorization to train or fine-tune third-party models on its material. Statutory exceptions remain."}
+  ]
+}
