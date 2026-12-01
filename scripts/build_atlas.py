@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 LATEST_POLICY = "2026-12-01-policy-transfer-reserve"
-# Version of the public evidence for the November edition. Links survive branch deletion.
-EDITION = "92fa40c7f0c90494b3bcf4dbab89ac7071cd38b7"
+# Immutable evidence links survive deletion of the working branch.
+EDITION = "8147befa84af0125a1cd52399f555543d16d47d9"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",

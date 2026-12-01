@@ -1572,10 +1572,158 @@
 
     <section class="section" id="documents" aria-labelledby="documents-title">
       <h2 id="documents-title">Evidence when you need it.</h2><p class="note">The latest scope report comes first. Older audits are preserved as history, not current totals. Everything below is embedded in this file.</p>
-      <details class="document" id="new-policy-test">
+      <details class="document" id="unseen-transfer">
+    <summary>Does the policy reader transfer to new publishers?</summary><div class="document-body">
+    <div class="source-line">docs/policy-transfer.md · <a href="#top">Back to top</a></div>
+    <h2 id="unseen-transfer--transfer-test-scope-and-exceptions-in-unfamiliar-policies">Transfer test: scope and exceptions in unfamiliar policies</h2>
+<p><strong>Neither field passed the final archive gate.</strong> On the twelve untouched reserve operators, the locked v5 rules matched <strong>9/11 scraping</strong> judgments and <strong>8/11 AI</strong> judgments against the frozen key. An independently identified error in that key changes the AI sensitivity result to <strong>7/11</strong>, not the denominator or any classifier output. The sample was selected to stress scope and exceptions, not to estimate accuracy across the web. A negative result means no explicit signal was found; it does not establish permission.</p>
+<table>
+<thead>
+<tr>
+<th>Final blind reserve, v5</th>
+<th align="right">Scraping</th>
+<th align="right">AI, frozen key</th>
+<th align="right">AI, after independent label audit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scored / submitted</td>
+<td align="right">11 / 12</td>
+<td align="right">11 / 12</td>
+<td align="right">11 / 12</td>
+</tr>
+<tr>
+<td>Correct restriction and scope on a reference passage</td>
+<td align="right">5 / 7</td>
+<td align="right">1 / 4</td>
+<td align="right">1 / 5</td>
+</tr>
+<tr>
+<td>Correct abstentions</td>
+<td align="right">4 / 4</td>
+<td align="right">7 / 7</td>
+<td align="right">6 / 6</td>
+</tr>
+<tr>
+<td>Passage-supported, both qualifier directions</td>
+<td align="right"><strong>9 / 11</strong></td>
+<td align="right"><strong>8 / 11</strong></td>
+<td align="right"><strong>7 / 11</strong></td>
+</tr>
+<tr>
+<td>Whole-document agreement</td>
+<td align="right">10 / 11</td>
+<td align="right">8 / 11</td>
+<td align="right">7 / 11</td>
+</tr>
+<tr>
+<td>False positives / unscored</td>
+<td align="right">0 / 1</td>
+<td align="right">0 / 1</td>
+<td align="right">0 / 1</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Scraping:</strong> Unsplash&#39;s qualified ban exempts its compliant API, browser and operator app; v5 emitted no restriction. Auction.com bars automated access while allowing people to access public pages manually. The full document produced both plain and qualified declarations. On the labeled passage only a qualified rule matched, even though its carve-out is for <strong>manual</strong>, not automated, access. This explains the full-document/strict difference; the older, one-direction passage metric would count <strong>10/11</strong>, not 9/11.</li>
+<li><strong>AI:</strong> v5 missed Unsplash’s ban on using images in ML/AI datasets, Fandom’s written-consent requirement for training with its content, and Crunchbase’s prohibition on training or allowing others to train models with its content. Business Insider&#39;s express restriction was detected. Both supplemental grant excerpts again correctly abstained. Books-A-Million’s privacy and SMS terms were inapplicable on both fields; their raw <code>no_evidence</code> results earn no credit.</li>
+<li><strong>Reference error and sensitivity:</strong> a second project AI reader, with only <a href="../validation/policy-transfer-reserve-second-reading.json">three reserve filenames</a>, agreed on 5/6 presence decisions; all three shared positives included overlapping source lines. Both distinguished the Unsplash API exception and separate data offering, and both abstained on the Service NSW website terms. On Edpuzzle the first reader rightly identified line 249 as an <strong>operator</strong> training license, but missed a different provision: lines 226 and 254 prohibit teachers or their institutions from using Teacher Assist or its output to develop competing foundation or other large-scale models. The scanner also returned <code>no_evidence</code>. Thus a frozen correct abstention becomes a false negative in the <a href="../validation/policy-transfer-reserve-audit.json">post-score audit</a>: AI <strong>7/11</strong>, comprising <strong>1/5</strong> positive and <strong>6/6</strong> negative decisions. The second reader worked before predictions; the comparison and sensitivity calculation were made after scoring. Neither is expert human adjudication or a basis for tuning the reserve.</li>
+<li><strong>Live check, separate denominator:</strong> the <a href="#policy-html">two-site HTML check</a> made three HTTP attempts. The reachable grant-bearing policy yielded <strong>2/2</strong> correct abstentions; on the restrictive site, TLS failed at robots.txt, so there was no policy GET, no substitution and no score. These cases do not add to the archive counts.</li>
+</ul>
+<p>The <a href="../validation/policy-transfer-reserve.json">frozen reserve manifest</a> and <a href="../validation/results-2026-12-01-policy-transfer-reserve.json">immutable v5 scored receipt</a> are separate from the <a href="../validation/results-2026-12-01-policy-repair-v5.json">opened-primary v5 development replay</a>, which matched 10/11 scraping and 10/10 AI reference passages. That replay tested the repair on known cases; the reserve tests transfer to new ones. No tuning followed the reserve evaluation.</p>
+<h3 id="unseen-transfer--earlier-blind-wave">Earlier blind wave</h3>
+<p>On the first twelve unseen operators, v4 matched <strong>7/11 scraping</strong> and <strong>6/10 AI</strong> judgments on the frozen passages. The AI system found the topic in one of the four positive cases but did not capture its creator-tag condition. Both fields correctly abstained on every scored negative, and neither met the prespecified no-known-miss gate. These are tests of language in particular versions of documents, not judgments of law, site-wide permission or technical enforcement.</p>
+<table>
+<thead>
+<tr>
+<th>First blind wave, v4</th>
+<th align="right">Scraping</th>
+<th align="right">AI use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Comparable / submitted</td>
+<td align="right">11 / 12</td>
+<td align="right">10 / 12</td>
+</tr>
+<tr>
+<td>Correct restriction <strong>and</strong> scope on a reference passage</td>
+<td align="right">3 / 7</td>
+<td align="right">0 / 4</td>
+</tr>
+<tr>
+<td>Correct abstentions</td>
+<td align="right">4 / 4</td>
+<td align="right">6 / 6</td>
+</tr>
+<tr>
+<td>Whole document / passage-supported matches</td>
+<td align="right">8 / 11 · 7 / 11</td>
+<td align="right">6 / 10 · 6 / 10</td>
+</tr>
+<tr>
+<td>Outright misses / lost qualifiers / document-only hits</td>
+<td align="right">2 / 1 / 1</td>
+<td align="right">3 / 1 / 0</td>
+</tr>
+<tr>
+<td>False positives / unscored</td>
+<td align="right">0 / 1</td>
+<td align="right">0 / 2</td>
+</tr>
+</tbody></table>
+<p><strong>What failed.</strong> The scanner missed Coursera’s consent heading governing <em>both</em> scraping and model training, and Rate Your Music’s restrictions on collection through non-offered means and on training with downloadable material. Bandsintown’s automation ban was seen without its exception for authorized data applications. Genius’s AI clause was missed. ArtStation’s restriction on AI use of tagged works was reported without the tag condition.</p>
+<p>ArtStation’s scraping result deserves a separate qualification: the <strong>full document did report a qualified restriction</strong>. Neither frozen window reproduced that rule. The list introducer is at line 356; the chosen windows at 370–382 and 400–402 include collection and its exceptions but omit that governing line. In a separate <strong>post-score diagnostic</strong>, v4 at <code>bcdef51</code> returned no scraping evidence for 370–382 alone; expanded windows 356–382 and 356–402 each reproduced a qualified declaration alongside an unqualified one. That is evidence of a reference-boundary problem, <strong>not</strong> of a full-document scraping miss. The preregistered windows and <strong>7/11</strong> passage score remain unchanged.</p>
+<p><strong>Independent reading.</strong> A <a href="../validation/policy-scope-second-reading.json">second project AI reader</a> received only three member names, not the first reader’s labels or any predictions. The two readers agreed on all <strong>5/5 comparable binary decisions</strong>, including overlapping lines on all four positives. Both distinguished ArtStation creators’ choices from Epic’s own promise; both attributed the Rumble training grant to Rumble and its licensees, not ordinary readers. Both also identified Blu-ray.com’s general crawl restriction and search-bot, RSS and limited manual exceptions. For the sixth judgment the first reviewer left Blu-ray.com’s AI field unscored because the rule specifically addresses <em>AI crawlers</em>, while the second saw no <em>downstream training</em> restriction: similar reading, different applicability, not a sixth agreement. Rumble’s systematic-retrieval clause (line 43) was additional supporting evidence from the second reader. Neither reviewer was a human expert.</p>
+<p>The <a href="https://magazine.artstation.com/2022/12/noli-tag/" target="_blank" rel="noopener noreferrer">ArtStation operator’s 2022 notice</a> corroborates the tagged-work condition in the archive. A <a href="https://magazine.artstation.com/2026/09/ai-updates-from-artstation/" target="_blank" rel="noopener noreferrer">later September 2026 operator update</a> announced default NoAI tagging including existing work. The later default is not the archive’s opt-in workflow; neither document measures whether AI providers obey it. The second unscored primary document was Serebii.net’s forum/submission terms, not a policy for using its public reference material. These outputs are retained, not scored as negatives.</p>
+<p><strong>Protocol.</strong> The <a href="../validation/policy-transfer-commitments.json">two hash commitments</a> were made at <strong>2026-12-01 06:08:56 UTC</strong>, before predictions, and recorded in revision <code>356b77e</code>. Each panel contains twelve distinct operators. We compared earlier full-document and historical excerpt panels, live cases, named corporate/brand aliases and exact text hashes, plus structured source/subject fields in 179 historical project JSONs and 616 local records; no operator appeared in both waves. Reuse of common legal phrases is possible; this is not a beneficial-ownership audit. Both later live sites, content.piyushc.com and passary.com, are disjoint. No publisher was contacted for this archive test.</p>
+<p>The <a href="https://huggingface.co/datasets/josephimperial/ScrapeBench/blob/3f605d1a50f273173eb6206ecbec9417d784c644/README.md" target="_blank" rel="noopener noreferrer">pinned ScrapeBench corpus</a> has original publisher text but not original HTML. Its coarse terms-only scraping labels were model-produced with partial, non-itemized human auditing; there is no external AI-use label. Project references were determined from each operator’s complete wording, before predictions, with activity, permission, actor, material and unknowns in the manifest. Positive references are not claims that the whole website is banned. Negative means no explicit reader-facing restriction found in <strong>this text</strong>, not a grant. The pre-existing PLOS article-mining and DeepSeek model-distillation grant excerpts both correctly abstained; neither is a fresh full-document observation or a general license over website data.</p>
+<p><strong>Reproduce.</strong> The <a href="../validation/policy-transfer-primary.json">primary manifest</a> includes member hashes, source URLs, version dates when known, and passage locators. The <a href="../validation/results-2026-12-01-policy-transfer-primary.json">v4 receipt</a> records observed rule IDs/qualification and includes each unscored input. Replays use unmodified full UTF-8 text returned from a deterministic mock linked policy, with a synthetic index and robots response. Same-rule agreement on an isolated passage does not establish that the full-document hit originated at those exact character offsets. Unlike the earlier loose metric, an invented qualification on an unconditional restriction counts as a disagreement here; the raw historical count is retained for comparison. No primary score changed for that reason.</p>
+<pre><code class="language-sh">python scripts/replay_policy_transfer.py --archive /path/to/tos.zip \
+  --panel validation/policy-transfer-primary.json \
+  --lock-signals f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9 \
+  --lock-clauses f48685550e0dab59f69cdbd0d7f6b6813540dba41a947f696f8f22f62491c785 \
+  --output /path/to/new-primary.json
+</code></pre>
+<p>On a public checkout, the pinned ZIP and repository suffice for all panel scores and the model-license excerpt. A clean export of the v4 rules and public inputs reproduced all 12 case records and both summary objects exactly. The command omits the private historical PLOS excerpt, explicitly marking that <strong>supplemental control not rerun</strong>. To reproduce both historical grant checks, optionally supply <code>--prior-plos /path/to/plos-tdm.html</code>; the fixture must match its original checksum. The public-only run cannot claim the missing control passed.</p>
+<p>Use rule revision <code>f66ff70</code> for v4 with the current optional-control harness; the original, both-controls harness at <code>bcdef51</code> is pinned in the saved receipt. The optional-control change does not alter cohort scores. Primary result SHA-256: <code>e9c1cab933e6fba65c5bfb58436231970ec86819b1b7aec6ffcddfbbfbcf1e11</code>. Never pool this result with subsequent scores on repaired code.</p>
+<p>For the final reserve use rule revision <code>5d1185f</code>, replace the panel with <code>validation/policy-transfer-reserve.json</code> and the clauses lock with <code>6349ac583f148381d8ace60a2f1f64d57ac3e34cb72a106d1cb361a3464bc8ab</code>; the signals lock is unchanged. Reserve result SHA-256: <code>883b974b2193c3c0b46a64670697e6c018c8cf5f296d42529cabb45508e382eb</code>.</p>
+
+    </div></details>
+<details class="document" id="december-operator">
+    <summary>A newsroom’s paid and free stories; the AWS control</summary><div class="document-body">
+    <div class="source-line">docs/ghost-editorial-pair.md · <a href="#top">Back to top</a></div>
+    <h2 id="december-operator--one-current-paid-article-and-one-expressly-free-article">One current paid article and one expressly free article</h2>
+<p><strong>The original live scan missed Jank&#39;s paid-only feature. The repaired scanner recognized it on the saved HTML, without marking the free article.</strong> Jank&#39;s <a href="https://www.jank.cool/editorial-policy/" target="_blank" rel="noopener noreferrer">editorial policy</a> distinguishes public articles, free memberships and paid memberships. We <a href="../validation/labels-ghost-editorial-pair.json">froze two work-specific labels</a> before capturing either article.</p>
+<table>
+<thead>
+<tr>
+<th>Work and independent publisher label</th>
+<th>Live result</th>
+<th>Repaired offline replay</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.jank.cool/the-best-racing-games-on-pc/" target="_blank" rel="noopener noreferrer">The best racing games on PC</a> — the <a href="https://www.jank.cool/" target="_blank" rel="noopener noreferrer">November 30 index</a> labelled this particular continuation as paid-subscriber-only.</td>
+<td><strong>Missed.</strong> Complete anonymous HTML contains a preview and explicitly says that the selected post is for paying subscribers.</td>
+<td><strong>Observed</strong>: <code>text:subscription-notice</code>.</td>
+</tr>
+<tr>
+<td><a href="https://www.jank.cool/the-100-best-free-games-on-pc-really/" target="_blank" rel="noopener noreferrer">The 100 best free games on PC, really</a> — editor Jon Hicks <a href="https://www.jank.cool/jank-mail-free-range/" target="_blank" rel="noopener noreferrer">identified it as published free to read</a>. The price of the games is irrelevant.</td>
+<td><strong>Matched</strong>: no paid notice.</td>
+<td>Still <strong>no evidence</strong>.</td>
+</tr>
+</tbody></table>
+<p>The previous rule recognized the default <a href="#paid-free-control">Ghost template</a>, but missed another theme&#39;s heading and wrapper. The new check requires a <em>completed</em>, explicit paid-only heading in the gate, within the content of the page&#39;s single primary post. It uses the existing HTML parse, not a new fetch or a publisher-name rule. <a href="../tests/test_page_signals_probe.py">Tests</a> keep free registration, an upgrade ad, a related article, an absent or hidden heading, quoted examples, duplicate primary articles, and truncated or oversized markup from supplying this marker.</p>
+<p><a href="../validation/results-ghost-editorial-live.json">Direct comparison: 1/2</a> · <a href="../validation/results-ghost-editorial-one-pass.json">same-body replay: 2/2</a> · <a href="../validation/receipts-ghost-editorial-pair.json">sanitized traffic receipts</a>. Four GETs total: one robots and one article per work. All four returned 200 with complete bodies; zero redirects, retries, browser or media requests. No subscriber access was sought. Replay sent zero requests and verified the body hashes. Original publisher HTML is not redistributed.</p>
+<p>This verifies a current <strong>publisher-labelled paid-only continuation notice</strong>, not a payment transaction, the absence of other access routes, or quota enforcement. It is not an unseen post-repair validation. The <a href="#paid-free-control">Stratechery miss</a> still stands; <a href="#operator-checks">historical meter screenshots</a> still are not current HTML showing an exhausted allowance. The general field stays in Testing.</p>
+<p><strong>AWS evidence remains incomplete.</strong> An operator&#39;s <a href="https://dev.classmethod.jp/en/articles/waf-cloudfront-automatic-sdk-integration/" target="_blank" rel="noopener noreferrer">CloudFront SDK comparison</a> reports observed ordinary response headers with the SDK disabled and enabled; that switch concerns SDK insertion, not a client receiving a CAPTCHA or Challenge action. <a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-challenge-javascript-sdk-injection.html" target="_blank" rel="noopener noreferrer">AWS documents the distinction</a>. In <a href="https://aws.amazon.com/blogs/networking-and-content-delivery/using-aws-waf-intelligent-threat-mitigations-with-cross-origin-api-access/" target="_blank" rel="noopener noreferrer">AWS&#39;s published CAPTCHA example</a>, the action header is visible but the ordinary response-header pane is collapsed. No new matched pair, no added WAF fixture and zero requests to any security deployment.</p>
+
+    </div></details>
+<details class="document" id="new-policy-test">
     <summary>Policy repairs tested on unseen publishers</summary><div class="document-body">
     <div class="source-line">docs/fresh-policy-benchmark.md · <a href="#top">Back to top</a></div>
     <h2 id="new-policy-test--blind-full-policy-benchmark-fresh-operators">Blind full-policy benchmark: fresh operators</h2>
+<p>This is the record for versions 1–3. See the <a href="#unseen-transfer">next blinded test</a> for the later repairs.</p>
 <p><strong>Final decision: neither field met its preregistered Ready criterion.</strong> On the last 12 unseen operators the locked v3 detector matched <strong>9/10 comparable scraping documents</strong> and <strong>10/11 comparable AI documents</strong>, both for the full document and on the labeled passage. It made no false-positive declarations but missed one explicit restriction in each field. A negative detector result therefore cannot be treated as evidence of permission. This tranche stopped at that predeclared test; there was no repair on its failures.</p>
 <table>
 <thead>
@@ -1772,7 +1920,10 @@
 <p><strong>Why the second case matters.</strong> The selected response returned 200, was not truncated, and contained the author’s prohibition in ordinary text. Running the production text reader on that response found neither restriction. This was both an unavailable whole-scan judgment <em>and</em> a real miss on the text we had. Calling it merely a skipped request would hide the bug; calling it permission would be worse.</p>
 <p><a href="../validation/results-2026-12-01-policy-html-pair.json">Live comparison</a> · <a href="../validation/receipts-2026-12-01-policy-html-pair.json">Request counts and response hashes</a>. Neither page is republished.</p>
 <p><strong>After repair 3, replaying those same bytes matched all four decisions.</strong> The two Rolfje grants stayed negative; the two Oh Sew Fearless restrictions were detected. This <a href="../validation/results-2026-12-01-policy-html-v3-replay.json">offline replay</a> added no requests and was not an independent confirmation.</p>
-<p><strong>Final unseen live page: <a href="https://artigapartners.com/ai-policy/" target="_blank" rel="noopener noreferrer">Artiga Partners’ policy</a>.</strong> The publisher distinguishes limited retrieval for citation from bulk collection and training that require written authorization. Both <a href="../validation/labels-2026-12-01-policy-html-confirmation.json">predeclared labels</a> expected qualified restrictions. Robots and the policy each returned 200, without redirects or retries. Both <a href="../validation/results-2026-12-01-policy-html-confirmation.json">whole-scan decisions</a> were skipped because the linked terms could not be fetched under the two-request limit. The complete selected HTML itself contained the consent condition and the list of prohibited uses; the selected-page reader produced <strong>neither</strong> rule. This is an extraction miss, not a blocked site and not consent. <a href="../validation/receipts-2026-12-01-policy-html-confirmation.json">Response receipt</a>. No second attempt or substitute publisher.</p>
+<p><strong>Third repair: <a href="https://artigapartners.com/ai-policy/" target="_blank" rel="noopener noreferrer">Artiga Partners’ policy</a>.</strong> The publisher distinguishes limited retrieval for citation from bulk collection and training that require written authorization. Both <a href="../validation/labels-2026-12-01-policy-html-confirmation.json">predeclared labels</a> expected qualified restrictions. Robots and the policy each returned 200, without redirects or retries. Both <a href="../validation/results-2026-12-01-policy-html-confirmation.json">whole-scan decisions</a> were skipped because the linked terms could not be fetched under the two-request limit. The complete selected HTML itself contained the consent condition and the list of prohibited uses; the selected-page reader produced <strong>neither</strong> rule. This is an extraction miss, not a blocked site and not consent. <a href="../validation/receipts-2026-12-01-policy-html-confirmation.json">Response receipt</a>.</p>
+<p><strong>Fourth repair: same Artiga response, no revisit.</strong> The reader now connects the prior-authorization condition to both listed uses. Both the scraping and AI findings cite this page and flag a condition. <a href="../validation/results-2026-12-01-policy-repair-v4.json">Offline repair receipt</a>. This corrects the original miss; it is not an unseen test.</p>
+<p><strong>Final live check (repair 5): two new operators, three requests.</strong> <a href="https://content.piyushc.com/ai-policy" target="_blank" rel="noopener noreferrer">Piyush Choudhari</a> welcomes indexing and expressly allows training. The complete HTTP 200 page contained both grants; the scanner correctly found neither a scraping nor an AI restriction. <a href="https://passary.com/ai-policy" target="_blank" rel="noopener noreferrer">Passary</a> separates one-off retrieval from bulk extraction and training, which require permission. Its robots.txt connection failed during TLS negotiation, so we did <strong>not</strong> request the policy. Both decisions are unavailable. We did not retry or replace the site; the published statement is a label, not a successful measurement.</p>
+<p><a href="../validation/labels-2026-12-01-policy-scope-html.json">Labels recorded before testing</a> · <a href="../validation/results-2026-12-01-policy-scope-html.json">2 matches, 2 unavailable</a> · <a href="../validation/receipts-2026-12-01-policy-scope-html.json">sanitized receipts</a>. The live positive still needs confirmation on an unseen, accessible policy.</p>
 
     </div></details>
 <details class="document" id="policy-fix">
@@ -2147,18 +2298,18 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 </thead>
 <tbody><tr>
 <td>Must a reader pay?</td>
-<td><a href="#paid-free-control">Stratechery’s paid and free work</a> both returned complete HTML with subscription widgets. Only the free case matched.</td>
-<td>Distinguish a real wall from a short open story with a subscription ad. Hearst’s <a href="#operator-checks">exhausted-meter wording</a> is verified on a published design, not a current reader’s session.</td>
+<td>On <a href="#december-operator">Jank’s paid and free stories</a>, the original reader matched 1/2; the repaired reader matched 2/2 on the same saved HTML.</td>
+<td><a href="#paid-free-control">Stratechery’s paid story</a> still resembles an open story with a subscription ad. The exhausted-meter wording is documented, but not confirmed on current article HTML.</td>
 </tr>
 <tr>
 <td>Do the terms restrict AI use?</td>
-<td>The <a href="#new-policy-test">final unseen test</a> detected 4/5 qualified or explicit restrictions and correctly abstained on 6/6 negatives (10/11 comparable).</td>
-<td>It missed SoundCloud’s condition on third-party model training and Artiga Partners’ <a href="#policy-html">HTML list governed by an authorization clause</a>. Not Ready.</td>
+<td>SoundCloud and Artiga now match on replay. On the <a href="#unseen-transfer">last unseen panel</a> the reader matched 8/11 frozen judgments, <strong>7/11</strong> when a missed reference clause is counted.</td>
+<td>Only 1 of 5 explicit restrictions matched on the audited reading. The misses include training on images and using educational software outputs to build a competing model.</td>
 </tr>
 <tr>
 <td>Do the terms restrict scraping?</td>
-<td>The same final panel detected 5/6 restrictions and correctly abstained on 4/4 negatives (9/10 comparable).</td>
-<td>It missed JSTOR Daily’s load-dependent condition; the <a href="#policy-html">last live page</a> independently exposed a missed bulk-collection rule. Not Ready.</td>
+<td>JSTOR Daily and Artiga now match on replay. On the same unseen panel the reader matched <strong>9/11</strong> judgments: 5/7 restrictions and all four negatives.</td>
+<td>It missed Unsplash’s automated-access condition and treated a manual-access exception as a qualification on Auction.com’s automation ban. A <a href="#policy-html">new live grant</a> matched; the separate restriction page was unreachable.</td>
 </tr>
 <tr>
 <td>Does the browser get different article text?</td>
@@ -2172,8 +2323,8 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 </tr>
 <tr>
 <td>Was this response challenged?</td>
-<td>Published AWS action responses and a live Cloudflare pair support specific markers. Another <a href="#operator-checks">AWS example with ordinary headers</a> compares them with a <strong>block</strong>, not a challenge.</td>
-<td>An inspectable, ordinary response from the same deployment as the published CAPTCHA or Challenge. The <a href="#providers--aws-captcha-one-published-response-not-a-complete-pair">published 200</a> collapses its header panel.</td>
+<td>Published AWS action responses and a live Cloudflare pair support specific markers. A new <a href="#december-operator">operator on/off comparison</a> validates software insertion, not a challenge.</td>
+<td>Inspectable, ordinary client headers from the same deployment as a CAPTCHA or Challenge. The <a href="#providers--aws-captcha-one-published-response-not-a-complete-pair">published 200</a> collapses its header panel.</td>
 </tr>
 </tbody></table>
 <h3 id="publisher-validation--the-one-cent-repair-without-paying">The one-cent repair, without paying</h3>
@@ -2185,7 +2336,8 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 <p>The original BBC example now matches: the permission requirement is in the heading, the AI use in the list. On a first unseen panel the collector missed all three comparable explicit AI restrictions and all four scraping restrictions. After improving it, those same excerpts became <strong>development cases</strong>, not another validation set.</p>
 <p>On a <a href="../validation/results-2026-11-30-policy-second-holdout.json">second, disjoint panel</a>, the revised collector matched <strong>1/3 AI restrictions</strong> (Penguin; not Elsevier or Wiley) and <strong>1/4 comparable scraping restrictions</strong> (Turnitin; not Huawei, Nextcloud or Kickstarter). Two other scraping examples were not comparable. These are comparisons against labels on published passages, not live crawls of nine full policies or population accuracy estimates. The <a href="#policy-holdout">policy report</a> preserves both waves.</p>
 <h3 id="publisher-validation--traffic">Traffic</h3>
-<p><strong>Latest policy and publisher tests: 10 HTTP attempts in total.</strong> Six covered robots and three selected policy pages; four covered robots and Stratechery’s paid/free pair. No browser, retries, credentials, quota exhaustion or AWS probes. Archived policy comparisons and same-response replays made no publisher requests.</p>
+<p><strong>Latest: seven HTTP attempts.</strong> <a href="#policy-html">Three for the two policies</a> and <a href="#december-operator">four for Jank’s two articles</a>, including robots checks. No browser, retries, credentials, quota exhaustion or AWS probes. Neither archived policies nor saved page replays added traffic.</p>
+<p><strong>Previous policy and publisher tests: ten HTTP attempts.</strong> Six covered robots and three selected policy pages; four covered robots and Stratechery’s paid/free pair.</p>
 <p><strong>Earlier browser confirmation:</strong> two direct requests (robots and article) and two browser requests (article and script), all to one publisher for the browser comparison. The full-policy and operator-artifact replays made no live publisher requests. Source research is separate.</p>
 <p><strong>Meter and prose follow-up:</strong> 10 direct HTTP attempts and 9 first-party browser requests across four publishers. No retries, interactions, sign-ins or quota consumption. The <a href="#meter-test">meter</a> and <a href="#prose-test">prose</a> reports separate fresh visits from replays. The counts below belong to the <em>preceding</em> pilot.</p>
 <p>Production checks used <strong>24 direct HTTP attempts and 4 first-party browser requests</strong>: <a href="../validation/purchase-followup-receipts.json">13 direct for paid pages</a>, <a href="../validation/policy-holdout-traffic.json">4 direct for policies</a>, <a href="../validation/subscription-followup-receipts.json">3 direct for subscription declarations</a>, and <a href="../validation/browser-article-receipts.json">4 direct plus 4 browser for article text</a>. No retries, login, purchases or challenge interactions. Published-source research, local tests and replays are separate. No raw publisher pages, cookies or paid text are distributed here.</p>
@@ -2521,7 +2673,7 @@ uv run pytest -q tests/test_publisher_policy_scanner.py tests/test_policy_signal
 </tr>
 </tbody></table>
 <h3 id="latest--which-websites-and-why">Which websites, and why?</h3>
-<p><strong>Latest:</strong> both English policy fields remain Testing after <a href="#new-policy-test">three rounds on unseen operators</a>. The final detector matched 9/10 scraping and 10/11 AI decisions; a <a href="#policy-html">separate live policy</a> exposed a missed authorization clause in both fields. Results after tuning the same cases are development evidence only.</p>
+<p><strong>Latest:</strong> see <a href="#unseen-transfer">the blinded policy test</a>, <a href="#policy-html">the original HTML checks</a>, and <a href="#december-operator">the paid/free newsroom pair</a>. We distinguish a fix verified on previously seen material from a result on a new publisher. Neither kind of test measures how common a restriction is across the web.</p>
 <p>The table below records the earlier pilot. For later results see the <a href="#publisher">first publisher pilot</a> and its <a href="#publisher-validation">validation follow-up</a>.</p>
 <table>
 <thead>
@@ -3226,7 +3378,7 @@ uv run python scripts/site_catalog.py --db data/catalogs/sites.sqlite estimate w
 <ul>
 <li>November 29: <a href="../validation/results-2026-11-29-providers.json">30 matching response comparisons</a> check CDN, edge and load-balancer fields on ten sites. All four named CDN outputs occurred; not all marker variants or configurations did. The <a href="../validation/tollbit-dns-2026-11-29.json">four TollBit DNS cases</a> replay during CI, without DNS or HTTP traffic. <a href="../validation/results-2026-11-29-dns.json">DNS comparisons</a> separately check first aliases and DNS operators.</li>
 <li>November 28: eight vendor-owned targets, 14 HTTP requests; the November 29 review reused them. The <a href="../validation/results-2026-11-28-providers.json">initial comparison</a> missed Akamai-GRN during labeling. The <a href="../validation/results-2026-11-28-providers-reviewed.json">32 corrected comparisons</a> describe that version, before the F5 rule. Neither count is an accuracy estimate.</li>
-<li><strong>Next useful evidence:</strong> a second operator-labeled Cloudflare challenge; an operator-labeled ordinary response with complete relevant headers alongside the published AWS CAPTCHA and Challenge positives; Kasada Basic/Deep Analysis responses paired with operator confirmation. F5 BIG-IP and active TollBit enforcement remain unvalidated. No paid deployments, customer-site probes or challenge solving are needed to collect volunteered evidence.</li>
+<li><strong>Next useful evidence:</strong> a second operator-labeled Cloudflare challenge; ordinary client headers from the same deployment as an AWS CAPTCHA or Challenge positive; Kasada Basic/Deep Analysis responses paired with operator confirmation. An <a href="#december-operator">operator’s SDK on/off example</a> shows software insertion, not those two AWS response states. F5 BIG-IP and active TollBit enforcement remain unvalidated. No paid deployments, customer-site probes or challenge solving are needed to collect volunteered evidence.</li>
 </ul>
 
     </div></details>
@@ -5117,6 +5269,7 @@ make check
 <li><strong>Comparison:</strong> expected versus observed outcome and value; retain every mismatch and unavailable result.</li>
 <li><strong>Regression tests:</strong> short synthetic fixtures for malformed, absent, blocked, and truncated inputs, and for each discovered bug.</li>
 </ol>
+<p>For a qualified policy clause, a positive boolean is not enough. A live label may require the declaration to cite the selected URL and flag a condition on that same finding (<code>policy_witness</code>). The <a href="#unseen-transfer">blinded text test</a> also checks the governing passage. Neither test establishes enforceability or permission when no clause is detected.</p>
 <p>Start with at least two independent positive and two negative sites where applicable. That is a minimum sanity check, not a statistical accuracy guarantee. Add cases for every product/type the detector claims to recognize. A detector with known mismatches is not Ready.</p>
 <p>Inspect declarations, raw headers/markup, or documented operator behavior—not just the collector&#39;s own output. For a paywall, label the page and whether content is actually blocked; a loaded vendor script is a different claim. Preserve only necessary evidence, not full pages or cookie values.</p>
 <p>Keep live comparisons outside CI: websites change. Use offline fixtures in CI and repeat the live cases before changing a readiness label. Publish counts of matches, mismatches, and unavailable cases; do not convert hand-assigned confidence scores into accuracy estimates.</p>
