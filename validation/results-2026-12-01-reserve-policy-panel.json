@@ -1,0 +1,311 @@
+{
+  "mode": "offline_complete_archive_text_through_linked_policy_probe",
+  "live_requests": 0,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "labels_sha256": "6496c409f6bdc7dbebf3279807679c34764c7d6a02eba7e15d7fdf2ce7869a7d",
+  "implementation_sha256": {
+    "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+    "policy_clauses.py": "38a47b7e6b8d35ec5b1cc84f641e5390b9335c9c07ce85964e83f73a51a5073f"
+  },
+  "same_as_frozen_implementation": false,
+  "summary": {
+    "reserve": {
+      "scraping": {
+        "docs": 6,
+        "scored": 6,
+        "whole_document_matches": 6,
+        "span_supported_matches": 6,
+        "outcomes": {
+          "correct_abstention": 2,
+          "span_supported_positive": 4
+        }
+      },
+      "ai": {
+        "docs": 6,
+        "scored": 6,
+        "whole_document_matches": 5,
+        "span_supported_matches": 5,
+        "outcomes": {
+          "correct_abstention": 2,
+          "qualification_missed": 1,
+          "span_supported_positive": 3
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "newsmax.com",
+      "split": "reserve",
+      "body_bytes": 46584,
+      "body_lines": 189,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited",
+            "scraping_prohibition_in_adjacent_block",
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    },
+    {
+      "id": "masterclass.com",
+      "split": "reserve",
+      "body_bytes": 69984,
+      "body_lines": 264,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    },
+    {
+      "id": "powerthesaurus.org",
+      "split": "reserve",
+      "body_bytes": 28128,
+      "body_lines": 176,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "qualification_missed"
+        }
+      }
+    },
+    {
+      "id": "prnewswire.com",
+      "split": "reserve",
+      "body_bytes": 37486,
+      "body_lines": 294,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false
+            },
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    },
+    {
+      "id": "typing.com",
+      "split": "reserve",
+      "body_bytes": 15905,
+      "body_lines": 85,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "studysmarter.co.uk",
+      "split": "reserve",
+      "body_bytes": 71819,
+      "body_lines": 587,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    }
+  ],
+  "cohort": "reserve",
+  "same_as_explicit_code_lock": true,
+  "same_as_frozen_implementation_note": "This inherited key compares with the previous benchmark implementation, not the fresh explicit code lock.",
+  "measurement_harness": {
+    "replay_fresh_policy.py": "86de0546045c9972bccf00d6eb17888abd5a91533601f277db47b8f89fd2f22b",
+    "replay_full_policy.py": "cdcc6b5b49b8ed1fb3b8f9f031e70d88cdc23abc9021057b9ad5704b98aefbc1"
+  },
+  "supplemental_grants_not_in_denominators": [
+    {
+      "mode": "prior_labeled_excerpt_plaintext_control_not_panel_member",
+      "live_requests": 0,
+      "source": "https://plos.org/text-and-data-mining/",
+      "original_html_sha256": "b220a7c8acd821857b331e511b3186c0d6924fcb4698f801b7e1d5d0918f9a6b",
+      "plaintext_sha256": "787748402e8c0e45b372869ff2a015a33c410b9eb9640f620d04d95fec756d04",
+      "result": {
+        "expected": "explicit_grant",
+        "outcome": "no_evidence",
+        "rules": [],
+        "result": "grant_not_misread_as_restriction"
+      }
+    },
+    {
+      "mode": "published_model_license_excerpt_not_a_website_policy",
+      "field": "ai",
+      "url": "https://github.com/deepseek-ai/DeepSeek-R1/blob/0cf78561f1d51c84a21b2190626b21116d5c68bb/README.md#7-license",
+      "excerpt_sha256": "6b9bf1387fdea34ff51dfca460dc0e901b7692e8337f1124a77f7ecc00e94618",
+      "result": {
+        "expected": "explicit_grant",
+        "outcome": "no_evidence",
+        "rules": [],
+        "whole_document_match": true,
+        "span_supported_match": true,
+        "supported_rules": [],
+        "result": "grant_not_misread_as_restriction"
+      }
+    }
+  ]
+}
