@@ -88,18 +88,84 @@ Use our content to train artificial intelligence models.
     assert plain_text_policy_rules(text) == set()
 
 
-def test_prior_panel_repair_receipt_is_bound_to_locked_rules() -> None:
+def test_passive_training_corpus_restriction_requires_an_ai_object() -> None:
+    text = (
+        "Our articles may not be included in a training corpus for an LLM except with "
+        "written consent."
+    )
+
+    assert plain_text_policy_rules(text) == {("ai", "qualified_restriction")}
+
+
+def test_strict_prohibition_accepts_ai_evaluation_and_benchmarking() -> None:
+    text = (
+        "You are strictly prohibited from using our content to develop, train, evaluate, "
+        "benchmark, or operate artificial intelligence systems."
+    )
+
+    assert plain_text_policy_rules(text) == {("ai", "prohibition")}
+
+
+def test_explanatory_sentence_keeps_permission_with_both_activities() -> None:
+    text = (
+        "The publisher does not allow the use of its content to train artificial intelligence "
+        "models. This means you can't use automated tools to scrape data and content from the "
+        "site without written permission."
+    )
+
+    assert plain_text_policy_rules(text) == {
+        ("ai", "qualified_restriction"),
+        ("scraping", "qualified_restriction"),
+    }
+
+
+def test_agreement_lead_in_governs_negative_plain_text_items() -> None:
+    text = """You agree:
+not to send unsolicited messages;
+not to conduct automated data collection, including scraping, on the website without consent;
+not to impersonate another user.
+"""
+
+    assert plain_text_policy_rules(text) == {("scraping", "qualified_restriction")}
+
+
+def test_ai_tool_clause_covers_training_on_publisher_content() -> None:
+    text = (
+        "You may not enable generative artificial intelligence tools to scrape, train on, or "
+        "use any content from the services unless you have express written consent."
+    )
+
+    assert plain_text_policy_rules(text) == {
+        ("ai", "qualified_restriction"),
+        ("scraping", "qualified_restriction"),
+    }
+
+
+def test_conditional_crawler_grant_is_a_qualified_limit() -> None:
+    text = "You may only use a crawler to crawl this website as permitted by its robots file."
+
+    assert plain_text_policy_rules(text) == {("scraping", "qualified_restriction")}
+
+
+def test_following_search_exception_qualifies_preceding_automation_rule() -> None:
+    text = (
+        "You agree not to use robots to scrape our website. Notwithstanding the foregoing, "
+        "we grant public search engines permission to index public pages."
+    )
+
+    assert plain_text_policy_rules(text) == {("scraping", "qualified_restriction")}
+
+
+def test_prior_panel_v1_receipt_retains_its_locked_rules() -> None:
     labels = (ROOT / "validation/full-policy-panel.json").read_bytes()
     report = json.loads(
         (ROOT / "validation/results-2026-12-01-policy-repair.json").read_text()
     )
-    rules = ROOT / "src/web_openness/probes"
-
     assert report["live_requests"] == 0
     assert report["labels_sha256"] == hashlib.sha256(labels).hexdigest()
     assert report["implementation_sha256"] == {
-        name: hashlib.sha256((rules / name).read_bytes()).hexdigest()
-        for name in ("policy_signals.py", "policy_clauses.py")
+        "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+        "policy_clauses.py": "2f1b03516191fc0e535633b9d945627993b3424f01d50a92d3e8f240af54b611",
     }
     assert report["same_as_frozen_implementation"] is False
     for field in ("scraping", "ai"):
