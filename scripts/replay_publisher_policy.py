@@ -19,9 +19,9 @@ LABELS = ROOT / "validation/publisher-policy-replay.json"
 KEYS = {"scraping": "legal.scraping_restrictions", "ai": "legal.ai_restrictions"}
 
 
-async def compare(inputs: Path) -> dict[str, Any]:
+async def compare(inputs: Path, labels: Path = LABELS) -> dict[str, Any]:
     records = []
-    for case in json.loads(LABELS.read_text())["cases"]:
+    for case in json.loads(labels.read_text())["cases"]:
         target = case["source"]
         if "capture" in case:
             row = next(
@@ -71,9 +71,11 @@ async def compare(inputs: Path) -> dict[str, Any]:
         for key, meaning in case["expect"].items():
             if meaning not in {
                 "qualified_restriction",
+                "restriction",
                 "positive_permission",
                 "different_actor_and_material",
                 "not_stated_in_extract",
+                "not_comparable",
             }:
                 raise ValueError(f"unknown reference meaning: {meaning}")
             observed = snapshot.observations[KEYS[key]]
@@ -84,11 +86,15 @@ async def compare(inputs: Path) -> dict[str, Any]:
                 "qualifying language" in item.get("detail", "") for item in declarations
             )
             # No permission prediction exists. These negative expectations check only abstention.
-            match = (
-                observed.outcome == "observed" and qualified
-                if meaning == "qualified_restriction"
-                else observed.outcome == "no_evidence" and observed.value is None
-            )
+            match: bool | None
+            if meaning == "not_comparable":
+                match = None
+            elif meaning in {"qualified_restriction", "restriction"}:
+                match = observed.outcome == "observed" and (
+                    meaning != "qualified_restriction" or qualified
+                )
+            else:
+                match = observed.outcome == "no_evidence" and observed.value is None
             results[key] = {
                 "label": meaning,
                 "outcome": observed.outcome,
@@ -100,9 +106,12 @@ async def compare(inputs: Path) -> dict[str, Any]:
     return {
         "mode": "offline_text_only_two_mock_gets_per_input",
         "live_requests": 0,
-        "labels_sha256": hashlib.sha256(LABELS.read_bytes()).hexdigest(),
+        "labels_sha256": hashlib.sha256(labels.read_bytes()).hexdigest(),
         "probe_sha256": hashlib.sha256(
             (ROOT / "src/web_openness/probes/policy_signals.py").read_bytes()
+        ).hexdigest(),
+        "structural_rules_sha256": hashlib.sha256(
+            (ROOT / "src/web_openness/probes/policy_clauses.py").read_bytes()
         ).hexdigest(),
         "cases": records,
     }
@@ -114,7 +123,8 @@ if __name__ == "__main__":
         "--inputs", type=Path, default=ROOT / "data/validation/publisher-policy-clause-inputs"
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--labels", type=Path, default=LABELS)
     args = parser.parse_args()
-    report = asyncio.run(compare(args.inputs))
+    report = asyncio.run(compare(args.inputs, args.labels))
     with args.output.open("x", encoding="utf-8") as handle:
         handle.write(json.dumps(report, indent=2) + "\n")

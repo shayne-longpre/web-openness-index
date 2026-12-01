@@ -1,0 +1,82 @@
+{
+  "labels_sha256": "296ddc3fa9255756bdb1571dff70e8d45eeb5e249b2aecb659d6b4f68888a30f",
+  "capture_code_sha256": null,
+  "mode": "combined_snapshots",
+  "counts": {
+    "match": 3,
+    "unavailable": 2
+  },
+  "signal_count": 1,
+  "case_count": 5,
+  "results": [
+    {
+      "case": "nano-bread",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The publisher sets a $0.01 price and reserves a section of this work for purchasers in its separately published template.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "46102c25-fb30-4eaf-8306-0abeb725795c",
+      "capture_code_sha256": "0d2a0ec8027c75cc62cf9724793d26cd27ce70825a694637a3769e514f303629"
+    },
+    {
+      "case": "nano-prices",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The operator publishes this article about prices entirely in the free section; it sets no price.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "6b2dbeef-41eb-45d2-9520-f3dd57a2fca7",
+      "capture_code_sha256": "0d2a0ec8027c75cc62cf9724793d26cd27ce70825a694637a3769e514f303629"
+    },
+    {
+      "case": "mill-archive",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The Manchester Mill labels the remainder of this particular article for paying members, distinct from an optional newsletter.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "ed712b91-dc62-4a70-b887-d297f93d30b0",
+      "capture_code_sha256": "0d2a0ec8027c75cc62cf9724793d26cd27ce70825a694637a3769e514f303629"
+    },
+    {
+      "case": "sealed-library",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The public index lists prices for separate articles. It does not sell access to the index itself.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "c54d0020-3dd7-471b-84b7-a35c93ecd228",
+      "capture_code_sha256": "48381f5636674f90a89897f712df0455d6887fd5df34bfae28ddbf377c0f0eab"
+    },
+    {
+      "case": "checkout-guide",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Developer documentation illustrates paid access with example code and screenshots; those examples are not a gate on the guide.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "cb8efec6-94b7-43c6-ba07-1759d49320f9",
+      "capture_code_sha256": "48381f5636674f90a89897f712df0455d6887fd5df34bfae28ddbf377c0f0eab"
+    }
+  ]
+}

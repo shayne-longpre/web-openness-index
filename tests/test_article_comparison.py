@@ -1,0 +1,91 @@
+"""Article text is a narrower claim than two successful navigations."""
+
+import os
+from dataclasses import replace
+from datetime import UTC, datetime
+
+import pytest
+
+from web_openness.article_text import MAX_DOCUMENT_CHARS, article_fingerprint
+from web_openness.browser_policy import BrowserRender
+from web_openness.client import FetchResult
+from web_openness.models import RequestRecord
+from web_openness.probes.browser import _http_comparison
+
+
+def test_unknown_is_not_a_different_or_unchanged_article() -> None:
+    url = "https://example.org/work"
+    now = datetime.now(UTC)
+    direct = FetchResult(
+        requested_url=url,
+        final_url=url,
+        status_code=200,
+        http_version="HTTP/1.1",
+        headers={"content-type": "text/html"},
+        body=b"<article><p>Report.</p></article>",
+        truncated=False,
+        error=None,
+        evidence=RequestRecord(
+            requested_url=url, started_at=now, elapsed_ms=1, status_code=200, response_bytes=32
+        ),
+    )
+    browser = BrowserRender(
+        final_url=url,
+        status_code=200,
+        title=None,
+        document_chars=40,
+        visible_text_chars=9,
+        markers={},
+        observed_at=now,
+        article_fingerprint=article_fingerprint("<article><p>Updated.</p></article>"),
+    )
+    assert _http_comparison(direct, browser)["article_paragraphs_changed"] is True
+    for missing in (
+        None,
+        replace(direct, error="timed out"),
+        replace(direct, truncated=True),
+        replace(direct, status_code=503),
+        replace(direct, headers={"content-type": "text/plain"}),
+        replace(direct, body=b"<article></article>"),
+        replace(direct, final_url="https://example.org/different-work"),
+        replace(
+            direct,
+            body=b'<article><p>Text<template shadowrootmode="open">extra</template></p></article>',
+        ),
+    ):
+        assert _http_comparison(missing, browser)["article_paragraphs_changed"] is None
+    assert (
+        _http_comparison(direct, replace(browser, article_fingerprint=None))[
+            "article_paragraphs_changed"
+        ]
+        is None
+    )
+
+
+@pytest.mark.skipif(os.getenv("WOI_BROWSER_TESTS") != "1", reason="opt-in offline Chromium")
+def test_open_paragraph_text_and_unsupported_shadow_content() -> None:
+    from playwright.sync_api import sync_playwright
+
+    from web_openness.playwright_worker import _DOCUMENT_COUNTS_SCRIPT
+
+    # The public examples are not requested in CI. Ordinary text in a paragraph's
+    # open shadow is measurable; an unimplemented slot model must stay unknown.
+    original = "<article><p>Report.</p><p id='annotation'></p></article>"
+    expected = article_fingerprint("<article><p>Report.</p><p>Updated note.</p></article>")
+    with sync_playwright() as runtime:
+        browser = runtime.chromium.launch()
+        page = browser.new_page(offline=True)
+        for child, key in (
+            ("<span>Updated <em>note.</em></span>", expected),
+            ("<span></span>", article_fingerprint(original)),
+            ("<slot></slot>", None),
+        ):
+            page.set_content(original)
+            page.evaluate(
+                """html => document.getElementById('annotation')
+                    .attachShadow({mode:'open'}).innerHTML = html""",
+                child,
+            )
+            counts = page.evaluate(_DOCUMENT_COUNTS_SCRIPT, MAX_DOCUMENT_CHARS)
+            assert article_fingerprint(counts["articleHtml"]) == key
+        browser.close()

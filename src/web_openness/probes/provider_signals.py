@@ -117,8 +117,7 @@ def _markers(result: FetchResult, challenges: list[dict[str, str]]) -> dict[str,
 def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observation]:
     """Use acquired responses only. First challenge wins (caller supplies page first)."""
     checked = []
-    challenge = None
-    challenge_source = None
+    challenge_reading = None
     for result in responses:
         if result.error is not None or result.status_code is None:
             continue
@@ -128,8 +127,19 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
         )
         actions = _challenge_responses(result.headers, result.status_code)
         checked.append((_markers(result, actions), source))
-        if actions and challenge is None:
-            challenge, challenge_source = actions[0], source
+        if actions and challenge_reading is None:
+            distinct = len(actions) == 1
+            challenge_reading = observation(
+                actions[0] if distinct else None,
+                confidence=Confidence.LIKELY if distinct else Confidence.UNKNOWN,
+                score=0.8 if distinct else 0.0,
+                method=(
+                    "recognized challenge header on this response; not a site-wide policy"
+                    if distinct
+                    else "multiple recognized challenge headers; no single provider attribution"
+                ),
+                evidence=[source],
+            )
     if not checked:
         return {}
     evidence = [source for _, source in checked]
@@ -149,11 +159,11 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
             evidence=[source for markers, source in checked if markers[key]] or evidence,
         )
     values["infrastructure.cdn_hints"] = values["infrastructure.cdn"]
-    values["infrastructure.challenge_response"] = observation(
-        challenge,
-        confidence=Confidence.LIKELY if challenge else Confidence.NO_EVIDENCE,
-        score=0.8 if challenge else 0.0,
-        method="recognized challenge headers; not a site-wide policy",
-        evidence=[challenge_source] if challenge_source else evidence,
+    values["infrastructure.challenge_response"] = challenge_reading or observation(
+        None,
+        confidence=Confidence.NO_EVIDENCE,
+        score=0.0,
+        method="no supported challenge header on acquired responses",
+        evidence=evidence,
     )
     return values

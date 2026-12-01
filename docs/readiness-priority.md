@@ -1,6 +1,6 @@
 # Who gets access? Ten-signal pilot
 
-**42 of 113 fields are Ready; 66 have matching real-site comparisons. See the [publisher pilot](publisher-pilot.md) for the latest evidence on all six gaps. Four of the ten priorities are Ready within the scopes below.** A failed fetch is not evidence that a work is free, closed, or unlicensed.
+**42 of 113 fields are Ready; 66 have matching real-site comparisons. Four of the ten priorities are Ready within the scopes below.** The [six remaining decisions](publisher-validation.md) distinguish repaired examples from fresh tests. A failed fetch is not evidence that a work is free, closed, or unlicensed.
 
 | Field | What is Ready |
 | --- | --- |
@@ -11,7 +11,7 @@
 
 ## Which websites, and why?
 
-The table below records the earlier pilot. For current results, including the AWS CAPTCHA response, explicit video subscription metadata, and the BBC miss, see the [six remaining decisions](publisher-pilot.md#what-still-prevents-1010).
+The table below records the earlier pilot. For later results see the [first publisher pilot](publisher-pilot.md) and its [validation follow-up](publisher-validation.md).
 
 | Research question | Pilot evidence | Decision |
 | --- | --- | --- |

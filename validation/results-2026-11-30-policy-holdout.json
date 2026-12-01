@@ -1,0 +1,161 @@
+{
+  "mode": "offline_text_only_two_mock_gets_per_input",
+  "live_requests": 0,
+  "labels_sha256": "f5e951e93d3e88147f7e669b91aa353ba984de7cba98e1457319b5e5748b8c90",
+  "probe_sha256": "4551b4310b3c2f88bc05d76751c2e3530b2cb97b815f6f1b6eb19451407fb6ca",
+  "structural_rules_sha256": "4f19f4c2241c66735349a726bb7e2027e148a284d9e839a350f2d23651bf1bb4",
+  "cases": [
+    {
+      "id": "conde",
+      "reference": "external_human_terms_review",
+      "results": {
+        "ai": {
+          "label": "qualified_restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        },
+        "scraping": {
+          "label": "qualified_restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "economist",
+      "reference": "external_human_terms_review",
+      "results": {
+        "ai": {
+          "label": "qualified_restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        },
+        "scraping": {
+          "label": "qualified_restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "scribd",
+      "reference": "external_human_terms_review",
+      "results": {
+        "ai": {
+          "label": "restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        },
+        "scraping": {
+          "label": "restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "frontiers",
+      "reference": "external_review_with_qualified_or_inferred_permission",
+      "results": {
+        "ai": {
+          "label": "not_comparable",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": null
+        },
+        "scraping": {
+          "label": "not_comparable",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": null
+        }
+      }
+    },
+    {
+      "id": "ipfs",
+      "reference": "external_review_with_qualified_or_inferred_permission",
+      "results": {
+        "ai": {
+          "label": "not_comparable",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": null
+        },
+        "scraping": {
+          "label": "not_comparable",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": null
+        }
+      }
+    },
+    {
+      "id": "craigslist-point",
+      "reference": "approved_human_annotation",
+      "results": {
+        "scraping": {
+          "label": "restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "mcdonalds-point",
+      "reference": "approved_human_annotation_fragment",
+      "results": {
+        "scraping": {
+          "label": "not_comparable",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": null
+        }
+      }
+    },
+    {
+      "id": "w3schools-point",
+      "reference": "approved_human_annotation_fragment",
+      "results": {
+        "scraping": {
+          "label": "not_comparable",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": null
+        }
+      }
+    },
+    {
+      "id": "craigslist-2026",
+      "reference": "same_clause_current_version_transfer_not_independent_trial",
+      "results": {
+        "scraping": {
+          "label": "restriction",
+          "outcome": "skipped",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    }
+  ]
+}

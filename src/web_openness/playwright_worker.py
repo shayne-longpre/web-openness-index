@@ -68,8 +68,38 @@ _DOCUMENT_COUNTS_SCRIPT = """
 limit => {
   const root = document.documentElement;
   const html = root?.outerHTML || '';
+  function articleHtml() {
+    if (html.length > limit || !root?.querySelector('article')) return '';
+    const excluded = 'nav, aside, footer, header, script, style, template, noscript';
+    const articles = [...root.querySelectorAll('article')].filter(a => !a.closest(excluded));
+    if (!articles.length || articles.some(a => a.parentElement.closest('article'))) return '';
+    const titled = articles.filter(a => [...a.querySelectorAll('h1')].some(h =>
+      !h.closest('nav, aside, footer, script, style, template, noscript')));
+    const article = articles.length === 1 ? articles[0] : titled.length === 1 ? titled[0] : null;
+    if (!article) return '';
+    const hosts = [article, ...article.querySelectorAll('*')].filter(e =>
+      !e.closest(excluded) && e.shadowRoot);
+    if (!hosts.length) return html;
+
+    // outerHTML omits shadow trees. Support a narrow, inspectable case: an existing
+    // paragraph host whose open shadow contains inline text/markup and no slots.
+    // Do not flatten arbitrary widgets, assume slot fallback text, or mutate the page.
+    const inline = new Set(['span','b','i','em','strong','small','code','a','br','abbr']);
+    for (const host of hosts) {
+      if (host.localName !== 'p' || host.shadowRoot.innerHTML.length > limit ||
+          [...host.shadowRoot.querySelectorAll('*')].some(e =>
+            !inline.has(e.localName) || e.shadowRoot)) return '';
+    }
+    let result = '<article>';
+    for (const p of article.querySelectorAll('p')) {
+      if (p.closest(excluded)) continue;
+      result += p.shadowRoot ? '<p>' + p.shadowRoot.innerHTML + '</p>' : p.outerHTML;
+      if (result.length + 10 > limit) return '';
+    }
+    return result + '</article>';
+  }
   return {documentChars: html.length, visibleTextChars: document.body?.innerText.length ?? 0,
-          articleHtml: html.length <= limit && root?.querySelector('article') ? html : ''};
+          articleHtml: articleHtml()};
 }
 """
 

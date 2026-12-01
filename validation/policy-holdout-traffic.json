@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-30",
+  "mode": "page-only live scanner; direct source transfer assessed in offline policy comparison",
+  "limits": {
+    "concurrency": 1,
+    "requests_per_target": 3,
+    "delay_seconds": 5,
+    "response_bytes": 500000,
+    "retries": 0,
+    "browser": false,
+    "browser_max_requests": 0,
+    "archive": false,
+    "page_only": true,
+    "robots_only": false,
+    "openapi_only": false
+  },
+  "request_count": 4,
+  "cases": [
+    {
+      "id": "craigslist-terms",
+      "target": "https://www.craigslist.org/about/terms.of.use/en",
+      "request_count": 2,
+      "requests": [
+        {
+          "requested_url": "https://www.craigslist.org/robots.txt",
+          "final_url": "https://www.craigslist.org/robots.txt",
+          "status": 200,
+          "truncated": false,
+          "error": null,
+          "sha256": "923514445a04f17d75b2da13787635edd6a0432fc08958fabdb9412eea797ed9",
+          "observed_at": "2026-11-30T19:52:53.032871+00:00"
+        },
+        {
+          "requested_url": "https://www.craigslist.org/about/terms.of.use/en",
+          "final_url": "https://www.craigslist.org/about/terms.of.use/en",
+          "status": 200,
+          "truncated": false,
+          "error": null,
+          "sha256": "07874d41a2a5a0b352d78b29df709a4639a39510ee5798e026a7aebef4c4aa2e",
+          "observed_at": "2026-11-30T19:52:58.081132+00:00"
+        }
+      ]
+    },
+    {
+      "id": "mcdonalds-terms",
+      "target": "https://www.mcdonalds.com/us/en-us/terms-and-conditions.html",
+      "request_count": 1,
+      "requests": [
+        {
+          "requested_url": "https://www.mcdonalds.com/robots.txt",
+          "final_url": "https://www.mcdonalds.com/robots.txt",
+          "status": 403,
+          "truncated": false,
+          "error": null,
+          "sha256": "4b473b3c9d1f5aed3b4bd8d94e70c0f2290de6310aaa373160a2a3b438497bfe",
+          "observed_at": "2026-11-30T19:52:58.238514+00:00"
+        }
+      ]
+    },
+    {
+      "id": "w3schools-terms",
+      "target": "https://www.w3schools.com/about/about_copyright.asp",
+      "request_count": 1,
+      "requests": [
+        {
+          "requested_url": "https://www.w3schools.com/robots.txt",
+          "final_url": "https://www.w3schools.com/robots.txt",
+          "status": 403,
+          "truncated": false,
+          "error": null,
+          "sha256": "3aa9af0ec607106ad92092c3dd6d9584324ab8bbe1609f192baa6511422826d1",
+          "observed_at": "2026-11-30T19:52:58.465560+00:00"
+        }
+      ]
+    }
+  ],
+  "qualification": "Requests here are scanner-to-target traffic only; hosted research and annotation lookups are separate. Complete robots 403 responses halted both refused cases without terms requests, retries, alternate routes, or browser access."
+}

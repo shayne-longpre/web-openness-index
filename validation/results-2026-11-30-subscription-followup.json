@@ -1,0 +1,38 @@
+{
+  "labels_sha256": "68b3c5f0885707d96f2ac6d9ecb8f2be556e98feeb84fcc36973290fce672b64",
+  "capture_code_sha256": null,
+  "mode": "combined_snapshots",
+  "counts": {
+    "unavailable": 2
+  },
+  "signal_count": 1,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "indiatimes-rajouri",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The October 2024 archive records the named, self-linked Indiatimes Rajouri Market VideoObject declaring https://schema.org/False. The publisher now lists the same work under a videoshow URL; neither the historic field nor matching title establishes current markup.",
+      "actual_outcome": "error",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "f1830b92-323d-460e-90e0-a9075fef53a4",
+      "capture_code_sha256": "b95b7680189773bb6186a6215ff2551956f8453dd2d9199543be5f3e34ffbea0"
+    },
+    {
+      "case": "hark-fake-foods-clip",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The October 2024 archive records an AudioObject with literal boolean false on the exact Hark clip URL. Its title and self URL are not in the extracted node; this is a candidate until the selected work is verified against the current representation.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "cbd34e65-8b75-42cd-86c9-fd5d7ffbe6c5",
+      "capture_code_sha256": "0f28628ee4b850b1230630bd0b60f637354ebdaa189bab6bce0d85a979951662"
+    }
+  ]
+}

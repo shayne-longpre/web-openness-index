@@ -44,6 +44,8 @@ def test_readable_progress_and_filters(width: int) -> None:
             "links => links.map(a => a.hash.slice(1)).filter(id => !document.getElementById(id))"
         )
         assert missing_anchors == []
+        ids = page.locator("[id]").evaluate_all("nodes => nodes.map(node => node.id)")
+        assert len(ids) == len(set(ids)), "each section must have a unique link target"
         for row in rows.all():
             key = row.get_attribute("data-key")
             assert key is not None

@@ -185,6 +185,18 @@ async def test_collects_response_capabilities_without_cookie_values() -> None:
 
 
 @pytest.mark.asyncio
+async def test_multiple_challenge_markers_do_not_choose_one_provider() -> None:
+    values = await ResponseProbe().collect(
+        _context(405, {"cf-mitigated": "challenge", "x-amzn-waf-action": "captcha"})
+    )
+    challenge = values["infrastructure.challenge_response"]
+    assert challenge.value is None and challenge.outcome == ObservationOutcome.ERROR
+    assert challenge.evidence[0].http_status == 405
+    assert values["infrastructure.waf"].value == ["aws_waf"]
+    assert values["infrastructure.edge_response_hints"].value == ["aws_waf", "cloudflare"]
+
+
+@pytest.mark.asyncio
 async def test_failed_fetch_does_not_emit_negative_response_findings() -> None:
     values = await ResponseProbe().collect(
         _context(None, {}, error="URLSafetyError: redirect was rejected")

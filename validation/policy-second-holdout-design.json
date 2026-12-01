@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-30",
+  "policy_files_sha256": {
+    "src/web_openness/probes/policy_signals.py": "00ebb035f879910aa251d4a94c459f255582a51e40615ce0bcfa1698e0e6cde3",
+    "src/web_openness/probes/policy_clauses.py": "8da900147d361e2bece5f2ae7525bba6c94ba42490ac0f30d3b784465b86c7fa"
+  },
+  "development": "BBC and the eight-site first holdout are development material for this revision. Their original misses remain the first wave's actual held-out results. Never pool the second-wave development replay into second-wave held-out performance.",
+  "selection": "Frozen before replaying any second-panel text or inspecting its predictions. No third wave or replacements. Additional reference sources and candidate publisher names were identified before freeze; this is not a blind annotator experiment.",
+  "scraping": {"source":"https://edit.tosdr.org/cases/150","sites":["Turnitin","Huawei","SparkNotes","Nextcloud","Kickstarter","Malwarebytes"],"selection":"Six distinct operators with approved case 150 points and different access contexts. Use the first approved point on the case page for each named service; include the exact quote only. If it lacks the governing prohibition, count it as non-comparable, separately from false negatives. Source match does not validate the current policy."},
+  "ai": {"sources":["https://www.unifr.ch/biblio/en/search/ai-restrictions.html","https://www.thebookseller.com/news/penguin-random-house-underscores-copyright-protection-in-ai-rebuff"],"sites":["Elsevier","Wiley","Penguin Random House UK"],"selection":"Two academic license counterparties identified by the same independent university library guide, plus a book publisher's copyright-page training prohibition independently reported by a trade journalist. Use the corresponding original agreement or copyright notice where the version/coverage can be matched; no silent replacement with a publisher-wide website policy. Retain as unresolved if no corresponding text can be verified. OC/CC permissions, research exemptions, actor and media are distinct. No live target probes for this wave; this is a historical snippet test, not a live PDF support claim."}
+}

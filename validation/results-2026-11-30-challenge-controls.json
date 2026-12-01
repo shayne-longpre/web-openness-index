@@ -1,0 +1,48 @@
+{
+  "labels_sha256": "a11dca7bf824361b6feced1df478dde5d98489fecb6b9fea62af59f84a335aa5",
+  "capture_code_sha256": "0d2a0ec8027c75cc62cf9724793d26cd27ce70825a694637a3769e514f303629",
+  "mode": "live_capture",
+  "counts": {
+    "match": 3
+  },
+  "signal_count": 1,
+  "case_count": 3,
+  "results": [
+    {
+      "case": "nano-bread",
+      "signal": "infrastructure.challenge_response",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Ordinary public recipe preview with a one-time price; neither the page nor the rules response included a supported challenge marker.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "46102c25-fb30-4eaf-8306-0abeb725795c"
+    },
+    {
+      "case": "nano-prices",
+      "signal": "infrastructure.challenge_response",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Public article about pricing, no challenge marker on either acquired response.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "6b2dbeef-41eb-45d2-9520-f3dd57a2fca7"
+    },
+    {
+      "case": "mill-archive",
+      "signal": "infrastructure.challenge_response",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Logged-out newspaper story with a paid-subscriber notice, not an infrastructure challenge. No supported marker on the page or rules response.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "ed712b91-dc62-4a70-b887-d297f93d30b0"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "labels_sha256": "f9d628d44a639f2ca7ec3afee2b35e45169a076d62875c070970071578dd01ec",
+  "capture_code_sha256": "07da80d5ae99730d609c0a3a758af0784f1a93e3f64db28c7553fdf7d971ee5f",
+  "mode": "live_capture",
+  "counts": {
+    "match": 2
+  },
+  "signal_count": 1,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "mdn-word-count",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "article_paragraphs_changed"
+      ],
+      "evidence": "An existing article ends with an empty paragraph. On initial load the operator's script adds its computed word count to that paragraph's open shadow root. The original prose stays the same; the paragraph gains a textual annotation.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "6fecf5da-fcc2-4156-84c3-b1993453d8b7"
+    },
+    {
+      "case": "mdn-static-article",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [
+        "article_paragraphs_changed"
+      ],
+      "evidence": "The operator's example has one article with five hard-coded paragraphs and no script. Its navigation, related links, fonts and footer are not article paragraphs.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "76e0bf3d-f36f-4f3d-94c3-c354ec595307"
+    }
+  ]
+}

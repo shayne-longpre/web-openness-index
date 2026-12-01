@@ -1,0 +1,90 @@
+{
+  "labels_sha256": "51621c77e189dfd501cbe7096f9a4c72badd6cffad97f2f6b2f50e4d33933fdc",
+  "capture_code_sha256": "f40c10e92f933a5684fa2fa3924272b0f4282f7dc93690b71c679995634b312e",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 5
+  },
+  "signal_count": 1,
+  "case_count": 5,
+  "results": [
+    {
+      "case": "paperwall-demo",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "text:single-purchase-notice"
+      ],
+      "value_path": [
+        "markers"
+      ],
+      "evidence": "The operator charges a penny for this work, not a recurring subscription.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "text:single-purchase-notice"
+      ],
+      "result": "match",
+      "snapshot_run_id": "233cb20d-5cae-4eb9-8e82-a87758c90e76"
+    },
+    {
+      "case": "nano-bread",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "text:single-purchase-notice"
+      ],
+      "value_path": [
+        "markers"
+      ],
+      "evidence": "A separate implementation publishes a price on this recipe; its button is in the article.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "text:single-purchase-notice"
+      ],
+      "result": "match",
+      "snapshot_run_id": "e38e7e3e-4d7e-4e83-9faa-51ed0d12360f"
+    },
+    {
+      "case": "nano-prices",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The independently priced template sets no price on this article about charging readers.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "4a1629ed-8e1a-44db-98cf-cbb6092a1885"
+    },
+    {
+      "case": "letterharbor-free",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The free checklist links to other paid resources. It does not itself require payment.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "9bf8a75c-c906-4c80-8f18-ba98da6089f2"
+    },
+    {
+      "case": "mill-archive",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "text:subscription-notice"
+      ],
+      "value_path": [
+        "markers"
+      ],
+      "evidence": "The publisher reserves the story for paying members, not a one-off purchase.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "text:subscription-notice"
+      ],
+      "result": "match",
+      "snapshot_run_id": "ec41c2ed-64b5-4553-ac54-a09763f44ac5"
+    }
+  ]
+}

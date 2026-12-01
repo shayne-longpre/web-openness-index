@@ -1,0 +1,21 @@
+{
+  "profile": "page-only, 2026-11-30 UTC; serial; 5-second request delay; 500000-byte bound; no retries, browser, media or credentials",
+  "attempts": 3,
+  "work_pages_fetched": 1,
+  "cases": [
+    {
+      "case": "indiatimes-rajouri",
+      "run_id": "f1830b92-323d-460e-90e0-a9075fef53a4",
+      "robots": {"status": 200, "bytes": 1270, "truncated": false, "observed_at": "2026-11-30T19:51:15.957660+00:00", "sha256": "dc89a35e3bb0df22607d65f0cf33fe3e106128f0caa33aa571da554b908f6f25"},
+      "page": {"url": "https://www.indiatimes.com/videos/human-interest/5-things-you-must-do-when-visiting-rajouri-market-for-the-first-time/videoshow/123981059.html", "status": 200, "bytes": 240707, "truncated": false, "observed_at": "2026-11-30T19:51:21.289039+00:00", "sha256": "b0295940d9796daab13ab7f366b93d737e2974992434c9b7b8110e45666b8a69"},
+      "source_review": "Current page retains the work title and has BreadcrumbList, NewsMediaOrganization, WebPage, NewsArticle and VideoObject JSON-LD, but no requiresSubscription anywhere. Scanner abstained on primary-work ambiguity."
+    },
+    {
+      "case": "hark-fake-foods-clip",
+      "run_id": "cbd34e65-8b75-42cd-86c9-fd5d7ffbe6c5",
+      "robots": {"status": 200, "bytes": 447, "truncated": false, "content_type": "text/json", "observed_at": "2026-11-30T19:52:13.634062+00:00", "sha256": "ce4815be53f320364e4ea0da0f33a56d0ff23761747b91b9c4171d3dbabde861"},
+      "page": null,
+      "source_review": "The robots body contains an Allow directive but its MIME type is not accepted as a recognizable robots representation by the production scanner. No work request, no inference about present markup."
+    }
+  ]
+}

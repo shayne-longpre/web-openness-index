@@ -46,6 +46,18 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
     assert policies["linkedin-rules"]["values"]["oai-searchbot"] is True
     assert all(s["report"].startswith("https://") for f in data["fields"] for s in f["samples"])
     fields = {row["key"]: row for row in data["fields"]}
+    paywall = fields["human.paywall_detected"]["samples"]
+    assert any(r["case"] == "nano-bread" and "single-purchase" in r["value"] for r in paywall)
+    assert any(r["case"] == "record-article" and r["result"] == "mismatch" for r in paywall)
+    assert any(r["case"] == "sealed-library" and r["result"] == "unavailable" for r in paywall)
+    assert any(
+        r["case"] == "conde" and r["result"] == "mismatch" and "Held-out" in r["evidence"]
+        for r in fields["legal.ai_restrictions"]["samples"]
+    )
+    assert any(
+        r["case"] == "sparknotes" and r["result"] == "not comparable"
+        for r in fields["legal.scraping_restrictions"]["samples"]
+    )
     assert all(len(f["readings"]) == 2 for f in fields.values())
     assert [r["outcome"] for r in fields["metadata.feeds"]["readings"]] == [
         "no_evidence",
@@ -79,6 +91,10 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         assert set(visible.evaluate_all("rows => rows.map(r => r.dataset.key)")) == set(guide)
         assert page.get_by_role("heading", name="Three pages loaded.", exact=False).is_visible()
         assert page.locator("#publisher-cases article").count() == 3
+        assert page.locator("#progress tbody tr").count() == 6
+        assert "docs/publisher-validation.md" in (
+            page.locator("#progress a").first.get_attribute("href") or ""
+        )
         assert page.get_by_text("Look at LinkedIn.", exact=True).is_visible()
         assert "2 of 4" in page.locator("#api-total").inner_text()
         assert "1 of 2" in page.locator("#provider-total").inner_text()

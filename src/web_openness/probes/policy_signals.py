@@ -7,6 +7,7 @@ from web_openness.client import FetchResult, RequestBudgetExceeded
 from web_openness.domains import registrable_domain
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
+from web_openness.probes.policy_clauses import ScopedPolicyClauses
 from web_openness.probes.robots import policy_allows
 
 SIGNAL_KEYS = (
@@ -39,7 +40,8 @@ SCRAPING_PATTERNS = (
     (
         "automated_access_prohibited",
         re.compile(
-            r"\b(?:you|users?|visitors?)\s+(?:may|must|shall|can)\s+(?:also\s+)?not\b"
+            r"\b(?:you|users?|visitors?)\s+(?:(?:may|must|shall|can)\s+(?:also\s+)?not"
+            r"|(?:agree|undertake) not to|are (?:not (?:allowed|permitted) to|prohibited from))\b"
             r"(?:.{0,160}\b(?:scrap(?:e|ing)|crawl(?:er|ing)?|spider(?:ing)?|"
             r"automated (?:means|access|collection|extraction))\b"
             r"|\s+use(?:,? or (?:facilitate|authori[sz]e|permit)[^.;:]{0,80}?the use of,?)?"
@@ -66,6 +68,16 @@ SCRAPING_PATTERNS = (
         ),
     ),
     (
+        "collection_by_automated_tools_restricted",
+        re.compile(
+            r"\b(?:you (?:agree not to|may not|shall not|must not)|do not) "
+            r"(?:copy|collect|download|obtain|retrieve|access|harvest|extract)\b"
+            r"[^.;:]{0,75}\b(?:by|via|with|using|through)\s+(?:the |any |an? )?"
+            r"(?:robots?|spiders?|scripts?|scrapers?|crawlers?|automated (?:tools?|means))\b",
+            re.I,
+        ),
+    ),
+    (
         "automated_access_requires_permission",
         re.compile(
             r"\b(?:access|collect|extract|download)\b.{0,100}"
@@ -77,6 +89,19 @@ SCRAPING_PATTERNS = (
 )
 
 AI_PATTERNS = (
+    (
+        "negative_subject_ai_training_restricted",
+        re.compile(
+            r"\bno (?:part|portion|content|material) (?:of |from )?"
+            r"(?:this|the|our|these)?[^.;:]{0,55}?\b(?:may|can|shall) (?:be )?"
+            r"(?:used|copied|reproduced|distributed)\b[^.;:]{0,80}?"
+            r"\b(?:to|for (?:the )?(?:purpose of )?)\s*"
+            r"(?:train(?:ing)?|fine[- ]tun(?:e|ing)|develop(?:ing)?)\s*"
+            r"(?:of )?(?:(?:an?|any|the|our|your) )?"
+            r"(?:artificial intelligence|machine learning|large language models?|ai models?)\b",
+            re.I,
+        ),
+    ),
     (
         "operator_restricts_ai_use",
         re.compile(
@@ -333,6 +358,7 @@ class _DocumentTextParser(HTMLParser):
         self.truncated = False
         self._ignored_depth = 0
         self._quoted_depth = 0
+        self.clauses = ScopedPolicyClauses()
 
     @property
     def text(self) -> str:
@@ -344,6 +370,16 @@ class _DocumentTextParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         del attrs
+        if not self.truncated:
+            self.clauses.start(tag.lower())
+        # Only the structural recognizer may supply authority from a different block.
+        # A nearby paragraph may instead describe a permission, another work, or another actor.
+        if (
+            tag.lower() in _LEGAL_BLOCK_BREAK
+            and self.policy_parts
+            and self.policy_parts[-1] != ". "
+        ):
+            self.policy_parts.append(". ")
         if tag.lower() in {"script", "style", "svg", "template"}:
             self._ignored_depth += 1
         if tag.lower() in {"blockquote", "q", "code", "pre"}:
@@ -352,6 +388,14 @@ class _DocumentTextParser(HTMLParser):
             self._quoted_depth += 1
 
     def handle_endtag(self, tag: str) -> None:
+        if not self.truncated:
+            self.clauses.end(tag.lower())
+        if (
+            tag.lower() in _LEGAL_BLOCK_BREAK
+            and self.policy_parts
+            and self.policy_parts[-1] != ". "
+        ):
+            self.policy_parts.append(". ")
         if tag.lower() in {"script", "style", "svg", "template"} and self._ignored_depth:
             self._ignored_depth -= 1
         if tag.lower() in {"blockquote", "q", "code", "pre"} and self._quoted_depth:
@@ -370,6 +414,7 @@ class _DocumentTextParser(HTMLParser):
             self.parts.append(chunk)
             if not self._quoted_depth:
                 self.policy_parts.append(chunk)
+                self.clauses.data(chunk)
             self.chars += len(chunk)
         if len(value) > remaining:
             self.truncated = True
@@ -404,6 +449,7 @@ class PolicySignalsProbe:
                 homepage_parser.text,
                 homepage_evidence.source_url,
                 policy_text=homepage_parser.policy_text,
+                scoped_rules=homepage_parser.clauses.rules,
             )
         )
         if homepage_parser.truncated or (isinstance(response, FetchResult) and response.truncated):
@@ -454,7 +500,10 @@ class PolicySignalsProbe:
                 parser.feed(result.text)
             findings.extend(
                 analyze_public_text(
-                    parser.text, candidate_evidence.source_url, policy_text=parser.policy_text
+                    parser.text,
+                    candidate_evidence.source_url,
+                    policy_text=parser.policy_text,
+                    scoped_rules=parser.clauses.rules,
                 )
             )
             if result.truncated or parser.truncated:
@@ -514,7 +563,11 @@ def discover_candidates(html: str, base_url: str) -> list[Candidate]:
 
 
 def analyze_public_text(
-    text: str, source_url: str, *, policy_text: str | None = None
+    text: str,
+    source_url: str,
+    *,
+    policy_text: str | None = None,
+    scoped_rules: set[tuple[str, str]] | None = None,
 ) -> TextFindings:
     normalized = " ".join(text.split())[:MAX_DOCUMENT_TEXT_CHARS]
     legal = normalized
@@ -523,6 +576,17 @@ def analyze_public_text(
     findings = TextFindings()
     findings.scraping = _rule_matches(legal, source_url, SCRAPING_PATTERNS, policy=True)
     findings.ai = _rule_matches(legal, source_url, AI_PATTERNS, policy=True)
+    for signal, scope in sorted(scoped_rules or set()):
+        declarations = findings.ai if signal == "ai" else findings.scraping
+        declarations.append(
+            Declaration(
+                source_url,
+                f"{signal}_{scope}_in_adjacent_block",
+                "qualifying language in governing heading or item; review the source"
+                if scope in {"permission", "qualified_restriction"}
+                else None,
+            )
+        )
     findings.registration_required = _presence_matches(
         normalized,
         source_url,
@@ -744,6 +808,26 @@ _REPORTED_POLICY = re.compile(
     r"|\b(?:for (?:our )?(?:authors|reviewers|editors)|(?:authors|reviewers|editors):)\s*",
     re.I,
 )
+_LEGAL_BLOCK_BREAK = {
+    "article",
+    "aside",
+    "blockquote",
+    "section",
+    "p",
+    "li",
+    "div",
+    "td",
+    "th",
+    "tr",
+    "dt",
+    "dd",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+}
 _QUALIFIED_POLICY = re.compile(
     r"\b(?:except(?:ion)?|unless|other than|approved in writing|permitted by law)\b"
     r"|\bwithout\b(?! (?:limitation|doubt)\b)[^.;:]{0,80}"

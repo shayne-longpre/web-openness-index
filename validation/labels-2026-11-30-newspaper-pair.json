@@ -1,0 +1,8 @@
+{
+  "method":"A named interviewee's separate account explicitly says paid subscribers alone can read the full linked newspaper story. Its own freely available page summarizes the interview and warns about the other URL. This independent historical URL label is not a claim that the paper still charges today.",
+  "source":"https://www.hollandlawfirm.com/peter-holland-the-daily-record/",
+  "labels":[
+    {"case":"record-article","signal":"human.paywall_detected","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"The interviewee identifies paid access for this exact Daily Record article."},
+    {"case":"holland-interview","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"The interviewee’s own public write-up warns about a different publisher’s article, not access to this page."}
+  ]
+}

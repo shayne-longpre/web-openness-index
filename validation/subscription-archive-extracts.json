@@ -1,0 +1,38 @@
+{
+  "kind": "historical_extracted_metadata",
+  "crawl_month": "2024-10",
+  "dataset": "https://webdatacommons.org/structureddata/2024-12/stats/how_to_get_the_data.html",
+  "fragment": "https://data.dws.informatik.uni-mannheim.de/structureddata/2024-12/quads/dpef.html-embedded-jsonld.nq-00003.gz",
+  "compressed_byte_range": [0, 16777215],
+  "predicate": "http://schema.org/requiresSubscription",
+  "scope": "Minimal per-entity facts from Web Data Commons' extraction of embedded JSON-LD, not saved original HTML or a reconstruction of the page graph. The source page identifies each work. The offline regression feeds the retained facts through the production page probe in a synthetic wrapper; it is neither a live comparison nor a full-page replay.",
+  "records": [
+    {
+      "case": "indiatimes-rajouri-archive",
+      "source_page": "https://www.indiatimes.com/videos/human-interest/5-things-you-must-do-when-visiting-rajouri-market-for-the-first-time-635203.html",
+      "work_type": "VideoObject",
+      "name": "5 Things you must do when visiting Rajouri Market for the first time",
+      "value": "https://schema.org/False",
+      "rdf_value_type": "plain literal naming a schema.org Boolean",
+      "expected_value": false
+    },
+    {
+      "case": "risi-deyzoh-archive",
+      "source_page": "https://www.risi-ks.co/22553-deyzoh-qaje-remix-muzik-shqip",
+      "work_type": "VideoObject",
+      "name": "DEYZOH - QAJE (REMIX) | Muzik shqip | risi-ks.co",
+      "value": "https://schema.org/False",
+      "rdf_value_type": "plain literal naming a schema.org Boolean",
+      "expected_value": false
+    },
+    {
+      "case": "new-scientist-voyager-archive",
+      "source_page": "https://www.newscientist.com/article/dn22243-voyager-1-reports-of-my-exit-are-greatly-exaggerated/",
+      "work_type": "NewsArticle",
+      "name": "Voyager 1: reports of my exit are greatly exaggerated",
+      "value": false,
+      "rdf_value_type": "http://www.w3.org/2001/XMLSchema#boolean",
+      "expected_value": false
+    }
+  ]
+}

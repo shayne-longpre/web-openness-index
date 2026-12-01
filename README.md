@@ -2,7 +2,7 @@
 
 We study how websites allow, restrict, and describe access to their public content. The scanner checks a site's homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.
 
-[Open the Access Atlas](docs/access-atlas.html) · [Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Publisher pilot](docs/publisher-pilot.md)
+[Open the Access Atlas](docs/access-atlas.html) · [Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Six priority signals: latest evidence](docs/publisher-validation.md)
 
 Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The [progress page](docs/web-openness-review.html) tracks the evidence for each field. Rebuild the atlas with `python3 scripts/build_atlas.py`.
 

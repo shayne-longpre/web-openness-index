@@ -1,0 +1,72 @@
+[
+  {
+    "case": "sealed-library",
+    "url": "https://crawlertoll.com/demo",
+    "started": "2026-11-30T19:49:18.274462+00:00",
+    "requests": 2,
+    "status": null,
+    "complete": false,
+    "sha256": null,
+    "run": "c54d0020-3dd7-471b-84b7-a35c93ecd228"
+  },
+  {
+    "case": "checkout-guide",
+    "url": "https://checkout402.com/docs/guides/pay-to-read/",
+    "started": "2026-11-30T19:49:18.274462+00:00",
+    "requests": 1,
+    "status": null,
+    "complete": false,
+    "sha256": null,
+    "run": "cb8efec6-94b7-43c6-ba07-1759d49320f9"
+  },
+  {
+    "case": "nano-bread",
+    "url": "https://nano-unlock-next.vercel.app/posts/bread-on-a-workday",
+    "started": "2026-11-30T19:52:22.652663+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "2b064962740febf772d85c6cbf38f00495c8dace09831cffc049c239f39df429",
+    "run": "46102c25-fb30-4eaf-8306-0abeb725795c"
+  },
+  {
+    "case": "nano-prices",
+    "url": "https://nano-unlock-next.vercel.app/posts/one-cent-door",
+    "started": "2026-11-30T19:52:22.652663+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "efd3504c77110e30a15cd14d138684dce0c4ee42488f292c6b5ac97530f08456",
+    "run": "6b2dbeef-41eb-45d2-9520-f3dd57a2fca7"
+  },
+  {
+    "case": "mill-archive",
+    "url": "https://manchestermill.co.uk/theres-a-big-piece-of-the-jigsaw/",
+    "started": "2026-11-30T19:52:22.652663+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "2b90eb45282e8fa7c1018d098bab79f3411588b07ad0a001a00a99812e35164a",
+    "run": "ed712b91-dc62-4a70-b887-d297f93d30b0"
+  },
+  {
+    "case": "holland-interview",
+    "url": "https://www.hollandlawfirm.com/peter-holland-the-daily-record/",
+    "started": "2026-11-30T19:58:39.553663+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": false,
+    "sha256": "91e64274ff09c95710117b0bf9d38439db8e4c278eedf1cd4cb71e9a19e6fe97",
+    "run": "b7ca4807-d554-42a0-8c99-5d59bcae8f02"
+  },
+  {
+    "case": "record-article",
+    "url": "https://thedailyrecord.com/2024/07/16/legal-experts-step-in-to-assist-victims-as-maryland-battles-surge-in-data-breaches/",
+    "started": "2026-11-30T19:58:39.553663+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "076f32e44d7f6e3203938dbad0bc61466ab11aae7c01fa0b6dbb06d1fc87a0df",
+    "run": "3c6126f8-5453-42d3-a734-bae02ad8f2cc"
+  }
+]

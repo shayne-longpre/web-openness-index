@@ -1,0 +1,15 @@
+{
+  "method":"Freeze expectations from the operator source or published labels before reading scanner predictions. Targets are works, not checkout flows. The public Nano template puts a price and protected section on bread-on-a-workday but neither on one-cent-door. A positive means a paid-access marker, not proof payment is enforced. A fetch failure is unavailable, not a correct negative.",
+  "sources":{
+    "nano":["https://nano133.com/nextjs","https://github.com/nano133-com/nano-unlock-next/blob/17ecba3d9184b88737f1dbefdfac94f904559e96/template/content/posts.tsx"],
+    "mill":"https://manchestermill.co.uk/theres-a-big-piece-of-the-jigsaw/",
+    "controls":["https://crawlertoll.com/demo","https://checkout402.com/docs/guides/pay-to-read/"]
+  },
+  "labels":[
+    {"case":"nano-bread","signal":"human.paywall_detected","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"The publisher sets a $0.01 price and reserves a section of this work for purchasers in its separately published template."},
+    {"case":"nano-prices","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"The operator publishes this article about prices entirely in the free section; it sets no price."},
+    {"case":"mill-archive","signal":"human.paywall_detected","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"The Manchester Mill labels the remainder of this particular article for paying members, distinct from an optional newsletter."},
+    {"case":"sealed-library","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"The public index lists prices for separate articles. It does not sell access to the index itself."},
+    {"case":"checkout-guide","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"Developer documentation illustrates paid access with example code and screenshots; those examples are not a gate on the guide."}
+  ]
+}

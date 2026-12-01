@@ -74,7 +74,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `human.login_required` | Humans | Evidence that this request required a login. | Record a 401 or a redirect to a password login page with an explicit notice; optional sign-in alone does not count. | Y | Y | Ready |
 | `human.rate_limited` | Humans | Whether the homepage request chain encountered HTTP rate limiting. | Inspect 429 evidence from its redirects/retries, not every request in the scan. | Y | Y | Ready |
 | `human.geographic_restriction` | Humans | An HTTP 451 legal-restriction hint, not proven geographic blocking. | Record the response marker; geography requires comparable scans from different locations. | Y | N | Limited |
-| `human.paywall_detected` | Humans | Paywall-related markup or resources, not necessarily an active wall. | Distinguish an explicit subscription notice, a paid-work declaration, and weaker markup/resource hints. | Y | Y | Limited |
+| `human.paywall_detected` | Humans | Signs that a work costs money, not proof payment is enforced. | Distinguish a one-time price to read, a subscriber notice, a paid-work declaration and weaker markup hints. | Y | Y | Limited |
 | `human.cookie_wall_detected` | Humans | Consent-related markup, often just a nonblocking banner. | Match known consent-management markers; blocking is not measured. | Y | N | Limited |
 | `human.captcha_detected` | Humans | CAPTCHA-related markup or resources. | Match known challenge widgets/resources without proving that access requires solving them. | Y | N | Limited |
 | `human.javascript_required` | Humans | A page statement asking the visitor to enable JavaScript. | Search bounded noscript text for explicit phrases, not functional dependence. | Y | N | Limited |

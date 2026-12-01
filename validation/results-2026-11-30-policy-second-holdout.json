@@ -1,0 +1,131 @@
+{
+  "mode": "offline_text_only_two_mock_gets_per_input",
+  "live_requests": 0,
+  "labels_sha256": "95951d31e8c644d0e26e4d4f278ddf808333021682f22887ce6cfdba3a8acef7",
+  "probe_sha256": "00ebb035f879910aa251d4a94c459f255582a51e40615ce0bcfa1698e0e6cde3",
+  "structural_rules_sha256": "8da900147d361e2bece5f2ae7525bba6c94ba42490ac0f30d3b784465b86c7fa",
+  "cases": [
+    {
+      "id": "turnitin",
+      "reference": "approved_human_annotation",
+      "results": {
+        "scraping": {
+          "label": "restriction",
+          "outcome": "observed",
+          "qualified": false,
+          "rules": [
+            "automated_access_prohibited",
+            "collection_by_automated_tools_restricted"
+          ],
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "huawei",
+      "reference": "approved_human_annotation",
+      "results": {
+        "scraping": {
+          "label": "restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "sparknotes",
+      "reference": "approved_human_annotation_fragment",
+      "results": {
+        "scraping": {
+          "label": "not_comparable",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": null
+        }
+      }
+    },
+    {
+      "id": "nextcloud",
+      "reference": "approved_human_annotation",
+      "results": {
+        "scraping": {
+          "label": "qualified_restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "kickstarter",
+      "reference": "approved_human_annotation",
+      "results": {
+        "scraping": {
+          "label": "restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "malwarebytes",
+      "reference": "approved_human_annotation_fragment",
+      "results": {
+        "scraping": {
+          "label": "not_comparable",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": null
+        }
+      }
+    },
+    {
+      "id": "penguin",
+      "reference": "independent_publisher_reporting_and_original_work_notice",
+      "results": {
+        "ai": {
+          "label": "restriction",
+          "outcome": "observed",
+          "qualified": false,
+          "rules": [
+            "negative_subject_ai_training_restricted"
+          ],
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "elsevier",
+      "reference": "independent_library_guide_and_original_negotiated_agreement",
+      "results": {
+        "ai": {
+          "label": "qualified_restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "wiley",
+      "reference": "independent_library_guide_and_original_negotiated_agreement",
+      "results": {
+        "ai": {
+          "label": "qualified_restriction",
+          "outcome": "no_evidence",
+          "qualified": false,
+          "rules": [],
+          "match": false
+        }
+      }
+    }
+  ]
+}

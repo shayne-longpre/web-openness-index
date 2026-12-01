@@ -5,6 +5,11 @@ from dataclasses import dataclass, field
 
 MAX_LICENSE_VALUES = 50
 MAX_VALUE_CHARS = 4_096
+SUBSCRIPTION_BOOLEAN_IRIS = {
+    f"{scheme}://schema.org/{name}": value
+    for scheme in ("https", "http")
+    for name, value in (("False", False), ("True", True))
+}
 
 
 @dataclass(slots=True)
@@ -109,11 +114,21 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
                 "http://schema.org/MediaSubscription",
             ):
                 findings.requires_subscription.append(True)
-            elif (parsed := _schema_bool(value)) is not None:
+            elif (parsed := _subscription_bool(value)) is not None:
                 findings.requires_subscription.append(parsed)
             else:
                 findings.subscription_unrecognized = True
     return findings
+
+
+def _subscription_bool(value: object) -> bool | None:
+    # Some publishers used the named schema.org Boolean rather than a JSON boolean.
+    if isinstance(value, dict) and set(value) == {"@id"}:
+        value = value["@id"]
+        return SUBSCRIPTION_BOOLEAN_IRIS.get(value) if isinstance(value, str) else None
+    if isinstance(value, str) and value in SUBSCRIPTION_BOOLEAN_IRIS:
+        return SUBSCRIPTION_BOOLEAN_IRIS[value]
+    return _schema_bool(value)
 
 
 def _record_licenses(findings: StructuredFindings, value: object) -> None:

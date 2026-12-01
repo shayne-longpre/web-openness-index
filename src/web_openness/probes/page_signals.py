@@ -5,6 +5,7 @@ from urllib.parse import urljoin, urlsplit
 from web_openness.client import FetchResult
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
 from web_openness.probes.base import ProbeContext, mark_absences_inconclusive, observation
+from web_openness.purchase_notice import PurchaseNotice
 from web_openness.work_declarations import MAX_LICENSE_VALUES, MAX_VALUE_CHARS, work_declarations
 
 MAX_JSON_LD_CHARS = 100_000
@@ -105,6 +106,7 @@ class PageSignalsHTMLParser(HTMLParser):
         self._inside_form = False
         self.login_notice = False
         self.paid_notice = False
+        self.purchase_notice = PurchaseNotice()
         self._cta_wrappers: list[str] = []
         self._cta_heading = False
         self._heading_text = ""
@@ -121,6 +123,7 @@ class PageSignalsHTMLParser(HTMLParser):
         if self._inert:
             return
         values = {key.lower(): value or "" for key, value in reversed(attrs)}
+        self.purchase_notice.start(tag, values)
         if tag == "form":
             self._inside_form = True
         if tag in {"div", "aside", "section"} and (
@@ -177,6 +180,7 @@ class PageSignalsHTMLParser(HTMLParser):
             if self._inert[-1] == tag:
                 self._inert.pop()
             return
+        self.purchase_notice.end(tag)
         if self._cta_wrappers and tag == self._cta_wrappers[-1]:
             self._cta_wrappers.pop()
         if tag == "form":
@@ -205,6 +209,7 @@ class PageSignalsHTMLParser(HTMLParser):
             text = " ".join(data[:512].split())
             self.login_notice |= bool(LOGIN_NOTICE.match(text))
             self.paid_notice |= bool(PAID_NOTICE.match(text))
+            self.purchase_notice.text(data)
             if self._cta_heading:
                 self._heading_text += data[: 512 - len(self._heading_text)]
         if self._in_json_ld:
@@ -280,6 +285,8 @@ class PageSignalsProbe:
         paywall_markers = set(parser.markers["paywall"])
         if parser.paid_notice:
             paywall_markers.add("text:subscription-notice")
+        if parser.purchase_notice.found:
+            paywall_markers.add("text:single-purchase-notice")
         if set(structured.accessible_for_free) == {False}:
             paywall_markers.add("jsonld:isAccessibleForFree=false")
 
@@ -295,7 +302,9 @@ class PageSignalsProbe:
                 "homepage structured-data declaration or known paywall markup/resource marker",
                 evidence,
                 score=0.8
-                if parser.paid_notice or "jsonld:isAccessibleForFree=false" in paywall_markers
+                if parser.paid_notice
+                or parser.purchase_notice.found
+                or "jsonld:isAccessibleForFree=false" in paywall_markers
                 else 0.6,
             ),
             "human.cookie_wall_detected": _possible_detection(

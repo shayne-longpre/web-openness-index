@@ -1,0 +1,7 @@
+{
+  "method": "Prospective hypothesis recorded before the live scan, based on the 2024 Web Data Commons embedded JSON-LD archive, not an assertion about today's HTML. Match the publisher's work title and self URL, not a price claim. Keep all differences rather than relabelling them as successful negatives.",
+  "labels": [
+    {"case": "indiatimes-rajouri", "signal": "economic.subscription_required", "expected_outcome": "observed", "expected_value": false, "evidence": "The October 2024 archive records the named, self-linked Indiatimes Rajouri Market VideoObject declaring https://schema.org/False. The publisher now lists the same work under a videoshow URL; neither the historic field nor matching title establishes current markup."},
+    {"case": "hark-fake-foods-clip", "signal": "economic.subscription_required", "expected_outcome": "observed", "expected_value": false, "evidence": "The October 2024 archive records an AudioObject with literal boolean false on the exact Hark clip URL. Its title and self URL are not in the extracted node; this is a candidate until the selected work is verified against the current representation."}
+  ]
+}

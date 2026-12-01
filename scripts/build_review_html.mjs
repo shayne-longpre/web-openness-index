@@ -9,7 +9,10 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
-  ['publisher', 'Publisher pilot: what matched and what failed', 'docs/publisher-pilot.md'],
+  ['publisher-validation', 'Six priority signals: new checks and remaining gaps', 'docs/publisher-validation.md'],
+  ['browser-article', 'Did the article text change?', 'docs/readiness-browser-article.md'],
+  ['policy-holdout', 'Policy clauses on two unseen panels', 'docs/readiness-policy-holdout.md'],
+  ['publisher', 'Original publisher pilot: what matched and what failed', 'docs/publisher-pilot.md'],
   ['publisher-policy', 'Evidence for publisher policy clauses', 'docs/readiness-publisher-policy.md'],
   ['subscription', 'Subscription declarations on real works', 'docs/readiness-subscription.md'],
   ['latest', 'Latest validation: ten-signal research pilot', 'docs/readiness-priority.md'],
