@@ -1,0 +1,10 @@
+{
+  "scope": "November 30, 2026 Pacific; times below are UTC. Two direct anonymous page-only captures. Maximum 2 HTTP attempts per work, 5-second delay, zero redirects/retries/browser allowance; no media, login, payment, registration or meter exhaustion. Status and SHA-256 of complete bodies only; original HTML is private.",
+  "attempts": 4,
+  "requests": [
+    {"case":"jank-racing","kind":"robots","utc":"2026-12-01T06:05:34.354191Z","status":200,"mime":"text/plain","bytes":212,"sha256":"3e6bb3d16b0deb952466355890d01fa2905323c4ac680d17407be49fa709ceca","truncated":false},
+    {"case":"jank-racing","kind":"page","utc":"2026-12-01T06:05:39.578843Z","status":200,"mime":"text/html","bytes":38121,"sha256":"a89ace6d2c01d7c44fe467f6da00432fb6e1be42fd4ce34f1b81cbc3e31f4383","truncated":false},
+    {"case":"jank-free-games","kind":"robots","utc":"2026-12-01T06:06:04.150193Z","status":200,"mime":"text/plain","bytes":212,"sha256":"3e6bb3d16b0deb952466355890d01fa2905323c4ac680d17407be49fa709ceca","truncated":false},
+    {"case":"jank-free-games","kind":"page","utc":"2026-12-01T06:06:09.233390Z","status":200,"mime":"text/html","bytes":113815,"sha256":"775bf99fb0957d0a5b25dd30fbc40dcfc178cc50d7bf3a0f1f0c716cacb7f299","truncated":false}
+  ]
+}

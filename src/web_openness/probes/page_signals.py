@@ -191,7 +191,7 @@ class PageSignalsHTMLParser(HTMLParser):
         if tag == "form":
             self._inside_form = False
         if tag in {"h1", "h2", "h3", "h4"}:
-            if self._cta_heading:
+            if self._cta_heading and len(self._heading_text) <= 512:
                 self.paid_notice |= bool(
                     PAID_GATE_HEADING.fullmatch(" ".join(self._heading_text.split()))
                 )
@@ -217,7 +217,7 @@ class PageSignalsHTMLParser(HTMLParser):
             self.paid_notice |= bool(PAID_NOTICE.match(text))
             self.purchase_notice.text(data)
             if self._cta_heading:
-                self._heading_text += data[: 512 - len(self._heading_text)]
+                self._heading_text += data[: 513 - len(self._heading_text)]
         if self._in_json_ld:
             chunk = data[: MAX_JSON_LD_CHARS - self._json_ld_chars]
             if chunk:
@@ -275,6 +275,9 @@ class PageSignalsProbe:
 
         parser = PageSignalsHTMLParser()
         parser.feed(html)
+        parser.paid_notice |= bool(
+            PAID_GATE_HEADING.fullmatch(parser.meter_notice.selected_ghost_heading)
+        )
         response = context.shared.get("homepage_response")
         base_url = (
             response.final_url

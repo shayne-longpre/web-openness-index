@@ -249,6 +249,52 @@ async def test_subscription_scope_and_ambiguity(payload: str, expected: str) -> 
     assert values["economic.subscription_required"].outcome.value == expected
 
 
+_GHOST_HEADING = '<h4 class="gh-cta-title">This post is for paying subscribers only</h4>'
+_GHOST_GATE = '<section class="gh-cta">' + _GHOST_HEADING + "</section>"
+_GHOST_ARTICLE = (
+    '<article class="single-post"><div class="gh-content">' + _GHOST_GATE + "</div></article>"
+)
+_GHOST_POST = '<body class="post-template"><main>' + _GHOST_ARTICLE + "</main></body>"
+
+
+@pytest.mark.parametrize(
+    ("html", "detected"),
+    [
+        (_GHOST_POST, True),
+        (_GHOST_POST.replace("paying", "<b>paying</b>"), True),
+        (_GHOST_POST.replace("</main>", "<article>Related story</article></main>"), True),
+        (_GHOST_POST.replace("paying subscribers only", "subscribers only (it's free!)"), False),
+        (
+            _GHOST_POST.replace("This post is for paying subscribers only", "Upgrade for more"),
+            False,
+        ),
+        (_GHOST_POST.replace("post-template", "home-template"), False),
+        (_GHOST_POST.replace("single-post", "post-card"), False),
+        (_GHOST_POST.replace("gh-content", "related-stories"), False),
+        (_GHOST_POST.replace("gh-cta-title", "promotional-heading"), False),
+        (_GHOST_POST.replace(_GHOST_GATE, "<blockquote>" + _GHOST_GATE + "</blockquote>"), False),
+        (_GHOST_POST.replace(_GHOST_GATE, "<aside>" + _GHOST_GATE + "</aside>"), False),
+        (_GHOST_POST.replace("<section ", "<section hidden "), False),
+        (_GHOST_POST.replace("<h4 ", '<h4 style="display: none" '), False),
+        (_GHOST_POST.replace("</h4>", " " * 260 + "in this marketing example</h4>"), False),
+        (_GHOST_POST.replace("</article>", ""), False),
+        (_GHOST_POST.replace(_GHOST_ARTICLE, _GHOST_ARTICLE * 2), False),
+        (
+            '<aside class="gh-post-upgrade-cta"><h2>This post is for paying subscribers only'
+            + " " * 520
+            + "in this example.</h2></aside>",
+            False,
+        ),
+    ],
+)
+async def test_work_specific_ghost_theme_gate(html: str, detected: bool) -> None:
+    values = await PageSignalsProbe().collect(_context(html))
+    paid = values["human.paywall_detected"]
+    assert (paid.outcome == ObservationOutcome.OBSERVED) is detected
+    if detected:
+        assert paid.value["markers"] == ["text:subscription-notice"]
+
+
 @pytest.mark.parametrize(
     ("html", "detected"),
     [
