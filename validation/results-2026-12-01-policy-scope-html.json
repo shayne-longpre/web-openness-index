@@ -1,0 +1,75 @@
+{
+  "labels_sha256": "30aaa79a51d50c67aefb9593ce4f97938d117349d79ee994ff6ef2ab6de0fbb1",
+  "capture_code_sha256": "c71a383500fc2135a87b59072999ab4b019f74e3c2c14f5c00ae20e588c47b39",
+  "mode": "live_capture",
+  "counts": {
+    "match": 2,
+    "unavailable": 2
+  },
+  "signal_count": 2,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "scope-html-grant",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Piyush Choudhari expressly permits fetching and indexing public pages. A separate API-path exclusion does not bar collecting those pages.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "a7429983-a956-4a0b-adbb-e47fc2d589b7"
+    },
+    {
+      "case": "scope-html-grant",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The author expressly permits model training on this content and names allowed training crawlers. This field does not report grants.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "a7429983-a956-4a0b-adbb-e47fc2d589b7"
+    },
+    {
+      "case": "scope-html-reservation",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Passary reserves bulk extraction into a dataset or redistributable collection without separate permission. It welcomes one-off retrieval and indexing. Require a qualified rule on this page, not its passing mention of technical controls.",
+      "policy_witness": {
+        "source_url": "https://passary.com/ai-policy",
+        "qualified": true
+      },
+      "policy_witness_matched": false,
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "73b18b88-9ee0-4b22-a810-b92f52d56ff2"
+    },
+    {
+      "case": "scope-html-reservation",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Passary conditions training and fine-tuning on its original material on permission, subject to third-party rights and applicable exceptions. Require a qualified rule on the selected page.",
+      "policy_witness": {
+        "source_url": "https://passary.com/ai-policy",
+        "qualified": true
+      },
+      "policy_witness_matched": false,
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "73b18b88-9ee0-4b22-a810-b92f52d56ff2"
+    }
+  ]
+}

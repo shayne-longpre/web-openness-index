@@ -4,12 +4,12 @@
 
 | Question | What now works | What would finish the check? |
 | --- | --- | --- |
-| Must a reader pay? | [Stratechery’s paid and free work](operator-evidence-followup.md) both returned complete HTML with subscription widgets. Only the free case matched. | Distinguish a real wall from a short open story with a subscription ad. Hearst’s [exhausted-meter wording](operator-evidence-crosschecks.md) is verified on a published design, not a current reader’s session. |
-| Do the terms restrict AI use? | The [final unseen test](fresh-policy-benchmark.md) detected 4/5 qualified or explicit restrictions and correctly abstained on 6/6 negatives (10/11 comparable). | It missed SoundCloud’s condition on third-party model training and Artiga Partners’ [HTML list governed by an authorization clause](policy-html-pilot.md). Not Ready. |
-| Do the terms restrict scraping? | The same final panel detected 5/6 restrictions and correctly abstained on 4/4 negatives (9/10 comparable). | It missed JSTOR Daily’s load-dependent condition; the [last live page](policy-html-pilot.md) independently exposed a missed bulk-collection rule. Not Ready. |
+| Must a reader pay? | On [Jank’s paid and free stories](ghost-editorial-pair.md), the original reader matched 1/2; the repaired reader matched 2/2 on the same saved HTML. | [Stratechery’s paid story](operator-evidence-followup.md) still resembles an open story with a subscription ad. The exhausted-meter wording is documented, but not confirmed on current article HTML. |
+| Do the terms restrict AI use? | SoundCloud and Artiga now match on replay. On the [last unseen panel](policy-transfer.md) the reader matched 8/11 frozen judgments, **7/11** when a missed reference clause is counted. | Only 1 of 5 explicit restrictions matched on the audited reading. The misses include training on images and using educational software outputs to build a competing model. |
+| Do the terms restrict scraping? | JSTOR Daily and Artiga now match on replay. On the same unseen panel the reader matched **9/11** judgments: 5/7 restrictions and all four negatives. | It missed Unsplash’s automated-access condition and treated a manual-access exception as a qualification on Auction.com’s automation ban. A [new live grant](policy-html-pilot.md) matched; the separate restriction page was unreachable. |
 | Does the browser get different article text? | **Ready, scoped.** In [McHorse’s essay](article-prose-confirmation.md), the predicted explanation left the article paragraphs and a neighboring passage stayed. Other articles supply unchanged controls. | The verdict describes only the two captures. [Nicky Case’s essay](article-prose-pilot.md) did not collapse as predicted when a script dependency was blocked. Unknown is not unchanged. |
 | Does the work declare a subscription? | One publisher explicitly declared true and false on separate works. The parser now also reads a historical spelling of false. [Current vs. archived checks](readiness-subscription.md) | Another current implementation with explicit declarations, including a structured subscription object. A video playing, or lacking a price, does not answer this question. |
-| Was this response challenged? | Published AWS action responses and a live Cloudflare pair support specific markers. Another [AWS example with ordinary headers](operator-evidence-crosschecks.md) compares them with a **block**, not a challenge. | An inspectable, ordinary response from the same deployment as the published CAPTCHA or Challenge. The [published 200](provider-coverage.md#aws-captcha-one-published-response-not-a-complete-pair) collapses its header panel. |
+| Was this response challenged? | Published AWS action responses and a live Cloudflare pair support specific markers. A new [operator on/off comparison](ghost-editorial-pair.md) validates software insertion, not a challenge. | Inspectable, ordinary client headers from the same deployment as a CAPTCHA or Challenge. The [published 200](provider-coverage.md#aws-captcha-one-published-response-not-a-complete-pair) collapses its header panel. |
 
 ## The one-cent repair, without paying
 
@@ -29,7 +29,9 @@ On a [second, disjoint panel](../validation/results-2026-11-30-policy-second-hol
 
 ## Traffic
 
-**Latest policy and publisher tests: 10 HTTP attempts in total.** Six covered robots and three selected policy pages; four covered robots and Stratechery’s paid/free pair. No browser, retries, credentials, quota exhaustion or AWS probes. Archived policy comparisons and same-response replays made no publisher requests.
+**Latest: seven HTTP attempts.** [Three for the two policies](policy-html-pilot.md) and [four for Jank’s two articles](ghost-editorial-pair.md), including robots checks. No browser, retries, credentials, quota exhaustion or AWS probes. Neither archived policies nor saved page replays added traffic.
+
+**Previous policy and publisher tests: ten HTTP attempts.** Six covered robots and three selected policy pages; four covered robots and Stratechery’s paid/free pair.
 
 **Earlier browser confirmation:** two direct requests (robots and article) and two browser requests (article and script), all to one publisher for the browser comparison. The full-policy and operator-artifact replays made no live publisher requests. Source research is separate.
 

@@ -1,0 +1,22 @@
+[
+  {
+    "case": "scope-html-grant",
+    "url": "https://content.piyushc.com/ai-policy",
+    "started": "2026-12-01T06:23:25.621602+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "0f1fca3a778517e3a32289214611b4225118b3cc7c942589ea572fe86dac7e40",
+    "run": "a7429983-a956-4a0b-adbb-e47fc2d589b7"
+  },
+  {
+    "case": "scope-html-reservation",
+    "url": "https://passary.com/ai-policy",
+    "started": "2026-12-01T06:23:25.621602+00:00",
+    "requests": 1,
+    "status": null,
+    "complete": false,
+    "sha256": null,
+    "run": "73b18b88-9ee0-4b22-a810-b92f52d56ff2"
+  }
+]

@@ -633,3 +633,38 @@ def test_v4_repair_receipt_pins_disclosed_sources_and_opened_regressions() -> No
     labels = (ROOT / html["labels"]).read_bytes()
     assert html["labels_sha256"] == hashlib.sha256(labels).hexdigest()
     assert html["offline_replay_matches"] == 2
+
+
+def test_v5_repair_receipt_pins_opened_primary_and_v4_receipt() -> None:
+    report = json.loads((ROOT / "validation/results-2026-12-01-policy-repair-v5.json").read_text())
+    assert report["live_requests"] == 0
+    assert report["implementation_sha256"] == {
+        "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+        "policy_clauses.py": "6349ac583f148381d8ace60a2f1f64d57ac3e34cb72a106d1cb361a3464bc8ab",
+    }
+    primary = report["opened_primary"]
+    assert (
+        primary["labels_sha256"]
+        == hashlib.sha256((ROOT / primary["labels"]).read_bytes()).hexdigest()
+    )
+    assert (
+        primary["immutable_v4_result_sha256"]
+        == hashlib.sha256(
+            (ROOT / "validation/results-2026-12-01-policy-transfer-primary.json").read_bytes()
+        ).hexdigest()
+    )
+    prior = report["earlier_disclosed_repairs"]
+    assert (
+        prior["v4_receipt_sha256"]
+        == hashlib.sha256((ROOT / prior["v4_receipt"]).read_bytes()).hexdigest()
+    )
+    assert primary["scraping"] == {
+        "scored": 11,
+        "whole_document_matches": 11,
+        "span_supported_matches": 10,
+    }
+    assert primary["ai"] == {
+        "scored": 10,
+        "whole_document_matches": 10,
+        "span_supported_matches": 10,
+    }

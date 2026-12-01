@@ -9,6 +9,7 @@ from urllib.parse import quote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
+LATEST_POLICY = "2026-12-01-policy-transfer-reserve"
 # Version of the public evidence for the November edition. Links survive branch deletion.
 EDITION = "92fa40c7f0c90494b3bcf4dbab89ac7071cd38b7"
 PRIORITIES = (
@@ -29,6 +30,22 @@ def read(path: Path):
     return json.loads(path.read_text())
 
 
+def apply_policy_audit(report, audit):
+    """Update the display copy only; the historical scorecard keeps the frozen result."""
+    if report.get("cohort") != audit["cohort"]:
+        return
+    correction = audit["disputed"]
+    (case,) = [c for c in report["cases"] if c["id"] == correction["id"]]
+    observation = case["fields"][correction["field"]]
+    assert observation["expected"] == correction["original_meaning"]
+    observation.update(
+        expected=correction["audited_meaning"],
+        span_supported_match=False,
+        result="restriction_missed_in_both_first_label_and_scan",
+        audit_file="policy-transfer-reserve-audit.json",
+    )
+
+
 def short_value(value):
     if value is None:
         return ""
@@ -43,6 +60,7 @@ def atlas(revision: str):
     guide = read(ROOT / "docs/signal-guide.json")
     urls = {r["id"]: r["url"] for p in sorted(VALIDATION.glob("targets*.json")) for r in read(p)}
     samples = defaultdict(list)
+    audit = read(VALIDATION / "policy-transfer-reserve-audit.json")
     for path in sorted(VALIDATION.glob("results-*.json")):
         # Keep corrected runs for display; earlier versions remain in the repository.
         if any(x in path.stem for x in ("-before", "-initial", "-unfixed")) or path.stem.endswith(
@@ -60,12 +78,20 @@ def atlas(revision: str):
             continue
         report = read(path)
         if report.get("mode") == "offline_complete_archive_text_through_linked_policy_probe":
+            apply_policy_audit(report, audit)
             for case in report["cases"]:
-                split = (
-                    "Rechecked after repair (previously seen)"
-                    if path.stem.endswith(("-policy-repair", "-repair-v2"))
-                    else case["split"].capitalize()
-                )
+                if path.stem.endswith(("-policy-repair", "-repair-v2")):
+                    split = "Previously seen"
+                elif case["split"] in {
+                    "holdout",
+                    "reserve",
+                    "final",
+                    "transfer-primary",
+                    "transfer-reserve",
+                }:
+                    split = "Previously unseen"
+                else:
+                    split = "Development"
                 for action, comparison in case["fields"].items():
                     verdict = comparison["span_supported_match"]
                     note = (
@@ -78,7 +104,7 @@ def atlas(revision: str):
                             "case": case["id"],
                             "outcome": comparison["outcome"],
                             "value": ", ".join(r["id"] for r in comparison["rules"]),
-                            "report": base + path.name,
+                            "report": base + comparison.get("audit_file", path.name),
                             "mode": report["mode"],
                             "evidence": f"{split} archive text. {note}",
                             "result": {True: "match", False: "mismatch", None: "not comparable"}[
@@ -269,12 +295,12 @@ def policy_scorecard():
     """Each denominator is comparable documents, not clauses or sites crawled."""
     rows = []
     for label, name, split in (
-        ("Original test", "2026-11-30-full-policy-panel", "holdout"),
-        ("Same documents after repair 1", "2026-12-01-policy-repair", "holdout"),
-        ("New publishers after repair 1", "2026-12-01-fresh-policy-panel", "holdout"),
-        ("Same publishers after repair 2", "2026-12-01-primary-repair-v2", "holdout"),
-        ("New reserve publishers after repair 2", "2026-12-01-reserve-policy-panel", "reserve"),
-        ("Final new publishers after repair 3", "2026-12-01-final-policy-panel", "final"),
+        ("Original reader", "2026-11-30-full-policy-panel", "holdout"),
+        ("After repair 1", "2026-12-01-fresh-policy-panel", "holdout"),
+        ("After repair 2", "2026-12-01-reserve-policy-panel", "reserve"),
+        ("After repair 3", "2026-12-01-final-policy-panel", "final"),
+        ("After repair 4", "2026-12-01-policy-transfer-primary", "transfer-primary"),
+        ("After repair 5 (frozen labels)", LATEST_POLICY, "transfer-reserve"),
     ):
         filename = f"results-{name}.json"
         scores = read(VALIDATION / filename)["summary"][split]
@@ -289,14 +315,36 @@ def policy_scorecard():
     return "".join(rows)
 
 
+def policy_finding(cases, field):
+    decisions = [c["fields"][field] for c in cases]
+    positives = [d for d in decisions if d["expected"] in {"restriction", "qualified"}]
+    negatives = [
+        d
+        for d in decisions
+        if d["expected"] in {"no_explicit", "different_actor", "explicit_grant"}
+    ]
+    hits = sum(d["span_supported_match"] is True for d in positives)
+    abstentions = sum(d["span_supported_match"] is True for d in negatives)
+    return (
+        f"On the latest unseen policies, {hits} of {len(positives)} restrictions matched, "
+        "including whether a condition applied. The reader correctly found no restriction "
+        f"in {abstentions} of {len(negatives)} comparable controls."
+    )
+
+
 def render(revision: str):
     edition = atlas(revision)
     status = {f["key"]: f["status"] for f in edition["fields"]}
     priority_ready = sum(status[key] == "Ready" for key in PRIORITIES)
     data = json.dumps(edition, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     source = (ROOT / "scripts/atlas_template.html").read_text()
+    latest = read(VALIDATION / f"results-{LATEST_POLICY}.json")
+    apply_policy_audit(latest, read(VALIDATION / "policy-transfer-reserve-audit.json"))
+    cases = latest["cases"]
     return (
         source.replace("<!-- POLICY_SCORECARD -->", policy_scorecard())
+        .replace("<!-- SCRAPING_FINDING -->", policy_finding(cases, "scraping"))
+        .replace("<!-- AI_FINDING -->", policy_finding(cases, "ai"))
         .replace("<!-- EVIDENCE_ROOT -->", GITHUB + quote(revision, safe="/"))
         .replace("<!-- PRIORITY_COUNT -->", f"{priority_ready} of {len(PRIORITIES)}")
         .replace(

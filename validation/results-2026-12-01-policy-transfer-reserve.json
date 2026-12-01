@@ -1,0 +1,74 @@
+{
+  "cohort": "transfer-reserve",
+  "mode": "offline_complete_archive_text_through_linked_policy_probe",
+  "live_requests": 0,
+  "labels_sha256": "b4eeb2b8d35d95aa89edbc9b001e8ac7a9855ebed0a1bdef31e5107c4a1bb9ff",
+  "implementation_sha256": {
+    "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+    "policy_clauses.py": "6349ac583f148381d8ace60a2f1f64d57ac3e34cb72a106d1cb361a3464bc8ab"
+  },
+  "same_as_explicit_code_lock": true,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "summary": {
+    "transfer-reserve": {
+      "scraping": {
+        "docs": 12,
+        "scored": 11,
+        "whole_document_matches": 10,
+        "span_supported_matches": 9,
+        "outcomes": {
+          "correct_abstention": 4,
+          "restriction_missed": 1,
+          "span_supported_positive": 5,
+          "unexpected_qualification": 1,
+          "unscored": 1
+        },
+        "raw_span_supported_matches": 10,
+        "raw_whole_document_matches": 10
+      },
+      "ai": {
+        "docs": 12,
+        "scored": 11,
+        "whole_document_matches": 8,
+        "span_supported_matches": 8,
+        "outcomes": {
+          "correct_abstention": 7,
+          "restriction_missed": 3,
+          "span_supported_positive": 1,
+          "unscored": 1
+        },
+        "raw_span_supported_matches": 8,
+        "raw_whole_document_matches": 8
+      }
+    }
+  },
+  "harness_sha256": {
+    "replay_fresh_policy.py": "dcf41d66f5fb3a66d5984c99239e8fd8fbccdd1aecc63bcb701198515757543f",
+    "replay_full_policy.py": "cdcc6b5b49b8ed1fb3b8f9f031e70d88cdc23abc9021057b9ad5704b98aefbc1",
+    "replay_policy_transfer.py": "30ab0e1eafed59aa79ad34b63ea0d4cbbe4d3fcb148e745d01ff70b8ee928d2d"
+  },
+  "supplemental_grants": [
+    {
+      "field": "scraping",
+      "result": "grant_not_misread_as_restriction"
+    },
+    {
+      "field": "ai",
+      "result": "grant_not_misread_as_restriction"
+    }
+  ],
+  "cases": [
+    {"id":"unsplash.com","split":"transfer-reserve","fields":{"scraping":{"expected":"qualified","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false},"ai":{"expected":"restriction","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false}}},
+    {"id":"fandom.com","split":"transfer-reserve","fields":{"scraping":{"expected":"qualified","outcome":"observed","result":"span_supported_positive","rules":[{"id":"automated_access_prohibited","qualified":true},{"id":"scraping_prohibition_in_adjacent_block","qualified":false},{"id":"scraping_qualified_restriction_in_adjacent_block","qualified":true}],"supported_rules":["automated_access_prohibited","scraping_qualified_restriction_in_adjacent_block"],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"qualified","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false}}},
+    {"id":"businessinsider.com","split":"transfer-reserve","fields":{"scraping":{"expected":"restriction","outcome":"observed","result":"span_supported_positive","rules":[{"id":"automated_access_prohibited","qualified":false},{"id":"scraping_prohibition_in_adjacent_block","qualified":false}],"supported_rules":["scraping_prohibition_in_adjacent_block"],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"restriction","outcome":"observed","result":"span_supported_positive","rules":[{"id":"ai_prohibition_in_adjacent_block","qualified":false}],"supported_rules":["ai_prohibition_in_adjacent_block"],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"crunchbase.com","split":"transfer-reserve","fields":{"scraping":{"expected":"restriction","outcome":"observed","result":"span_supported_positive","rules":[{"id":"scraping_prohibition_in_adjacent_block","qualified":false}],"supported_rules":["scraping_prohibition_in_adjacent_block"],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"restriction","outcome":"no_evidence","result":"restriction_missed","rules":[],"supported_rules":[],"whole_document_match":false,"span_supported_match":false}}},
+    {"id":"edpuzzle.com","split":"transfer-reserve","fields":{"scraping":{"expected":"qualified","outcome":"observed","result":"span_supported_positive","rules":[{"id":"automated_access_requires_permission","qualified":true}],"supported_rules":["automated_access_requires_permission"],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"different_actor","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"psychologytoday.com","split":"transfer-reserve","fields":{"scraping":{"expected":"qualified","outcome":"observed","result":"span_supported_positive","rules":[{"id":"automated_access_prohibited","qualified":false},{"id":"scraping_prohibition_in_adjacent_block","qualified":false},{"id":"scraping_qualified_restriction_in_adjacent_block","qualified":true}],"supported_rules":["scraping_qualified_restriction_in_adjacent_block"],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"auction.com","split":"transfer-reserve","fields":{"scraping":{"expected":"restriction","outcome":"observed","result":"unexpected_qualification","rules":[{"id":"scraping_prohibition_in_adjacent_block","qualified":false},{"id":"scraping_qualified_restriction_in_adjacent_block","qualified":true}],"supported_rules":[],"whole_document_match":true,"span_supported_match":false,"raw_span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"nsw.gov.au","split":"transfer-reserve","fields":{"scraping":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"gta5-mods.com","split":"transfer-reserve","fields":{"scraping":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"apkpure.com","split":"transfer-reserve","fields":{"scraping":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"freewebnovel.com","split":"transfer-reserve","fields":{"scraping":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true},"ai":{"expected":"no_explicit","outcome":"no_evidence","result":"correct_abstention","rules":[],"supported_rules":[],"whole_document_match":true,"span_supported_match":true}}},
+    {"id":"booksamillion.com","split":"transfer-reserve","fields":{"scraping":{"expected":"incomparable","outcome":"no_evidence","result":"unscored","rules":[],"supported_rules":[],"whole_document_match":null,"span_supported_match":null},"ai":{"expected":"incomparable","outcome":"no_evidence","result":"unscored","rules":[],"supported_rules":[],"whole_document_match":null,"span_supported_match":null}}}
+  ]
+}

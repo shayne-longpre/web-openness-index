@@ -70,3 +70,26 @@ def test_published_html_comparisons_keep_skips_and_replays_distinct() -> None:
             pages = json.loads((data / f"receipts-2026-12-01-{cohort}.json").read_text())
             assert {p["run"] for p in pages} == {r["snapshot_run_id"] for r in report["results"]}
             assert all(p["complete"] and p["requests"] == 2 for p in pages)
+
+
+def test_final_live_confirmation_does_not_credit_an_unfetched_restriction() -> None:
+    data = Path(__file__).resolve().parents[1] / "validation"
+    suffix = "2026-12-01-policy-scope-html.json"
+    result = json.loads((data / f"results-{suffix}").read_text())
+    receipts = {r["case"]: r for r in json.loads((data / f"receipts-{suffix}").read_text())}
+    assert (
+        result["labels_sha256"]
+        == hashlib.sha256((data / f"labels-{suffix}").read_bytes()).hexdigest()
+    )
+    assert result["mode"] == "live_capture" and result["counts"] == {"match": 2, "unavailable": 2}
+    for row in result["results"]:
+        capture = receipts[row["case"]]
+        assert row["snapshot_run_id"] == capture["run"]
+        if row["case"] == "scope-html-grant":
+            assert capture["complete"] and capture["requests"] == 2
+            assert row["actual_outcome"] == "no_evidence" and row["result"] == "match"
+        else:
+            assert (
+                not capture["complete"] and capture["requests"] == 1 and capture["status"] is None
+            )
+            assert row["actual_outcome"] == "skipped" and row["result"] == "unavailable"

@@ -4,20 +4,20 @@ import argparse
 import asyncio
 import json
 from collections import Counter
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 from zipfile import ZipFile
 
-if __package__:
-    from . import replay_fresh_policy as fresh
-else:
-    import replay_fresh_policy as fresh
+fresh = import_module(
+    f"{__package__}.replay_fresh_policy" if __package__ else "replay_fresh_policy"
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 async def score(
-    archive: Path, panel: Path, locks: dict[str, str], prior_plos: Path
+    archive: Path, panel: Path, locks: dict[str, str], prior_plos: Path | None
 ) -> dict[str, Any]:
     key = fresh.confirm_lock(panel, locks)
     cohort = key["cohort"]
@@ -43,12 +43,16 @@ async def score(
         **source["measurement_harness"],
         Path(__file__).name: fresh.sha(Path(__file__)),
     }
-    result["supplemental_grants"] = [
-        {"field": field, "result": c["result"]["result"]}
-        for field, c in zip(
-            ("scraping", "ai"), source["supplemental_grants_not_in_denominators"], strict=True
-        )
-    ]
+    result["supplemental_grants"] = []
+    for field, c in zip(
+        ("scraping", "ai"), source["supplemental_grants_not_in_denominators"], strict=True
+    ):
+        if c["mode"] == "prior_published_control_not_rerun":
+            result["supplemental_grants"].append(
+                {"field": field, "result": "not_rerun", "prior_receipt": c["prior_receipt"]}
+            )
+        else:
+            result["supplemental_grants"].append({"field": field, "result": c["result"]["result"]})
     records = []
     with ZipFile(archive) as bundle:
         for row in source["cases"]:
@@ -116,8 +120,13 @@ async def score(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ("archive", "panel", "prior-plos", "output"):
+    for arg in ("archive", "panel", "output"):
         parser.add_argument(f"--{arg}", type=Path, required=True)
+    parser.add_argument(
+        "--prior-plos",
+        type=Path,
+        help="Optional private historical excerpt, not a cohort input; omit to mark not rerun.",
+    )
     parser.add_argument("--lock-signals", required=True)
     parser.add_argument("--lock-clauses", required=True)
     args = parser.parse_args()

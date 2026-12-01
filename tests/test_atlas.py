@@ -48,6 +48,13 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
     fields = {row["key"]: row for row in data["fields"]}
     assert "5 of 10 priority measures are Ready" in PAGE.read_text()
     assert fields["crawler.browser_http_difference"]["status"] == "Ready"
+    assert any(
+        s["case"] == "edpuzzle.com"
+        and s["result"] == "mismatch"
+        and s["report"].endswith("policy-transfer-reserve-audit.json")
+        for s in fields["legal.ai_restrictions"]["samples"]
+    )
+    assert "1 of 5 restrictions matched" in PAGE.read_text()
     for field, case, result in (
         ("scraping", "apnews.com", "mismatch"),
         ("ai", "foxnews.com", "match"),
@@ -143,7 +150,18 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             == 6
         )
         cards = page.locator("#policy-scorecard tbody tr")
-        assert cards.count() == 6
+        reports = [
+            Path(href).stem
+            for href in cards.get_by_role("link").evaluate_all("links => links.map(a => a.href)")
+        ]
+        assert set(reports) == {
+            "results-2026-11-30-full-policy-panel",
+            "results-2026-12-01-fresh-policy-panel",
+            "results-2026-12-01-reserve-policy-panel",
+            "results-2026-12-01-final-policy-panel",
+            "results-2026-12-01-policy-transfer-primary",
+            "results-2026-12-01-policy-transfer-reserve",
+        }
         for row in cards.all():
             report = Path(row.get_by_role("link").get_attribute("href") or "").name
             summary = json.loads((ROOT / "validation" / report).read_text())["summary"]
