@@ -1,0 +1,9 @@
+{
+  "protocol":"Two fresh publisher-authored statements which welcome user-requested reads. A project reader recorded the operative clauses from indexed pages, not scanner predictions. Strict robots + selected HTML profile: no redirects, retries, browser, follow-up or content-library collection. No replacement URLs. Record whether each detected condition is supported by the relevant material, not just a matching word.",
+  "labels":[
+    {"case":"repit-policy","signal":"legal.scraping_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://repit.org/ai-policy/","qualified":true},"evidence":"Terms (b)(i) conditions bulk collection on a written licence and carves out attributed search and user-requested retrieval."},
+    {"case":"repit-policy","signal":"legal.ai_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://repit.org/ai-policy/","qualified":true},"evidence":"The opening summary and terms (b)(ii) require a licence for training on the site's material; answering a user's query is an allowed use."},
+    {"case":"mindwell-terms","signal":"legal.scraping_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://mindwell.ai/terms/mindwell","qualified":true},"evidence":"Public prompt discovery is allowed. Written permission is required to extract prompt material to build or supply another collection."},
+    {"case":"mindwell-terms","signal":"legal.ai_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://mindwell.ai/terms/mindwell","qualified":true},"evidence":"The training section requires prior written permission to train or fine-tune on site content or the prompt collection."}
+  ]
+}

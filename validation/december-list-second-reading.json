@@ -1,0 +1,29 @@
+{
+  "protocol": "Second project AI reader, given only three source member names. Read each complete archived text, without network, first-reader labels, classifier code or predictions. Locators are one-based and inclusive. This is not independent human adjudication or a reading of present-day terms.",
+  "documents": [
+    {
+      "member": "tos/britishairways.com.txt",
+      "sha256": "c121e63d02e39fb285c4e52b6da8c01bf3281221812b8dbe38647623edd7d99f",
+      "fields": {
+        "scraping": {"meaning": "qualified", "spans": [[52,55]], "reason": "Visitors need the airline's express written agreement to scrape or extract site material, even by manual process."},
+        "ai": {"meaning": "restriction", "spans": [[52,56]], "reason": "The next list item bars visitors from using site material for AI development or training. The preceding scraping item's exception terminates at its semicolon; the AI item does not repeat it."}
+      }
+    },
+    {
+      "member": "tos/encyclopedia.ushmm.org.txt",
+      "sha256": "10d08a62cb0d075799c5646524c2fa3967066ebced77a2af6d8debc13a5b37c7",
+      "fields": {
+        "scraping": {"meaning": "no_explicit", "spans": [], "reason": "Personal and scholarly reuse is encouraged (7, 48–51), but no visitor rule expressly licenses or restricts scraping. The Museum's monitoring of submissions (76) concerns another actor."},
+        "ai": {"meaning": "qualified", "spans": [[64,65]], "reason": "The museum specifically requires its written consent for a visitor to use its content for training, fine-tuning or otherwise developing ML or AI systems. This is distinct from general reuse and attribution."}
+      }
+    },
+    {
+      "member": "tos/kompas.com.txt",
+      "sha256": "dc743815eb06606ae98b89a7d1842eab9b027b64d36af3d55cfd5c864f42eefc",
+      "fields": {
+        "scraping": {"meaning": "qualified", "spans": [[67,73]], "reason": "The visitor-use list includes automated extraction; its lead-in invokes prior written consent. The narrower storage exception is for public search indexes with links and short, non-AI snippets. Robots.txt does not itself grant written consent."},
+        "ai": {"meaning": "qualified", "spans": [[67,70]], "reason": "The detailed list ties visitor model development, training and retrieval-augmented generation using service content to a written-consent lead-in. Separately, line 57 states an unqualified training/development prohibition. Preserve both statements: the awkward lead-in does not prove consent overrides the general ban.", "additional_unqualified_spans": [[55,57]]}
+      }
+    }
+  ]
+}

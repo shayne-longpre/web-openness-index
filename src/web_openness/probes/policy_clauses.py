@@ -1,5 +1,6 @@
 """Short, explicit policy lead-ins governing an adjacent paragraph or flat HTML list."""
 
+import hashlib
 import re
 from dataclasses import dataclass, field
 
@@ -165,7 +166,7 @@ _ABSTAIN = re.compile(
 _RESTRICTION = re.compile(
     rf"\b(?:{_READER_SUBJECT}|users?|visitors?)\s+"
     r"(?:(?:may|must|shall|will)\s+not|"
-    r"can(?:\s+not|not|['\u2019]t)|(?:agree|undertake)\s+not\s+to|"
+    r"can(?:\s+not|not|['\u2019]t)|(?:agree|undertake)\s+(?:not\s+to|to\s+not)|"
     r"agree\s*:\s*not\s+to|are\s+(?:not\s+(?:allowed|permitted)\s+to|"
     r"(?:(?:strictly|expressly)\s+)?prohibited\s+from))\b"
     r"|\b(?:you|users?|visitors?)\s+may\s+only\s+(?:use|access)\b"
@@ -365,7 +366,9 @@ _MANUAL_ONLY = re.compile(
 )
 
 
-def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
+def plain_text_policy_rules(
+    text: str, *, witnesses: dict[tuple[str, str], str] | None = None
+) -> set[tuple[str, str]]:
     """Return conservative rules from direct clauses and colon-led plain-text lists."""
 
     rules: set[tuple[str, str]] = set()
@@ -400,7 +403,7 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
             continue
         blank_lines = 0
 
-        _add_line_rules(rules, line)
+        _add_line_rules(rules, line, witnesses)
         if line.endswith(","):
             continuation = [line]
             for following in lines[position + 1 : position + 3]:
@@ -454,10 +457,69 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
     return rules
 
 
-def _add_line_rules(rules: set[tuple[str, str]], line: str) -> None:
+_INLINE_LIST_LEAD = re.compile(
+    rf"^(?:(?:except|unless|without) [^;:.]{{1,160}},\s*)?{_READER_SUBJECT}\s+"
+    r"(?:(?:agree|undertake) (?:not to|to not)|(?:will|shall|may|must) not)"
+    r"(?:,? and (?:will|shall|may|must) not (?:permit|allow) (?:anyone else|others) to)?"
+    r"(?: (?:engage in|do)(?: (?:any of )?the following)?)?\s*:?\s*$",
+    re.I,
+)
+_ENUMERATIONS = (
+    "abcdefghijklmnopqrstuvwxyz",
+    tuple(str(i) for i in range(1, 33)),
+    ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"),
+)
+_ENUM_ITEM = re.compile(r"(?:^|;\s*(?:(?:and|or)\s+)?)\(([a-z]+|\d+)\)\s+", re.I)
+
+
+def _record(
+    rules: set[tuple[str, str]],
+    found: set[tuple[str, str]],
+    passage: str,
+    witnesses: dict[tuple[str, str], str] | None,
+) -> None:
+    rules.update(found)
+    if witnesses is not None and (found := found - witnesses.keys()):
+        digest = hashlib.sha256(passage.encode()).hexdigest()
+        for key in found:
+            witnesses.setdefault(key, digest)
+
+
+def _inline_list(
+    rules: set[tuple[str, str]], sentence: str, witnesses: dict[tuple[str, str], str] | None
+) -> None:
+    """A visitor prohibition may govern (a)…; (b)…; and (c)… in one sentence."""
+    first = re.search(r"\s+(?=\((?:a|i|1)\)\s)", sentence, re.I)
+    if not first or first.start() > 360:
+        return
+    lead, tail = sentence[: first.start()], sentence[first.end() :]
+    if not _INLINE_LIST_LEAD.fullmatch(lead) or _LANGUAGE_SCOPE.search(lead):
+        return
+    scope = "qualified_restriction" if _LOCAL_QUALIFIER.search(lead) else "prohibition"
+    parts = _ENUM_ITEM.split(tail, maxsplit=32)
+    sequence = next((s for s in _ENUMERATIONS if len(parts) > 1 and s[0] == parts[1].lower()), ())
+    for expected, marker, item in zip(sequence, parts[1::2], parts[2::2], strict=False):
+        if marker.lower() != expected:
+            break
+        # A semicolon without the next enumerator ends inherited authority.
+        body, boundary, _ = item.partition(";")
+        item = body.strip()
+        found: set[tuple[str, str]] = set()
+        _add_governed_item(found, item, scope)
+        _record(rules, found, f"{lead}\n({marker}) {item}", witnesses)
+        if boundary:
+            break
+
+
+def _add_line_rules(
+    rules: set[tuple[str, str]], line: str, witnesses: dict[tuple[str, str], str] | None = None
+) -> None:
     line = re.sub(r"\bA\.I\.", "AI", line, flags=re.I)
     line = re.sub(r"\be\.\s*g\.", "including", line, flags=re.I)
     line = re.sub(r"\betc\s*\.", "similar tools", line, flags=re.I)
+    if "(" in line and ";" in line:
+        for sentence in re.split(r"(?<=[.!?])\s+", line):
+            _inline_list(rules, sentence, witnesses)
     clauses = re.split(r"(?<=[.!?;])\s+", line)
     for index, clause in enumerate(clauses):
         previous = clauses[index - 1] if index else ""
@@ -473,11 +535,15 @@ def _add_line_rules(rules: set[tuple[str, str]], line: str) -> None:
                 if _MATERIAL.search(candidate) and not _NON_PUBLISHER_REFERENT.search(candidate):
                     material_context = candidate
                     break
+        found: set[tuple[str, str]] = set()
         _add_plain_rule(
-            rules,
+            found,
             clause,
             qualifier_context=context,
             material_context=material_context,
+        )
+        _record(
+            rules, found, "\n".join(filter(None, (clause, context, material_context))), witnesses
         )
 
 
@@ -514,6 +580,7 @@ def _add_plain_rule(
         _LANGUAGE_SCOPE.search(scoped_clause)
         or _PUBLISHER_ACTOR.search(operative)
         or restriction is None
+        or re.match(r"\s+(?:prohibit|ban|prevent|forbid)\b", operative[restriction.end() :], re.I)
         or not _MATERIAL.search(f"{operative} {material_context}")
     ):
         return
