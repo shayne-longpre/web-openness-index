@@ -47,6 +47,27 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
     assert all(s["report"].startswith("https://") for f in data["fields"] for s in f["samples"])
     fields = {row["key"]: row for row in data["fields"]}
     paywall = fields["human.paywall_detected"]["samples"]
+    prose = fields["crawler.browser_http_difference"]["samples"]
+    assert {(s["path"], s["value"]) for s in prose if s["case"] == "hackdown-welcome"} == {
+        ("main_paragraphs_changed", "true"),
+        ("article_paragraphs_changed", "Unknown"),
+    }
+    assert any(
+        s["case"] == "ncase-autumn-polarization" and s["result"] == "mismatch" for s in prose
+    )
+    assert any(
+        r["case"] == "northern-miner-limit"
+        and r["mode"] == "offline_http_replay"
+        and "exhausted-meter-paid-offer" in r["value"]
+        and r["result"] == "match"
+        for r in paywall
+    )
+    assert any(
+        r["case"] == "bookseller-limit-faq"
+        and r["mode"] == "live_capture"
+        and r["outcome"] == "no_evidence"
+        for r in paywall
+    )
     assert any(r["case"] == "nano-bread" and "single-purchase" in r["value"] for r in paywall)
     assert any(r["case"] == "record-article" and r["result"] == "mismatch" for r in paywall)
     assert any(r["case"] == "sealed-library" and r["result"] == "unavailable" for r in paywall)

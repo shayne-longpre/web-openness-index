@@ -61,7 +61,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `crawler.http_status_distribution` | Diagnostic | Status counts across the scan's origin HTTP responses. | Count received statuses, including redirects and retries; exclude browser/archive traffic. | Y | Y | Ready |
 | `crawler.http_403_frequency` | Diagnostic | How often origin requests received a forbidden response. | Divide 403 responses by all scanner HTTP responses, not by domains. | Y | Y | Ready |
 | `crawler.http_429_frequency` | Diagnostic | How often origin requests were rate-limited. | Divide 429 responses by all scanner HTTP responses, not just robots requests. | Y | Y | Ready |
-| `crawler.browser_http_difference` | Humans | Differences between direct HTTP and the optional browser run. | Compare statuses and paragraph text of an identifiable article; missing pairs stay unknown. | Y | Y | Limited |
+| `crawler.browser_http_difference` | Humans | Differences between direct HTTP and one bounded browser visit. | Compare statuses and article paragraphs; on pages without articles compare a unique main region separately, or leave the text comparison unknown. | Y | Y | Limited |
 | `browser.navigation` | Diagnostic | The optional browser's navigation result and final URL. | Record one bounded non-interactive homepage navigation. | Y | N | MVP |
 | `browser.rendered_document` | Diagnostic | A small summary of the rendered page. | Read bounded title/language/element information after rendering. | Y | N | MVP |
 | `browser.network_summary` | Diagnostic | Browser requests, transfers, and blocked-request counts. | Summarize the bounded browser run, whose limits may interrupt page loading. | Y | N | Limited |
@@ -74,7 +74,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `human.login_required` | Humans | Evidence that this request required a login. | Record a 401 or a redirect to a password login page with an explicit notice; optional sign-in alone does not count. | Y | Y | Ready |
 | `human.rate_limited` | Humans | Whether the homepage request chain encountered HTTP rate limiting. | Inspect 429 evidence from its redirects/retries, not every request in the scan. | Y | Y | Ready |
 | `human.geographic_restriction` | Humans | An HTTP 451 legal-restriction hint, not proven geographic blocking. | Record the response marker; geography requires comparable scans from different locations. | Y | N | Limited |
-| `human.paywall_detected` | Humans | Signs that a work costs money, not proof payment is enforced. | Distinguish a one-time price to read, a subscriber notice, a paid-work declaration and weaker markup hints. | Y | Y | Limited |
+| `human.paywall_detected` | Humans | Signs that a work costs money, not proof payment is enforced. | Look for a price to read, a subscriber notice, an exhausted allowance with a paid offer, paid-work metadata, or weaker markup hints. | Y | Y | Limited |
 | `human.cookie_wall_detected` | Humans | Consent-related markup, often just a nonblocking banner. | Match known consent-management markers; blocking is not measured. | Y | N | Limited |
 | `human.captcha_detected` | Humans | CAPTCHA-related markup or resources. | Match known challenge widgets/resources without proving that access requires solving them. | Y | N | Limited |
 | `human.javascript_required` | Humans | A page statement asking the visitor to enable JavaScript. | Search bounded noscript text for explicit phrases, not functional dependence. | Y | N | Limited |

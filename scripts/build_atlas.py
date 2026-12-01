@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 # Version of the public evidence for the November edition. Links survive branch deletion.
-EDITION = "ee6619d32b4f8324494fe813942c51b3e6f84ea8"
+EDITION = "a0c9bb4015c67019fe37a971fcd0a9648f6b517b"
 
 
 def read(path: Path):
@@ -52,8 +52,13 @@ def atlas(revision: str):
                 {
                     "case": r["case"],
                     "outcome": r["actual_outcome"],
-                    "value": short_value(r["actual_value"]),
+                    "value": "Unknown"
+                    if r["actual_outcome"] == "observed"
+                    and r["value_path"]
+                    and r["actual_value"] is None
+                    else short_value(r["actual_value"]),
                     "evidence": r["evidence"],
+                    "mode": report.get("mode"),
                     "report": base + path.name,
                     "result": r["result"],
                     "path": ".".join(map(str, r["value_path"])),

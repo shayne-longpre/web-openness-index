@@ -154,6 +154,11 @@
   const caseName = key => String(key || '').replace(/[-_]+/g, ' ');
   const normalize = value => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const accessName = key => data.access[key] || key;
+  const methods = {
+    live_capture: 'Live visit', combined_snapshots: 'Combined records',
+    offline_http_replay: 'Saved page replay', offline_response_replay: 'Saved header replay',
+    offline_discovery_replay: 'Saved discovery replay', offline_metadata_recheck: 'Saved metadata check',
+  };
   function sampleList(field) {
     if (!field.samples.length) return el('p', 'No case-level comparison is displayed here for this field. That does not imply the feature is absent on a site.', 'footnote');
     const list = el('ul');
@@ -163,6 +168,7 @@
       if (sample.value !== undefined && sample.value !== null && sample.value !== '') li.append(' · ', el('code', sample.value));
       if (sample.evidence) li.append(el('p', sample.evidence));
       const meta = el('p', null, 'meta');
+      if (methods[sample.mode]) meta.append(methods[sample.mode] + '. ');
       if (sample.result) meta.append('Comparison: ' + caseName(sample.result) + '. ');
       const date = sample.report.match(/results-(\d{4}-\d\d-\d\d)/);
       if (date) meta.append('Report: ' + date[1] + '. ');

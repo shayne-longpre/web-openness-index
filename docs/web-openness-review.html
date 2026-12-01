@@ -356,14 +356,14 @@
   </tr>
 <tr data-access="crawler" data-stage="Testing" data-key="crawler.browser_http_difference">
     <td data-label="Question"><details class="field"><summary>Did a browser and direct request differ?</summary>
-      <div><p>Differences between direct HTTP and the optional browser run.</p><p><b>How:</b> Compare statuses and paragraph text of an identifiable article; missing pairs stay unknown.</p>
+      <div><p>Differences between direct HTTP and one bounded browser visit.</p><p><b>How:</b> Compare statuses and article paragraphs; on pages without articles compare a unique main region separately, or leave the text comparison unknown.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">crawler.browser_http_difference · Humans</p></div></details>
       <span class="kind">Observation</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span></td>
-    <td data-label="Possible answers">Status, address and article paragraphs: same / different / unknown; not visual readability</td>
+    <td data-label="Possible answers">Status, address and scoped paragraphs: same / different / unknown. Article and main are separate; not visual readability.</td>
     <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="human agent" data-stage="Testing" data-key="human.homepage_accessible">
@@ -476,14 +476,14 @@
   </tr>
 <tr data-access="human agent" data-stage="Testing" data-key="human.paywall_detected">
     <td data-label="Question"><details class="field"><summary>Are there signs of a paywall?</summary>
-      <div><p>Signs that a work costs money, not proof payment is enforced.</p><p><b>How:</b> Distinguish a one-time price to read, a subscriber notice, a paid-work declaration and weaker markup hints.</p>
+      <div><p>Signs that a work costs money, not proof payment is enforced.</p><p><b>How:</b> Look for a price to read, a subscriber notice, an exhausted allowance with a paid offer, paid-work metadata, or weaker markup hints.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">human.paywall_detected · Humans</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Single purchase / subscriber notice / paid-work declaration / weaker markup or resource hints / none seen</td>
+    <td data-label="Possible answers">Single purchase / subscriber notice / exhausted allowance with paid offer / paid-work declaration / weaker hints / none seen</td>
     <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="human agent" data-stage="MVP" data-key="human.cookie_wall_detected">
@@ -1572,7 +1572,115 @@
 
     <section class="section" id="documents" aria-labelledby="documents-title">
       <h2 id="documents-title">Evidence when you need it.</h2><p class="note">The latest scope report comes first. Older audits are preserved as history, not current totals. Everything below is embedded in this file.</p>
-      <details class="document" id="publisher-validation">
+      <details class="document" id="meter-test">
+    <summary>An exhausted allowance versus a subscription ad</summary><div class="document-body">
+    <div class="source-line">docs/exhausted-meter.md · <a href="#top">Back to top</a></div>
+    <h2 id="meter-test--can-the-scanner-distinguish-an-exhausted-article-meter-from-a-subscription-ad">Can the scanner distinguish an exhausted article meter from a subscription ad?</h2>
+<p><strong>It detected one publisher’s explicit limit notice with a paid offer. It did not establish that a reader had used up an allowance.</strong> On November 30, 2026 (Pacific time), The Northern Miner served its publicly indexed <a href="https://www.northernminer.com/subscribe-login/?id=1000481692" target="_blank" rel="noopener noreferrer">Free Article Limit Reached page</a> directly, with no login. The original collector missed it; the repaired collector recognized the notice in the same saved response. The publisher&#39;s <a href="https://www.northernminer.com/contact/" target="_blank" rel="noopener noreferrer">contact directory</a> mentioned subscriptions without presenting a gate and remained negative.</p>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Expected</th>
+<th>Original → repaired</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Northern Miner limit landing</td>
+<td>Directly addresses the reader&#39;s exhausted weekly allowance; offers a membership and discloses a future card charge</td>
+<td>No evidence → exhausted-meter paid offer</td>
+</tr>
+<tr>
+<td>Northern Miner contact</td>
+<td>Subscription support and links, no article-limit notice</td>
+<td>No evidence → no evidence</td>
+</tr>
+</tbody></table>
+<p>The URLs and contrast were <a href="../validation/targets-exhausted-meter.json">selected before capture</a>. These are <a href="../validation/results-2026-11-30-exhausted-meter-before.json">one of two matches before repair</a> and <a href="../validation/results-2026-11-30-exhausted-meter.json">two of two afterward</a> on the same complete HTML responses, <strong>not two independent validations of the fix</strong>. In a <a href="../validation/results-2026-11-30-meter-faq.json">separate current live control</a>, <a href="https://www.thebookseller.com/faqs/faqs---frequently-asked-questions" target="_blank" rel="noopener noreferrer">The Bookseller&#39;s help page</a> quotes an article-limit message. It did not itself present a paid notice to the collector. The site distinguishes a free guest-registration stage from paid access; reaching an article limit need not mean payment.</p>
+<h3 id="meter-test--what-the-new-marker-means">What the new marker means</h3>
+<p><code>text:exhausted-meter-paid-offer</code> on <code>human.paywall_detected</code> records <strong>three things in the same small, closed panel</strong>: direct wording that the allowance is exhausted; a subscription or membership action; and either a positive term price or an affirmative card-charge disclosure giving an amount or timing. A zero-dollar authorization, a negated or hypothetical charge, or a link to subscribe alone does not qualify. Recognized free-registration language suppresses a match in <strong>that panel</strong>, not in unrelated panels. A conflicting reader-directed remaining-count notice can also make the HTML ambiguous. Quotes, examples inside code, hidden/inert markup, clipped panels, and offers in a different section are not joined. The marker does not assert visual visibility, enforceability, or that payment is the only route.</p>
+<p>The <a href="../validation/exhausted-meter-artifacts.json">source register</a> and <a href="../tests/test_exhausted_meter.py">offline tests</a> preserve additional distinctions:</p>
+<ul>
+<li>In a <a href="https://www.inma.org/modules/event/2024SubscriberAcquisition/replay/DaryaUshakov_INMAMC24SUB.pdf#page=6" target="_blank" rel="noopener noreferrer">2024 presentation, slide 6</a>, the Philadelphia Inquirer&#39;s SVP of consumer marketing shows a limit-reached creative beside its introductory price and membership action. Those short strings in a reconstructed panel produced the paid-exhaustion marker.</li>
+<li>In a <a href="https://eventsarchive.wan-ifra.org/sites/default/files/field_ecm_file/jess_ross_paid_content_i_laying_the_foundation_for_the_middle_east.pdf#page=22" target="_blank" rel="noopener noreferrer">Fairfax presentation, slide 22</a>, the pictured Sydney Morning Herald reader has <strong>three articles left</strong> beside a subscribe button. Replaying those two labels produced no paid-exhaustion marker.</li>
+<li>A transcription of The Bookseller FAQ was also negative. This overlaps the live FAQ; do not count it as another site.</li>
+</ul>
+<p>The screenshots were visually reviewed, and the register gives hashes and slide numbers. <strong>Only the wording was replayed</strong>, in new HTML wrappers. No slides were sent through a native PDF or visual scanner; none is a current reader-session capture.</p>
+<h3 id="meter-test--traffic-reproduction-and-readiness">Traffic, reproduction and readiness</h3>
+<p>The <a href="../validation/exhausted-meter-receipts.json">Northern Miner receipt</a> contains four direct GETs: robots plus landing page, then robots plus contact. All returned 200 without truncation. The separate Bookseller check used two more direct GETs. No browser, redirects, retries, accounts, form submissions, article requests or purchases; no allowance was spent. Reading public source materials is separate from these targeted scanner requests.</p>
+<p>With the two original, privately retained hash-checked inputs, the normal <a href="../scripts/replay_validation.py">replay tool</a> reproduces the marker through the production probes, without visiting either publisher. Portable tests need no private files:</p>
+<pre><code class="language-sh">uv run pytest -q tests/test_exhausted_meter.py
+uv run python scripts/replay_validation.py data/validation/exhausted-meter-notice/capture.json data/validation/exhausted-meter-control/capture.json --labels validation/labels-2026-11-30-exhausted-meter.json --output data/validation/fresh-meter-replay
+</code></pre>
+<p><strong>Keep the paywall field in Testing.</strong> A landing page labeled as exhausted is not an independently observed counter transition or a payment-required hard wall. A second independently labeled current implementation and an inspectable, independently confirmed hard-wall response would test transfer. None requires running down a reader’s allowance.</p>
+
+    </div></details>
+<details class="document" id="prose-test">
+    <summary>Two articles: what actually changed in the browser?</summary><div class="document-body">
+    <div class="source-line">docs/article-prose-pilot.md · <a href="#top">Back to top</a></div>
+    <h2 id="prose-test--did-the-author39s-paragraphs-actually-change">Did the author&#39;s paragraphs actually change?</h2>
+<p><strong>Yes on HackDown; no on our resource-limited Nicky Case visit.</strong> Both results are meaningful. In HackDown’s <a href="https://lukalafaye.github.io/HackDown/welcome/" target="_blank" rel="noopener noreferrer">published welcome post</a>, the <a href="https://github.com/lukalafaye/HackDown/blob/b9932569055f55516186c073c791a98344201e08/_posts/2019-01-06-welcome.md#L9-L19" target="_blank" rel="noopener noreferrer">author’s inline script</a> inserts one of seven weekday greetings into the opening sentence. Before the visit, we labeled the insertion and two surrounding phrases. The direct response contained both surrounding phrases but no greeting <strong>as paragraph text</strong>. The browser contained all three. An offline replay of the identical response confirmed that one of the seven complete greetings sat between the two phrases.</p>
+<p>The post uses a single HTML <code>main</code> landmark, <strong>not</strong> an <code>article</code>. The scanner reports changed main paragraphs and leaves article paragraphs unknown: a main region can also be a homepage or directory. It compares complete same-URL HTML at status 200; multiple main regions, an ambiguous article, and unsupported shadow markup are not compared as a fallback. Two direct GETs (robots and page), one browser GET (the document only), no interactions or retries. <a href="../validation/labels-2026-11-30-welcome-prose.json">Frozen labels</a> · <a href="../validation/results-2026-11-30-welcome-prose.json">two values from one live pair</a> · <a href="../validation/receipts-2026-11-30-welcome-prose.json">passage and traffic receipt</a>.</p>
+<h3 id="prose-test--when-an-essays-script-does-not-finish">When an essay’s script does not finish</h3>
+<p>Nicky Case&#39;s published essay, <em>Signal Boosts for Autumn 2025</em>, has a seven-paragraph “Notes on Polarization” section that the author marks for automatic collapse. In the anonymous, resource-limited browser measurement, the section remained. Both its distinctive opening and its later example were still in article paragraphs, as was the unchanged control paragraph. The raw document grew by 2,791 characters; the article-paragraph fingerprint did not change.</p>
+<p>This is <strong>one frozen live prediction, one mismatch</strong>, not an unavailable measurement and not evidence that the author normally leaves the section expanded. The separate, offline diagnostic below shows why the distinction matters.</p>
+<h4 id="prose-test--prediction-before-the-visit">Prediction before the visit</h4>
+<p>The <a href="https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/src/posts/signal-boost-autumn-2025.md" target="_blank" rel="noopener noreferrer">author&#39;s published Markdown</a> links to an expandable section. The <a href="https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/signal-boost-autumn-2025/index.html#L768-L785" target="_blank" rel="noopener noreferrer">deployed HTML</a> contains actual authored paragraphs about forms of political polarization, not just widget labels. On DOM initialization, <a href="https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/scripts/page.js#L327-L368" target="_blank" rel="noopener noreferrer">page.js starts Nutshell</a>; <a href="https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/scripts/nutshell-v1.0.5.js#L148-L169" target="_blank" rel="noopener noreferrer">Nutshell</a> removes the marked section from the initial DOM and offers expansion links. We did not activate one.</p>
+<p>The <a href="../validation/labels-2026-11-30-article-prose.json">frozen design</a> identifies two short passages in that section and one elsewhere in the article. An independent text check asks whether each phrase is found within an article paragraph; it does not infer removal from the aggregate fingerprint. These are DOM facts, not claims about visual accessibility.</p>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Opening passage</th>
+<th>Later passage</th>
+<th>Main-text control</th>
+<th>Article fingerprint vs HTTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Live, direct HTTP</td>
+<td>Present</td>
+<td>Present</td>
+<td>Present</td>
+<td>Reference</td>
+</tr>
+<tr>
+<td>Live, bounded browser</td>
+<td>Present</td>
+<td>Present</td>
+<td>Present</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Offline, banner blocked before startup</td>
+<td>Present</td>
+<td>Present</td>
+<td>Present</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Offline, banner still pending at startup</td>
+<td>Absent</td>
+<td>Absent</td>
+<td>Present</td>
+<td>Different</td>
+</tr>
+</tbody></table>
+<h4 id="prose-test--what-explained-the-mismatch">What explained the mismatch?</h4>
+<p>The <a href="https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/scripts/page.js#L233-L286" target="_blank" rel="noopener noreferrer">author&#39;s startup script</a> draws the banner onto a canvas <strong>before</strong> starting the section-collapsing library. An image request can be marked complete even when it failed. In the offline blocked-banner condition, Chromium raised a broken-image error while drawing it; there were no expanders and the fingerprint exactly matched the live visit. With the same unmodified files but the banner still pending at startup, the drawing branch did not run: there were seven expanders, the section was removed, and the control survived. Neither condition supplied <strong>any</strong> banner pixels. CSS and JavaScript bytes were identical.</p>
+<p>This establishes a sufficient explanation on the pinned source, not a console trace of the live visit. The author&#39;s <a href="https://api.github.com/repos/ncase/blog/contents/docs/content/media/sb/thumb.png?ref=2e75feceb8743a09a99409e6555c6b89ec7ed369" target="_blank" rel="noopener noreferrer">banner metadata</a> lists 1,165,058 bytes, exceeding both the per-response and total browser ceilings. The file was not fetched. There was no retry, budget increase, or normal-browser comparison. The offline positive is <strong>not</strong> a second live observation.</p>
+<h4 id="prose-test--footprint-and-receipts">Footprint and receipts</h4>
+<p>One URL, one direct pair (robots 404, article 200), one browser navigation (200), eight authorized same-origin requests including the document and seven styles/scripts, zero third-party requests or interactions. The browser blocked 49 other attempted requests and transferred 377,836 bytes. Design ceilings: 10 browser requests, 250,000 bytes per response, 500,000 total, 20 seconds. Capture started at 02:05:32 UTC on December 1, 2026 (November 30 local time). The two offline conditions each served eight local files, 321,084 source bytes, without publication traffic.</p>
+<ul>
+<li><a href="../validation/results-2026-11-30-article-prose.json">Live comparison</a> and <a href="../validation/receipts-2026-11-30-article-prose.json">live receipt</a>: run ID, scope, footprints and fingerprints.</li>
+<li><a href="../validation/diagnostic-2026-11-30-article-prose.json">Offline diagnostic</a>: SHA-256 for every archived file, browser errors, passages and controls. The live HTTP HTML and the publisher&#39;s pinned HTML have the same SHA-256: <code>298101a9786b8b40eed171c2a24fcfb5e7203d1b7daf3322688dc67d9c5fb1e0</code>.</li>
+<li><a href="../scripts/replay_article_prose.py">Replay helper</a>: <code>python scripts/replay_article_prose.py --prepare</code> retrieves only the eight pinned GitHub files, never the live publication. Then <code>python scripts/replay_article_prose.py</code> runs Chromium offline against intercepted routes. No live capture is needed to reproduce the diagnostic.</li>
+</ul>
+<h4 id="prose-test--readiness-boundary">Readiness boundary</h4>
+<p>This experiment supports the narrow interpretation <strong>“did this eligible, same-URL article&#39;s normalized paragraphs differ between these two captures?”</strong> The independent passage witnesses agree with the reported value, including when the intended startup behavior failed. Previous <a href="#browser-article">live MDN controls</a> cover a generated paragraph annotation and a static article. Neither those controls nor this pilot establishes that an unrestricted browser, a human reader, or a paywalled page would have the same experience. Unavailable or ineligible bodies must remain null. On this tranche alone, do not promote the broader browser-versus-HTTP field or count the offline positive as live evidence of changed authored prose.</p>
+
+    </div></details>
+<details class="document" id="publisher-validation">
     <summary>Six priority signals: new checks and remaining gaps</summary><div class="document-body">
     <div class="source-line">docs/publisher-validation.md · <a href="#top">Back to top</a></div>
     <h2 id="publisher-validation--six-priority-signals-what-changed-on-november-30">Six priority signals: what changed on November 30?</h2>
@@ -1587,8 +1695,8 @@
 </thead>
 <tbody><tr>
 <td>Must a reader pay?</td>
-<td>The scanner distinguished a one-time price, a recurring subscription notice and a free story about prices. <a href="../validation/results-2026-11-30-price-markers.json">Five marker-level comparisons</a></td>
-<td>A current, independently labeled hard wall and a meter already exhausted, with inspectable logged-out responses. A price tag alone does not prove enforcement.</td>
+<td>The scanner distinguished one-time purchases from subscriptions. It now recognizes <a href="#meter-test">a publisher’s exhausted-meter landing page</a> without flagging a help page that quotes the limit.</td>
+<td>A current hard wall on an independently labeled work, and another publisher’s real exhausted state on an article. A notice does not prove what payment unlocks.</td>
 </tr>
 <tr>
 <td>Do the terms restrict AI use?</td>
@@ -1602,8 +1710,8 @@
 </tr>
 <tr>
 <td>Does the browser get different article text?</td>
-<td><a href="#browser-article">Two MDN pages</a> both returned 200. Their rendered HTML was shorter in both cases, but one gained a paragraph annotation.</td>
-<td>A second operator with a documented, automatic change to <strong>authored prose</strong> in the same article. This comparison cannot measure general visibility.</td>
+<td>In <a href="#prose-test">two published posts</a>, Chromium inserted the author’s weekday greeting on one; its capped visit left the other’s expandable prose in place. The latter disagreed with our prediction.</td>
+<td>Confirm another independently labeled change inside an explicit article under normal scanner limits. A main region is distinct from an article, and unchanged paragraphs in a restricted browser do not establish unrestricted readability.</td>
 </tr>
 <tr>
 <td>Does the work declare a subscription?</td>
@@ -1625,6 +1733,7 @@
 <p>The original BBC example now matches: the permission requirement is in the heading, the AI use in the list. On a first unseen panel the collector missed all three comparable explicit AI restrictions and all four scraping restrictions. After improving it, those same excerpts became <strong>development cases</strong>, not another validation set.</p>
 <p>On a <a href="../validation/results-2026-11-30-policy-second-holdout.json">second, disjoint panel</a>, the revised collector matched <strong>1/3 AI restrictions</strong> (Penguin; not Elsevier or Wiley) and <strong>1/4 comparable scraping restrictions</strong> (Turnitin; not Huawei, Nextcloud or Kickstarter). Two other scraping examples were not comparable. These are comparisons against labels on published passages, not live crawls of nine full policies or population accuracy estimates. The <a href="#policy-holdout">policy report</a> preserves both waves.</p>
 <h3 id="publisher-validation--traffic">Traffic</h3>
+<p><strong>Meter and prose follow-up:</strong> 10 direct HTTP attempts and 9 first-party browser requests across four publishers. No retries, interactions, sign-ins or quota consumption. The <a href="#meter-test">meter</a> and <a href="#prose-test">prose</a> reports separate fresh visits from replays. The counts below belong to the <em>preceding</em> pilot.</p>
 <p>Production checks used <strong>24 direct HTTP attempts and 4 first-party browser requests</strong>: <a href="../validation/purchase-followup-receipts.json">13 direct for paid pages</a>, <a href="../validation/policy-holdout-traffic.json">4 direct for policies</a>, <a href="../validation/subscription-followup-receipts.json">3 direct for subscription declarations</a>, and <a href="../validation/browser-article-receipts.json">4 direct plus 4 browser for article text</a>. No retries, login, purchases or challenge interactions. Published-source research, local tests and replays are separate. No raw publisher pages, cookies or paid text are distributed here.</p>
 
     </div></details>
@@ -1632,6 +1741,7 @@
     <summary>Did the article text change?</summary><div class="document-body">
     <div class="source-line">docs/readiness-browser-article.md · <a href="#top">Back to top</a></div>
     <h2 id="browser-article--did-the-article-paragraphs-change-when-the-page-ran">Did the article paragraphs change when the page ran?</h2>
+<p>For the subsequent test on two real posts, including changed author-written prose and a live disagreement, see <a href="#prose-test">the prose pilot</a>.</p>
 <p>Two MDN demos gave the same HTTP and browser status (200), and the browser serialized <strong>fewer</strong> HTML characters for both. Only one gained article text. <a href="../validation/labels-2026-11-30-browser-article.json">Predeclared labels</a> · <a href="../validation/results-2026-11-30-browser-article.json">2/2 live comparisons</a> · <a href="../validation/browser-article-receipts.json">capture receipts</a>.</p>
 <table>
 <thead>
@@ -3602,8 +3712,8 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <tr>
 <td><code>crawler.browser_http_difference</code></td>
 <td>Humans</td>
-<td>Differences between direct HTTP and the optional browser run.</td>
-<td>Compare statuses and paragraph text of an identifiable article; missing pairs stay unknown.</td>
+<td>Differences between direct HTTP and one bounded browser visit.</td>
+<td>Compare statuses and article paragraphs; on pages without articles compare a unique main region separately, or leave the text comparison unknown.</td>
 <td align="center">Y</td>
 <td align="center">Y</td>
 <td>Limited</td>
@@ -3720,7 +3830,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td><code>human.paywall_detected</code></td>
 <td>Humans</td>
 <td>Signs that a work costs money, not proof payment is enforced.</td>
-<td>Distinguish a one-time price to read, a subscriber notice, a paid-work declaration and weaker markup hints.</td>
+<td>Look for a price to read, a subscriber notice, an exhausted allowance with a paid offer, paid-work metadata, or weaker markup hints.</td>
 <td align="center">Y</td>
 <td align="center">Y</td>
 <td>Limited</td>
