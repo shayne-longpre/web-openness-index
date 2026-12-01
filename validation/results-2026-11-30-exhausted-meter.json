@@ -1,0 +1,42 @@
+{
+  "labels_sha256": "a93e04c22964317c584d8685004f77cfe18d207fbd18ee549119ab65e3bab5cf",
+  "capture_code_sha256": "fca7986c336f2013a67cf6b77d21224f302f8a23f88d9aa61127b5ba0a5294ed",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 2
+  },
+  "signal_count": 1,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "northern-miner-limit",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "text:exhausted-meter-paid-offer"
+      ],
+      "value_path": [
+        "markers"
+      ],
+      "evidence": "Publisher-labeled Free Article Limit Reached page: reader-directed limit notice, invitation to subscribe for unlimited access, trial notice that the card will be charged, all in one offer panel.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "text:exhausted-meter-paid-offer"
+      ],
+      "result": "match",
+      "snapshot_run_id": "31f32a41-18f5-41a0-be67-600eb12402a3"
+    },
+    {
+      "case": "northern-miner-contact",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Publisher's public contact directory. Subscription-support and sign-in references are not a paid article notice.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "7c5156d3-8dac-4b28-a45d-0194c93faac6"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "method": "Preselected landing and control URLs from the publisher's own indexed titles/contents; see targets-exhausted-meter.json. Compare the saved ordinary HTML, not a personalized article. Verification in the same cases used to develop this marker is repair evidence, not a holdout.",
+  "labels": [
+    {"case":"northern-miner-limit","signal":"human.paywall_detected","value_path":["markers"],"expected_outcome":"observed","expected_value":["text:exhausted-meter-paid-offer"],"evidence":"Publisher-labeled Free Article Limit Reached page: reader-directed limit notice, invitation to subscribe for unlimited access, trial notice that the card will be charged, all in one offer panel."},
+    {"case":"northern-miner-contact","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"Publisher's public contact directory. Subscription-support and sign-in references are not a paid article notice."}
+  ]
+}

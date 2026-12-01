@@ -1,5 +1,7 @@
 # Did the article paragraphs change when the page ran?
 
+For the subsequent test on two real posts, including changed author-written prose and a live disagreement, see [the prose pilot](article-prose-pilot.md).
+
 Two MDN demos gave the same HTTP and browser status (200), and the browser serialized **fewer** HTML characters for both. Only one gained article text. [Predeclared labels](../validation/labels-2026-11-30-browser-article.json) · [2/2 live comparisons](../validation/results-2026-11-30-browser-article.json) · [capture receipts](../validation/browser-article-receipts.json).
 
 | Published example | Expected from the operator's source | Measured |

@@ -1,4 +1,4 @@
-"""Transient fingerprint of paragraph text in one explicitly marked article."""
+"""Transient paragraph fingerprints. A main landmark is not an article label."""
 
 import hashlib
 from html.parser import HTMLParser
@@ -6,9 +6,11 @@ from html.parser import HTMLParser
 MAX_DOCUMENT_CHARS = 500_000
 
 
-class _Article(HTMLParser):
-    def __init__(self) -> None:
+class _Paragraphs(HTMLParser):
+    def __init__(self, region: str) -> None:
         super().__init__()
+        self.region = region
+        self.has_article = False
         self.works: list[list[list[str]]] = []
         self.headlined: set[int] = set()
         self.nested = False
@@ -29,6 +31,8 @@ class _Article(HTMLParser):
         if self.excluded:
             return
         if tag == "article":
+            self.has_article = True
+        if tag == self.region:
             self.nested |= self.in_article
             self.works.append([])
             self.in_article = True
@@ -42,9 +46,9 @@ class _Article(HTMLParser):
         if self.excluded:
             if tag == self.excluded[-1]:
                 self.excluded.pop()
-        elif tag in {"article", "p"}:
+        elif tag in {self.region, "p"}:
             self.in_paragraph = False
-            if tag == "article":
+            if tag == self.region:
                 self.in_article = False
 
     def handle_data(self, data: str) -> None:
@@ -53,9 +57,17 @@ class _Article(HTMLParser):
 
 
 def article_fingerprint(html: str) -> str | None:
-    if len(html) > MAX_DOCUMENT_CHARS or "<article" not in html.lower():
+    return _fingerprint(html, "article")
+
+
+def main_fingerprint(html: str) -> str | None:
+    return _fingerprint(html, "main")
+
+
+def _fingerprint(html: str, region: str) -> str | None:
+    if len(html) > MAX_DOCUMENT_CHARS or f"<{region}" not in html.lower():
         return None
-    parser = _Article()
+    parser = _Paragraphs(region)
     parser.feed(html)
     parser.close()
     if (
@@ -64,6 +76,7 @@ def article_fingerprint(html: str) -> str | None:
         or parser.in_article
         or parser.excluded
         or parser.has_declarative_shadow
+        or (region == "main" and (len(parser.works) != 1 or parser.has_article))
     ):
         return None
     if len(parser.works) > 1 and len(parser.headlined) != 1:

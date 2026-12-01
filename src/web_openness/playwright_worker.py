@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from web_openness.article_text import MAX_DOCUMENT_CHARS, article_fingerprint
+from web_openness.article_text import MAX_DOCUMENT_CHARS, article_fingerprint, main_fingerprint
 from web_openness.browser_policy import (
     BrowserPolicyError,
     BrowserRender,
@@ -98,8 +98,13 @@ limit => {
     }
     return result + '</article>';
   }
+  // Only use main as its own, distinctly named comparison on a page without articles.
+  const main = html.length <= limit && !root?.querySelector('article')
+    && root?.querySelector('main');
+  const mainHtml = main && root.querySelectorAll('main').length === 1 &&
+    ![main, ...main.querySelectorAll('*')].some(e => e.shadowRoot) ? html : '';
   return {documentChars: html.length, visibleTextChars: document.body?.innerText.length ?? 0,
-          articleHtml: articleHtml()};
+          articleHtml: articleHtml(), mainHtml};
 }
 """
 
@@ -243,6 +248,9 @@ class PlaywrightBrowserWorker:
                     blocked_request_count=blocked_requests,
                     article_fingerprint=article_fingerprint(counts["articleHtml"])
                     if isinstance(counts.get("articleHtml"), str)
+                    else None,
+                    main_fingerprint=main_fingerprint(counts["mainHtml"])
+                    if counts.get("mainHtml")
                     else None,
                 )
             except PlaywrightError as exc:

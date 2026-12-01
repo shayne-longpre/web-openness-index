@@ -1,0 +1,12 @@
+[
+  {
+    "case": "bookseller-limit-faq",
+    "url": "https://www.thebookseller.com/faqs/faqs---frequently-asked-questions",
+    "started": "2026-12-01T02:01:09.458909+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "925986cf619b9f1980be2a8a447a45a92176dc8434873fb6030fecfe991a5e5b",
+    "run": "d64f2af7-5fda-42a0-846b-aba2e6012679"
+  }
+]

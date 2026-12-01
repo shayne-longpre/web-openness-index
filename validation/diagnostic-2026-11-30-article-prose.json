@@ -1,0 +1,53 @@
+{
+  "mode": "offline_pinned_source_diagnostic",
+  "files_sha256": {
+    "/signal-boost-autumn-2025/": "298101a9786b8b40eed171c2a24fcfb5e7203d1b7daf3322688dc67d9c5fb1e0",
+    "/styles/Merriweather/merriweather.css": "7609bc55fb5853ef5927b716a3ad17ad032c4afee971daecaffa4ef0ea7612b7",
+    "/styles/Open_Sans/opensans.css": "87bfec4041a44ef94d44f1fbf5f931377a57d3e40e6b8ca321a856406ddb8b9d",
+    "/styles/littlefoot.css": "ebc10a94cd506016af93798958ae7de868a7d998f57ca2bd20f4a6618812650f",
+    "/styles/page.css": "0b756bb37dc889dbe484bacc6022e587a2a3d799f768480b39e506c2c1cfc1a6",
+    "/scripts/page.js": "6a1f57209feec31fa47be49cce8567e24ef29b708274e3a8ea64409513ee08a4",
+    "/scripts/littlefoot.js": "2ce1c7d69245ebee89a591f12e591e3ba9a70468445d7854d8f3f70c3dba217f",
+    "/scripts/nutshell-v1.0.5.js": "133db7d3a3e60dd16a21abb668f15b6db9912a5899d908276281cff64bdff8e2"
+  },
+  "conditions": [
+    {
+      "banner": "blocked",
+      "fulfilled_urls": 8,
+      "fulfilled_source_bytes": 321084,
+      "passages": {
+        "section-opening": true,
+        "section-example": true,
+        "retained-main-paragraph": true
+      },
+      "fingerprint": "b7509b13a44df2e005306e88d0a17f0aef05b5e2b667b76804391ef823cde307",
+      "facts": {
+        "bannerComplete": true,
+        "bannerNaturalWidth": 0,
+        "nutshellButtons": 0,
+        "polarizationHeading": true
+      },
+      "page_errors": [
+        "Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The HTMLImageElement provided is in the 'broken' state."
+      ]
+    },
+    {
+      "banner": "pending",
+      "fulfilled_urls": 8,
+      "fulfilled_source_bytes": 321084,
+      "passages": {
+        "section-opening": false,
+        "section-example": false,
+        "retained-main-paragraph": true
+      },
+      "fingerprint": "69a6991f6b0aef90f5e2398c6497910b56a2352e0aae0ecdc54a9efee9df7088",
+      "facts": {
+        "bannerComplete": false,
+        "bannerNaturalWidth": 0,
+        "nutshellButtons": 7,
+        "polarizationHeading": false
+      },
+      "page_errors": []
+    }
+  ]
+}

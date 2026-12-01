@@ -1,0 +1,24 @@
+{
+  "labels_sha256": "60debba31235a83a6946bfb8d5d618081f43b438a12def059dd8b74880155f8e",
+  "capture_code_sha256": "a2c4ca861ccaa8d74922a8df3b29053ce2e10498c76a7a35a2aa3d320e3cc801",
+  "mode": "live_capture",
+  "counts": {
+    "match": 1
+  },
+  "signal_count": 1,
+  "case_count": 1,
+  "results": [
+    {
+      "case": "bookseller-limit-faq",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The publisher's help answer describes an article-limit message in a reader's question. This is not a message telling the FAQ reader that their allowance is exhausted.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "d64f2af7-5fda-42a0-846b-aba2e6012679"
+    }
+  ]
+}

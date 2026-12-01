@@ -1,0 +1,16 @@
+{
+  "local_date":"2026-11-30",
+  "timezone":"America/Los_Angeles",
+  "source_network":"Project laptop's ordinary connection; no alternate egress or browser identity.",
+  "baseline_collector_sha256":"083f130a06b225c41b8b1f9ec7e005283372db5c92f2ecf05eed00adcd89b435",
+  "selection":"Two pre-labeled Northern Miner URLs. Direct limit landing page and non-article contact directory only; no underlying article request. Historical source lookups and a separate Bookseller specificity check are not part of these traffic counts.",
+  "config":{"profile":"page_only","concurrency":1,"max_requests_per_target":2,"min_delay_seconds":5,"max_response_bytes":500000,"redirect_limit":0,"retry_limit":0,"browser":false,"archives":false,"form_submissions":0,"accounts":0,"purchases":0},
+  "request_count":4,
+  "requests":[
+    {"case":"northern-miner-limit","url":"https://www.northernminer.com/robots.txt","observed_at":"2026-12-01T01:56:58.468841+00:00","status":200,"body_bytes":179,"sha256":"e869e1439bfbc44a003a87d5cf77af748369a2a75ab384df7f457607fbab494e","truncated":false,"error":null},
+    {"case":"northern-miner-limit","url":"https://www.northernminer.com/subscribe-login/?id=1000481692","observed_at":"2026-12-01T01:57:03.931837+00:00","status":200,"body_bytes":98958,"sha256":"93c537c4da87bd8174aeca7ed421a3d9ddd6b9d4638a2dfabeb7d881c7215521","truncated":false,"error":null},
+    {"case":"northern-miner-contact","url":"https://www.northernminer.com/robots.txt","observed_at":"2026-12-01T01:57:18.116186+00:00","status":200,"body_bytes":179,"sha256":"e869e1439bfbc44a003a87d5cf77af748369a2a75ab384df7f457607fbab494e","truncated":false,"error":null},
+    {"case":"northern-miner-contact","url":"https://www.northernminer.com/contact/","observed_at":"2026-12-01T01:57:23.508779+00:00","status":200,"body_bytes":79193,"sha256":"d86f01277c6232cbf372dc9c6bf07d6f44d60c118315fd2558a6ef2abf5710a2","truncated":false,"error":null}
+  ],
+  "visible_markup_summary":"On the complete landing page, the first-party page title identifies this as the exhausted state. In the same panel, a paragraph addresses the reader's weekly allowance, another offers a paid membership, and a billing disclosure says the trial converts to a card charge. These are HTML facts, not a browser-visibility observation or account-state verification. The matched HTML outcome is a paid exhausted-meter offer only; no subscription declaration was inferred."
+}

@@ -1,0 +1,13 @@
+{
+  "method": "Prospective external control, selected before inspecting scanner output. The publisher quotes a meter notice to explain how to troubleshoot access to other articles. The FAQ itself can be read. A reused subscription widget is not a reader-specific limit. Score the existing paywall hint rather than assuming a failed acquisition passes.",
+  "source": "https://www.thebookseller.com/faqs/faqs---frequently-asked-questions",
+  "labels": [
+    {
+      "case": "bookseller-limit-faq",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "evidence": "The publisher's help answer describes an article-limit message in a reader's question. This is not a message telling the FAQ reader that their allowance is exhausted."
+    }
+  ]
+}
