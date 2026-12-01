@@ -9,9 +9,9 @@ from urllib.parse import quote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
-LATEST_POLICY = "2026-12-01-policy-transfer-reserve"
+LATEST_POLICY = "2026-12-01-december-transfer"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "8147befa84af0125a1cd52399f555543d16d47d9"
+EDITION = "f893b0c3fd0f6a2da6c23969655f937c9e7b0b7c"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -77,6 +77,19 @@ def atlas(revision: str):
         ):
             continue
         report = read(path)
+        if report.get("mode") == "original_html_archive_replay":
+            samples["economic.subscription_required"].append(
+                {
+                    "case": "Archived media catalog",
+                    "outcome": report["outcome"],
+                    "value": short_value(report["value"]),
+                    "report": base + path.name,
+                    "mode": report["mode"],
+                    "evidence": "Original archived HTML; no live visit.",
+                    "result": "match" if report["matched"] else "mismatch",
+                    "path": "",
+                }
+            )
         if report.get("mode") == "offline_complete_archive_text_through_linked_policy_probe":
             apply_policy_audit(report, audit)
             for case in report["cases"]:
@@ -88,6 +101,7 @@ def atlas(revision: str):
                     "final",
                     "transfer-primary",
                     "transfer-reserve",
+                    "december-transfer",
                 }:
                     split = "Previously unseen"
                 else:
@@ -300,7 +314,12 @@ def policy_scorecard():
         ("After repair 2", "2026-12-01-reserve-policy-panel", "reserve"),
         ("After repair 3", "2026-12-01-final-policy-panel", "final"),
         ("After repair 4", "2026-12-01-policy-transfer-primary", "transfer-primary"),
-        ("After repair 5 (frozen labels)", LATEST_POLICY, "transfer-reserve"),
+        (
+            "After repair 5 (frozen labels)",
+            "2026-12-01-policy-transfer-reserve",
+            "transfer-reserve",
+        ),
+        ("After repair 6 (same reader)", LATEST_POLICY, "december-transfer"),
     ):
         filename = f"results-{name}.json"
         scores = read(VALIDATION / filename)["summary"][split]

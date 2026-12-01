@@ -83,9 +83,21 @@ def rules(observation: dict[str, Any], *, qualified: bool) -> set[str]:
     return {r["id"] for r in observation["rules"] if r["qualified"] or not qualified}
 
 
-def comparison(label: str, document: dict[str, Any], spans: list[dict[str, Any]]) -> dict[str, Any]:
+def comparison(
+    label: str,
+    document: dict[str, Any],
+    spans: list[dict[str, Any]],
+    *,
+    exact_qualification: bool = False,
+) -> dict[str, Any]:
     supported: set[str] = set()
-    whole_rules = rules(document, qualified=label == "qualified")
+
+    def matching_rules(obs: dict[str, Any]) -> set[str]:
+        if exact_qualification and label == "restriction":
+            return {r["id"] for r in obs["rules"] if not r["qualified"]}
+        return rules(obs, qualified=label == "qualified")
+
+    whole_rules = matching_rules(document)
     if label == "incomparable":
         document_match = span_match = None
         result = "unscored"
@@ -97,7 +109,7 @@ def comparison(label: str, document: dict[str, Any], spans: list[dict[str, Any]]
     elif label in {"restriction", "qualified"}:
         document_match = bool(whole_rules)
         for span in spans:
-            supported |= whole_rules & rules(span, qualified=label == "qualified")
+            supported |= whole_rules & matching_rules(span)
         span_match = bool(supported)
         if span_match:
             result = "span_supported_positive"
@@ -151,7 +163,12 @@ async def replay(archive: Path, labels: Path = LABELS) -> dict[str, Any]:
                     if label in {"restriction", "qualified"}:
                         sub = "\n".join(lines[first - 1 : last]).encode()
                         focused.append((await read_policy(case["url"], sub))[field])
-                fields[field] = comparison(label, whole[field], focused)
+                fields[field] = comparison(
+                    label,
+                    whole[field],
+                    focused,
+                    exact_qualification=manifest["protocol"].get("exact_qualification", False),
+                )
             rows.append(
                 {
                     "id": case["id"],
@@ -256,13 +273,14 @@ if __name__ == "__main__":
     actions.add_argument("--blank-review-form", action="store_true")
     actions.add_argument("--prior-grant-control", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--labels", type=Path, default=LABELS)
     args = parser.parse_args()
     if args.blank_review_form:
-        report = blank_review_form()
+        report = blank_review_form(args.labels)
     elif args.prior_grant_control:
         report = asyncio.run(prior_grant_control(args.prior_grant_control))
     else:
-        report = asyncio.run(replay(args.archive))
+        report = asyncio.run(replay(args.archive, args.labels))
     with args.output.open("x", encoding="utf-8") as f:
         f.write(json.dumps(report, indent=2) + "\n")
     print(

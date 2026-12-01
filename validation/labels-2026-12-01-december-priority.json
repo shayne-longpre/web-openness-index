@@ -1,0 +1,15 @@
+{
+  "protocol":"Project reader, labels fixed before the collector ran. These are newly selected operators, not a blind human panel. Score the video declaration, not playback; score visitor obligations, not publisher use. No substitutions. Maximum two requests per URL (robots then public HTML), no retries, redirects, browser or media.",
+  "sources":{
+    "academy-recording":"https://github.com/rawkode-academy/rawkode-academy/blob/a2032d15330859d3b588c6bab2c349a157adb60e/projects/rawkode.academy/website/src/components/html/video-metadata.astro#L164-L239",
+    "climate-policy":"https://www.climateandcapitalmedia.com/ai-policy/",
+    "academy-policy":"https://docs.eaqbe.com/ai-policies"
+  },
+  "labels":[
+    {"case":"academy-recording","signal":"economic.subscription_required","expected_outcome":"observed","expected_value":false,"evidence":"Rawkode's watch-page component emits false on the recording's own VideoObject for a playable recording. No claim about playback."},
+    {"case":"climate-policy","signal":"legal.ai_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://www.climateandcapitalmedia.com/ai-policy/","qualified":true},"evidence":"The newsroom allows cited answers but requires a written license to train on its journalism."},
+    {"case":"climate-policy","signal":"legal.scraping_restrictions","expected_outcome":"no_evidence","expected_value":null,"evidence":"The selected statement welcomes retrieval for answers. It restricts training and quotation, not expressly automated collection itself."},
+    {"case":"academy-policy","signal":"legal.ai_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://docs.eaqbe.com/ai-policies","qualified":true},"evidence":"Section 3 requires advance written permission to train on the public documentation. Section 4's prohibition on form data is not the reference clause."},
+    {"case":"academy-policy","signal":"legal.scraping_restrictions","expected_outcome":"observed","value_path":["detected"],"expected_value":true,"policy_witness":{"source_url":"https://docs.eaqbe.com/ai-policies","qualified":true},"evidence":"Sections 2 and 7 distinguish authorized public research from abusive scraping and unauthorized large-scale extraction. This is not a blanket ban or a rule about personal data alone."}
+  ]
+}

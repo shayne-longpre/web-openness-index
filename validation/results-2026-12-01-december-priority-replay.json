@@ -1,0 +1,94 @@
+{
+  "labels_sha256": "0768d5d7ed73211ff049658c48f2ef22cd2abc6f26ff4fe4046300f473d707be",
+  "capture_code_sha256": "2e7736b7ce6a241c073085d5828745debdbba60fdc1f38071717b4eca7e4d271",
+  "mode": "offline_http_replay",
+  "counts": {
+    "unavailable": 2,
+    "match": 3
+  },
+  "signal_count": 3,
+  "case_count": 3,
+  "results": [
+    {
+      "case": "academy-recording",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Rawkode's watch-page component emits false on the recording's own VideoObject for a playable recording. No claim about playback.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "d1149d2c-aae4-4b6d-b3cf-b9c91ad94ef3"
+    },
+    {
+      "case": "climate-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The newsroom allows cited answers but requires a written license to train on its journalism.",
+      "policy_witness": {
+        "source_url": "https://www.climateandcapitalmedia.com/ai-policy/",
+        "qualified": true
+      },
+      "policy_witness_matched": true,
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "d69be2ce-e24c-43f1-a989-1f14acf088cd"
+    },
+    {
+      "case": "climate-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The selected statement welcomes retrieval for answers. It restricts training and quotation, not expressly automated collection itself.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "d69be2ce-e24c-43f1-a989-1f14acf088cd"
+    },
+    {
+      "case": "academy-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Section 3 requires advance written permission to train on the public documentation. Section 4's prohibition on form data is not the reference clause.",
+      "policy_witness": {
+        "source_url": "https://docs.eaqbe.com/ai-policies",
+        "qualified": true
+      },
+      "policy_witness_matched": true,
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "0d519c2c-b721-40ee-988d-34dd6138eac0"
+    },
+    {
+      "case": "academy-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Sections 2 and 7 distinguish authorized public research from abusive scraping and unauthorized large-scale extraction. This is not a blanket ban or a rule about personal data alone.",
+      "policy_witness": {
+        "source_url": "https://docs.eaqbe.com/ai-policies",
+        "qualified": true
+      },
+      "policy_witness_matched": true,
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "0d519c2c-b721-40ee-988d-34dd6138eac0"
+    }
+  ]
+}

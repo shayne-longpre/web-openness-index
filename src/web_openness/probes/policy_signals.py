@@ -1,3 +1,4 @@
+import hashlib
 import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -89,6 +90,16 @@ SCRAPING_PATTERNS = (
 )
 
 AI_PATTERNS = (
+    (
+        "training_publisher_content_requires_permission",
+        re.compile(
+            r"\b(?:training|fine[- ]tuning) (?:of )?(?:AI|artificial intelligence|"
+            r"machine learning|large language) models? (?:with|on|using) (?:our|the publisher's) "
+            r"(?:content|materials?|articles?|data) requires? (?:our )?(?:prior )?(?:written )?"
+            r"(?:consent|permission|approval|licen[cs]e)\b",
+            re.I,
+        ),
+    ),
     (
         "negative_subject_ai_training_restricted",
         re.compile(
@@ -283,11 +294,14 @@ class Declaration:
     source_url: str
     rule: str
     detail: str | None = None
+    sentence_sha256: str | None = None
 
     def as_dict(self) -> dict[str, str]:
         value = {"source_url": self.source_url, "rule": self.rule}
         if self.detail is not None:
             value["detail"] = self.detail
+        if self.sentence_sha256 is not None:
+            value["sentence_sha256"] = self.sentence_sha256
         return value
 
 
@@ -871,9 +885,17 @@ def _rule_matches(
                 ):
                     continue
             value = " ".join(found.group(0).split())[:160] if detail else None
-            if policy and _QUALIFIED_POLICY.search(sentence):
+            if policy and (
+                _QUALIFIED_POLICY.search(sentence)
+                or rule == "training_publisher_content_requires_permission"
+                or (
+                    rule == "scraping_prohibited"
+                    and re.search(r"\b(?:abusive|unauthori[sz]ed|excessive)\s+$", prefix, re.I)
+                )
+            ):
                 value = "qualifying language in matched sentence; review the source"
-            matches.append(Declaration(source_url=source_url, rule=rule, detail=value))
+            witness = hashlib.sha256(sentence.encode()).hexdigest() if policy else None
+            matches.append(Declaration(source_url, rule, value, witness))
             break
     return matches[:MAX_MATCHES_PER_SIGNAL]
 

@@ -10,7 +10,7 @@ def summarize(manifests: list[Path]) -> list[dict]:
     for path in manifests:
         capture = json.loads(path.read_text())
         limits = capture["limits"]
-        if not (limits["page_only"] or limits.get("policy_page")):
+        if not any(limits.get(key) for key in ("page_only", "policy_page", "selected_page")):
             raise ValueError(f"not a selected-page capture: {path}")
         for case in capture["cases"]:
             inputs = json.loads(Path(case["inputs"]).read_text())

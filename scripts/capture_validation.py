@@ -39,6 +39,7 @@ async def capture(
     *,
     page_only: bool = False,
     policy_page: bool = False,
+    selected_page: bool = False,
     robots_only: bool = False,
     openapi_only: bool = False,
     browser_pair: bool = False,
@@ -46,14 +47,14 @@ async def capture(
 ) -> None:
     if not 1 <= len(targets) <= 8:
         raise ValueError("this laptop capture accepts one to eight explicit targets")
-    if sum((robots_only, browser_pair, policy_page, page_only, openapi_only)) > 1:
+    if sum((robots_only, browser_pair, policy_page, selected_page, page_only, openapi_only)) > 1:
         raise ValueError("choose one capture profile")
     if not 4 <= browser_max_requests <= 10 or (
         browser_max_requests != 4 and (not browser_pair or len(targets) != 1)
     ):
         raise ValueError("a 5-10 request allowance requires exactly one explicit browser pair")
     output.mkdir(parents=True, exist_ok=False)
-    lightweight_pair = robots_only or browser_pair or policy_page
+    lightweight_pair = robots_only or browser_pair or policy_page or selected_page
     budget = 2 if lightweight_pair else 3 if page_only or openapi_only else 6
     config = ScanConfig(
         page_mode=True,
@@ -73,7 +74,7 @@ async def capture(
         transient_retry_limit=0,
         cease_list_path=Path("examples/cease_list.txt"),
     )
-    if policy_page:
+    if policy_page or selected_page:
         config = replace(config, max_redirects=0)
     summary = {
         "code_sha256": collector_fingerprint(),
@@ -97,6 +98,7 @@ async def capture(
             "archive": False,
             "page_only": page_only,
             "policy_page": policy_page,
+            "selected_page": selected_page,
             "robots_only": robots_only,
             "openapi_only": openapi_only,
         },
@@ -139,6 +141,16 @@ async def capture(
             with patch.object(SiteClient, "get", record):
                 if robots_only:
                     scanner = Scanner(config, probes=(RobotsProbe(),))
+                elif selected_page:
+                    scanner = Scanner(
+                        config,
+                        probes=(
+                            RobotsProbe(),
+                            HomepageProbe(),
+                            PageSignalsProbe(),
+                            PolicySignalsProbe(),
+                        ),
+                    )
                 elif policy_page:
                     scanner = Scanner(
                         config, probes=(RobotsProbe(), HomepageProbe(), PolicySignalsProbe())
@@ -199,6 +211,11 @@ def main() -> None:
     )
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument(
+        "--selected-page",
+        action="store_true",
+        help="read page metadata and policy on the selected URL only; no redirects or retries",
+    )
+    profiles.add_argument(
         "--browser-pair",
         action="store_true",
         help="direct page and one fresh render; no third parties",
@@ -240,6 +257,7 @@ def main() -> None:
             args.output,
             page_only=args.page_only,
             policy_page=args.policy_page,
+            selected_page=args.selected_page,
             robots_only=args.robots_only,
             openapi_only=args.openapi_only,
             browser_pair=args.browser_pair,

@@ -1,0 +1,8 @@
+{
+  "source": "https://github.com/jooservices/crawlerx/blob/4063c2cc174d9eb1275401f487414500339e82fb/tests/Fixtures/xcity/detail-208587.html",
+  "url": "https://xcity.jp/avod/detail/?id=208587",
+  "sha256": "9cc4744fa7bd2153de4d3ce33f81fad94729f217f9a0c9cc707fd4c66e4048fc",
+  "label": "A direct VideoObject property in the archived HTML is a typed MediaSubscription object, not a property of its watch action.",
+  "expected": true,
+  "provenance": "Third-party public response fixture. Date of original capture and current publisher response unknown. Label read before scanner replay; not a live or independently human-reviewed result."
+}
