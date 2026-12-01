@@ -42,6 +42,10 @@ _EXCLUDED = set(
     ]
 )
 _HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p"}
+_READER_SUBJECT = (
+    r"(?:you|authorized users?|customers?|subscribers?|"
+    r"(?:the )?participating institutions?(?: and (?:its )?authorized users?)?)"
+)
 _OTHER_AUDIENCE = re.compile(
     r"(?:for |(?:instructions|terms|guidance) for )?(?:authors?|reviewers?|editors?|moderators?)"
     r"(?: and (?:authors?|reviewers?|editors?|moderators?))?[:.]?",
@@ -58,12 +62,14 @@ _PERMISSION = re.compile(
 )
 _PROHIBITION = re.compile(
     r"(?:(?:without|except with) [^:.;]{0,70}(?:permission|approval|consent),\s*)?"
-    r"(?:you (?:agree (?:that you )?)?(?:shall not|may not|must not|not to)|"
-    r"prohibited (?:uses|activities))\s*[:.]?",
+    rf"(?:{_READER_SUBJECT} (?:agree (?:that you )?)?"
+    r"(?:shall not|may not|must not|not to)|prohibited (?:uses|activities))\s*[:.]?",
     re.I,
 )
 _UNDERTAKING = re.compile(
-    r"\byou (?:(?:agree|undertake) (?:that you )?)?(?:shall not|may not|must not|not to)\b",
+    rf"\b{_READER_SUBJECT}\b[^:.;]{{0,180}}?"
+    r"(?:(?:agree|undertake) (?:that you )?)?"
+    r"(?:shall not|may not|must not|not to)\b",
     re.I,
 )
 _EXPLICIT_LIST = re.compile(r"\b(?:do|engage in|undertake) (?:any (?:of )?)?the following\b", re.I)
@@ -87,15 +93,16 @@ _ITEM = re.compile(
     re.I,
 )
 _CONTENT = re.compile(
-    r"\b(?:our|the|this|these|any) "
-    r"(?:websites?|sites?|services?|content|articles?|materials?|data)\b"
+    r"\b(?:our|the|this|these|any) (?:(?:subscribed|licensed|electronic) )?"
+    r"(?:websites?|sites?|services?|content|articles?|materials?|data|products?)\b"
     r"|\b(?:on|to|through|of) (?:any )?[A-Z][\w-]*(?: [A-Z][\w-]*)? (?:Content|Sites)\b"
     r"|\b(?:any|these|our) (?:digital applications?|sites)\b",
     re.I,
 )
 _AI = re.compile(
     r"\b(?:train(?:ing)?|develop(?:ing)?|fine[- ]tun(?:e|ing)) (?:of )?"
-    r"(?:(?:an?|any|the|our|your) )?(?:artificial intelligence|machine learning|"
+    r"(?:(?:an?|any|the|our|your) )?(?:(?:any )?form of )?"
+    r"(?:artificial intelligence|machine[- ]learning|"
     r"(?:generative )?ai(?: models?| systems?| tools?)?|large language models?|llms?)\b"
     r"|\b(?:ai|artificial intelligence|machine learning|model) training\b",
     re.I,
@@ -125,32 +132,36 @@ _ABSTAIN = re.compile(
 # an operative restriction, publisher material, the measured activity, and (when present)
 # a local exception.  A bare mention of scraping, models, training, or AI is not enough.
 _RESTRICTION = re.compile(
-    r"\b(?:you|users?|visitors?)\s+(?:(?:may|must|shall|will)\s+not|"
+    rf"\b(?:{_READER_SUBJECT}|users?|visitors?)\s+"
+    r"(?:(?:may|must|shall|will)\s+not|"
     r"can(?:\s+not|not|['\u2019]t)|(?:agree|undertake)\s+not\s+to|"
     r"agree\s*:\s*not\s+to|are\s+(?:not\s+(?:allowed|permitted)\s+to|"
     r"(?:(?:strictly|expressly)\s+)?prohibited\s+from))\b"
     r"|\b(?:you|users?|visitors?)\s+may\s+only\s+(?:use|access)\b"
+    r"|\b(?:do\s+not|don['\u2019]t)\s+use\b"
     r"|\bdoes\s+not\s+allow\s+(?:the\s+)?use\s+of\b"
     r"|\buse\s+no\s+(?:manual\s+or\s+)?automated\s+(?:means|software|devices?|tools?)\b"
     r"|\b(?:permitted|personal|non[- ]commercial)\s+use\b[^.;:]{0,80}"
     r"\bdoes\s+not\s+include\b"
     r"|\b(?:may|must|shall|can)\s+not\s+be\b"
+    r"|\b(?:none\s+of\s+(?:it|this|them)|no\s+(?:part|portion)\s+of\s+[^.;:]{1,80})"
+    r"\s+(?:may|can|shall)\s+be\b"
     r"|\b(?:is|are)\s+(?:expressly\s+)?prohibited\b",
     re.I,
 )
 _MATERIAL = re.compile(
     r"\b(?:(?:our|the|this|these|any|its|publisher(?:'s)?)\s+)?"
     r"(?:services?|sites?|websites?|content|materials?|data|works?|articles?|information|"
-    r"outputs?|corpora|corpus)\b",
+    r"outputs?|corpora|corpus|forums?|products?)\b",
     re.I,
 )
 _SCRAPING_ACTIVITY = re.compile(
-    r"\b(?:scrap(?:e|ing)|crawl(?:ing|ers?)?|spiders?|robots?|scrapers?|data\s+mining|"
+    r"\b(?:scrap(?:e|ed|ing)|crawl(?:ing|ers?)?|spiders?|robots?|scrapers?|data\s+mining|"
     r"automated\s+(?:means|access|collection|extraction|software|devices?|tools?))\b",
     re.I,
 )
 _AI_TERM = (
-    r"(?:artificial\s+intelligence|machine\s+learning|generative\s+AI|"
+    r"(?:artificial\s+intelligence|machine[- ]learning|generative\s+AI|"
     r"large\s+language\s+models?|LLMs?|AI(?:\s+(?:systems?|models?|tools?|algorithms?|"
     r"services?|technolog(?:y|ies)))?)"
 )
@@ -177,6 +188,7 @@ _LOCAL_QUALIFIER = re.compile(
     r"\b(?:except(?:ion)?|unless|other\s+than|absent|subject\s+to|notwithstanding|"
     r"unauthori[sz]ed)\b"
     r"|\bas\s+permitted\s+by\b"
+    r"|\b(?:may|shall)\s+not\s+be\s+commercially\b"
     r"|\bwithout\b(?!\s+(?:limitation|doubt)\b)[^.;:]{0,80}"
     r"\b(?:permission|consent|approv\w*|licen[cs]e|authori[sz]ation)\b"
     r"|\b(?:prior|express|explicit)(?:\s+written)?\s+"
@@ -184,7 +196,8 @@ _LOCAL_QUALIFIER = re.compile(
     re.I,
 )
 _LIST_GOVERNOR = re.compile(
-    r"\b(?:you|users?|visitors?)\s+(?:(?:may|must|shall|will|can)\s+not|"
+    rf"\b(?:{_READER_SUBJECT}|users?|visitors?)\s+"
+    r"(?:(?:may|must|shall|will|can)\s+not|"
     r"(?:agree|undertake)\s+not\s+to|agree\s*:)",
     re.I,
 )
@@ -201,6 +214,16 @@ _PUBLISHER_ACTOR = re.compile(
     r"(?:may|must|shall|will|can|use|using|train|training|develop|developing)\b"
     r"|\bby\s+(?:our|the publisher(?:'s)?)\s+"
     r"(?:staff|employees?|editors?|journalists?)\b",
+    re.I,
+)
+_NEGATIVE_ANAPHOR = re.compile(
+    r"^(?:none\s+of\s+(?:it|this|them)|no\s+(?:part|portion)\s+of\b)",
+    re.I,
+)
+_NON_PUBLISHER_REFERENT = re.compile(
+    r"\b(?:third[- ]party|other (?:people|authors?|publishers?)|work of others|"
+    r"(?:your|users?['\u2019]?)\s+(?:data|content|submissions?|information|messages?|"
+    r"files?|passwords?|accounts?))\b",
     re.I,
 )
 
@@ -317,20 +340,40 @@ def _add_line_rules(rules: set[tuple[str, str]], line: str) -> None:
         previous = clauses[index - 1] if index else ""
         following = clauses[index + 1] if index + 1 < len(clauses) else ""
         context = ""
+        material_context = ""
         if clause.lower().startswith("this means"):
             context = previous
         elif following.lower().startswith("this means") or _FOLLOWING_EXCEPTION.search(following):
             context = following
-        _add_plain_rule(rules, clause, qualifier_context=context)
+        if _NEGATIVE_ANAPHOR.search(clause):
+            for candidate in reversed(clauses[max(0, index - 4) : index]):
+                if _MATERIAL.search(candidate) and not _NON_PUBLISHER_REFERENT.search(candidate):
+                    material_context = candidate
+                    break
+        _add_plain_rule(
+            rules,
+            clause,
+            qualifier_context=context,
+            material_context=material_context,
+        )
 
 
 def _add_plain_rule(
-    rules: set[tuple[str, str]], clause: str, *, qualifier_context: str = ""
+    rules: set[tuple[str, str]],
+    clause: str,
+    *,
+    qualifier_context: str = "",
+    material_context: str = "",
 ) -> None:
     contrasts = re.split(r"\s+\bbut\b\s+", clause, flags=re.I)
     if len(contrasts) > 1 and any(_RESTRICTION.search(part) for part in contrasts[1:]):
         for part in contrasts:
-            _add_plain_rule(rules, part, qualifier_context=qualifier_context)
+            _add_plain_rule(
+                rules,
+                part,
+                qualifier_context=qualifier_context,
+                material_context=material_context,
+            )
         return
     restriction = _RESTRICTION.search(clause)
     scoped_clause = re.sub(r"\bfor example\b", "", clause, flags=re.I)
@@ -338,7 +381,7 @@ def _add_plain_rule(
         _LANGUAGE_SCOPE.search(scoped_clause)
         or _PUBLISHER_ACTOR.search(clause)
         or restriction is None
-        or not _MATERIAL.search(clause)
+        or not _MATERIAL.search(f"{clause} {material_context}")
     ):
         return
     operative = clause
