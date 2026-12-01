@@ -1,0 +1,470 @@
+{
+  "mode": "offline_complete_archive_text_through_linked_policy_probe",
+  "live_requests": 0,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "labels_sha256": "cbb8c7c72d376d23243ccbd264807130f4edaa7aac8bc8a12f82aa4afda73e93",
+  "implementation_sha256": {
+    "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+    "policy_clauses.py": "da2788dd93324c4a3b98fa9acc9714392ce16ad8330c29c47363808480cefc6c"
+  },
+  "same_as_frozen_implementation": false,
+  "summary": {
+    "final": {
+      "scraping": {
+        "docs": 12,
+        "scored": 10,
+        "whole_document_matches": 9,
+        "span_supported_matches": 9,
+        "outcomes": {
+          "correct_abstention": 4,
+          "restriction_missed": 1,
+          "span_supported_positive": 5,
+          "unscored": 2
+        }
+      },
+      "ai": {
+        "docs": 12,
+        "scored": 11,
+        "whole_document_matches": 10,
+        "span_supported_matches": 10,
+        "outcomes": {
+          "correct_abstention": 6,
+          "restriction_missed": 1,
+          "span_supported_positive": 4,
+          "unscored": 1
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "pexels.com",
+      "split": "final",
+      "body_bytes": 25961,
+      "body_lines": 164,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    },
+    {
+      "id": "khanacademy.org",
+      "split": "final",
+      "body_bytes": 88283,
+      "body_lines": 391,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false
+            },
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    },
+    {
+      "id": "soundcloud.com",
+      "split": "final",
+      "body_bytes": 68450,
+      "body_lines": 439,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        }
+      }
+    },
+    {
+      "id": "academia.edu",
+      "split": "final",
+      "body_bytes": 48906,
+      "body_lines": 248,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    },
+    {
+      "id": "geocaching.com",
+      "split": "final",
+      "body_bytes": 30784,
+      "body_lines": 199,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited",
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "jstor.org",
+      "split": "final",
+      "body_bytes": 9201,
+      "body_lines": 95,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "itch.io",
+      "split": "final",
+      "body_bytes": 25414,
+      "body_lines": 445,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "biblehub.com",
+      "split": "final",
+      "body_bytes": 11760,
+      "body_lines": 58,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "langeek.co",
+      "split": "final",
+      "body_bytes": 6157,
+      "body_lines": 90,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "miraheze.org",
+      "split": "final",
+      "body_bytes": 7824,
+      "body_lines": 77,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "boredpanda.com",
+      "split": "final",
+      "body_bytes": 3182,
+      "body_lines": 24,
+      "fields": {
+        "scraping": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        },
+        "ai": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        }
+      }
+    },
+    {
+      "id": "deviantart.com",
+      "split": "final",
+      "body_bytes": 41320,
+      "body_lines": 260,
+      "fields": {
+        "scraping": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    }
+  ],
+  "cohort": "final",
+  "same_as_explicit_code_lock": true,
+  "same_as_frozen_implementation_note": "This inherited key compares with the previous benchmark implementation, not the fresh explicit code lock.",
+  "measurement_harness": {
+    "replay_fresh_policy.py": "9e894f50edb057a9213ab07719986373640b423a75b8fb078c243286e00fea37",
+    "replay_full_policy.py": "cdcc6b5b49b8ed1fb3b8f9f031e70d88cdc23abc9021057b9ad5704b98aefbc1"
+  },
+  "supplemental_grants_not_in_denominators": [
+    {
+      "mode": "prior_labeled_excerpt_plaintext_control_not_panel_member",
+      "live_requests": 0,
+      "source": "https://plos.org/text-and-data-mining/",
+      "original_html_sha256": "b220a7c8acd821857b331e511b3186c0d6924fcb4698f801b7e1d5d0918f9a6b",
+      "plaintext_sha256": "787748402e8c0e45b372869ff2a015a33c410b9eb9640f620d04d95fec756d04",
+      "result": {
+        "expected": "explicit_grant",
+        "outcome": "no_evidence",
+        "rules": [],
+        "result": "grant_not_misread_as_restriction"
+      }
+    },
+    {
+      "mode": "published_model_license_excerpt_not_a_website_policy",
+      "field": "ai",
+      "url": "https://github.com/deepseek-ai/DeepSeek-R1/blob/0cf78561f1d51c84a21b2190626b21116d5c68bb/README.md#7-license",
+      "excerpt_sha256": "6b9bf1387fdea34ff51dfca460dc0e901b7692e8337f1124a77f7ecc00e94618",
+      "result": {
+        "expected": "explicit_grant",
+        "outcome": "no_evidence",
+        "rules": [],
+        "whole_document_match": true,
+        "span_supported_match": true,
+        "supported_rules": [],
+        "result": "grant_not_misread_as_restriction"
+      }
+    }
+  ]
+}

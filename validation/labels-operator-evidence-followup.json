@@ -1,0 +1,8 @@
+{
+  "method":"Freeze labels from the publisher's catalog and membership policy before obtaining any scanner result. These are labels about this article, not the podcast or whether a payment is enforceable. If the first request is refused or permission cannot be established, stop the pair and do not count unavailability as a negative.",
+  "sources":["https://stratechery.com/stratechery-plus/","https://stratechery.com/2026/","https://stratechery.com/category/articles/"],
+  "labels":[
+    {"case":"stratechery-paid-update","signal":"human.paywall_detected","value_path":["detected"],"expected_outcome":"observed","expected_value":true,"evidence":"The operator lists the November 23 issue under Stratechery Plus Updates, which it describes as subscriber-only and prices. Its public listing ties this specific title to that tier."},
+    {"case":"stratechery-free-article","signal":"human.paywall_detected","expected_outcome":"no_evidence","expected_value":null,"evidence":"The operator lists the November 24 work in Articles, and distinguishes free Weekly Articles from subscriber-only Updates. A subscription advertisement or paid podcast does not make the written work paid."}
+  ]
+}

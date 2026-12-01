@@ -1,0 +1,22 @@
+[
+  {
+    "case": "writer-ai-grant",
+    "url": "https://www.rolfje.com/ai-policy/",
+    "started": "2026-12-01T05:28:54.260434+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "39b7cff66eefb94ce820d778fa48017b7eb059eea44f1bc3f172643b28cccd49",
+    "run": "1933aa4d-eb63-4adb-8f6e-bd516301c955"
+  },
+  {
+    "case": "sewing-ai-policy",
+    "url": "https://www.ohsewfearless.com/ai-and-crawlers/",
+    "started": "2026-12-01T05:28:54.260434+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "6ab59a106ea3c2cc0aa09184b00409fb6b380ec433190047495705a537d01f35",
+    "run": "58f1d0d2-454f-46b1-8484-7b0c2e7cae00"
+  }
+]

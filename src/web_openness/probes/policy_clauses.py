@@ -42,6 +42,10 @@ _EXCLUDED = set(
     ]
 )
 _HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p"}
+_READER_SUBJECT = (
+    r"(?:you|authorized users?|customers?|subscribers?|"
+    r"(?:the )?participating institutions?(?: and (?:its )?authorized users?)?)"
+)
 _OTHER_AUDIENCE = re.compile(
     r"(?:for |(?:instructions|terms|guidance) for )?(?:authors?|reviewers?|editors?|moderators?)"
     r"(?: and (?:authors?|reviewers?|editors?|moderators?))?[:.]?",
@@ -58,12 +62,14 @@ _PERMISSION = re.compile(
 )
 _PROHIBITION = re.compile(
     r"(?:(?:without|except with) [^:.;]{0,70}(?:permission|approval|consent),\s*)?"
-    r"(?:you (?:agree (?:that you )?)?(?:shall not|may not|must not|not to)|"
-    r"prohibited (?:uses|activities))\s*[:.]?",
+    rf"(?:{_READER_SUBJECT} (?:agree (?:that you )?)?"
+    r"(?:shall not|may not|must not|not to)|prohibited (?:uses|activities))\s*[:.]?",
     re.I,
 )
 _UNDERTAKING = re.compile(
-    r"\byou (?:(?:agree|undertake) (?:that you )?)?(?:shall not|may not|must not|not to)\b",
+    rf"\b{_READER_SUBJECT}\b[^:.;]{{0,180}}?"
+    r"(?:(?:agree|undertake) (?:that you )?)?"
+    r"(?:shall not|may not|must not|not to)\b",
     re.I,
 )
 _EXPLICIT_LIST = re.compile(r"\b(?:do|engage in|undertake) (?:any (?:of )?)?the following\b", re.I)
@@ -87,15 +93,16 @@ _ITEM = re.compile(
     re.I,
 )
 _CONTENT = re.compile(
-    r"\b(?:our|the|this|these|any) "
-    r"(?:websites?|sites?|services?|content|articles?|materials?|data)\b"
+    r"\b(?:our|the|this|these|any) (?:(?:subscribed|licensed|electronic) )?"
+    r"(?:websites?|sites?|services?|content|articles?|materials?|data|products?)\b"
     r"|\b(?:on|to|through|of) (?:any )?[A-Z][\w-]*(?: [A-Z][\w-]*)? (?:Content|Sites)\b"
     r"|\b(?:any|these|our) (?:digital applications?|sites)\b",
     re.I,
 )
 _AI = re.compile(
     r"\b(?:train(?:ing)?|develop(?:ing)?|fine[- ]tun(?:e|ing)) (?:of )?"
-    r"(?:(?:an?|any|the|our|your) )?(?:artificial intelligence|machine learning|"
+    r"(?:(?:an?|any|the|our|your) )?(?:(?:any )?form of )?"
+    r"(?:artificial intelligence|machine[- ]learning|"
     r"(?:generative )?ai(?: models?| systems?| tools?)?|large language models?|llms?)\b"
     r"|\b(?:ai|artificial intelligence|machine learning|model) training\b",
     re.I,
@@ -117,6 +124,106 @@ _SCRAPE = re.compile(
 _ABSTAIN = re.compile(
     r"\b(?:allowed|permitted|encouraged|you may|you can|not required|need not|example|"
     r"hypothetical|authors?|reviewers?|editors?|teach|discuss|critici[sz]e)\b",
+    re.I,
+)
+
+# Complete policy archives are often plain text, so their list structure survives only as
+# line breaks.  These expressions deliberately require all four parts of a useful rule:
+# an operative restriction, publisher material, the measured activity, and (when present)
+# a local exception.  A bare mention of scraping, models, training, or AI is not enough.
+_RESTRICTION = re.compile(
+    rf"\b(?:{_READER_SUBJECT}|users?|visitors?)\s+"
+    r"(?:(?:may|must|shall|will)\s+not|"
+    r"can(?:\s+not|not|['\u2019]t)|(?:agree|undertake)\s+not\s+to|"
+    r"agree\s*:\s*not\s+to|are\s+(?:not\s+(?:allowed|permitted)\s+to|"
+    r"(?:(?:strictly|expressly)\s+)?prohibited\s+from))\b"
+    r"|\b(?:you|users?|visitors?)\s+may\s+only\s+(?:use|access)\b"
+    r"|\b(?:do\s+not|don['\u2019]t)\s+use\b"
+    r"|\bdoes\s+not\s+allow\s+(?:the\s+)?use\s+of\b"
+    r"|\buse\s+no\s+(?:manual\s+or\s+)?automated\s+(?:means|software|devices?|tools?)\b"
+    r"|\b(?:permitted|personal|non[- ]commercial)\s+use\b[^.;:]{0,80}"
+    r"\bdoes\s+not\s+include\b"
+    r"|\b(?:may|must|shall|can)\s+not\s+be\b"
+    r"|\b(?:none\s+of\s+(?:it|this|them)|no\s+(?:part|portion)\s+of\s+[^.;:]{1,80})"
+    r"\s+(?:may|can|shall)\s+be\b"
+    r"|\b(?:is|are)\s+(?:expressly\s+)?prohibited\b",
+    re.I,
+)
+_MATERIAL = re.compile(
+    r"\b(?:(?:our|the|this|these|any|its|publisher(?:'s)?)\s+)?"
+    r"(?:services?|sites?|websites?|content|materials?|data|works?|articles?|information|"
+    r"outputs?|corpora|corpus|forums?|products?)\b",
+    re.I,
+)
+_SCRAPING_ACTIVITY = re.compile(
+    r"\b(?:scrap(?:e|ed|ing)|crawl(?:ing|ers?)?|spiders?|robots?|scrapers?|data\s+mining|"
+    r"automated\s+(?:means|access|collection|extraction|software|devices?|tools?))\b",
+    re.I,
+)
+_AI_TERM = (
+    r"(?:artificial\s+intelligence|machine[- ]learning|generative\s+AI|"
+    r"large\s+language\s+models?|LLMs?|AI(?:\s+(?:systems?|models?|tools?|algorithms?|"
+    r"services?|technolog(?:y|ies)))?)"
+)
+_AI_ACTION = (
+    r"(?:train(?:ing)?|develop(?:ing|ment)?|fine[- ]?tun(?:e|ing)|ground(?:ing)?|"
+    r"build(?:ing)?|creat(?:e|ing)|generat(?:e|ing)|inform(?:ing)?|test(?:ing)?|"
+    r"validat(?:e|ing)|evaluat(?:e|ing)|benchmark(?:ing)?|improv(?:e|ing)|operat(?:e|ing|ion)|"
+    r"commerciali[sz](?:e|ing|ation))"
+)
+_AI_ACTIVITY = re.compile(
+    rf"\b{_AI_ACTION}\b(?:\s*,?\s*(?:(?:or|and)\s+)?\b{_AI_ACTION}\b)*"
+    rf"(?:\s*\([^.;:]{{0,100}}\))?\s*,?\s*(?:of\s+)?"
+    rf"(?:(?:an?|any|the|our|your|third[- ]party)\s+)?\b{_AI_TERM}\b"
+    rf"|\b{_AI_TERM}\b[^.;:]{{0,80}}\b(?:train(?:ed|ing)?|develop(?:ed|ing|ment)?|"
+    rf"fine[- ]?tun(?:ed|ing)|ground(?:ed|ing)|test(?:ed|ing)|validat(?:ed|ing)|"
+    rf"improv(?:ed|ing|ement)|purposes?)\b"
+    rf"|\b(?:training|fine[- ]?tuning)\s+(?:data|datasets?|corpora|corpus)\b"
+    rf"[^.;:]{{0,60}}\b(?:for|of)\s+(?:(?:an?|any|the)\s+)?{_AI_TERM}\b"
+    rf"|\b(?:corpora|corpus|datasets?)\b[^.;:]{{0,60}}\b{_AI_ACTION}\b"
+    rf"\s+(?:(?:an?|any|the)\s+)?{_AI_TERM}\b",
+    re.I,
+)
+_LOCAL_QUALIFIER = re.compile(
+    r"\b(?:except(?:ion)?|unless|other\s+than|absent|subject\s+to|notwithstanding|"
+    r"unauthori[sz]ed)\b"
+    r"|\bas\s+permitted\s+by\b"
+    r"|\b(?:may|shall)\s+not\s+be\s+commercially\b"
+    r"|\bwithout\b(?!\s+(?:limitation|doubt)\b)[^.;:]{0,80}"
+    r"\b(?:permission|consent|approv\w*|licen[cs]e|authori[sz]ation)\b"
+    r"|\b(?:prior|express|explicit)(?:\s+written)?\s+"
+    r"(?:permission|consent|approval|licen[cs]e|authori[sz]ation)\b",
+    re.I,
+)
+_LIST_GOVERNOR = re.compile(
+    rf"\b(?:{_READER_SUBJECT}|users?|visitors?)\s+"
+    r"(?:(?:may|must|shall|will|can)\s+not|"
+    r"(?:agree|undertake)\s+not\s+to|agree\s*:)",
+    re.I,
+)
+_FOLLOWING_EXCEPTION = re.compile(
+    r"^notwithstanding\b[^.;]{0,240}\b(?:grant|allow|permit|permission|exception)\w*\b",
+    re.I,
+)
+_SERIES_GOVERNOR = re.compile(
+    r"\b(?:that\s+)?you\s+(?:will|shall|must|may)\s+not\b",
+    re.I,
+)
+_PUBLISHER_ACTOR = re.compile(
+    r"\b(?:our|the publisher(?:'s)?)\s+(?:staff|employees?|editors?|journalists?)\s+"
+    r"(?:may|must|shall|will|can|use|using|train|training|develop|developing)\b"
+    r"|\bby\s+(?:our|the publisher(?:'s)?)\s+"
+    r"(?:staff|employees?|editors?|journalists?)\b",
+    re.I,
+)
+_NEGATIVE_ANAPHOR = re.compile(
+    r"^(?:none\s+of\s+(?:it|this|them)|no\s+(?:part|portion)\s+of\b)",
+    re.I,
+)
+_NON_PUBLISHER_REFERENT = re.compile(
+    r"\b(?:third[- ]party|other (?:people|authors?|publishers?)|work of others|"
+    r"(?:your|users?['\u2019]?)\s+(?:data|content|submissions?|information|messages?|"
+    r"files?|passwords?|accounts?))\b",
     re.I,
 )
 
@@ -154,12 +261,145 @@ def _number(text: str) -> tuple[str, int] | None:
 def _operative_text(text: str) -> str:
     # Never count an activity named only as the permitted exception. In a clause with a
     # carveout, preserve the leading prohibited action, but abstain on an ambiguous tail.
+    # A search-index carveout can be followed by examples of still-prohibited purposes;
+    # remove that bounded exception rather than discarding the later operative wording.
+    text = re.sub(
+        r"\bother than\b[^.;:]{0,160}\bsearch engine\b[^.;:]{0,80}"
+        r"\bincluding(?: but not limited to)?\b",
+        " including ",
+        text,
+        count=1,
+        flags=re.I,
+    )
     return re.split(
         r"\b(?:except(?: for)?|other than|unless|but (?:you )?(?:can|may))\b",
         text,
         maxsplit=1,
         flags=re.I,
     )[0]
+
+
+def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
+    """Return conservative rules from direct clauses and colon-led plain-text lists."""
+
+    rules: set[tuple[str, str]] = set()
+    governor = ""
+    remaining = 0
+    blank_lines = 0
+    lines = [" ".join(raw.split()) for raw in (text.splitlines() or [text])]
+    for position, line in enumerate(lines):
+        if not line:
+            if governor and blank_lines == 0:
+                blank_lines = 1
+                continue
+            governor = ""
+            remaining = 0
+            continue
+        blank_lines = 0
+
+        _add_line_rules(rules, line)
+        if line.endswith(","):
+            continuation = [line]
+            for following in lines[position + 1 : position + 3]:
+                if not following:
+                    break
+                continuation.append(following)
+                if following.endswith((".", ";")):
+                    break
+            if len(continuation) > 1:
+                _add_line_rules(rules, " ".join(continuation))
+
+        words = line.split()
+        heading = (
+            len(words) <= 12
+            and not line.endswith((".", ";", ":", ","))
+            and (line.istitle() or line.isupper())
+        )
+        if governor and (heading or re.match(r"^(?:you|users?|visitors?)\b", line, re.I)):
+            governor = ""
+            remaining = 0
+        if governor and remaining:
+            _add_plain_rule(rules, f"{governor} {line}")
+            remaining -= 1
+
+        if line.rstrip().endswith(":") and _LIST_GOVERNOR.search(line):
+            governor = line
+            remaining = 32
+        elif line.rstrip().endswith(";") and _SERIES_GOVERNOR.search(line):
+            governor = "You agree:"
+            remaining = 32
+
+    return rules
+
+
+def _add_line_rules(rules: set[tuple[str, str]], line: str) -> None:
+    clauses = re.split(r"(?<=[.!?;])\s+", line)
+    for index, clause in enumerate(clauses):
+        previous = clauses[index - 1] if index else ""
+        following = clauses[index + 1] if index + 1 < len(clauses) else ""
+        context = ""
+        material_context = ""
+        if clause.lower().startswith("this means"):
+            context = previous
+        elif following.lower().startswith("this means") or _FOLLOWING_EXCEPTION.search(following):
+            context = following
+        if _NEGATIVE_ANAPHOR.search(clause):
+            for candidate in reversed(clauses[max(0, index - 4) : index]):
+                if _MATERIAL.search(candidate) and not _NON_PUBLISHER_REFERENT.search(candidate):
+                    material_context = candidate
+                    break
+        _add_plain_rule(
+            rules,
+            clause,
+            qualifier_context=context,
+            material_context=material_context,
+        )
+
+
+def _add_plain_rule(
+    rules: set[tuple[str, str]],
+    clause: str,
+    *,
+    qualifier_context: str = "",
+    material_context: str = "",
+) -> None:
+    contrasts = re.split(r"\s+\bbut\b\s+", clause, flags=re.I)
+    if len(contrasts) > 1 and any(_RESTRICTION.search(part) for part in contrasts[1:]):
+        for part in contrasts:
+            _add_plain_rule(
+                rules,
+                part,
+                qualifier_context=qualifier_context,
+                material_context=material_context,
+            )
+        return
+    restriction = _RESTRICTION.search(clause)
+    scoped_clause = re.sub(r"\bfor example\b", "", clause, flags=re.I)
+    if (
+        _LANGUAGE_SCOPE.search(scoped_clause)
+        or _PUBLISHER_ACTOR.search(clause)
+        or restriction is None
+        or not _MATERIAL.search(f"{clause} {material_context}")
+    ):
+        return
+    operative = clause
+    parts = re.split(
+        r"\b(?:except for|other than|unless|but (?:you )?(?:can|may))\b",
+        clause,
+        maxsplit=1,
+        flags=re.I,
+    )
+    if len(parts) > 1 and _RESTRICTION.search(parts[0]):
+        operative = parts[0]
+    scope = (
+        "qualified_restriction"
+        if _LOCAL_QUALIFIER.search(f"{clause} {qualifier_context}")
+        else "prohibition"
+    )
+    if _SCRAPING_ACTIVITY.search(operative):
+        rules.add(("scraping", scope))
+    if _AI_ACTIVITY.search(operative):
+        rules.add(("ai", scope))
 
 
 @dataclass(slots=True)

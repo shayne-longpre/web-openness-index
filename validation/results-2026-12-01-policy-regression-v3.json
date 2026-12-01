@@ -1,0 +1,96 @@
+{
+  "mode": "offline_opened_policy_cohort_regression_summary",
+  "live_requests": 0,
+  "implementation_sha256": {
+    "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+    "policy_clauses.py": "da2788dd93324c4a3b98fa9acc9714392ce16ad8330c29c47363808480cefc6c"
+  },
+  "archive": {
+    "sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+    "scope": "Pinned complete policy texts; used by the original, primary, and reserve replays."
+  },
+  "cohorts": {
+    "original_panel": {
+      "labels": "validation/full-policy-panel.json",
+      "labels_sha256": "9d88c0bc355f900a7bb59d3a3711e0f11c91ea2e01f1eac07310735386a83611",
+      "scope": "Previously opened development panel; original split retained for provenance.",
+      "scraping": {
+        "scored": 11,
+        "span_supported_matches": 11
+      },
+      "ai": {
+        "scored": 11,
+        "span_supported_matches": 11
+      }
+    },
+    "primary_panel": {
+      "labels": "validation/fresh-policy-panel.json",
+      "labels_sha256": "da2c33c745a01fa699baa73f0e7a777c82949e5e13d594c43a39edd565c65347",
+      "scope": "Released primary panel, reused only as development regression evidence after its immutable v1 score.",
+      "scraping": {
+        "scored": 13,
+        "span_supported_matches": 13
+      },
+      "ai": {
+        "scored": 13,
+        "span_supported_matches": 13
+      }
+    },
+    "reserve_panel": {
+      "labels": "validation/reserve-policy-panel.json",
+      "labels_sha256": "6496c409f6bdc7dbebf3279807679c34764c7d6a02eba7e15d7fdf2ce7869a7d",
+      "scope": "Released reserve panel, reused only after the v2 score and disclosed qualifier miss.",
+      "scraping": {
+        "scored": 6,
+        "span_supported_matches": 6
+      },
+      "ai": {
+        "scored": 6,
+        "span_supported_matches": 6
+      }
+    }
+  },
+  "historical_secondary": {
+    "labels": "validation/policy-second-holdout-labels.json",
+    "labels_sha256": "95951d31e8c644d0e26e4d4f278ddf808333021682f22887ce6cfdba3a8acef7",
+    "scope": "Previously opened original excerpts replayed through mock HTTP; seven comparable and two not comparable.",
+    "comparable": 7,
+    "matches": 7,
+    "not_comparable": 2,
+    "inputs_sha256": {
+      "elsevier.html": "50050237440bfa5fda6153d06bcd396fa657ed2815b908ca0ce470f409b962b6",
+      "huawei.html": "ca92f1f66b718196ab5694293dc8c064868dc71a1ba9b9c17e971dda53835a34",
+      "kickstarter.html": "d42940effbb470a4c4b405b0b7a709fc0f8a62b665cfeb362629be6fd47de3",
+      "malwarebytes.html": "225922e445d74cad64d43960cc2f4c6d34436a5d1a5539938289a5eed0931e1b",
+      "nextcloud.html": "059364a7d9205429c06520b53902d1644e219d02d57ed4c87f2a2d2f606a5b9f",
+      "penguin.html": "29b2c8e779270e9fc2b86f5aa990ece5781db63d4d1e1a28886779e0edcc649c",
+      "sparknotes.html": "e528d0ad680f662dc4c0b91857dc5e6b0bd9f214652444cfb84fbd1a4f3ec56a",
+      "turnitin.html": "9bbf2b0a51b7af69e98a6a95c36c1135d4092b9aae6cb38d50c13333be180438",
+      "wiley.html": "58e3e530d3602662c8ce7af8a2496206819eaafa7dfb2f8e06dab7078abd6649"
+    }
+  },
+  "disclosed_html_pair": {
+    "labels": "validation/labels-2026-12-01-policy-html-pair.json",
+    "labels_sha256": "1c00b8ded49b183fe7eafcb52707677875d6da4d48f4dab98b0960e205903979",
+    "scope": "Offline replay of the two previously captured complete HTML pages, with the original two-response budget and no linked-terms request.",
+    "writer_ai_grant": {
+      "inputs": "data/validation/2026-12-01-policy-html-pair/writer-ai-grant-inputs.json",
+      "inputs_sha256": "bf388d8aa18398bcb2ade5adcfc61ba1e57ba30dec3cb0015f8da552920a6b65",
+      "requests": 2,
+      "scraping": "correct_abstention",
+      "ai": "correct_abstention"
+    },
+    "sewing_ai_policy": {
+      "inputs": "data/validation/2026-12-01-policy-html-pair/sewing-ai-policy-inputs.json",
+      "inputs_sha256": "9645ef275c16b3d86a1b8207b9d085cdf13ec87e10c8e2e51ec7bb7a18eebf7c",
+      "requests": 2,
+      "scraping": "match",
+      "ai": "match"
+    }
+  },
+  "supplemental_grants": {
+    "scored": 2,
+    "correct_abstentions": 2
+  },
+  "interpretation": "All listed panels and HTML cases were development evidence before v3. This receipt is a deterministic regression summary, not a fresh estimate of transfer performance."
+}

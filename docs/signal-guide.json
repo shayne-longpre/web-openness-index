@@ -934,7 +934,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Matching English restriction phrases / none; scope not interpreted"
+      "answers": "Possible ban or permission requirement / no supporting clause found / not checked. No match is not permission."
     },
     "legal.ai_restrictions": {
       "label": "Does selected text mention restrictions on AI use?",
@@ -946,7 +946,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Matching English AI-use phrases / none; not a legal conclusion"
+      "answers": "Possible restriction on visitors’ AI use / no supporting clause found / not checked. Not a legal conclusion."
     },
     "economic.pricing_links": {
       "label": "Where might prices or paid plans be listed?",

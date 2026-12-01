@@ -1,0 +1,72 @@
+{
+  "reader": "Independent, model-assisted second reading by a separate Codex agent; not a human or legal review.",
+  "method": "Read every line of the four preselected cached ZIP members. The selector provided only the archive path and member names; the second reader did not consult the first reader's labels, fresh manifests, reports, scanner, predictions, network, or externally incorporated terms. Source hashes cover the unmodified member bytes; line numbers are 1-based and include blank lines.",
+  "question": "Does this text explicitly restrict a third-party user's automated collection from the covered site/service, or explicitly restrict use of its material for AI? A conditional restriction counts; an operator's own use, a general copyright clause, or a permission with no reference to the relevant activity is not an explicit third-party restriction. No explicit restriction identified is not a permission or an assessment of enforceability.",
+  "documents": [
+    {
+      "member": "tos/cbc.ca.txt",
+      "source_sha256": "b6efad42314911ac811989572e80fdcbc42fa0169ddd16882a835b779e1f0b0d",
+      "lines_read": [1, 132],
+      "scraping": {
+        "classification": "explicit_restriction",
+        "evidence_lines": [35, 95],
+        "actor_scope_exceptions": "Users of the broadcaster's digital services may not use automated tools to scrape its data or content without written permission (35). The business/commercial-use clause separately requires prior written permission and gives web scraping for model development as an example (95). The first provision is not confined to commercial use."
+      },
+      "ai": {
+        "classification": "explicit_restriction",
+        "evidence_lines": [33, 35, 95, 103],
+        "actor_scope_exceptions": "CBC restricts users' training and development of AI models/software using its content (35); the general content rules acknowledge authorization (33). Commercial use specifically requires prior written permission (95). Educational/nonprofit use has licensing or legal exceptions (103), not a blanket training exemption. No general prohibition on all AI-assisted tasks is stated."
+      }
+    },
+    {
+      "member": "tos/ibm.com.txt",
+      "source_sha256": "6229c6cf563258a972b9102fd274af888c94f34670a4c9e54945788e33e6f72f",
+      "lines_read": [1, 39],
+      "scraping": {
+        "classification": "explicit_restriction",
+        "evidence_lines": [9, 16],
+        "actor_scope_exceptions": "A user may crawl this site only as its robots.txt allows, and IBM reserves the right to block even such crawlers (9); the site's use grant is non-commercial. The conduct list mentions retrieval/indexing/data-mining devices (16) but is grammatically introduced as a restriction on posting or transmitting them. Do not turn this into a categorical crawling ban. The consent condition in the last sentence of 16 concerns visitor information."
+      },
+      "ai": {
+        "classification": "no_explicit_restriction",
+        "evidence_lines": [],
+        "contrast_lines": [9, 10, 16, 23],
+        "actor_scope_exceptions": "Crawling and mining, non-commercial access, mirroring and IBM's own rights to submitted materials are addressed, but no clause identifies a user's AI training or other AI use. No permission inferred."
+      }
+    },
+    {
+      "member": "tos/hubspot.com.txt",
+      "source_sha256": "94d2bb31a15b82ffa9034d9208b382653276d5a8464ad589649edcd4207fdfa6",
+      "lines_read": [1, 432],
+      "scraping": {
+        "classification": "no_explicit_restriction",
+        "evidence_lines": [],
+        "contrast_lines": [142, 143, 144, 147, 209, 228, 256],
+        "actor_scope_exceptions": "This contract regulates customers of the subscription service. Reverse engineering, excessive bandwidth, and general copying limits do not single out scraping; the tracking clause describes HubSpot's collection on customer properties. The linked AUP can add rules but its text was not part of this member."
+      },
+      "ai": {
+        "classification": "no_explicit_restriction",
+        "evidence_lines": [],
+        "contrast_lines": [80, 219, 220, 222, 223, 226],
+        "actor_scope_exceptions": "The express model-training provision authorizes HubSpot to train its models with customer data and allows the customer to opt out; it does not restrict customers' external AI training on HubSpot material. The opt-out limits HubSpot, not a third-party visitor."
+      }
+    },
+    {
+      "member": "tos/stanford.edu.txt",
+      "source_sha256": "c8ee89b7d6f6e8336a882c13f5314a1a616e0d6ce371109f495829cf8c2e0cde",
+      "lines_read": [1, 108],
+      "scraping": {
+        "classification": "no_explicit_restriction",
+        "evidence_lines": [],
+        "contrast_lines": [3, 23, 25, 27],
+        "actor_scope_exceptions": "Users of covered Stanford sites may download for personal non-commercial use only; copying and further distribution are restricted (25). No clause singles out automated access, crawling or extraction, and a prohibition on accessing someone else's account is not a crawler rule."
+      },
+      "ai": {
+        "classification": "no_explicit_restriction",
+        "evidence_lines": [],
+        "contrast_lines": [12, 16, 25, 38],
+        "actor_scope_exceptions": "The user-facing restrictions govern copyrighted uploads, general use of materials and trademarks. They do not expressly address AI training, inputs, model development or another AI-specific use."
+      }
+    }
+  ]
+}

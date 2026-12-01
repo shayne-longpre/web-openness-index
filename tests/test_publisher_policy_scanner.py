@@ -104,6 +104,15 @@ from web_openness.probes import HomepageProbe, PolicySignalsProbe, RobotsProbe
             id="flat-list-inherits-permission",
         ),
         pytest.param(
+            "<p>Absent prior written consent, you may not do the following:</p>"
+            "<ul><li>scrape our content for any purpose other than indexing it for a "
+            "search engine, including purposes related to training a large language "
+            "model</li></ul>",
+            "qualified",
+            "qualified",
+            id="search-exception-does-not-swallow-later-restriction",
+        ),
+        pytest.param(
             "<h3>Prohibited activities</h3><p>Crawling this website</p>",
             "unqualified",
             None,

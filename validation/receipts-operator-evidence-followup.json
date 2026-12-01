@@ -1,0 +1,10 @@
+{
+  "scope": "2026-11-30 Pacific; UTC timestamps below. Direct disclosed, anonymous page-only collector; no browser, form, media, archive or authentication requests. No redirects, retries, truncation or transport errors. UTF-8 response sizes and body digests only; publisher bodies stay private.",
+  "attempts": 4,
+  "requests": [
+    {"case":"stratechery-paid-update","kind":"robots","utc":"2026-12-01T05:13:33.770831Z","status":200,"mime":"text/plain","bytes":116,"sha256":"21916ec48494684b5e01b35743e2f499495a90f6dac641d6c0341831c92adee5"},
+    {"case":"stratechery-paid-update","kind":"page","utc":"2026-12-01T05:13:38.855205Z","status":200,"mime":"text/html","bytes":318845,"sha256":"7588b4d58352607ceaf31ba01c61f6bac70932100aae2ece86edca0f0d071ad3"},
+    {"case":"stratechery-free-article","kind":"robots","utc":"2026-12-01T05:14:01.788102Z","status":200,"mime":"text/plain","bytes":116,"sha256":"21916ec48494684b5e01b35743e2f499495a90f6dac641d6c0341831c92adee5"},
+    {"case":"stratechery-free-article","kind":"page","utc":"2026-12-01T05:14:06.954231Z","status":200,"mime":"text/html","bytes":330446,"sha256":"e6b9500a5b9c98552c4164f876b471d75d73dbb474da8b93ff2428135875ed03"}
+  ]
+}

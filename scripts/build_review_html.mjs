@@ -9,6 +9,10 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
+  ['new-policy-test', 'Policy repairs tested on unseen publishers', 'docs/fresh-policy-benchmark.md'],
+  ['policy-html', 'Two authors with opposite policies: actual HTML', 'docs/policy-html-pilot.md'],
+  ['policy-fix', 'What changed in the policy reader', 'docs/policy-repair.md'],
+  ['paid-free-control', 'A paid and free article from the same publisher', 'docs/operator-evidence-followup.md'],
   ['prose-confirmation', 'A real article changed in the browser', 'docs/article-prose-confirmation.md'],
   ['policy-panel', 'Full policies: what the detector missed', 'docs/full-policy-benchmark.md'],
   ['operator-checks', 'What published screenshots and headers establish', 'docs/operator-evidence-crosschecks.md'],
