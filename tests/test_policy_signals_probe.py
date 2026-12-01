@@ -135,6 +135,15 @@ def test_candidate_discovery_is_same_site_and_does_not_treat_signup_as_evidence(
     ]
 
 
+def test_candidate_discovery_ignores_self_fragment_but_keeps_distinct_policy() -> None:
+    candidates = discover_candidates(
+        '<a href="#terms">Terms</a><a href="/legal/terms">Terms of use</a>',
+        "https://www.example.org/article?edition=us#top",
+    )
+
+    assert [item.url for item in candidates] == ["https://www.example.org/legal/terms"]
+
+
 @pytest.mark.asyncio
 async def test_fetches_two_bounded_documents_and_collects_explicit_signals() -> None:
     terms = (FIXTURES / "policy_terms.html").read_text()

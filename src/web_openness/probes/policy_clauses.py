@@ -120,6 +120,68 @@ _ABSTAIN = re.compile(
     re.I,
 )
 
+# Complete policy archives are often plain text, so their list structure survives only as
+# line breaks.  These expressions deliberately require all four parts of a useful rule:
+# an operative restriction, publisher material, the measured activity, and (when present)
+# a local exception.  A bare mention of scraping, models, training, or AI is not enough.
+_RESTRICTION = re.compile(
+    r"\b(?:you|users?|visitors?)\s+(?:(?:may|must|shall|will|can)\s+not|"
+    r"(?:agree|undertake)\s+not\s+to|are\s+(?:not\s+(?:allowed|permitted)\s+to|"
+    r"prohibited\s+from))\b"
+    r"|\buse\s+no\s+(?:manual\s+or\s+)?automated\s+(?:means|software|devices?|tools?)\b"
+    r"|\b(?:permitted|personal|non[- ]commercial)\s+use\b[^.;:]{0,80}"
+    r"\bdoes\s+not\s+include\b"
+    r"|\b(?:is|are)\s+(?:expressly\s+)?prohibited\b",
+    re.I,
+)
+_MATERIAL = re.compile(
+    r"\b(?:(?:our|the|this|these|any|its|publisher(?:'s)?)\s+)?"
+    r"(?:services?|sites?|websites?|content|materials?|data|works?|articles?|information)\b",
+    re.I,
+)
+_SCRAPING_ACTIVITY = re.compile(
+    r"\b(?:scrap(?:e|ing)|crawl(?:ing|ers?)?|spiders?|robots?|scrapers?|data\s+mining|"
+    r"automated\s+(?:means|access|collection|extraction|software|devices?|tools?))\b",
+    re.I,
+)
+_AI_TERM = (
+    r"(?:artificial\s+intelligence|machine\s+learning|generative\s+AI|"
+    r"large\s+language\s+models?|LLMs?|AI(?:\s+(?:systems?|models?|tools?|algorithms?))?)"
+)
+_AI_ACTION = (
+    r"(?:train(?:ing)?|develop(?:ing|ment)?|fine[- ]?tun(?:e|ing)|ground(?:ing)?|"
+    r"build(?:ing)?|creat(?:e|ing)|generat(?:e|ing)|inform(?:ing)?|test(?:ing)?|"
+    r"validat(?:e|ing)|improv(?:e|ing)|commerciali[sz](?:e|ing|ation)|operation)"
+)
+_AI_ACTIVITY = re.compile(
+    rf"\b{_AI_ACTION}\b(?:\s*,?\s*(?:(?:or|and)\s+)?\b{_AI_ACTION}\b)*"
+    rf"(?:\s*\([^.;:]{{0,100}}\))?\s*,?\s*(?:of\s+)?"
+    rf"(?:(?:an?|any|the|our|your|third[- ]party)\s+)?\b{_AI_TERM}\b"
+    rf"|\b{_AI_TERM}\b[^.;:]{{0,60}}\b(?:training|development|fine[- ]?tuning|"
+    rf"grounding|testing|validation|improvement|purposes?)\b",
+    re.I,
+)
+_LOCAL_QUALIFIER = re.compile(
+    r"\b(?:except(?:ion)?|unless|other\s+than|absent|subject\s+to)\b"
+    r"|\bwithout\b(?!\s+(?:limitation|doubt)\b)[^.;:]{0,80}"
+    r"\b(?:permission|consent|approv\w*|licen[cs]e|authori[sz]ation)\b"
+    r"|\b(?:prior|express|explicit)(?:\s+written)?\s+"
+    r"(?:permission|consent|approval|licen[cs]e|authori[sz]ation)\b",
+    re.I,
+)
+_LIST_GOVERNOR = re.compile(
+    r"\b(?:you|users?|visitors?)\s+(?:(?:may|must|shall|will|can)\s+not|"
+    r"(?:agree|undertake)\s+not\s+to)\b",
+    re.I,
+)
+_PUBLISHER_ACTOR = re.compile(
+    r"\b(?:our|the publisher(?:'s)?)\s+(?:staff|employees?|editors?|journalists?)\s+"
+    r"(?:may|must|shall|will|can|use|using|train|training|develop|developing)\b"
+    r"|\bby\s+(?:our|the publisher(?:'s)?)\s+"
+    r"(?:staff|employees?|editors?|journalists?)\b",
+    re.I,
+)
+
 
 def _governor(text: str) -> str:
     if _LANGUAGE_SCOPE.search(text) or text.startswith(('"', "\u201c", "\u2018")):
@@ -154,12 +216,91 @@ def _number(text: str) -> tuple[str, int] | None:
 def _operative_text(text: str) -> str:
     # Never count an activity named only as the permitted exception. In a clause with a
     # carveout, preserve the leading prohibited action, but abstain on an ambiguous tail.
+    # A search-index carveout can be followed by examples of still-prohibited purposes;
+    # remove that bounded exception rather than discarding the later operative wording.
+    text = re.sub(
+        r"\bother than\b[^.;:]{0,160}\bsearch engine\b[^.;:]{0,80}"
+        r"\bincluding(?: but not limited to)?\b",
+        " including ",
+        text,
+        count=1,
+        flags=re.I,
+    )
     return re.split(
         r"\b(?:except(?: for)?|other than|unless|but (?:you )?(?:can|may))\b",
         text,
         maxsplit=1,
         flags=re.I,
     )[0]
+
+
+def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
+    """Return conservative rules from direct clauses and colon-led plain-text lists."""
+
+    rules: set[tuple[str, str]] = set()
+    governor = ""
+    remaining = 0
+    lines = text.splitlines() or [text]
+    for raw_line in lines:
+        line = " ".join(raw_line.split())
+        if not line:
+            governor = ""
+            remaining = 0
+            continue
+
+        for clause in re.split(r"(?<=[.!?;])\s+", line):
+            _add_plain_rule(rules, clause)
+
+        words = line.split()
+        heading = (
+            len(words) <= 12
+            and not line.endswith((".", ";", ":", ","))
+            and (line.istitle() or line.isupper())
+        )
+        if governor and (
+            heading or re.match(r"^(?:you|users?|visitors?)\b", line, re.I)
+        ):
+            governor = ""
+            remaining = 0
+        if governor and remaining:
+            _add_plain_rule(rules, f"{governor} {line}")
+            remaining -= 1
+
+        if line.rstrip().endswith(":") and _LIST_GOVERNOR.search(line):
+            governor = line
+            remaining = 32
+
+    return rules
+
+
+def _add_plain_rule(rules: set[tuple[str, str]], clause: str) -> None:
+    contrasts = re.split(r"\s+\bbut\b\s+", clause, flags=re.I)
+    if len(contrasts) > 1 and any(_RESTRICTION.search(part) for part in contrasts[1:]):
+        for part in contrasts:
+            _add_plain_rule(rules, part)
+        return
+    restriction = _RESTRICTION.search(clause)
+    if (
+        _LANGUAGE_SCOPE.search(clause)
+        or _PUBLISHER_ACTOR.search(clause)
+        or restriction is None
+        or not _MATERIAL.search(clause)
+    ):
+        return
+    operative = clause
+    parts = re.split(
+        r"\b(?:except for|other than|unless|but (?:you )?(?:can|may))\b",
+        clause,
+        maxsplit=1,
+        flags=re.I,
+    )
+    if len(parts) > 1 and _RESTRICTION.search(parts[0]):
+        operative = parts[0]
+    scope = "qualified_restriction" if _LOCAL_QUALIFIER.search(clause) else "prohibition"
+    if _SCRAPING_ACTIVITY.search(operative):
+        rules.add(("scraping", scope))
+    if _AI_ACTIVITY.search(operative):
+        rules.add(("ai", scope))
 
 
 @dataclass(slots=True)

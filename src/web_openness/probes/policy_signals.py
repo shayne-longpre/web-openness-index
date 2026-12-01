@@ -7,7 +7,7 @@ from web_openness.client import FetchResult, RequestBudgetExceeded
 from web_openness.domains import registrable_domain
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
-from web_openness.probes.policy_clauses import ScopedPolicyClauses
+from web_openness.probes.policy_clauses import ScopedPolicyClauses, plain_text_policy_rules
 from web_openness.probes.robots import policy_allows
 
 SIGNAL_KEYS = (
@@ -366,7 +366,7 @@ class _DocumentTextParser(HTMLParser):
 
     @property
     def policy_text(self) -> str:
-        return " ".join("".join(self.policy_parts).split())
+        return "".join(self.policy_parts)
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         del attrs
@@ -521,11 +521,12 @@ class PolicySignalsProbe:
 def discover_candidates(html: str, base_url: str) -> list[Candidate]:
     parser = _HomepageParser()
     parser.feed(html)
+    base_document = _same_site_http_url(base_url, base_url)
     policy: dict[str, Candidate] = {}
     economic: dict[str, Candidate] = {}
     for href, text in parser.links:
         url = _same_site_http_url(base_url, href)
-        if url is None:
+        if url is None or url == base_document:
             continue
         # Topic indexes discuss policies/prices; they are not the site's own terms or plans.
         if urlsplit(url).path.lower().strip("/").split("/")[0] in {
@@ -570,20 +571,29 @@ def analyze_public_text(
     scoped_rules: set[tuple[str, str]] | None = None,
 ) -> TextFindings:
     normalized = " ".join(text.split())[:MAX_DOCUMENT_TEXT_CHARS]
-    legal = normalized
+    legal_source = text
     if policy_text is not None:
-        legal = " ".join(policy_text.split())[:MAX_DOCUMENT_TEXT_CHARS]
+        legal_source = policy_text
+    legal_source = legal_source[:MAX_DOCUMENT_TEXT_CHARS]
+    legal = " ".join(legal_source.split())
     findings = TextFindings()
     findings.scraping = _rule_matches(legal, source_url, SCRAPING_PATTERNS, policy=True)
     findings.ai = _rule_matches(legal, source_url, AI_PATTERNS, policy=True)
-    for signal, scope in sorted(scoped_rules or set()):
+    rules = plain_text_policy_rules(legal_source)
+    rules.update(scoped_rules or set())
+    for signal, scope in sorted(rules):
         declarations = findings.ai if signal == "ai" else findings.scraping
+        qualified = scope in {"permission", "qualified_restriction"}
+        if "\n" not in legal_source and any(
+            (item.detail is not None) == qualified for item in declarations
+        ):
+            continue
         declarations.append(
             Declaration(
                 source_url,
                 f"{signal}_{scope}_in_adjacent_block",
                 "qualifying language in governing heading or item; review the source"
-                if scope in {"permission", "qualified_restriction"}
+                if qualified
                 else None,
             )
         )
