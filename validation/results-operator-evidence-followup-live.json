@@ -1,0 +1,41 @@
+{
+  "labels_sha256": "d5b07761df181dadeb5c04d622b8a6f60c1f7bd2be52b32720f2fdf0593399bb",
+  "capture_code_sha256": null,
+  "mode": "combined_snapshots",
+  "counts": {
+    "mismatch": 1,
+    "match": 1
+  },
+  "signal_count": 1,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "stratechery-paid-update",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The operator lists the November 23 issue under Stratechery Plus Updates, which it describes as subscriber-only and prices. Its public listing ties this specific title to that tier.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "mismatch",
+      "snapshot_run_id": "109c2123-293c-4fa2-a670-e54c6a51d58d",
+      "capture_code_sha256": "e0c7488e952018afbd8548a7513861199249f1f5f6fc41d6f3a42259ee3c83a2"
+    },
+    {
+      "case": "stratechery-free-article",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The operator lists the November 24 work in Articles, and distinguishes free Weekly Articles from subscriber-only Updates. A subscription advertisement or paid podcast does not make the written work paid.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "a8235385-1e6b-4cbd-9451-f833edc005d6",
+      "capture_code_sha256": "e0c7488e952018afbd8548a7513861199249f1f5f6fc41d6f3a42259ee3c83a2"
+    }
+  ]
+}
