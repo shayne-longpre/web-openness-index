@@ -87,6 +87,11 @@ _UNDERTAKING = re.compile(
     re.I,
 )
 _EXPLICIT_LIST = re.compile(r"\b(?:do|engage in|undertake) (?:any (?:of )?)?the following\b", re.I)
+_SERVICE_CONDUCT_LIST = re.compile(
+    r"\byou (?:will|shall|must|may) not\b[^:.;]{0,260}\b(?:use|interact with) "
+    r"(?:the|our) (?:service|site) in a manner that:$",
+    re.I,
+)
 _UNACCEPTABLE_LIST = re.compile(
     r"^(?=[^:]{0,420}\b(?:unacceptable|prohibited)\b)"
     r"(?=[^:]{0,420}\b(?:you|users?|your account)\b)"
@@ -111,15 +116,15 @@ _LANGUAGE_SCOPE = re.compile(
     re.I,
 )
 _ITEM = re.compile(
-    r"^(?:\([\divx]+\)\s*|[\divx]+[.)]\s*)?(?:(?:bulk|systematic)\s+)?"
-    r"(?:to use|use|using|visit|training|train|"
-    r"developing|develop|scrape|scraping|crawl|crawling|collect|copy|download|harvest|"
+    r"^(?:\((?:[a-z]|\d+|[ivx]+)\)\s*|[\divx]+[.)]\s*)?(?:(?:bulk|systematic)\s+)?"
+    r'["“]?(?:to use|uses?|using|visit|training|train|'
+    r"developing|develop|scrapes?|scraping|crawls?|crawling|collect|copy|download|harvest|"
     r"extract|access|apply|conduct|automated access|data mining|text and data mining|any use)\b",
     re.I,
 )
 _CONTENT = re.compile(
     r"\b(?:our|the|this|these|any) (?:(?:subscribed|licensed|electronic) )?"
-    r"(?:websites?|sites?|services?|content|articles?|materials?|data|products?)\b"
+    r"(?:websites?|sites?|services?|content|articles?|materials?|images?|data|products?)\b"
     r"|\b(?:on|to|through|of) (?:any )?[A-Z][\w-]*(?: [A-Z][\w-]*)? (?:Content|Sites)\b"
     r"|\b[A-Z][\w-]{1,30} Content\b"
     r"|\b(?:any|these|our) (?:digital applications?|sites)\b",
@@ -143,7 +148,7 @@ _AI_TOOL_USE = re.compile(
     re.I,
 )
 _SCRAPE = re.compile(
-    r"\b(?:scrap(?:e|ing)|crawl(?:ing|ers?)?|spiders?|robots?|scrapers?|data min(?:e|ing)|"
+    r"\b(?:scrap(?:es?|ing)|crawl(?:s|ing|ers?)?|spiders?|robots?|scrapers?|data min(?:e|ing)|"
     r"automated (?:means|access|collection|extraction))\b",
     re.I,
 )
@@ -192,7 +197,7 @@ _SCRAPING_ACTIVITY = re.compile(
 )
 _AI_TERM = (
     r"(?:artificial\s+intelligence|machine[- ]learning|generative\s+AI|A\.I\.|"
-    r"large\s+language\s+models?|LLMs?|AI(?:\s+(?:systems?|models?|tools?|algorithms?|"
+    r"(?:large\s+language|foundation)\s+models?|LLMs?|AI(?:\s+(?:systems?|models?|tools?|algorithms?|"
     r"services?|technolog(?:y|ies)))?)"
 )
 _AI_ACTION = (
@@ -203,7 +208,8 @@ _AI_ACTION = (
     r"commerciali[sz](?:e|ing|ation))"
 )
 _AI_ACTIVITY = re.compile(
-    rf"\b{_AI_ACTION}\b(?:\s+of)?"
+    rf"\btrain(?:ing)? models?\s*\(including (?:generative )?{_AI_TERM}\b"
+    rf"|\b{_AI_ACTION}\b(?:\s+of)?"
     rf"(?:\s*,?\s*(?:(?:or|and)\s+)?\b{_AI_ACTION}\b(?:\s+of)?)*"
     rf"(?:\s*\([^.;:]{{0,100}}\))?\s*,?\s*(?:of\s+)?"
     rf"(?:(?:an?|any|the|our|your|third[- ]party)\s+)?\b{_AI_TERM}\b"
@@ -287,7 +293,7 @@ def _governor(text: str) -> str:
     if _PASSIVE_CONTENT_GOVERNOR.fullmatch(text):
         scope = "qualified_restriction" if _QUALIFIER.search(text) else "prohibition"
         return f"content_{scope}"
-    if _UNACCEPTABLE_LIST.fullmatch(text):
+    if _UNACCEPTABLE_LIST.fullmatch(text) or _SERVICE_CONDUCT_LIST.search(text):
         return "prohibition"
     # An explicit list introduction (not merely a prohibition somewhere above an article).
     # A separate, earlier sentence in the same paragraph cannot supply the list's actor.
@@ -345,6 +351,18 @@ def _operative_text(text: str) -> str:
         maxsplit=1,
         flags=re.I,
     )[0]
+
+
+_LEADING_CARVEOUT = re.compile(
+    r"^(?:without (?:our |their |express,? |prior |written )*(?:consent|permission|approval)"
+    r"|except for use of [^,;:.]{1,80}\bAPI in accordance with [^,;:.]{1,60}\bterms),\s+",
+    re.I,
+)
+_MANUAL_ONLY = re.compile(
+    r"\bother than manually accessing (?:the )?publicly[- ]available portions? of "
+    r"(?:the|our) (?:services?|sites?)\s*[.;]?$",
+    re.I,
+)
 
 
 def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
@@ -428,7 +446,7 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
                 governor = line
                 governor_scope = "qualified_restriction" if scope == "permission" else scope
                 remaining = 32
-        elif line.rstrip().endswith(";") and _SERIES_GOVERNOR.search(line):
+        elif not governor_scope and line.rstrip().endswith(";") and _SERIES_GOVERNOR.search(line):
             governor = "You agree:"
             governor_scope = ""
             remaining = 32
@@ -501,7 +519,7 @@ def _add_plain_rule(
         return
     scope = (
         "qualified_restriction"
-        if _LOCAL_QUALIFIER.search(f"{clause} {qualifier_context}")
+        if _LOCAL_QUALIFIER.search(f"{_MANUAL_ONLY.sub('', clause)} {qualifier_context}")
         else "prohibition"
     )
     if _SCRAPING_ACTIVITY.search(operative):
@@ -511,7 +529,7 @@ def _add_plain_rule(
 
 
 def _add_governed_item(rules: set[tuple[str, str]], text: str, governing: str) -> None:
-    operative = _operative_text(text)
+    operative = _operative_text(_LEADING_CARVEOUT.sub("", text))
     inherited_content = governing in _CONTENT_GOVERNORS
     scope = _CONTENT_GOVERNORS.get(governing, governing)
     if scope != "permission" and (_QUALIFIER.search(text) or _LOCAL_QUALIFIER.search(text)):
