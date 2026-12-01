@@ -204,24 +204,25 @@ def test_machine_learning_hyphen_preserves_written_consent() -> None:
 
 @pytest.mark.asyncio
 async def test_complete_policy_html_survives_unavailable_link_budget() -> None:
-    records = json.loads(
-        (
-            ROOT / "data/validation/2026-12-01-policy-html-pair/sewing-ai-policy-inputs.json"
-        ).read_text()
-    )
-    by_url = {row["requested_url"]: row for row in records}
-    target = next(url for url in by_url if url.endswith("/ai-and-crawlers/"))
-    origin = "https://www.ohsewfearless.com"
+    # Newly authored HTML, not the private response or an additional live example.
+    origin = "https://example.org"
+    target = origin + "/policy/"
     requested: list[str] = []
 
     def respond(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
         requested.append(url)
-        row = by_url[url]
+        if url == origin + "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /")
+        assert url == target
         return httpx.Response(
-            row["status"],
-            headers={"content-type": row["headers"]["content-type"]},
-            text=row["text"],
+            200,
+            headers={"content-type": "text/html"},
+            text=(
+                "<p>Search engines may index the site's reviews.</p>"
+                "<p>Our articles may not be scraped or used to train an AI model.</p>"
+                "<a href='/other-terms'>Terms of use</a>"
+            ),
         )
 
     snapshot = await Scanner(
@@ -321,7 +322,21 @@ def test_v3_regression_receipt_retains_tested_rules_and_source_hashes() -> None:
     html = report["disclosed_html_pair"]
     labels = (ROOT / html["labels"]).read_bytes()
     assert html["labels_sha256"] == hashlib.sha256(labels).hexdigest()
-    for result in (html["writer_ai_grant"], html["sewing_ai_policy"]):
-        inputs = (ROOT / result["inputs"]).read_bytes()
-        assert result["inputs_sha256"] == hashlib.sha256(inputs).hexdigest()
-        assert result["requests"] == 2
+    pages = json.loads((ROOT / "validation/receipts-2026-12-01-policy-html-pair.json").read_text())
+    replay = json.loads(
+        (ROOT / "validation/results-2026-12-01-policy-html-v3-replay.json").read_text()
+    )
+    for page in pages:
+        result = html[page["case"].replace("-", "_")]
+        assert result["requests"] == page["requests"] == 2
+        comparisons = [r for r in replay["results"] if r["case"] == page["case"]]
+        assert {r["signal"] for r in comparisons} == {
+            "legal.scraping_restrictions",
+            "legal.ai_restrictions",
+        }
+        for row in comparisons:
+            field = "scraping" if "scraping" in row["signal"] else "ai"
+            assert row["result"] == "match"
+            assert result[field] == (
+                "correct_abstention" if row["actual_outcome"] == "no_evidence" else "match"
+            )
