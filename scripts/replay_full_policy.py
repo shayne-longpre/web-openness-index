@@ -28,7 +28,9 @@ def digest(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-async def read_policy(url: str, body: bytes) -> dict[str, dict[str, Any]]:
+async def read_policy(
+    url: str, body: bytes, *, witness_audit: bool = False
+) -> dict[str, dict[str, Any]]:
     """Use the fetched policy's exact bytes, not HTML reconstructed from its lines."""
     if not body or len(body.decode("utf-8")) >= MAX_DOCUMENT_TEXT_CHARS:
         raise ValueError("empty/oversized policy; cannot assert complete analysis")
@@ -72,7 +74,15 @@ async def read_policy(url: str, body: bytes) -> dict[str, dict[str, Any]]:
         result[field] = {
             "outcome": str(obs.outcome),
             "rules": [
-                {"id": d["rule"], "qualified": "qualifying language" in d.get("detail", "")}
+                {
+                    "id": d["rule"],
+                    "qualified": "qualifying language" in d.get("detail", ""),
+                    **(
+                        {"witness": d.get("sentence_sha256") or d.get("passage_sha256")}
+                        if witness_audit
+                        else {}
+                    ),
+                }
                 for d in decls
             ],
         }
@@ -131,7 +141,22 @@ def comparison(
     }
 
 
-async def replay(archive: Path, labels: Path = LABELS) -> dict[str, Any]:
+def shared_witnesses(label: str, whole: dict, spans: list[dict]) -> list[str]:
+    """The same rule, normalized source passage and qualification must recur in isolation."""
+
+    def keys(obs: dict) -> set[tuple[str, str]]:
+        return {
+            (r["id"], r["witness"])
+            for r in obs["rules"]
+            if r.get("witness") and r["qualified"] == (label == "qualified")
+        }
+
+    return sorted({h for span in spans for _, h in keys(span) & keys(whole)})
+
+
+async def replay(
+    archive: Path, labels: Path = LABELS, *, witness_audit: bool = False
+) -> dict[str, Any]:
     manifest = json.loads(labels.read_bytes())
     with archive.open("rb") as source:
         archive_hash = hashlib.file_digest(source, "sha256").hexdigest()
@@ -151,7 +176,7 @@ async def replay(archive: Path, labels: Path = LABELS) -> dict[str, Any]:
             member = bundle.read(f"tos/{case['id']}.txt")
             if digest(member) != case["sha256"]:
                 raise ValueError("source version mismatch")
-            whole = await read_policy(case["url"], member)
+            whole = await read_policy(case["url"], member, witness_audit=witness_audit)
             lines = member.decode().splitlines()
             fields: dict[str, Any] = {}
             for field in FIELDS:
@@ -162,13 +187,21 @@ async def replay(archive: Path, labels: Path = LABELS) -> dict[str, Any]:
                         raise ValueError(f"bad source lines: {case['id']}")
                     if label in {"restriction", "qualified"}:
                         sub = "\n".join(lines[first - 1 : last]).encode()
-                        focused.append((await read_policy(case["url"], sub))[field])
+                        focused.append(
+                            (await read_policy(case["url"], sub, witness_audit=witness_audit))[
+                                field
+                            ]
+                        )
                 fields[field] = comparison(
                     label,
                     whole[field],
                     focused,
                     exact_qualification=manifest["protocol"].get("exact_qualification", False),
                 )
+                if witness_audit and label in {"restriction", "qualified"}:
+                    fields[field]["shared_witnesses"] = shared_witnesses(
+                        label, whole[field], focused
+                    )
             rows.append(
                 {
                     "id": case["id"],
@@ -274,13 +307,18 @@ if __name__ == "__main__":
     actions.add_argument("--prior-grant-control", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--labels", type=Path, default=LABELS)
+    parser.add_argument(
+        "--witness-audit",
+        action="store_true",
+        help="also compare source passage hashes, not just rule IDs",
+    )
     args = parser.parse_args()
     if args.blank_review_form:
         report = blank_review_form(args.labels)
     elif args.prior_grant_control:
         report = asyncio.run(prior_grant_control(args.prior_grant_control))
     else:
-        report = asyncio.run(replay(args.archive, args.labels))
+        report = asyncio.run(replay(args.archive, args.labels, witness_audit=args.witness_audit))
     with args.output.open("x", encoding="utf-8") as f:
         f.write(json.dumps(report, indent=2) + "\n")
     print(

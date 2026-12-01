@@ -1,0 +1,12 @@
+{
+  "protocol":"Post-capture source audit, not four further observations. Both original HTML bodies matched their published SHA-256 and were complete. Each reference below is the digest of an operative whitespace-normalized sentence in the production HTML text (including block punctuation). The overall scan can say skipped when linked terms were outside the two-request budget. A known clause present but not detected on the selected page is still a page-level miss.",
+  "receipts":"receipts-december-list-live.json",
+  "live_report":"results-december-list-live.json",
+  "offline_repeat":"results-december-list-live-replay.json",
+  "references":[
+    {"case":"repit-policy","field":"scraping","sha256":"a771612241d6474471b4ead00eab975989b529f6975d8967c3ba064de28ac983","page_match":false},
+    {"case":"repit-policy","field":"ai","sha256":"f9fad7785b25aabb08d447bb57c4dedaae7e836ed202f27621c7382f7ece2d61","page_match":false},
+    {"case":"mindwell-terms","field":"scraping","sha256":"78890bfb4452cd82fda3093867dd2f63cbf7d18ce4a9d2ed1b5516aa8656c960","page_match":false},
+    {"case":"mindwell-terms","field":"ai","sha256":"1e2959fbee26c00479dcdf914d95d1218b71d960b269a7dba7a583bf625f3880","page_match":true}
+  ]
+}

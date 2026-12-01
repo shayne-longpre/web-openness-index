@@ -10,6 +10,46 @@ from web_openness.probes.base import ProbeContext
 from web_openness.probes.page_signals import PageSignalsProbe
 
 
+@pytest.mark.parametrize(
+    ("notice", "marker"),
+    [
+        ("<p>Subscribe to continue reading.</p>", "text:subscription-notice"),
+        (
+            '<div class="gh-post-upgrade-cta">'
+            "<h2>This post is for paying subscribers only.</h2></div>",
+            "text:subscription-notice",
+        ),
+        ("<p>Pay $2 to continue reading.</p>", "text:single-purchase-notice"),
+    ],
+)
+async def test_amp_conditional_notices_preserve_markup_but_do_not_prove_a_gate(
+    notice: str, marker: str
+) -> None:
+    conditional = (
+        '<section subscriptions-section="content-not-granted"><aside class="paywall">'
+        '<script src="https://cdn.tinypass.com/offer.js"></script>' + notice + "</aside></section>"
+    )
+    presence = {"dom:paywall", "resource:cdn.tinypass.com"}
+    for suffix, expected in (("", presence), (notice, presence | {marker})):
+        page = "<article>" + conditional + suffix + "</article>"
+        obs = (await PageSignalsProbe().collect(_context(page)))["human.paywall_detected"]
+        assert obs.outcome == "observed" and set(obs.value["markers"]) == expected
+
+
+async def test_dropping_a_conditional_word_does_not_manufacture_a_price_or_gate() -> None:
+    unknown = '<span subscriptions-display="granted">not </span>'
+    html = (
+        "<article><p>Pay " + unknown + "$2 to continue reading.</p>"
+        '<div class="gh-post-upgrade-cta"><h2>This post is '
+        + unknown
+        + "for paying subscribers only.</h2></div>"
+        "<aside><p>You have " + unknown + "reached your free article limit.</p>"
+        "<button>Subscribe</button><p>$5 per month</p></aside></article>"
+    )
+    obs = (await PageSignalsProbe().collect(_context(html)))["human.paywall_detected"]
+    assert obs.outcome == "no_evidence" and obs.value is None
+
+
 def _context(html: str | None, *, truncated: bool = False) -> ProbeContext:
     config = ScanConfig(request_delay_seconds=0)
     context = ProbeContext(
