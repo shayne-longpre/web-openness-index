@@ -3,7 +3,7 @@
 The real scanner runs unchanged. A wrapper retains its bounded response inputs
 privately so labels can be made without consulting predictions or fetching again.
 No archive requests, authentication, or challenge handling. Browser is opt-in,
-with up to four first-party requests and no interactions.
+with four first-party requests by default and no interactions.
 """
 
 import argparse
@@ -39,16 +39,21 @@ async def capture(
     robots_only: bool = False,
     openapi_only: bool = False,
     browser_pair: bool = False,
+    browser_max_requests: int = 4,
 ) -> None:
     if not 1 <= len(targets) <= 8:
         raise ValueError("this laptop capture accepts one to eight explicit targets")
+    if not 4 <= browser_max_requests <= 10 or (
+        browser_max_requests != 4 and (not browser_pair or len(targets) != 1)
+    ):
+        raise ValueError("a 5-10 request allowance requires exactly one explicit browser pair")
     output.mkdir(parents=True, exist_ok=False)
     config = ScanConfig(
         page_mode=True,
         request_budget=2 if robots_only or browser_pair else 3 if page_only or openapi_only else 6,
         browser_policy=BrowserPolicy(
             enabled=browser_pair,
-            max_requests=4,
+            max_requests=browser_max_requests,
             max_third_party_requests=0,
             max_response_bytes=250_000,
             max_total_response_bytes=500_000,
@@ -71,7 +76,14 @@ async def capture(
             "response_bytes": 500_000,
             "retries": 0,
             "browser": browser_pair,
-            "browser_max_requests": 4 if browser_pair else 0,
+            "browser_max_requests": browser_max_requests if browser_pair else 0,
+            "browser_max_response_bytes": config.browser_policy.max_response_bytes
+            if browser_pair
+            else 0,
+            "browser_max_total_bytes": config.browser_policy.max_total_response_bytes
+            if browser_pair
+            else 0,
+            "browser_wall_seconds": config.browser_policy.wall_time_seconds if browser_pair else 0,
             "archive": False,
             "page_only": page_only,
             "robots_only": robots_only,
@@ -163,11 +175,18 @@ def main() -> None:
         "--output", type=Path, required=True, help="new private directory under data/validation/"
     )
     parser.add_argument("--case", action="append", help="only these case IDs")
+    parser.add_argument(
+        "--browser-max-requests",
+        type=int,
+        choices=range(4, 11),
+        default=4,
+        help="first-party browser requests (default 4; a larger budget requires a single case)",
+    )
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument(
         "--browser-pair",
         action="store_true",
-        help="direct page and one fresh render; at most four browser requests, no third parties",
+        help="direct page and one fresh render; no third parties",
     )
     profiles.add_argument(
         "--openapi-only",
@@ -203,6 +222,7 @@ def main() -> None:
             robots_only=args.robots_only,
             openapi_only=args.openapi_only,
             browser_pair=args.browser_pair,
+            browser_max_requests=args.browser_max_requests,
         )
     )
 

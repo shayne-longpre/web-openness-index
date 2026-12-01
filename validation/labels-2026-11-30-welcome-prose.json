@@ -1,0 +1,21 @@
+{
+  "case": "hackdown-welcome",
+  "url": "https://lukalafaye.github.io/HackDown/welcome/",
+  "region": "main",
+  "method": "Prospective label from the author's first post and layouts. The opening paragraph includes an inline script which writes one of seven author-chosen weekday greetings between a salutation and the rest of the sentence. No libraries, images, interaction or clock assumption are needed. A direct parser must not read script source as if it were prose. The publisher explicitly wraps the work in main rather than article: count this as a main-landmark comparison only.",
+  "sources": [
+    "https://github.com/lukalafaye/HackDown/blob/b9932569055f55516186c073c791a98344201e08/_posts/2019-01-06-welcome.md#L9-L19",
+    "https://github.com/lukalafaye/HackDown/blob/b9932569055f55516186c073c791a98344201e08/_layouts/page.html",
+    "https://github.com/lukalafaye/HackDown/blob/b9932569055f55516186c073c791a98344201e08/_config.yml"
+  ],
+  "passages": [
+    {"id":"inserted-greeting-prefix","short_phrase":"On this ","direct":false,"browser":true},
+    {"id":"retained-salutation","short_phrase":"Hello wanderer!","direct":true,"browser":true},
+    {"id":"retained-clause","short_phrase":"you have approached a site","direct":true,"browser":true}
+  ],
+  "protocol":{"browser_max_requests":4,"browser_same_origin_paths":["/HackDown/welcome/"],"direct_request_limit":2,"browser_allowlist_limit":1,"third_party":0,"retries":0,"interactions":0},
+  "labels":[
+    {"case":"hackdown-welcome","signal":"crawler.browser_http_difference","value_path":["main_paragraphs_changed"],"expected_outcome":"observed","expected_value":true,"evidence":"The author inserts a weekday greeting into the first paragraph on load. It is not part of a paragraph's text in unexecuted source."},
+    {"case":"hackdown-welcome","signal":"crawler.browser_http_difference","value_path":["article_paragraphs_changed"],"expected_outcome":"observed","expected_value":null,"evidence":"A dated authored post in a main landmark without an article tag. A main-text finding should not silently become an article-tag comparison."}
+  ]
+}

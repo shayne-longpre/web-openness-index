@@ -464,7 +464,7 @@
         "crawler"
       ],
       "kind": "Observation",
-      "answers": "Status, address and article paragraphs: same / different / unknown; not visual readability"
+      "answers": "Status, address and scoped paragraphs: same / different / unknown. Article and main are separate; not visual readability."
     },
     "browser.navigation": {
       "label": "Where did the optional browser visit end?",
@@ -581,7 +581,7 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Single purchase / subscriber notice / paid-work declaration / weaker markup or resource hints / none seen"
+      "answers": "Single purchase / subscriber notice / exhausted allowance with paid offer / paid-work declaration / weaker hints / none seen"
     },
     "human.cookie_wall_detected": {
       "label": "Are there signs of a cookie-consent interface?",

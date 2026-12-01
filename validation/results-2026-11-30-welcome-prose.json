@@ -1,0 +1,40 @@
+{
+  "labels_sha256": "f3a8da1317eebe319034de8cac9ebb0c15ee11568b9c277a205595bd6155549c",
+  "capture_code_sha256": "a18c11d32cd8222a7f34ca713688edf3cc8c5ca42ec77a23085cc30b96b48938",
+  "mode": "live_capture",
+  "counts": {
+    "match": 2
+  },
+  "signal_count": 1,
+  "case_count": 1,
+  "results": [
+    {
+      "case": "hackdown-welcome",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "main_paragraphs_changed"
+      ],
+      "evidence": "The author inserts a weekday greeting into the first paragraph on load. It is not part of a paragraph's text in unexecuted source.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "c234a523-e7ac-4706-8371-a3d2357f5c0b"
+    },
+    {
+      "case": "hackdown-welcome",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": null,
+      "value_path": [
+        "article_paragraphs_changed"
+      ],
+      "evidence": "A dated authored post in a main landmark without an article tag. A main-text finding should not silently become an article-tag comparison.",
+      "actual_outcome": "observed",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "c234a523-e7ac-4706-8371-a3d2357f5c0b"
+    }
+  ]
+}

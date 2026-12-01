@@ -1,0 +1,30 @@
+{
+  "method": "Predeclared from the author's pinned publication source, before contacting the target. Positive: two substantive paragraphs in the Notes on Polarization section should disappear from the initial article DOM; a nearby main-text paragraph should remain. No reader action or statement about visual access.",
+  "case": "ncase-autumn-polarization",
+  "url": "https://blog.ncase.me/signal-boost-autumn-2025/",
+  "revision": "2e75feceb8743a09a99409e6555c6b89ec7ed369",
+  "sources": [
+    "https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/src/posts/signal-boost-autumn-2025.md",
+    "https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/signal-boost-autumn-2025/index.html#L768-L785",
+    "https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/scripts/page.js#L327-L368",
+    "https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/scripts/nutshell-v1.0.5.js"
+  ],
+  "passages": [
+    {"id": "section-opening", "short_phrase": "Not all polarization is bad", "direct": true, "browser": false},
+    {"id": "section-example", "short_phrase": "When people get along despite having radically different beliefs", "direct": true, "browser": false},
+    {"id": "retained-main-paragraph", "short_phrase": "Let's leave on that hopeful note.", "direct": true, "browser": true}
+  ],
+  "protocol": {
+    "direct_requests": 2, "browser_max_requests": 10, "browser_wall_seconds": 20,
+    "direct_response_bytes": 500000, "browser_response_bytes": 250000,
+    "browser_total_bytes": 500000, "third_party": 0, "interactions": 0, "retries": 0,
+    "browser_same_origin_paths": [
+      "/signal-boost-autumn-2025/", "/styles/Merriweather/merriweather.css",
+      "/styles/Open_Sans/opensans.css", "/styles/littlefoot.css", "/styles/page.css",
+      "/scripts/page.js", "/scripts/littlefoot.js", "/scripts/nutshell-v1.0.5.js"
+    ]
+  },
+  "labels": [
+    {"case":"ncase-autumn-polarization","signal":"crawler.browser_http_difference","value_path":["article_paragraphs_changed"],"expected_outcome":"observed","expected_value":true,"evidence":"The author marks Notes on Polarization as an expandable section and links to it from earlier prose. On initial load page.js starts Nutshell, whose hideHeadings removes the marked heading and its following content up to the next separator/heading. The deployed HTML contains seven authored paragraphs in this section, not just a widget label."}
+  ]
+}

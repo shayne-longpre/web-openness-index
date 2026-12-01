@@ -3,6 +3,8 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 from web_openness.client import FetchResult
+from web_openness.meter_notice import MARKER as EXHAUSTED_METER_MARKER
+from web_openness.meter_notice import MeterNotice
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
 from web_openness.probes.base import ProbeContext, mark_absences_inconclusive, observation
 from web_openness.purchase_notice import PurchaseNotice
@@ -107,6 +109,7 @@ class PageSignalsHTMLParser(HTMLParser):
         self.login_notice = False
         self.paid_notice = False
         self.purchase_notice = PurchaseNotice()
+        self.meter_notice = MeterNotice()
         self._cta_wrappers: list[str] = []
         self._cta_heading = False
         self._heading_text = ""
@@ -118,11 +121,12 @@ class PageSignalsHTMLParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
+        values = {key.lower(): value or "" for key, value in reversed(attrs)}
+        self.meter_notice.start(tag, values)
         if tag in {"template", "svg", "math", "code", "pre"}:
             self._inert.append(tag)
         if self._inert:
             return
-        values = {key.lower(): value or "" for key, value in reversed(attrs)}
         self.purchase_notice.start(tag, values)
         if tag == "form":
             self._inside_form = True
@@ -176,6 +180,7 @@ class PageSignalsHTMLParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
+        self.meter_notice.end(tag)
         if self._inert:
             if self._inert[-1] == tag:
                 self._inert.pop()
@@ -205,6 +210,7 @@ class PageSignalsHTMLParser(HTMLParser):
             self._noscript_depth -= 1
 
     def handle_data(self, data: str) -> None:
+        self.meter_notice.data(data)
         if not self._ignore_text and not self._noscript_depth and not self._inert:
             text = " ".join(data[:512].split())
             self.login_notice |= bool(LOGIN_NOTICE.match(text))
@@ -287,6 +293,8 @@ class PageSignalsProbe:
             paywall_markers.add("text:subscription-notice")
         if parser.purchase_notice.found:
             paywall_markers.add("text:single-purchase-notice")
+        if parser.meter_notice.found:
+            paywall_markers.add(EXHAUSTED_METER_MARKER)
         if set(structured.accessible_for_free) == {False}:
             paywall_markers.add("jsonld:isAccessibleForFree=false")
 
@@ -304,6 +312,7 @@ class PageSignalsProbe:
                 score=0.8
                 if parser.paid_notice
                 or parser.purchase_notice.found
+                or parser.meter_notice.found
                 or "jsonld:isAccessibleForFree=false" in paywall_markers
                 else 0.6,
             ),

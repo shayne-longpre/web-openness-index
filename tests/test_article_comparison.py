@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from web_openness.article_text import MAX_DOCUMENT_CHARS, article_fingerprint
+from web_openness.article_text import MAX_DOCUMENT_CHARS, article_fingerprint, main_fingerprint
 from web_openness.browser_policy import BrowserRender
 from web_openness.client import FetchResult
 from web_openness.models import RequestRecord
@@ -40,12 +40,26 @@ def test_unknown_is_not_a_different_or_unchanged_article() -> None:
         article_fingerprint=article_fingerprint("<article><p>Updated.</p></article>"),
     )
     assert _http_comparison(direct, browser)["article_paragraphs_changed"] is True
+    plain = "<main><p>A report.</p></main>"
+    marked = replace(
+        direct, body=plain.encode(), headers={"content-type": "Text/HTML; charset=utf-8"}
+    )
+    rendered_main = replace(
+        browser, article_fingerprint=None, main_fingerprint=main_fingerprint(plain)
+    )
+    same = _http_comparison(marked, rendered_main)
+    assert same["main_paragraphs_changed"] is False and same["article_paragraphs_changed"] is None
+    assert _http_comparison(direct, rendered_main)["main_paragraphs_changed"] is None
+    for unusable in (replace(marked, truncated=True), replace(marked, final_url=url + "/other")):
+        assert _http_comparison(unusable, rendered_main)["main_paragraphs_changed"] is None
     for missing in (
         None,
         replace(direct, error="timed out"),
         replace(direct, truncated=True),
         replace(direct, status_code=503),
         replace(direct, headers={"content-type": "text/plain"}),
+        replace(direct, headers={"content-type": "text/plain; name=html"}),
+        replace(direct, headers={"content-type": "application/nothtml"}),
         replace(direct, body=b"<article></article>"),
         replace(direct, final_url="https://example.org/different-work"),
         replace(
@@ -60,6 +74,45 @@ def test_unknown_is_not_a_different_or_unchanged_article() -> None:
         ]
         is None
     )
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        "<main><p>A.</p></main><main><p>B.</p></main>",
+        "<main><p>Outer</p><article><p>Inner</p></article></main>",
+        "<main><p>Unclosed.</p>",
+        "<main><p></p><aside><p>Neighbor.</p></aside></main>",
+        "<main><p>Shadow<template shadowrootmode='open'>Different.</template></p></main>",
+    ],
+)
+def test_main_is_not_a_guess_at_missing_article_content(html: str) -> None:
+    assert main_fingerprint(html) is None
+
+
+@pytest.mark.skipif(os.getenv("WOI_BROWSER_TESTS") != "1", reason="opt-in offline Chromium")
+def test_inline_prose_changes_only_the_main_comparison_in_a_real_browser() -> None:
+    from playwright.sync_api import sync_playwright
+
+    from web_openness.playwright_worker import _DOCUMENT_COUNTS_SCRIPT
+
+    source = '<main><p>Hello <script>document.write("again ")</script>reader.</p></main>'
+    with sync_playwright() as runtime:
+        browser = runtime.chromium.launch()
+        page = browser.new_page(offline=True)
+        page.set_content(source)
+        counts = page.evaluate(_DOCUMENT_COUNTS_SCRIPT, MAX_DOCUMENT_CHARS)
+        assert counts["articleHtml"] == ""
+        assert main_fingerprint(source) == main_fingerprint("<main><p>Hello reader.</p></main>")
+        assert main_fingerprint(counts["mainHtml"]) == main_fingerprint(
+            "<main><p>Hello again reader.</p></main>"
+        )
+        assert main_fingerprint(counts["mainHtml"]) != main_fingerprint(source)
+        page.locator("main").evaluate(
+            "e => e.attachShadow({mode:'open'}).innerHTML = '<p>Other view.</p>'"
+        )
+        assert not page.evaluate(_DOCUMENT_COUNTS_SCRIPT, MAX_DOCUMENT_CHARS)["mainHtml"]
+        browser.close()
 
 
 @pytest.mark.skipif(os.getenv("WOI_BROWSER_TESTS") != "1", reason="opt-in offline Chromium")

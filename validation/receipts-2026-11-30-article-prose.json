@@ -1,0 +1,32 @@
+{
+  "mode": "live_capture",
+  "case": "ncase-autumn-polarization",
+  "url": "https://blog.ncase.me/signal-boost-autumn-2025/",
+  "run_id": "c16787ae-1780-4f88-b2ab-4341dd927f12",
+  "started_at": "2026-12-01T02:05:32.082646Z",
+  "completed_at": "2026-12-01T02:05:39.705000Z",
+  "local_observation_date": "2026-11-30",
+  "code_sha256": "a35778e4d1badd57c3325a72f7dfb7a2c232161740121f6461f8aa710da800a6",
+  "labels_sha256": "2eef25d09b84b132db96daa387971af39fae5ac8c454809374b6843fb9d4de4b",
+  "direct": {
+    "requests": 2, "robots_status": 404, "robots_response_bytes": 9379,
+    "page_status": 200, "page_response_bytes": 106752, "page_truncated": false,
+    "html_sha256": "298101a9786b8b40eed171c2a24fcfb5e7203d1b7daf3322688dc67d9c5fb1e0",
+    "document_chars": 106289,
+    "fingerprint": "b7509b13a44df2e005306e88d0a17f0aef05b5e2b667b76804391ef823cde307",
+    "passages": {"section-opening":true,"section-example":true,"retained-main-paragraph":true}
+  },
+  "browser": {
+    "navigations": 1, "status": 200, "requests": 8, "third_party_requests": 0,
+    "blocked_requests": 49, "transferred_response_bytes": 377836, "document_chars": 109080,
+    "document_char_delta": 2791, "article_paragraphs_changed": false,
+    "fingerprint": "b7509b13a44df2e005306e88d0a17f0aef05b5e2b667b76804391ef823cde307",
+    "passages": {"section-opening":true,"section-example":true,"retained-main-paragraph":true},
+    "authorized_paths": [
+      "/signal-boost-autumn-2025/", "/styles/Open_Sans/opensans.css",
+      "/styles/Merriweather/merriweather.css", "/styles/littlefoot.css", "/styles/page.css",
+      "/scripts/nutshell-v1.0.5.js", "/scripts/page.js", "/scripts/littlefoot.js"
+    ]
+  },
+  "interactions": 0, "retries": 0
+}

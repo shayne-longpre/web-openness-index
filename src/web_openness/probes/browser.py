@@ -1,7 +1,7 @@
 from typing import cast
 from urllib.parse import urlsplit
 
-from web_openness.article_text import article_fingerprint
+from web_openness.article_text import article_fingerprint, main_fingerprint
 from web_openness.browser_policy import (
     BrowserPolicyError,
     BrowserRender,
@@ -104,7 +104,7 @@ def _browser_observations(
         source_url=rendered.final_url,
         observed_at=rendered.observed_at,
         http_status=rendered.status_code,
-        note="fresh browser context; no page interactions",
+        note=f"no interaction; {rendered.blocked_request_count} browser requests blocked locally",
     )
     evidence = [browser_evidence]
     homepage = context.shared.get("homepage_response")
@@ -117,7 +117,7 @@ def _browser_observations(
             _http_comparison(homepage, rendered),
             confidence=Confidence.CONFIRMED,
             score=1.0,
-            method="direct HTTP response compared with a fresh rendered browser document",
+            method="direct HTTP versus the bounded browser visit; not unrestricted readability",
             evidence=evidence,
         ),
         "browser.navigation": observation(
@@ -172,6 +172,7 @@ def _http_comparison(homepage: object, rendered: BrowserRender) -> dict[str, obj
             "browser_final_url": rendered.final_url,
             "rendered_document_chars": rendered.document_chars,
             "article_paragraphs_changed": None,
+            "main_paragraphs_changed": None,
         }
 
     http_final_url = homepage.final_url or homepage.requested_url
@@ -190,26 +191,34 @@ def _http_comparison(homepage: object, rendered: BrowserRender) -> dict[str, obj
             "rendered_document_chars": rendered.document_chars,
             "document_char_delta": None,
             "article_paragraphs_changed": None,
+            "main_paragraphs_changed": None,
         }
 
     http_status = homepage.status_code
     assert http_status is not None
     http_accessible = 200 <= http_status < 400
     browser_status = rendered.status_code
-    direct_article = (
-        article_fingerprint(homepage.text)
-        if http_status == browser_status == 200
+    comparable = (
+        http_status == browser_status == 200
         and not homepage.truncated
         and http_final_url == rendered.final_url
-        and rendered.article_fingerprint
-        and "html" in homepage.headers.get("content-type", "").lower()
-        else None
+        and homepage.headers.get("content-type", "").partition(";")[0].strip().lower()
+        in {"text/html", "application/xhtml+xml"}
+    )
+    direct_article = (
+        article_fingerprint(homepage.text) if comparable and rendered.article_fingerprint else None
+    )
+    direct_main = (
+        main_fingerprint(homepage.text) if comparable and rendered.main_fingerprint else None
     )
     return {
         "http_available": True,
         "article_paragraphs_changed": (
             direct_article != rendered.article_fingerprint if direct_article else None
         ),
+        "main_paragraphs_changed": direct_main != rendered.main_fingerprint
+        if direct_main
+        else None,
         "http_status": homepage.status_code,
         "browser_status": rendered.status_code,
         "status_changed": http_status != browser_status if browser_status is not None else None,

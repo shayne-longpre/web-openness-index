@@ -1,0 +1,15 @@
+[
+  {
+    "id": "northern-miner-limit",
+    "url": "https://www.northernminer.com/subscribe-login/?id=1000481692",
+    "label": "publisher_labeled_limit_notice",
+    "reference": "Indexed first-party landing page, title Free Article Limit Reached, heading describing a limit of free weekly articles, paid NEWS+MARKETS membership; this link is already the notice, not an article or session simulation.",
+    "exclude": "Do not visit the underlying work, use tokens, change reader state or follow a redirect."
+  },
+  {
+    "id": "northern-miner-contact",
+    "url": "https://www.northernminer.com/contact/",
+    "label": "ordinary_contact_no_exhausted_notice",
+    "reference": "Indexed first-party Contact page; includes subscription support and sign-in links in a shared template, not an article. Negative control only for an explicit exhausted-meter notice."
+  }
+]
