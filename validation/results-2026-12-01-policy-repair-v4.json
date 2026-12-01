@@ -1,0 +1,77 @@
+{
+  "mode": "offline_disclosed_policy_repair_regression",
+  "live_requests": 0,
+  "implementation_sha256": {
+    "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+    "policy_clauses.py": "f48685550e0dab59f69cdbd0d7f6b6813540dba41a947f696f8f22f62491c785"
+  },
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "disclosed_repairs": {
+    "harmful_automated_collection": {
+      "source_sha256": "2d5b5988bb6c18e09bd9c2c80d1fbbe79a7c9467fd76f7b3371759d70a5ddb0f",
+      "labeled_lines": [27, 34],
+      "whole_document": ["scraping", "qualified_restriction"],
+      "labeled_span": ["scraping", "qualified_restriction"],
+      "scope": "Automated download or export conditioned on interference, disruption, or server burden; generic load wording is excluded."
+    },
+    "third_party_rightsholder_ai": {
+      "source_sha256": "e081ca56a2372ebfa72955b71e319a36588dd29fdd60703aa7ae730625222037",
+      "labeled_lines": [217, 218],
+      "whole_document": ["ai", "qualified_restriction"],
+      "labeled_span": ["ai", "qualified_restriction"],
+      "scope": "Third-party AI use of separately delivered rights-holder content requires authorization; the operator's own opt-in promise remains outside the rule."
+    },
+    "governed_html_authorization": {
+      "labels": "validation/labels-2026-12-01-policy-html-confirmation.json",
+      "labels_sha256": "714181f3881c2dc1fc1628da700138d3c41954f11b7cfd310301ba250abb3a33",
+      "optional_private_inputs_sha256": "954f60e1abd3eb942160d75b5d36fc0af8e52cbae26883ab15682aa29efd5e15",
+      "offline_replay_matches": 2,
+      "signals": {
+        "scraping": "qualified_restriction",
+        "ai": "qualified_restriction"
+      },
+      "scope": "A written-authorization paragraph governs adjacent HTML list items and the equivalent flattened text. The two-response replay made zero live requests."
+    },
+    "negative_publisher_content": {
+      "synthetic_clause": "None of our content may be scraped or stored to train AI models.",
+      "signals": {
+        "scraping": "prohibition",
+        "ai": "prohibition"
+      }
+    }
+  },
+  "opened_regressions": {
+    "original": {
+      "labels": "validation/full-policy-panel.json",
+      "labels_sha256": "9d88c0bc355f900a7bb59d3a3711e0f11c91ea2e01f1eac07310735386a83611",
+      "scraping": [11, 11],
+      "ai": [11, 11]
+    },
+    "primary": {
+      "labels": "validation/fresh-policy-panel.json",
+      "labels_sha256": "da2c33c745a01fa699baa73f0e7a777c82949e5e13d594c43a39edd565c65347",
+      "scraping": [13, 13],
+      "ai": [13, 13]
+    },
+    "reserve": {
+      "labels": "validation/reserve-policy-panel.json",
+      "labels_sha256": "6496c409f6bdc7dbebf3279807679c34764c7d6a02eba7e15d7fdf2ce7869a7d",
+      "scraping": [6, 6],
+      "ai": [6, 6]
+    },
+    "historical_secondary": {
+      "labels": "validation/policy-second-holdout-labels.json",
+      "labels_sha256": "95951d31e8c644d0e26e4d4f278ddf808333021682f22887ce6cfdba3a8acef7",
+      "comparable_matches": [7, 7],
+      "not_comparable": 2
+    }
+  },
+  "contrast_scope": [
+    "No generic server-load finding without an automated collection action.",
+    "No operator-own-use finding without an external actor.",
+    "No affirmative grant reversal.",
+    "No passive governor inheritance across a sentence or heading boundary.",
+    "No publisher-material inference from user-owned content."
+  ],
+  "limitations": "All named sources were disclosed development evidence before this repair. Hidden panel identities and cases were not inspected. This is a deterministic repair receipt, not a fresh transfer estimate."
+}

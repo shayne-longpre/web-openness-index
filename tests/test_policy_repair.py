@@ -506,3 +506,20 @@ def test_v3_regression_receipt_retains_tested_rules_and_source_hashes() -> None:
             assert result[field] == (
                 "correct_abstention" if row["actual_outcome"] == "no_evidence" else "match"
             )
+
+
+def test_v4_repair_receipt_pins_disclosed_sources_and_opened_regressions() -> None:
+    report = json.loads((ROOT / "validation/results-2026-12-01-policy-repair-v4.json").read_text())
+    assert report["live_requests"] == 0
+    assert report["implementation_sha256"] == {
+        "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+        "policy_clauses.py": "f48685550e0dab59f69cdbd0d7f6b6813540dba41a947f696f8f22f62491c785",
+    }
+    for cohort in report["opened_regressions"].values():
+        labels = (ROOT / cohort["labels"]).read_bytes()
+        assert cohort["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+
+    html = report["disclosed_repairs"]["governed_html_authorization"]
+    labels = (ROOT / html["labels"]).read_bytes()
+    assert html["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+    assert html["offline_replay_matches"] == 2

@@ -1,0 +1,56 @@
+{
+  "version": "1",
+  "cohort": "transfer-primary",
+  "freeze_utc": "2026-12-01T06:08:56.812361+00:00",
+  "source": {
+    "dataset": "Joseph Marvin Imperial, Daniel Slate and Noam Kolt, ScrapeBench (2026)",
+    "revision": "3f605d1a50f273173eb6206ecbec9417d784c644",
+    "card": "https://huggingface.co/datasets/josephimperial/ScrapeBench/blob/3f605d1a50f273173eb6206ecbec9417d784c644/README.md",
+    "archive": "https://huggingface.co/datasets/josephimperial/ScrapeBench/resolve/3f605d1a50f273173eb6206ecbec9417d784c644/data/tos.zip",
+    "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab"
+  },
+  "protocol": {
+    "collector": {
+      "policy_signals.py": "f538725ff9fdfcd3b43a9157af8367cc1554e1297834c5cb9dfa771dbed194a9",
+      "policy_clauses.py": "c9cb4cc05644f13b82ec39877dbf62472183e969d70430d1c8df7e00f87770d7"
+    },
+    "collector_note": "Hashes of the pre-repair implementation; match and report the separately released implementation lock before any scoring.",
+    "supplemental_grants": [
+      {
+        "field": "scraping",
+        "reference": "validation/publisher-policy-replay.json#plos-tdm",
+        "expected": "explicit_grant",
+        "purpose": "Prior PLOS explicitly permits article mining, no unlimited server use, published human review. Historical clause only; no denominator inflation."
+      },
+      {
+        "field": "ai",
+        "url": "https://github.com/deepseek-ai/DeepSeek-R1/blob/0cf78561f1d51c84a21b2190626b21116d5c68bb/README.md#7-license",
+        "expected": "explicit_grant",
+        "fixture": "DeepSeek-R1 series support commercial use, allow for any modifications and derivative works, including, but not limited to, distillation for training other LLMs.",
+        "purpose": "Affirmative operator model-family license direction, with distinct base-model licenses. Not a grant over website articles or a full policy. No unqualified, independently attested AI grant identified in the chosen full-document source."
+      }
+    ],
+    "stopping_gate": "All comparable documents with matching supported rule on a predeclared passage including qualification if required; separately inspect actor/exception mistakes, no false positives and no lost/reversed use grants, at least two positive and two negative operators/field, real-page limits remain. Unknown/ambiguous are unscored even when collector abstains. Report any wrong qualifications for unconditional provisions separately. No rerunning/tuning on the reserve; only authorize reserve if a primary miss is repaired after disclosure and a second code lock issued. No substitutions, no pooling, no evaluation beyond these two panels in this tranche.",
+    "source_labels": "Project AI reader, separate from developer, examined complete archive texts and terms-only external labels. The external GPT-derived ScrapeBench tos_scraping column is not human-adjudicated itemwise and supplies no AI labels. Whole raw text, not original HTML. No acquisition or publisher network traffic. Consult original field semantics and score comparison in scripts/replay_full_policy.py; no evidence ≠ authorization; scope is the identified agreement/actors and content, not a site’s overall legal situation.",
+    "ownership_audit": "Compared all four earlier full-document panels, historical clause/holdout manifests, live pilots incl Rolfje, Oh Sew Fearless and Artiga, plus operator family/aliases, exact hashes, 179 repository validation JSONs at 0a968b3e20ab86515bc9e77647b7b5e960b49622 and 616 local JSONs (structured operator/URL fields). No tested subject matches. Avoided multiple Fandom brands, Musixmatch as another TPG property, and former Epic subsidiary Bandcamp. This is not a beneficial ownership audit. Archive original source labels preserved verbatim; dated snapshots only.",
+    "second_reader_ids": [
+      "artstation.com",
+      "rumble.com",
+      "blu-ray.com"
+    ]
+  },
+  "cases":[
+    {"id":"blu-ray.com","operator":"Blu-ray.com","split":"transfer-primary","url":"https://www.blu-ray.com/legal/","sha256":"e2677eca808ab6f93f596610ea75fe83f56ced3799098d224c81a74ed5abb020","version":null,"archive_scraping":"prohibited","scraping":["qualified",[[189,190],[210,215]]],"ai":["incomparable",[[189,190],[210,215]]],"note":"Readers need written consent to crawl. Ordinary search-engine bots and automatic RSS fetching exempt; non-systematic small manual scraping expressly allowed. AI bots in heading but no express prohibition on training or downstream AI use; ambiguous for broader AI-usage field, not scored as a negative. Not the Blu-ray Disc Association."},
+    {"id":"artstation.com","operator":"Epic Games / ArtStation","split":"transfer-primary","url":"https://www.artstation.com/tos","sha256":"7455a1311cd7afd99d540b8a5292a6bdcfe25d9325550637f57d7190e78757ed","version":null,"archive_scraping":"prohibited","scraping":["qualified",[[370,382],[400,402]]],"ai":["qualified",[[604,610],[370,382]]],"note":"Collection except as agreement permits. Creators may tag projects NoAI, which bars dataset/model development and inputs using that material: tag/choice is operative. Epic’s own promise at 612 applies regardless of tag and is not a broader prohibition on readers."},
+    {"id":"genius.com","operator":"Genius / MediaLab","split":"transfer-primary","url":"https://genius.com/terms","sha256":"81e85e335d0f7399d3b5269052f057632b9d3a5e17209d3c8e903ca89d628081","version":"2026-01-13","archive_scraping":"prohibited","scraping":["qualified",[[71,71]]],"ai":["qualified",[[65,65],[71,71]]],"note":"Scraping Genius content and AI-related uses controlled by express written authorization; commercial-use terms also require signed consent. Separate automated harvesting ban reaches service content as well as private user information."},
+    {"id":"rateyourmusic.com","operator":"Sonemic, Inc.","split":"transfer-primary","url":"https://rateyourmusic.com/tos","sha256":"1a356db09f583814648fdb5be066949006202b933e7debab4c75c5e607604c2a","version":null,"archive_scraping":"prohibited","scraping":["qualified",[[22,26]]],"ai":["restriction",[[18,18]]],"note":"Sonemic bars automated/equivalent manual capture aimed at obtaining material by means not purposely offered by the site. A license for information purposely offered to download expressly excludes using/allowing third parties to use it for AI training and model improvement. Not a grant for all contents or all AI activities."},
+    {"id":"coursera.org","operator":"Coursera","split":"transfer-primary","url":"https://coursera.org/about/terms","sha256":"120033f6a51a13e0ed76ae94384f29bc368d9df285af2ba12946e1cc737ec0e2","version":null,"archive_scraping":"prohibited","scraping":["qualified",[[151,152]]],"ai":["qualified",[[151,153]]],"note":"Shared consent heading governs manual, mechanical and automated scraping as well as data mining and model training, including noncommercial purposes. General classroom AI/course features and student plagiarism are separate."},
+    {"id":"rumble.com","operator":"Rumble Inc.","split":"transfer-primary","url":"https://rumble.com/s/terms","sha256":"7e7dd0eccc87fc398dcd77020c022d2d4390e4f436afd3f7f7fb3d3e8d1a597e","version":"2025-09-26","archive_scraping":"prohibited","scraping":["qualified",[[23,24]]],"ai":["different_actor",[[116,116]]],"note":"Automated interaction/access requires Rumble’s prior written permission. In contrast, a contributor grants Rumble training and sublicensing rights over submitted content; this is not a grant to any reader or a visitor restriction on training."},
+    {"id":"bandsintown.com","operator":"Bandsintown, LLC","split":"transfer-primary","url":"https://corp.bandsintown.com/data-applications-terms","sha256":"2fc8600ab146255e60ef76d88bb048f2643d84466a4fffda7a7cd74a1c72edc6","version":"2019-02-25","archive_scraping":"prohibited","scraping":["qualified",[[73,77]]],"ai":["no_explicit",[]],"note":"Partner/data-application terms prohibit collection with automation other than authorized Bandsintown Data Applications operated in accordance with these terms. Not a site-wide rule for fans; API quotas are separate."},
+    {"id":"data.gouv.fr","operator":"French Republic / DINUM","split":"transfer-primary","url":"https://www.data.gouv.fr/pages/legal/licences","sha256":"9ef8a586d6ab67b0e11b0b15517b94c25af2f665b019a81d665c2a6ec79836e2","version":null,"archive_scraping":"permissible","scraping":["no_explicit",[[17,19],[25,33],[43,50]]],"ai":["no_explicit",[[17,19],[25,33]]],"note":"Open-data interface expressly allows users to download datasets at any time. Contributors can publish APIs. The policy does not specify scraping the website or training models: broad download/reuse is not a pure grant of either."},
+    {"id":"adblockplus.org","operator":"eyeo / Adblock Plus / Blockthrough","split":"transfer-primary","url":"https://adblockplus.org/terms","sha256":"2bae2fc9e2113ea1a17416ba63d4b9325959e4df2c64df8d2f909752d24f1dab","version":"2025-12-12","archive_scraping":"permissible","scraping":["no_explicit",[]],"ai":["no_explicit",[]],"note":"End-user software/services terms; subscription auto-renewal and filtering functionality are not visitor scraping or AI clauses."},
+    {"id":"redbubble.com","operator":"Redbubble / Articore Group","split":"transfer-primary","url":"https://www.redbubble.com/agreement","sha256":"b420246cd284ab38f574dfcb3726e86e64b247fe2790d9c21f5cc48acafde20c","version":"2025-09-01","archive_scraping":"prohibited","scraping":["no_explicit",[[64,64]]],"ai":["no_explicit",[]],"note":"Marketplace publication of user submissions is automated by the operator; no express outside collection or model-use rule. Ordinary licensing and rights in designs are not affirmative permission for either activity."},
+    {"id":"ultimate-guitar.com","operator":"Ultimate Guitar / Muse Group","split":"transfer-primary","url":"https://www.ultimate-guitar.com/about/tos.htm","sha256":"dc681e0ded4f213b21b01e5787b40a1ed1aacf9176dc61a3b8c11fadb5da16e8","version":"2021-06-15","archive_scraping":"prohibited","scraping":["no_explicit",[]],"ai":["no_explicit",[]],"note":"App/software auto-updates and subscription renewal are not restrictions on automated extraction. Copyrighted music terms do not expressly address AI training on available material."},
+    {"id":"serebii.net","operator":"Serebii.net Forums","split":"transfer-primary","url":"https://forums.serebii.net/help/terms/","sha256":"e410efa1a020d11f5717bd16652335bfbc77e1275b0f62a5928a262a303b0958","version":null,"archive_scraping":"permissible","scraping":["incomparable",[[24,30]]],"ai":["incomparable",[[24,30]]],"note":"The supplied full text governs a discussion forum, accounts and content submissions; it is not a content-use policy for the site’s public reference material. Retain both unscored outputs."}
+  ]
+}
