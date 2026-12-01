@@ -66,6 +66,20 @@ _PROHIBITION = re.compile(
     r"(?:shall not|may not|must not|not to)|prohibited (?:uses|activities))\s*[:.]?",
     re.I,
 )
+_PASSIVE_CONTENT_LEAD = (
+    r"(?:(?:unless|except when|except where)[^,]{0,140},\s*)?"
+    r"(?<!user )(?<!your )(?<!third-party )(?<!third party )"
+    r"(?:(?:our|the|this|any|the publisher['\u2019]s)\s+)?"
+    r"(?:content|materials?|data|articles?|publications?)\b"
+    r"(?:(?![;:]|\.\s).){0,180}?\b(?:may|must|shall|can)\s+not\s+be\s+"
+    r"(?:used|copied|collected|accessed|extracted|reproduced)\s+for"
+)
+_PASSIVE_CONTENT_GOVERNOR = re.compile(rf"{_PASSIVE_CONTENT_LEAD}\s*[:.]?", re.I)
+_PASSIVE_CONTENT_LIST_START = re.compile(rf"(?P<governor>{_PASSIVE_CONTENT_LEAD})\s*:\s*", re.I)
+_CONTENT_GOVERNORS = {
+    "content_prohibition": "prohibition",
+    "content_qualified_restriction": "qualified_restriction",
+}
 _UNDERTAKING = re.compile(
     rf"\b{_READER_SUBJECT}\b[^:.;]{{0,180}}?"
     r"(?:(?:agree|undertake) (?:that you )?)?"
@@ -83,11 +97,13 @@ _NUMBERED = re.compile(r"^\s*(\d+(?:\.\d+)+|\d+)[.)]?\s+")
 _LANGUAGE_SCOPE = re.compile(
     r"\b(?:for (?:authors?|reviewers?|editors?)|(?:they|we) (?:agree|promise|undertake)|"
     r"(?:say|says|said|claim|claims|example|illustration|hypothetical)|your own|"
-    r"another publisher|other (?:sites?|publishers?)|third[- ]party material)\b",
+    r"another publisher|other (?:sites?|publishers?)|third[- ]party material|"
+    r"(?:your|users?(?:['\u2019]s?)?|uploaders?(?:['\u2019]s?)?) content)\b",
     re.I,
 )
 _ITEM = re.compile(
-    r"^(?:\([\divx]+\)\s*|[\divx]+[.)]\s*)?(?:to use|use|using|training|train|"
+    r"^(?:\([\divx]+\)\s*|[\divx]+[.)]\s*)?(?:(?:bulk|systematic)\s+)?"
+    r"(?:to use|use|using|training|train|"
     r"developing|develop|scrape|scraping|crawl|crawling|collect|copy|download|harvest|"
     r"extract|access|apply|conduct|automated access|data mining|text and data mining|any use)\b",
     re.I,
@@ -144,7 +160,11 @@ _RESTRICTION = re.compile(
     r"|\b(?:permitted|personal|non[- ]commercial)\s+use\b[^.;:]{0,80}"
     r"\bdoes\s+not\s+include\b"
     r"|\b(?:may|must|shall|can)\s+not\s+be\b"
-    r"|\b(?:none\s+of\s+(?:it|this|them)|no\s+(?:part|portion)\s+of\s+[^.;:]{1,80})"
+    r"|\bneither\b[^.;:]{0,100}\bnor\s+(?:any\s+)?third part(?:y|ies)\s+"
+    r"(?:is|are)\s+allowed\s+to\b"
+    r"|\b(?:none\s+of\s+(?:(?:it|this|them)|(?:our|the publisher['\u2019]s)\s+"
+    r"(?:content|materials?|data|articles?|publications?))|"
+    r"no\s+(?:part|portion)\s+of\s+[^.;:]{1,80})"
     r"\s+(?:may|can|shall)\s+be\b"
     r"|\b(?:is|are)\s+(?:expressly\s+)?prohibited\b",
     re.I,
@@ -226,6 +246,17 @@ _NON_PUBLISHER_REFERENT = re.compile(
     r"files?|passwords?|accounts?))\b",
     re.I,
 )
+_HARMFUL_AUTOMATED_COLLECTION = re.compile(
+    r"\b(?:nor\s+may\s+(?:you|users?)|"
+    r"(?:you|users?)\s+(?:may|must|shall|can)\s+not)\b"
+    r"[^.;:]{0,240}\b(?:automatically|automated)\s+"
+    r"(?:download|export|collect|extract)\b[^.;:]{0,140}"
+    r"\b(?:content|materials?|data|articles?|publications?)\b[^.;:]{0,140}"
+    r"\b(?:may|could|can|is likely to)\s+[^.;:]{0,80}"
+    r"\b(?:interfere(?:\s+with)?|disrupt|burden|overload)\b[^.;:]{0,100}"
+    r"\b(?:servers?|services?|systems?|sites?|websites?)\b",
+    re.I,
+)
 
 
 def _governor(text: str) -> str:
@@ -233,6 +264,9 @@ def _governor(text: str) -> str:
         return ""
     if _PERMISSION.fullmatch(text):
         return "permission"
+    if _PASSIVE_CONTENT_GOVERNOR.fullmatch(text):
+        scope = "qualified_restriction" if _QUALIFIER.search(text) else "prohibition"
+        return f"content_{scope}"
     # An explicit list introduction (not merely a prohibition somewhere above an article).
     # A separate, earlier sentence in the same paragraph cannot supply the list's actor.
     tail = re.split(r"(?<=[.!?;])\s+", text)[-1]
@@ -283,6 +317,21 @@ def plain_text_policy_rules(text: str) -> set[tuple[str, str]]:
     """Return conservative rules from direct clauses and colon-led plain-text lists."""
 
     rules: set[tuple[str, str]] = set()
+    normalized = " ".join(text.split())
+    if _HARMFUL_AUTOMATED_COLLECTION.search(normalized):
+        rules.add(("scraping", "qualified_restriction"))
+    for found in _PASSIVE_CONTENT_LIST_START.finditer(normalized):
+        scope = (
+            "content_qualified_restriction"
+            if _QUALIFIER.search(found["governor"])
+            else "content_prohibition"
+        )
+        items = normalized[found.end() : found.end() + 1800]
+        for item in re.split(r";\s*(?:\.\s*)?", items):
+            item = re.split(r"(?<=[.!?])\s+", item, maxsplit=1)[0]
+            if not _ITEM.search(item):
+                break
+            _add_governed_item(rules, item, scope)
     governor = ""
     remaining = 0
     blank_lines = 0
@@ -363,8 +412,8 @@ def _add_plain_rule(
     qualifier_context: str = "",
     material_context: str = "",
 ) -> None:
-    contrasts = re.split(r"\s+\bbut\b\s+", clause, flags=re.I)
-    if len(contrasts) > 1 and any(_RESTRICTION.search(part) for part in contrasts[1:]):
+    contrasts = re.split(r"\s+\bbut\b\s+(?!(?:only|not\s+limited)\b)", clause, flags=re.I)
+    if len(contrasts) > 1:
         for part in contrasts:
             _add_plain_rule(
                 rules,
@@ -400,6 +449,23 @@ def _add_plain_rule(
         rules.add(("scraping", scope))
     if _AI_ACTIVITY.search(operative):
         rules.add(("ai", scope))
+
+
+def _add_governed_item(rules: set[tuple[str, str]], text: str, governing: str) -> None:
+    operative = _operative_text(text)
+    inherited_content = governing in _CONTENT_GOVERNORS
+    scope = _CONTENT_GOVERNORS.get(governing, governing)
+    if (
+        not _ITEM.search(operative)
+        or (not inherited_content and not _CONTENT.search(text))
+        or _ABSTAIN.search(operative)
+        or _LANGUAGE_SCOPE.search(text)
+    ):
+        return
+    if _AI.search(operative) or _AI_TOOL_USE.search(operative):
+        rules.add(("ai", scope))
+    if _SCRAPE.search(operative):
+        rules.add(("scraping", scope))
 
 
 @dataclass(slots=True)
@@ -491,19 +557,12 @@ class ScopedPolicyClauses:
         if number and frame.governing:
             self.stack[-1].series, self.stack[-1].series_scope = number, frame.governing
             text = _NUMBERED.sub("", text, count=1)
-        operative = _operative_text(text)
-        if (
-            frame.governing
-            and frame.tag in {"li", "p"}
-            and _ITEM.search(operative)
-            and _CONTENT.search(text)
-            and not _ABSTAIN.search(operative)
-            and not _LANGUAGE_SCOPE.search(text)
-        ):
-            scope = frame.governing
-            if _QUALIFIER.search(text) and scope != "permission":
-                scope = "qualified_restriction"
-            if _AI.search(operative) or _AI_TOOL_USE.search(operative):
-                self.rules.add(("ai", scope))
-            if _SCRAPE.search(operative):
-                self.rules.add(("scraping", scope))
+        if frame.governing and frame.tag in {"li", "p"}:
+            governing = frame.governing
+            if _QUALIFIER.search(text) and governing != "permission":
+                governing = (
+                    "content_qualified_restriction"
+                    if governing in _CONTENT_GOVERNORS
+                    else "qualified_restriction"
+                )
+            _add_governed_item(self.rules, text, governing)

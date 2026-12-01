@@ -202,6 +202,172 @@ def test_machine_learning_hyphen_preserves_written_consent() -> None:
     assert plain_text_policy_rules(text) == {("ai", "qualified_restriction")}
 
 
+def test_harmful_automated_download_condition_is_not_a_generic_load_rule() -> None:
+    text = """You may not otherwise alter or use our content without prior written consent nor may
+you undertake any activity such as computer programs that automatically download or export our
+content and that may interfere with, disrupt or otherwise burden our servers.
+"""
+
+    assert plain_text_policy_rules(text) == {("scraping", "qualified_restriction")}
+    assert (
+        plain_text_policy_rules("Downloads may be rate-limited when server load is high.") == set()
+    )
+    assert (
+        plain_text_policy_rules(
+            "You may not interfere with, disrupt, or otherwise burden our servers."
+        )
+        == set()
+    )
+
+
+def test_third_party_ai_use_requires_rightsholder_authorization() -> None:
+    text = (
+        "Neither the service nor any third party is allowed to use, copy, or reproduce any "
+        "content delivered under separate agreements and owned by third-party rights holders "
+        "for the purposes of informing, training, developing (or as input to) artificial "
+        "intelligence technologies without authorization from the applicable rightsholders."
+    )
+
+    assert plain_text_policy_rules(text) == {("ai", "qualified_restriction")}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We will not use your content to train AI models without your opt-in consent.",
+        (
+            "Third parties are allowed to use their own content to train AI models with "
+            "rightsholder authorization."
+        ),
+        (
+            "Neither the publisher nor any third party is allowed to sell user accounts "
+            "without authorization."
+        ),
+    ],
+)
+def test_rightsholder_rule_does_not_reverse_actor_or_activity(text: str) -> None:
+    assert plain_text_policy_rules(text) == set()
+
+
+def test_passive_content_governor_applies_authorization_to_flattened_items() -> None:
+    text = (
+        "Unless expressly authorized in writing by the publisher, content published on our site "
+        "may not be used for: training or fine-tuning artificial intelligence models; bulk "
+        "scraping, extraction or automated collection of our content."
+    )
+
+    assert plain_text_policy_rules(text) == {
+        ("ai", "qualified_restriction"),
+        ("scraping", "qualified_restriction"),
+    }
+    assert (
+        plain_text_policy_rules(
+            "Unless authorized by the uploader, user content may not be used for: "
+            "training AI models."
+        )
+        == set()
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        (
+            "Our content may not be used for: developing harmful applications. "
+            "Our handbook covers AI training."
+        ),
+        (
+            "Our content may not be used for: developing harmful applications. "
+            "Our staff write about scraping."
+        ),
+    ],
+)
+def test_flattened_governor_stops_before_an_unrelated_sentence(text: str) -> None:
+    assert plain_text_policy_rules(text) == set()
+
+
+def test_flattened_governor_does_not_borrow_a_second_activity() -> None:
+    text = (
+        "Our content may not be used for: training AI models. "
+        "To learn about scraping, read the tutorial."
+    )
+
+    assert plain_text_policy_rules(text) == {("ai", "prohibition")}
+
+
+def test_negative_publisher_content_subject_covers_both_activities() -> None:
+    assert plain_text_policy_rules(
+        "None of our content may be scraped or stored to train AI models."
+    ) == {
+        ("ai", "prohibition"),
+        ("scraping", "prohibition"),
+    }
+    assert (
+        plain_text_policy_rules(
+            "None of your content may be scraped or stored to train our AI models."
+        )
+        == set()
+    )
+
+
+def test_negative_publisher_content_does_not_reverse_a_contrasting_grant() -> None:
+    assert plain_text_policy_rules(
+        "None of our content may be scraped, but you may use it to train AI models."
+    ) == {("scraping", "prohibition")}
+
+
+def test_but_not_limited_to_does_not_split_the_operating_clause() -> None:
+    text = (
+        "You may not enable AI tools to scrape or train on our content, including but not "
+        "limited to our database, unless you have prior written consent."
+    )
+
+    assert plain_text_policy_rules(text) == {
+        ("ai", "qualified_restriction"),
+        ("scraping", "qualified_restriction"),
+    }
+
+
+@pytest.mark.asyncio
+async def test_passive_content_governor_applies_to_html_list_items() -> None:
+    origin = "https://example.org"
+    target = origin + "/ai-policy/"
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == origin + "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /")
+        assert str(request.url) == target
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text=(
+                "<h2>Model development</h2>"
+                "<p>Unless expressly authorized in writing by the publisher, content published "
+                "on our site may not be used for:</p>"
+                "<ul><li>training or fine-tuning artificial intelligence models;</li>"
+                "<li>bulk scraping, extraction or automated collection of our content;</li></ul>"
+            ),
+        )
+
+    snapshot = await Scanner(
+        ScanConfig(
+            page_mode=True,
+            request_budget=2,
+            request_delay_seconds=0,
+            transient_retry_limit=0,
+            politeness_db_path=None,
+        ),
+        probes=(RobotsProbe(), HomepageProbe(), PolicySignalsProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan(target)
+
+    for key in ("legal.scraping_restrictions", "legal.ai_restrictions"):
+        result = snapshot.observations[key]
+        assert result.outcome == "observed"
+        assert result.value is not None
+        assert all(item.get("detail") for item in result.value["declarations"])
+
+
 @pytest.mark.asyncio
 async def test_complete_policy_html_survives_unavailable_link_budget() -> None:
     # Newly authored HTML, not the private response or an additional live example.
