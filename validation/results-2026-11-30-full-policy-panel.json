@@ -1,0 +1,430 @@
+{
+  "mode": "offline_complete_archive_text_through_linked_policy_probe",
+  "live_requests": 0,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "labels_sha256": "9d88c0bc355f900a7bb59d3a3711e0f11c91ea2e01f1eac07310735386a83611",
+  "implementation_sha256": {
+    "policy_signals.py": "00ebb035f879910aa251d4a94c459f255582a51e40615ce0bcfa1698e0e6cde3",
+    "policy_clauses.py": "8da900147d361e2bece5f2ae7525bba6c94ba42490ac0f30d3b784465b86c7fa"
+  },
+  "same_as_frozen_implementation": true,
+  "summary": {
+    "development": {
+      "scraping": {
+        "docs": 2,
+        "scored": 2,
+        "whole_document_matches": 1,
+        "span_supported_matches": 1,
+        "outcomes": {
+          "restriction_missed": 1,
+          "span_supported_positive": 1
+        }
+      },
+      "ai": {
+        "docs": 2,
+        "scored": 2,
+        "whole_document_matches": 1,
+        "span_supported_matches": 1,
+        "outcomes": {
+          "correct_abstention": 1,
+          "restriction_missed": 1
+        }
+      }
+    },
+    "holdout": {
+      "scraping": {
+        "docs": 10,
+        "scored": 9,
+        "whole_document_matches": 6,
+        "span_supported_matches": 5,
+        "outcomes": {
+          "correct_abstention": 1,
+          "document_positive_only": 1,
+          "restriction_missed": 3,
+          "span_supported_positive": 4,
+          "unscored": 1
+        }
+      },
+      "ai": {
+        "docs": 10,
+        "scored": 9,
+        "whole_document_matches": 5,
+        "span_supported_matches": 5,
+        "outcomes": {
+          "correct_abstention": 3,
+          "restriction_missed": 4,
+          "span_supported_positive": 2,
+          "unscored": 1
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "craigslist.org",
+      "split": "development",
+      "body_bytes": 10064,
+      "body_lines": 34,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "collection_by_automated_tools_restricted",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "collection_by_automated_tools_restricted"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "arstechnica.com",
+      "split": "development",
+      "body_bytes": 77781,
+      "body_lines": 347,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        }
+      }
+    },
+    {
+      "id": "bloomberg.com",
+      "split": "holdout",
+      "body_bytes": 84035,
+      "body_lines": 300,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "nationalgeographic.com",
+      "split": "holdout",
+      "body_bytes": 38289,
+      "body_lines": 151,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        }
+      }
+    },
+    {
+      "id": "apnews.com",
+      "split": "holdout",
+      "body_bytes": 67243,
+      "body_lines": 474,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_requires_permission",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "document_positive_only"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        }
+      }
+    },
+    {
+      "id": "npr.org",
+      "split": "holdout",
+      "body_bytes": 56233,
+      "body_lines": 315,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        }
+      }
+    },
+    {
+      "id": "foxnews.com",
+      "split": "holdout",
+      "body_bytes": 110875,
+      "body_lines": 684,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_training_prohibited",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_training_prohibited"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    },
+    {
+      "id": "menshealth.com",
+      "split": "holdout",
+      "body_bytes": 69598,
+      "body_lines": 325,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        }
+      }
+    },
+    {
+      "id": "bhg.com",
+      "split": "holdout",
+      "body_bytes": 34229,
+      "body_lines": 204,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_training_prohibited",
+              "qualified": false
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_training_prohibited"
+          ],
+          "result": "span_supported_positive"
+        }
+      }
+    },
+    {
+      "id": "theatlantic.com",
+      "split": "holdout",
+      "body_bytes": 26314,
+      "body_lines": 123,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "theconversation.com",
+      "split": "holdout",
+      "body_bytes": 12169,
+      "body_lines": 71,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "different_actor",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "rawstory.com",
+      "split": "holdout",
+      "body_bytes": 6120,
+      "body_lines": 81,
+      "fields": {
+        "scraping": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        },
+        "ai": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        }
+      }
+    }
+  ]
+}

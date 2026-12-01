@@ -1,6 +1,6 @@
 # Who gets access? Ten-signal pilot
 
-**42 of 113 fields are Ready; 66 have matching real-site comparisons. Four of the ten priorities are Ready within the scopes below.** The [six remaining decisions](publisher-validation.md) distinguish repaired examples from fresh tests. A failed fetch is not evidence that a work is free, closed, or unlicensed.
+**43 of 113 fields are Ready; 66 have matching real-site comparisons. Five of the ten priorities are Ready within the scopes below.** The [latest evidence and five remaining decisions](publisher-validation.md) distinguish repaired examples from fresh tests. A failed fetch is not evidence that a work is free, closed, or unlicensed.
 
 | Field | What is Ready |
 | --- | --- |
@@ -8,6 +8,7 @@
 | `legal.license` | Report explicit HTML license relationships outside figures and license declarations on a single identifiable work in supported schema.org JSON-LD. Preserve multiple labels; abstain on ambiguous graphs and incomplete documents. This reads metadata, not contracts, license compatibility, or the rights to every asset. |
 | `agent.openapi` | Recognize one permitted, explicitly linked, structurally recognizable JSON description. Not YAML, text-only documentation, a validator for the entire spec, or proof an operation works. [Four real cases](../validation/results-2026-11-29-specs.json). |
 | `human.login_required` | Report a final HTTP 401, or a likely form gate after redirect to a password form with an explicit access notice. No evidence is not proof anyone can read the full page. [Seven comparisons](../validation/results-2026-11-29-login.json). |
+| `crawler.browser_http_difference` | Compare one direct request with one bounded browser visit. Report whether normalized paragraph text changed inside an identifiable article when both captures are eligible; otherwise leave it unknown. A main-only comparison is separate. No claim about visual readability or what an unrestricted browser would load. [Authored change](article-prose-confirmation.md) · [unchanged controls](readiness-browser-article.md) · [earlier live disagreement](article-prose-pilot.md). |
 
 ## Which websites, and why?
 

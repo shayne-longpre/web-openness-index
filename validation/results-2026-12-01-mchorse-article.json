@@ -1,0 +1,26 @@
+{
+  "labels_sha256": "8d06a71c9ea0dbabd26721a82bb7220f91f4008d430a95b1960b247311dd4727",
+  "capture_code_sha256": "36bac69829bec861ab1ea3308afdb2dbf777c63a59a01590d6144f2ceed135cc",
+  "mode": "live_capture",
+  "counts": {
+    "match": 1
+  },
+  "signal_count": 1,
+  "case_count": 1,
+  "results": [
+    {
+      "case": "mchorse-hidden-section",
+      "signal": "crawler.browser_http_difference",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "article_paragraphs_changed"
+      ],
+      "evidence": "The author marks an entire explanatory section with the :x hidden-section syntax and says it is absent from the regular reading view. The library removes that section on startup. An earlier paragraph about the difficulty of clear writing should remain. This expectation is not a label for an ineligible page or an unexecuted browser.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "7e1f8f3f-1fbd-40da-96ed-c44cf860deb6"
+    }
+  ]
+}

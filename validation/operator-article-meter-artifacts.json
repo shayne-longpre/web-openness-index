@@ -1,0 +1,64 @@
+{
+  "scope": "Short, verbatim UI labels in newly authored HTML blocks. No source article body, account, HTTP headers or original DOM. Each pictured screen is a separate input. A screenshot supports what the publisher showed, not a measured quota transition.",
+  "cases": [
+    {
+      "case": "hearst-article-inline-paid",
+      "author": "Kelli Dakake, VP Digital Acquisition, Hearst Newspapers",
+      "version": "February 2021",
+      "source": "https://localmedia.org/wp-content/uploads/2021/02/Local-Accelerate-2021.pdf#page=11",
+      "pdf_sha256": "727d427235a1f2287da359dcedc83d931465c23bcd7dae5032bae7484047a77d",
+      "locator": "Slide 11, San Antonio Express-News, left-hand inline control below the blood-shortage story preview. The right-hand overlay is another treatment of the same campaign, not a second deployment.",
+      "blocks": [["h2", "You’ve reached your article limit."], ["p", "Only 95¢ for 1 month"], ["button", "SUBSCRIBE NOW"]],
+      "expect_meter_paid_offer": true
+    },
+    {
+      "case": "banner-article-app-screen-without-price",
+      "author": "Pugpig, with Eric Ulken, VP of Product at The Baltimore Banner",
+      "version": "2024",
+      "source": "https://www.pugpig.com/wp-content/uploads/sites/3/2024/07/Pugpig-2024-State-of-the-Mobile-Publishing-Market-report.pdf#page=36",
+      "pdf_sha256": "7a5f1990cc443dccdaaa6362929b143231ca79b76ba4e775a7a313ce7580ae78",
+      "locator": "Page 36, left-hand app screen, over the Harborplace reader-memories column. Paid term is on the other screen, not this article.",
+      "blocks": [["h2", "You've reached your free story limit."], ["p", "Subscribe for unlimited access to The Banner:"]],
+      "expect_meter_paid_offer": false
+    },
+    {
+      "case": "banner-paid-web-offer-screen-without-exhaustion",
+      "author": "Pugpig, with Eric Ulken, VP of Product at The Baltimore Banner",
+      "version": "2024",
+      "source": "https://www.pugpig.com/wp-content/uploads/sites/3/2024/07/Pugpig-2024-State-of-the-Mobile-Publishing-Market-report.pdf#page=36",
+      "pdf_sha256": "7a5f1990cc443dccdaaa6362929b143231ca79b76ba4e775a7a313ce7580ae78",
+      "locator": "Page 36, right-hand web subscription screen. A priced offer alone is not an exhausted article.",
+      "blocks": [["h2", "Try 6 months for just $1."], ["button", "Subscribe"]],
+      "expect_meter_paid_offer": false
+    },
+    {
+      "case": "utility-week-free-register-article",
+      "author": "Utility Week",
+      "version": "Article dated 2 June 2026; search-indexed publisher notice reviewed 30 November 2026",
+      "source": "https://utilityweek.co.uk/clean-powers-forgotten-architect/",
+      "locator": "Publicly indexed publisher copy on Clean power’s forgotten architect, identifying free registration as the next step. No direct scan; markup and reader state unknown.",
+      "blocks": [["h2", "You’ve reached your free Clean Power article limit!"], ["p", "Register for free to keep reading and join us on the journey to Clean Power 2030."]],
+      "expect_meter_paid_offer": false
+    },
+    {
+      "case": "chronicle-old-monthly-limit",
+      "author": "Google News Initiative / Hearst Newspapers case study",
+      "version": "February 2021",
+      "source": "https://storage.googleapis.com/media-newsinitiative/documents/GN_CaseStudy__Hearst.pdf#page=2",
+      "pdf_sha256": "e7a7c9d5eb77a9ec638927096a2a43d0cb9491c4270639f4a770e3cd82118406",
+      "locator": "Page 2, OLD PAYWALL screenshot's digital plan. Its price and renewal lines are transcribed as one block. The named article is not visible; the image was not scanned as HTML.",
+      "blocks": [["h2", "You’ve reached your monthly article limit."], ["p", "95¢ for the first 3 months renews at $9.95/mo"], ["button", "GET DIGITAL ONLY"]],
+      "expect_meter_paid_offer": true
+    },
+    {
+      "case": "chronicle-new-price-without-limit",
+      "author": "Google News Initiative / Hearst Newspapers case study",
+      "version": "February 2021",
+      "source": "https://storage.googleapis.com/media-newsinitiative/documents/GN_CaseStudy__Hearst.pdf#page=2",
+      "pdf_sha256": "e7a7c9d5eb77a9ec638927096a2a43d0cb9491c4270639f4a770e3cd82118406",
+      "locator": "Page 2, NEW PAYWALL screenshot. The pictured design asks the reader to subscribe to continue but makes no exhaustion claim. Negative for this marker, not a free article.",
+      "blocks": [["p", "Only 99¢ for 4 weeks"], ["button", "SUBSCRIBE NOW"]],
+      "expect_meter_paid_offer": false
+    }
+  ]
+}

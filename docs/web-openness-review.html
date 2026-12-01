@@ -147,9 +147,9 @@
     <div class="stats">
   <div><strong>113</strong><span>fields with code</span><small>Includes context and 2 duplicates</small></div>
   <div><strong>66</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
-  <div><strong>42</strong><span>Complete within scope</span><small>Each links to its evidence below</small></div>
-</div><div class="progress" aria-label="Implementation progress"><span class="mvp" style="flex:45" title="MVP: 45"></span><span class="testing" style="flex:24" title="Testing: 24"></span><span class="complete" style="flex:42" title="Complete: 42"></span><span class="reference" style="flex:2" title="Reference: 2"></span></div>
-<div class="progress-key"><span class="pill mvp">45 MVP</span><span class="pill testing">24 Testing</span><span class="pill complete">42 Complete</span><span class="pill reference">2 Reference</span></div>
+  <div><strong>43</strong><span>Complete within scope</span><small>Each links to its evidence below</small></div>
+</div><div class="progress" aria-label="Implementation progress"><span class="mvp" style="flex:45" title="MVP: 45"></span><span class="testing" style="flex:23" title="Testing: 23"></span><span class="complete" style="flex:43" title="Complete: 43"></span><span class="reference" style="flex:2" title="Reference: 2"></span></div>
+<div class="progress-key"><span class="pill mvp">45 MVP</span><span class="pill testing">23 Testing</span><span class="pill complete">43 Complete</span><span class="pill reference">2 Reference</span></div>
     <div class="milestones">
       <div><b>01 · MVP</b><p>Code exists. No matching, inspected real-site baseline yet.</p></div>
       <div><b>02 · Testing</b><p>Real examples match, but the range of cases is not complete.</p></div>
@@ -170,16 +170,16 @@
       <div class="section-head"><h2 id="access-title">Different access, different questions.</h2><a href="#validation">How we decide what is Complete</a></div>
       <p class="note">Tags describe who a field is relevant to. We use our identified scanner—not a set of disguised bots. Reading an AI rule does not test whether AI traffic is actually blocked.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Access types and implementation coverage"><table class="access-matrix"><thead><tr><th>Relevant to</th><th>What that means</th><th class="number">Complete</th><th class="number">Testing</th><th class="number">MVP</th><th class="number">Fields</th></tr></thead><tbody><tr><th scope="row"><span class="pill access-human">People</span></th><td>A person reading or using a page.</td>
-    <td class="number">7</td><td class="number">9</td><td class="number">16</td>
-    <td class="number">32</td></tr><tr><th scope="row"><span class="pill access-crawler">General crawlers</span></th><td>Software collecting or indexing pages.</td>
-    <td class="number">27</td><td class="number">8</td><td class="number">1</td>
+    <td class="number">8</td><td class="number">9</td><td class="number">16</td>
+    <td class="number">33</td></tr><tr><th scope="row"><span class="pill access-crawler">General crawlers</span></th><td>Software collecting or indexing pages.</td>
+    <td class="number">28</td><td class="number">7</td><td class="number">1</td>
     <td class="number">36</td></tr><tr><th scope="row"><span class="pill access-ai-search">AI search</span></th><td>Retrieving pages to answer a current question.</td>
     <td class="number">24</td><td class="number">8</td><td class="number">1</td>
     <td class="number">33</td></tr><tr><th scope="row"><span class="pill access-ai-training">AI training</span></th><td>Collecting material to train or update models.</td>
     <td class="number">11</td><td class="number">4</td><td class="number">1</td>
     <td class="number">16</td></tr><tr><th scope="row"><span class="pill access-agent">Agents</span></th><td>Software using pages, tools or APIs to perform a task.</td>
-    <td class="number">31</td><td class="number">15</td><td class="number">23</td>
-    <td class="number">69</td></tr><tr><th scope="row"><span class="pill access-archive">Archives</span></th><td>Saving copies for later access.</td>
+    <td class="number">32</td><td class="number">15</td><td class="number">23</td>
+    <td class="number">70</td></tr><tr><th scope="row"><span class="pill access-archive">Archives</span></th><td>Saving copies for later access.</td>
     <td class="number">6</td><td class="number">0</td><td class="number">3</td>
     <td class="number">10</td></tr><tr><th scope="row"><span class="pill access-context">Shared context</span></th><td>Network, security and diagnostic facts—not access scores.</td>
     <td class="number">8</td><td class="number">8</td><td class="number">19</td>
@@ -354,17 +354,17 @@
     <td data-label="Possible answers">429 count / response count / fraction; unknown with no responses</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler" data-stage="Testing" data-key="crawler.browser_http_difference">
+<tr data-access="crawler human agent" data-stage="Complete" data-key="crawler.browser_http_difference">
     <td data-label="Question"><details class="field"><summary>Did a browser and direct request differ?</summary>
-      <div><p>Differences between direct HTTP and one bounded browser visit.</p><p><b>How:</b> Compare statuses and article paragraphs; on pages without articles compare a unique main region separately, or leave the text comparison unknown.</p>
+      <div><p>Whether one direct request and one bounded browser visit returned different statuses or article paragraphs.</p><p><b>How:</b> Compare normalized paragraphs only on eligible, complete, same-URL HTML. A main-only comparison is reported separately; neither measures visual access.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+      <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
-      <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">crawler.browser_http_difference · Humans</p></div></details>
       <span class="kind">Observation</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
     <td data-label="Possible answers">Status, address and scoped paragraphs: same / different / unknown. Article and main are separate; not visual readability.</td>
-    <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
+    <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
 <tr data-access="human agent" data-stage="Testing" data-key="human.homepage_accessible">
     <td data-label="Question"><details class="field"><summary>Did the page return a nominally successful status?</summary>
@@ -1565,14 +1565,151 @@
         <div><h3>2. Visit a tiny local website.</h3><p>The actual scanner requests pages from a test server on this laptop. We check redirects, compressed files, failures, saved results and which URLs were visited.</p></div>
         <div><h3>3. Compare real-site evidence.</h3><p>Inspect saved website responses and compare the scanner's answer. Replaying them avoids more traffic; it does not retest the current network or defenses.</p></div>
       </div>
-      <p class="note"><b>Four of ten priorities Complete:</b> named bot purposes, declared licenses, explicit login gates and linked JSON API descriptions. A paid preview, an optional sign-in link and an HTTP login requirement are different observations.</p>
-      <div class="callout"><b>See what we found.</b> Open the <a href="access-atlas.html">Access Atlas</a> for reader, crawler and agent comparisons, or inspect the <a href="#publisher-validation">six priority signals still in testing</a>.</div>
+      <p class="note"><b>Five of ten priorities Complete:</b> named bot purposes, declared licenses, explicit login gates, linked JSON API descriptions and bounded browser–HTTP comparisons. A paid preview, an optional sign-in link and an HTTP login requirement are different observations.</p>
+      <div class="callout"><b>See what we found.</b> Open the <a href="access-atlas.html">Access Atlas</a> for reader, crawler and agent comparisons, or inspect the <a href="#publisher-validation">latest results and five remaining gaps</a>.</div>
       <p class="note">These are hand-selected cases, not a measured accuracy rate. A second person's independent labels are still valuable. Vendor attribution, actual paywalls and agent functionality are not Complete.</p>
     </section>
 
     <section class="section" id="documents" aria-labelledby="documents-title">
       <h2 id="documents-title">Evidence when you need it.</h2><p class="note">The latest scope report comes first. Older audits are preserved as history, not current totals. Everything below is embedded in this file.</p>
-      <details class="document" id="meter-test">
+      <details class="document" id="prose-confirmation">
+    <summary>A real article changed in the browser</summary><div class="document-body">
+    <div class="source-line">docs/article-prose-confirmation.md · <a href="#top">Back to top</a></div>
+    <h2 id="prose-confirmation--a-published-article-changed-its-own-prose">A published article changed its own prose</h2>
+<p><strong>Brianna McHorse&#39;s explanation disappeared from the initially rendered article; her earlier observation about writing stayed.</strong> The <a href="https://bmchorse.com/posts/using-nutshell/" target="_blank" rel="noopener noreferrer">author&#39;s article</a>, dated February 15, 2025, shows how she marks a section for automatic collapse. One anonymous, no-interaction visit on December 1, 2026 UTC matched that prediction. Both direct HTTP and the browser returned 200 at the same URL. This was not a paywall, a missing article, or an inference from document length.</p>
+<table>
+<thead>
+<tr>
+<th>Preregistered passage witness</th>
+<th>Direct article paragraphs</th>
+<th>Initial browser article paragraphs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Author&#39;s explanation of how to mark the hidden section</td>
+<td>Present</td>
+<td>Absent</td>
+</tr>
+<tr>
+<td>Earlier passage about the effort required for clear writing</td>
+<td>Present</td>
+<td>Present</td>
+</tr>
+</tbody></table>
+<p>The <a href="../validation/labels-2026-12-01-mchorse-article.json">frozen design</a> identifies the two short phrases and the <a href="https://github.com/ncase/blog/blob/2e75feceb8743a09a99409e6555c6b89ec7ed369/docs/scripts/nutshell-v1.0.5.js#L148-L169" target="_blank" rel="noopener noreferrer">library’s section-processing mechanism</a>. The independent witness check searches text in actual article paragraphs, not code examples or scripts. The ordinary scanner separately compared the paragraph fingerprints and reported <code>article_paragraphs_changed: true</code>. The serialized document grew by 28,416 characters despite the paragraph disappearing. We did not open the section or test what could be read after interaction.</p>
+<h4 id="prose-confirmation--eligibility-and-footprint">Eligibility and footprint</h4>
+<p>Before the first HTTP attempt, we required a complete HTTP 200 HTML response at the registered URL, exactly one explicit article, both named passages and a unique, explicitly declared same-origin Nutshell script. We had the author&#39;s dated explanation but no verified source repository for this particular site; we did not assume the commonly recommended third-party CDN would be eligible. The direct HTML passed and declared <code>/nutshell.js</code>. The collection helper then allowed one browser request each for that document and that script, subject to the ordinary robots, byte and time limits. If any prerequisite had failed, the browser would not have launched.</p>
+<ul>
+<li>Frozen label SHA-256: <code>8d06a71c9ea0dbabd26721a82bb7220f91f4008d430a95b1960b247311dd4727</code>. File modification time: 04:46:37 UTC (local clock, not an independent timestamp). Run: 04:46:47–04:46:55 UTC.</li>
+<li>Production footprint: two direct requests (robots 404, article 200); two browser requests (document and script), one other request blocked, zero third parties, retries or interactions. Browser transfer: 251,204 bytes; ceilings: 250,000 per response and 500,000 total.</li>
+<li><a href="../validation/results-2026-12-01-mchorse-article.json">Machine comparison: 1/1 match</a> · <a href="../validation/receipts-2026-12-01-mchorse-article.json">capture receipt, hashes and both passage readings</a>. This single selected page is not a prevalence or population-accuracy estimate.</li>
+</ul>
+<h4 id="prose-confirmation--what-this-adds">What this adds</h4>
+<p><strong>Ready scope:</strong> Did normalized paragraph text differ between these two eligible captures? The unchanged Nicky Case result disagreed with a prediction about how the site would behave, but not with the independently checked passages in either capture. A disagreement between the scanner and the captured passages themselves would block this promotion. The broader question—what every reader can access—remains unvalidated.</p>
+<p>This is a changed <em>author-written explanatory paragraph</em> in a directly identifiable article. The <a href="#browser-article">MDN pair</a> previously separated a generated annotation from an unchanged page, and the <a href="../validation/results-2026-11-30-article-paragraphs-confirm.json">LetterHarbor free article</a> supplied another unchanged control. Keep the <a href="#prose-test">Nicky Case mismatch</a>: a different deployment of the same library left the intended section in place in a bounded browser, a result corroborated by its own passage witnesses. These are distinct publishers, not two independent implementations of Nutshell. The new positive confirms the narrow measured DOM change; it does not validate the intended behavior of arbitrary websites, all content or all browsers. Missing or ambiguous article bodies are not negatives.</p>
+
+    </div></details>
+<details class="document" id="policy-panel">
+    <summary>Full policies: what the detector missed</summary><div class="document-body">
+    <div class="source-line">docs/full-policy-benchmark.md · <a href="#top">Back to top</a></div>
+    <h2 id="policy-panel--what-changes-when-we-test-the-entire-policy">What changes when we test the entire policy?</h2>
+<p><strong>Both fields remain Testing.</strong> On nine comparable held-out documents, the frozen detector matched <strong>5/9 for scraping and 5/9 for AI use</strong> when a positive rule also had to recur on the marked passage. Scraping looked better at <strong>6/9</strong> if only the whole document had to produce a rule. Neither figure is the fraction of restrictions the collector found.</p>
+<table>
+<thead>
+<tr>
+<th>Separate splits</th>
+<th>Scraping</th>
+<th>AI use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Development transfer: two previously seen operators</td>
+<td>1/2; Craigslist matched, Condé Nast missed</td>
+<td>1/2; correctly abstained on Craigslist, missed Condé Nast</td>
+</tr>
+<tr>
+<td>Ten held-out operators: nine comparable</td>
+<td><strong>4/8 restrictions</strong> supported by the marked passage; 1/1 correct abstention</td>
+<td><strong>2/6 restrictions</strong> supported; 3/3 correct abstentions</td>
+</tr>
+<tr>
+<td>One inapplicable document in that holdout</td>
+<td>Raw Story&#39;s entire page governs commenters; unscored</td>
+<td>Same page unscored, not another correct negative</td>
+</tr>
+</tbody></table>
+<p><strong>Scraping:</strong> Bloomberg, NPR, Fox and Hearst matched with supporting passages. The National Geographic Society, People Inc. and The Atlantic were missed. AP produced a qualifying rule in the full text, but that rule did not reproduce on its preselected automated-access clause. It may refer to other wording or need adjacent context; we did not award a span match. The Conversation&#39;s document had no explicit restriction on reader collection.</p>
+<p><strong>AI:</strong> Fox and People Inc. matched; National Geographic Society, AP, NPR and Hearst were missed. The Conversation asks <strong>authors</strong> not to use AI to create submissions; that is not a restriction on readers reusing published material. Bloomberg and The Atlantic have reuse restrictions but no explicit AI-use restriction in these inputs. Silence here does not establish permission.</p>
+<h3 id="policy-panel--where-the-labels-came-from">Where the labels came from</h3>
+<p>The <a href="../validation/full-policy-panel.json">frozen manifest</a> records the actor, activity, exceptions, dates where known, original policy URL, exact source lines, input hashes, rule-version hashes and disjoint split. Its digest was recorded before predictions. The <a href="../validation/results-2026-11-30-full-policy-panel.json">complete receipt</a> retains every result; none of these cases was used to tune a new detector.</p>
+<ul>
+<li><strong>Archived documents:</strong> <a href="https://huggingface.co/datasets/josephimperial/ScrapeBench/blob/3f605d1a50f273173eb6206ecbec9417d784c644/README.md" target="_blank" rel="noopener noreferrer">ScrapeBench, pinned release</a>, by Joseph Marvin Imperial, Daniel Slate and Noam Kolt. We replayed each entire supplied text verbatim; these are not the original HTML response, a complete archive of every policy affecting a site, or proof of its current policy. Exact original collection days are unavailable. The twelve records contain twelve distinct operator agreements, not twelve necessarily independent legal drafting styles.</li>
+<li><strong>External scraping labels:</strong> ScrapeBench distinguishes terms from robots. We used its terms-only field and preserved its original label even on Raw Story&#39;s mismatched page. The authors report GPT-5.2 classification and human auditing of a 15% sample, <strong>not</strong> human adjudication of these twelve specific documents. Its “permissible” class means no explicit prohibition found, not an affirmative grant.</li>
+<li><strong>Independent human cross-checks:</strong> approved ToS;DR points for <a href="https://edit.tosdr.org/points/19637" target="_blank" rel="noopener noreferrer">Bloomberg</a>, <a href="https://edit.tosdr.org/points/9940" target="_blank" rel="noopener noreferrer">National Geographic</a> and development-site <a href="https://edit.tosdr.org/points/8466" target="_blank" rel="noopener noreferrer">Craigslist</a> cover recognizable scraping clauses, not every exception or AI use. <a href="https://zuva.ai/blog/llm-breach-of-terms-of-use/" target="_blank" rel="noopener noreferrer">Waisberg and Lash</a> reviewed earlier versions of The Atlantic, Hearst and Condé Nast. The full archived wording controls; these historical readings are <strong>not</strong> a second current review.</li>
+<li><strong>AI and qualifications:</strong> ScrapeBench supplies <strong>no AI-use labels</strong>. Before the run, the project AI assistant coded the publisher-authored text itself, including who it addresses, line spans, exceptions and when to abstain. The <a href="https://www.nationalgeographic.org/terms-of-service" target="_blank" rel="noopener noreferrer">Society&#39;s published terms</a> corroborate the wording but are not an independent human annotation. Do not describe this as a two-human benchmark or a representative accuracy estimate.</li>
+</ul>
+<p>There is <strong>no document-wide affirmative grant in the frozen holdout</strong>. A conditional allowance for search indexing in the People Inc. terms is not permission to train models or scrape without limits. Separately, <a href="https://plos.org/text-and-data-mining/" target="_blank" rel="noopener noreferrer">PLOS explicitly permits mining its published articles</a>; that <a href="../validation/publisher-policy-replay.json">previous, human-corroborated clause control</a> <a href="../validation/results-2026-11-30-full-policy-grant-control.json">produced no restriction on the same plain-text path</a>. That tests whether a grant is misread as a ban; the collector does <strong>not</strong> output permission. It is not a thirteenth full document. Raw Story&#39;s commenter-only page, The Conversation&#39;s author instructions and a genuinely silent policy also have distinct reference labels.</p>
+<h3 id="policy-panel--reproduce-or-independently-review">Reproduce or independently review</h3>
+<p>Download only the pinned <a href="https://huggingface.co/datasets/josephimperial/ScrapeBench/resolve/3f605d1a50f273173eb6206ecbec9417d784c644/data/tos.zip" target="_blank" rel="noopener noreferrer">terms ZIP</a> to a private path. The <a href="../scripts/replay_full_policy.py">offline runner</a> verifies archive and member digests and replays the unmodified UTF-8 bytes through the normal linked-policy probe&#39;s <strong>text/plain</strong> path. A mock homepage link and robots response isolate classification from discovery and access; no tested publisher was contacted. Plain text lacks the original HTML headings and list structure. An expected positive must yield the required qualification where specified; for the stricter column the same qualified rule must also recur when the labeled lines are tested alone. This is a diagnostic, not proof the production rule matched a particular span. The report distributes no original terms.</p>
+<pre><code class="language-sh">uv run python scripts/replay_full_policy.py --archive /path/to/tos.zip --output /tmp/policy-panel.json
+uv run pytest -q tests/test_full_policy_panel.py
+uv run python scripts/replay_full_policy.py --blank-review-form --output /tmp/policy-reviewer-a.json
+</code></pre>
+<p>For expert annotation, give two reviewers <strong>only</strong> separate blank forms and the pinned archive, not the labels or predictions. Each records scope, meaning (including explicit grant, mixed or ambiguous), actor, material, activity, all governing spans and exceptions. Compare independent forms before adjudication and publish disagreement counts; do not relabel these reviewed documents as a fresh holdout. No human reviewers have yet been contacted or completed those forms.</p>
+
+    </div></details>
+<details class="document" id="operator-checks">
+    <summary>What published screenshots and headers establish</summary><div class="document-body">
+    <div class="source-line">docs/operator-evidence-crosschecks.md · <a href="#top">Back to top</a></div>
+    <h2 id="operator-checks--what-did-the-operator-actually-show">What did the operator actually show?</h2>
+<p><strong>November 30, 2026.</strong> Hearst shows an exhausted, priced offer on a newspaper article. This closes a gap left by the <a href="#meter-test">standalone landing page and marketing creative</a>. It does not show the reader&#39;s quota history, original HTML or what a current crawler receives.</p>
+<table>
+<thead>
+<tr>
+<th>Published artifact</th>
+<th>What can be checked</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://localmedia.org/wp-content/uploads/2021/02/Local-Accelerate-2021.pdf#page=11" target="_blank" rel="noopener noreferrer">Hearst Newspapers, February 2021, slide 11</a></td>
+<td>The publisher&#39;s VP of Digital Acquisition labels an inline design and an overlay. The San Antonio Express-News inline notice sits directly below a blood-shortage story preview and includes exhaustion, a subscribe button and a positive one-month price in the same panel. The headline and URL are not shown. The two treatments are <strong>one campaign</strong>, not two deployments.</td>
+</tr>
+<tr>
+<td><a href="https://storage.googleapis.com/media-newsinitiative/documents/GN_CaseStudy__Hearst.pdf#page=2" target="_blank" rel="noopener noreferrer">Google News Initiative / Hearst, February 2021, p. 2</a></td>
+<td>Paired designs at the San Francisco Chronicle: its old digital offer explicitly states a monthly limit and an introductory price with renewal; its replacement is still a paid wall but <strong>makes no exhaustion claim</strong>. These are variants at another Hearst publication, not an independent operator.</td>
+</tr>
+<tr>
+<td><a href="https://www.pugpig.com/wp-content/uploads/sites/3/2024/07/Pugpig-2024-State-of-the-Mobile-Publishing-Market-report.pdf#page=36" target="_blank" rel="noopener noreferrer">Pugpig / Baltimore Banner, 2024, p. 36</a></td>
+<td>The limit notice overlays the Banner&#39;s identifiable <a href="https://www.thebanner.com/opinion/column/harborplace-baltimore-readers-memories-XQPIK37VQBCB5LLN5YDYCTZYCY/" target="_blank" rel="noopener noreferrer">Harborplace column</a> <strong>in the app</strong>. The paid price appears only on a separate web subscription screen. Neither screen alone establishes a same-panel paid-exhaustion marker.</td>
+</tr>
+<tr>
+<td><a href="https://utilityweek.co.uk/clean-powers-forgotten-architect/" target="_blank" rel="noopener noreferrer">Utility Week, June 2026</a></td>
+<td>The publisher&#39;s indexed notice on a named article offers <strong>free registration</strong> after the allowance is exhausted. This is a free-registration control, not a paid offer or evidence that the article is freely accessible without registration. No direct response was collected.</td>
+</tr>
+</tbody></table>
+<p><strong>Replay.</strong> The <a href="../validation/operator-article-meter-artifacts.json">source register</a> records hashes and page numbers for the three PDFs and short UI labels for six inputs. We visually inspected the slides and ran those labels in newly authored HTML panels through the <a href="../tests/test_exhausted_meter.py">production scanner with a mock transport</a>. No article text, screenshots, reader identifiers or source HTML are retained in the fixtures.</p>
+<table>
+<thead>
+<tr>
+<th>Offline check</th>
+<th>Before → after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Express-News plus both Banner screens and Utility Week</td>
+<td><strong>3/4 → 4/4.</strong> The original parser missed an introductory price written in cents. The three controls stayed negative.</td>
+</tr>
+<tr>
+<td>Chronicle old/new designs, checked after the first repair</td>
+<td><strong>1/2 → 2/2.</strong> The old digital-only offer with a stated renewal was missed; the paid-only replacement correctly remained negative.</td>
+</tr>
+</tbody></table>
+<p>The changes accept positive cent-denominated term prices and the explicit introductory-plus-renewal form. Zero, a discount rather than a price, a conditional charge and a price on another screen do not qualify. Re-running unchanged examples after a repair is regression evidence, not fresh validation. <strong>Testing</strong> remains appropriate. There were no requests by the scanner to any publisher, no account, purchase, allowance exhaustion or defense interaction.</p>
+<p><strong>AWS: an ordinary transcript, but not the matched pair.</strong> In <a href="https://aws.amazon.com/blogs/aws/firewall-support-for-aws-amplify-hosted-sites/" target="_blank" rel="noopener noreferrer">AWS&#39;s Amplify demonstration</a>, the operator shows a 200 and three ordinary response headers (type, length and date). Its comparison is a <strong>403 Block</strong>, not CAPTCHA or Challenge. In the <a href="https://aws.amazon.com/blogs/networking-and-content-delivery/using-aws-waf-intelligent-threat-mitigations-with-cross-origin-api-access/" target="_blank" rel="noopener noreferrer">AWS CAPTCHA walkthrough</a>, figure 9 does show the documented 405/action pair, but figure 10 collapses the ordinary 200 response headers. The 200 excludes the specific AWS action/status pairs; it does not establish a global negative or that rules were disabled. These are different deployments. Neither a configuration, a log, nor splicing the two published examples supplies the missing same-deployment header comparison. See the <a href="#providers--aws-captcha-one-published-response-not-a-complete-pair">sanitized CAPTCHA replay and existing limits</a>.</p>
+<p><strong>Work-level subscription: another source, different subject.</strong> <a href="https://github.com/Shikkanime/core/pull/1298" target="_blank" rel="noopener noreferrer">Shikkanime&#39;s own JSON-LD change</a> places a platform&#39;s subscription flag inside each episode watch action&#39;s access specification. It does not put that declaration on the selected media object. It is not a second live positive alongside <a href="#subscription">niconico&#39;s work-level cases</a>; no media, streams or account pages were requested.</p>
+
+    </div></details>
+<details class="document" id="meter-test">
     <summary>An exhausted allowance versus a subscription ad</summary><div class="document-body">
     <div class="source-line">docs/exhausted-meter.md · <a href="#top">Back to top</a></div>
     <h2 id="meter-test--can-the-scanner-distinguish-an-exhausted-article-meter-from-a-subscription-ad">Can the scanner distinguish an exhausted article meter from a subscription ad?</h2>
@@ -1683,8 +1820,8 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 <details class="document" id="publisher-validation">
     <summary>Six priority signals: new checks and remaining gaps</summary><div class="document-body">
     <div class="source-line">docs/publisher-validation.md · <a href="#top">Back to top</a></div>
-    <h2 id="publisher-validation--six-priority-signals-what-changed-on-november-30">Six priority signals: what changed on November 30?</h2>
-<p><strong>Four of the ten priority signals are Ready.</strong> They measure named bot purposes, explicit login gates, declared licenses and linked JSON API descriptions. None of the six below yet meets the <a href="#validation">same standard</a>. This is a test of the collector, not a survey of how many websites are open.</p>
+    <h2 id="publisher-validation--six-priority-signals-what-passed-what-remains">Six priority signals: what passed, what remains?</h2>
+<p><strong>Five of the ten priority signals are Ready:</strong> named bot purposes, explicit login gates, declared licenses, linked JSON API descriptions and the bounded browser comparison. The other five still lack evidence or miss labeled cases. This is a test of the collector, not a survey of how many websites are open.</p>
 <table>
 <thead>
 <tr>
@@ -1695,23 +1832,23 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 </thead>
 <tbody><tr>
 <td>Must a reader pay?</td>
-<td>The scanner distinguished one-time purchases from subscriptions. It now recognizes <a href="#meter-test">a publisher’s exhausted-meter landing page</a> without flagging a help page that quotes the limit.</td>
-<td>A current hard wall on an independently labeled work, and another publisher’s real exhausted state on an article. A notice does not prove what payment unlocks.</td>
+<td>Hearst shows an exhausted paid offer on an article. <a href="#operator-checks">Offline tests of published wording</a> repaired two price formats; free-registration and paid-only notices stayed distinct.</td>
+<td>Current, labeled HTML for an exhausted paid article, a hard wall and a free control. The published designs are not original article responses or a test of quota enforcement.</td>
 </tr>
 <tr>
 <td>Do the terms restrict AI use?</td>
-<td>The BBC’s permission heading now applies to the relevant list. <a href="#policy-holdout">Policy results</a> distinguish the repair from tests on unseen operators.</td>
-<td>Reliably tie the actor, prohibited use and exceptions together in held-out policies, including a full document.</td>
+<td>On nine comparable held-out <a href="#policy-panel">full policy texts</a>, five AI decisions matched: two detected restrictions and three correct abstentions.</td>
+<td>Four actual restrictions were missed. Check actor, use and exceptions on a fresh operator panel after repairs.</td>
 </tr>
 <tr>
 <td>Do the terms restrict scraping?</td>
-<td>The collector now handles numbered conditions and tool lists. It finds the ban in the full Craigslist response that the earlier version missed.</td>
-<td>Preserve research and written-permission exceptions on unrelated documents; verify transfer from reviewed excerpts to whole policies.</td>
+<td>On the same <a href="#policy-panel">policy benchmark</a> six of nine whole-document scraping decisions matched, but only five could also be supported against the labeled clauses or the absence of one.</td>
+<td>The detector missed three restrictions; one document-level hit did not reproduce on its labeled clause. Test the eventual repair on unseen policies.</td>
 </tr>
 <tr>
 <td>Does the browser get different article text?</td>
-<td>In <a href="#prose-test">two published posts</a>, Chromium inserted the author’s weekday greeting on one; its capped visit left the other’s expandable prose in place. The latter disagreed with our prediction.</td>
-<td>Confirm another independently labeled change inside an explicit article under normal scanner limits. A main region is distinct from an article, and unchanged paragraphs in a restricted browser do not establish unrestricted readability.</td>
+<td><strong>Ready, scoped.</strong> In <a href="#prose-confirmation">McHorse’s essay</a>, the predicted explanation left the article paragraphs and a neighboring passage stayed. Other articles supply unchanged controls.</td>
+<td>The verdict describes only the two captures. <a href="#prose-test">Nicky Case’s essay</a> did not collapse as predicted when a script dependency was blocked. Unknown is not unchanged.</td>
 </tr>
 <tr>
 <td>Does the work declare a subscription?</td>
@@ -1720,8 +1857,8 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 </tr>
 <tr>
 <td>Was this response challenged?</td>
-<td>Real, published AWS action responses and a live Cloudflare pair support specific markers. <a href="../validation/results-2026-11-30-challenge-controls.json">Three ordinary captures</a> had none. Competing provider markers now leave the single attribution unknown.</td>
-<td>An AWS operator’s ordinary response with inspectable headers paired with its labeled challenge response. The <a href="#providers--aws-captcha-one-published-response-not-a-complete-pair">published 200</a> rules out the documented AWS action/status pairs; its collapsed header panel cannot label other providers.</td>
+<td>Published AWS action responses and a live Cloudflare pair support specific markers. Another <a href="#operator-checks">AWS example with ordinary headers</a> compares them with a <strong>block</strong>, not a challenge.</td>
+<td>An inspectable, ordinary response from the same deployment as the published CAPTCHA or Challenge. The <a href="#providers--aws-captcha-one-published-response-not-a-complete-pair">published 200</a> collapses its header panel.</td>
 </tr>
 </tbody></table>
 <h3 id="publisher-validation--the-one-cent-repair-without-paying">The one-cent repair, without paying</h3>
@@ -1733,6 +1870,7 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 <p>The original BBC example now matches: the permission requirement is in the heading, the AI use in the list. On a first unseen panel the collector missed all three comparable explicit AI restrictions and all four scraping restrictions. After improving it, those same excerpts became <strong>development cases</strong>, not another validation set.</p>
 <p>On a <a href="../validation/results-2026-11-30-policy-second-holdout.json">second, disjoint panel</a>, the revised collector matched <strong>1/3 AI restrictions</strong> (Penguin; not Elsevier or Wiley) and <strong>1/4 comparable scraping restrictions</strong> (Turnitin; not Huawei, Nextcloud or Kickstarter). Two other scraping examples were not comparable. These are comparisons against labels on published passages, not live crawls of nine full policies or population accuracy estimates. The <a href="#policy-holdout">policy report</a> preserves both waves.</p>
 <h3 id="publisher-validation--traffic">Traffic</h3>
+<p><strong>Latest:</strong> two direct requests (robots and article) and two browser requests (article and script), all to one publisher for the browser comparison. The full-policy and operator-artifact replays made no live publisher requests. Source research is separate.</p>
 <p><strong>Meter and prose follow-up:</strong> 10 direct HTTP attempts and 9 first-party browser requests across four publishers. No retries, interactions, sign-ins or quota consumption. The <a href="#meter-test">meter</a> and <a href="#prose-test">prose</a> reports separate fresh visits from replays. The counts below belong to the <em>preceding</em> pilot.</p>
 <p>Production checks used <strong>24 direct HTTP attempts and 4 first-party browser requests</strong>: <a href="../validation/purchase-followup-receipts.json">13 direct for paid pages</a>, <a href="../validation/policy-holdout-traffic.json">4 direct for policies</a>, <a href="../validation/subscription-followup-receipts.json">3 direct for subscription declarations</a>, and <a href="../validation/browser-article-receipts.json">4 direct plus 4 browser for article text</a>. No retries, login, purchases or challenge interactions. Published-source research, local tests and replays are separate. No raw publisher pages, cookies or paid text are distributed here.</p>
 
@@ -1764,7 +1902,7 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 </tbody></table>
 <p>We selected and labeled the pages from source before running the scanner. The complete direct response bodies have the same SHA-256 hashes as the two pinned HTML files. Four direct GETs (robots and the selected page for each case), four first-party browser requests, zero third-party requests, no retries, clicks, typing, or challenge interactions. One browser resource on the static control was blocked; its source declares an external font stylesheet. We did not disable the request policy to obtain it.</p>
 <p><strong>Scope:</strong> only normalized paragraph text in one identifiable article, on complete direct HTML and a successful same-URL browser comparison. The narrow fix reads simple inline text inside a paragraph’s open shadow root, which ordinary DOM serialization omits. Slotted or complex open widgets and source articles with declarative shadow trees are inconclusive. Closed shadows, CSS visibility, general accessibility, nonparagraph prose, interactions, late asynchronous changes, and whether a reader received the full editorial work are not measured. Browser output describes this bounded, no-interaction visit—not what an unrestricted browser would eventually load. Page text and transient article fingerprints are not published.</p>
-<p>The cases are one operator’s two demos, not independent human ratings or a population accuracy estimate. A same-length authored text replacement is checked against a loopback Chromium fixture; it is not a live publisher example. Retain <strong>Limited</strong> for <code>crawler.browser_http_difference</code>.</p>
+<p>The cases are one operator’s two demos, not independent human ratings or a population accuracy estimate. A same-length authored text replacement is checked against a loopback Chromium fixture; it is not a live publisher example. At the time these demos alone supported <strong>Limited</strong>. The <a href="#prose-confirmation">subsequent author-labeled article</a> supplied the missing live case.</p>
 <p><strong>Independent source check:</strong> a second live origin was not used. <a href="https://github.com/BenoshAntonyBenoy/second-wind-gaming-blog" target="_blank" rel="noopener noreferrer">Second Wind</a> genuinely assembles authored story paragraphs on initial navigation to a post, but its <a href="https://github.com/BenoshAntonyBenoy/second-wind-gaming-blog/blob/main/index.html" target="_blank" rel="noopener noreferrer">direct HTML</a> has only an empty app-level <code>main</code>, not an identifiable article. Absence of a baseline is not a measured difference. The <a href="https://i18n4v.js.org/tutorial.html#translate-static-html" target="_blank" rel="noopener noreferrer">i18n4v example</a> translates a heading, not a paragraph; the <a href="https://byui-cse.github.io/wdd131-ww-course/week02/prepare-dom-manipulation.html" target="_blank" rel="noopener noreferrer">BYU–Idaho DOM exercise</a> prints example operations and asks the student to build an input-driven interaction. Neither is a self-running authored-article pair. Still needed: an independently operated, directly identifiable article with body paragraphs in both versions and a documented automatic addition or replacement of actual prose, with its required first-party assets inside the same request limits.</p>
 
     </div></details>
@@ -2037,7 +2175,7 @@ uv run pytest -q tests/test_publisher_policy_scanner.py tests/test_policy_signal
     <summary>Latest validation: ten-signal research pilot</summary><div class="document-body">
     <div class="source-line">docs/readiness-priority.md · <a href="#top">Back to top</a></div>
     <h2 id="latest--who-gets-access-ten-signal-pilot">Who gets access? Ten-signal pilot</h2>
-<p><strong>42 of 113 fields are Ready; 66 have matching real-site comparisons. Four of the ten priorities are Ready within the scopes below.</strong> The <a href="#publisher-validation">six remaining decisions</a> distinguish repaired examples from fresh tests. A failed fetch is not evidence that a work is free, closed, or unlicensed.</p>
+<p><strong>43 of 113 fields are Ready; 66 have matching real-site comparisons. Five of the ten priorities are Ready within the scopes below.</strong> The <a href="#publisher-validation">latest evidence and five remaining decisions</a> distinguish repaired examples from fresh tests. A failed fetch is not evidence that a work is free, closed, or unlicensed.</p>
 <table>
 <thead>
 <tr>
@@ -2060,6 +2198,10 @@ uv run pytest -q tests/test_publisher_policy_scanner.py tests/test_policy_signal
 <tr>
 <td><code>human.login_required</code></td>
 <td>Report a final HTTP 401, or a likely form gate after redirect to a password form with an explicit access notice. No evidence is not proof anyone can read the full page. <a href="../validation/results-2026-11-29-login.json">Seven comparisons</a>.</td>
+</tr>
+<tr>
+<td><code>crawler.browser_http_difference</code></td>
+<td>Compare one direct request with one bounded browser visit. Report whether normalized paragraph text changed inside an identifiable article when both captures are eligible; otherwise leave it unknown. A main-only comparison is separate. No claim about visual readability or what an unrestricted browser would load. <a href="#prose-confirmation">Authored change</a> · <a href="#browser-article">unchanged controls</a> · <a href="#prose-test">earlier live disagreement</a>.</td>
 </tr>
 </tbody></table>
 <h3 id="latest--which-websites-and-why">Which websites, and why?</h3>
@@ -3236,7 +3378,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
     <h2 id="signals--signal-table">Signal table</h2>
 <p>This is the full 113-field registry, not 113 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.</p>
 <p><strong>Code exists</strong> answers whether a collector path is implemented. <strong>Live checked</strong> answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. <strong>Maturity</strong> describes the claim&#39;s limits: MVP, Limited, Alias, or Ready; see <a href="#validation">the criteria</a>.</p>
-<p>Current totals: <strong>113 code paths, 66 fields with matching live comparisons, 42 Ready</strong>. These are separate counts. The <a href="web-openness-review.html">readable progress page</a> shows each field&#39;s question, possible answers, relevant access types, and progress. It calls scoped Ready fields <strong>Complete</strong>; this does not mean universal coverage. See the <a href="#latest">ten-signal pilot</a>, <a href="#access-evidence">AI policy and HTTP access results, plus the top ten gaps</a>, <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">page declarations and DNS</a>, <a href="#responses">seven response fields</a>, <a href="#discovery">earlier ten</a> and <a href="#ready">first four</a>.</p>
+<p>Current totals: <strong>113 code paths, 66 fields with matching live comparisons, 43 Ready</strong>. These are separate counts. The <a href="web-openness-review.html">readable progress page</a> shows each field&#39;s question, possible answers, relevant access types, and progress. It calls scoped Ready fields <strong>Complete</strong>; this does not mean universal coverage. See the <a href="#latest">ten-signal pilot</a>, <a href="#access-evidence">AI policy and HTTP access results, plus the top ten gaps</a>, <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">page declarations and DNS</a>, <a href="#responses">seven response fields</a>, <a href="#discovery">earlier ten</a> and <a href="#ready">first four</a>.</p>
 <p>Groups describe use: <strong>Crawlers</strong>, <strong>Humans</strong>, <strong>Discovery</strong>, <strong>Policy</strong>, <strong>Cost</strong>, <strong>Preservation</strong>, <strong>Context</strong> (infrastructure), and <strong>Diagnostic</strong> (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With <code>--page</code>, they concern the selected <code>target_url</code>, including legacy <code>homepage_*</code> keys; they never describe the whole site.</p>
 <table>
 <thead>
@@ -3712,11 +3854,11 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <tr>
 <td><code>crawler.browser_http_difference</code></td>
 <td>Humans</td>
-<td>Differences between direct HTTP and one bounded browser visit.</td>
-<td>Compare statuses and article paragraphs; on pages without articles compare a unique main region separately, or leave the text comparison unknown.</td>
+<td>Whether one direct request and one bounded browser visit returned different statuses or article paragraphs.</td>
+<td>Compare normalized paragraphs only on eligible, complete, same-URL HTML. A main-only comparison is reported separately; neither measures visual access.</td>
 <td align="center">Y</td>
 <td align="center">Y</td>
-<td>Limited</td>
+<td>Ready</td>
 </tr>
 <tr>
 <td><code>browser.navigation</code></td>
@@ -4568,8 +4710,8 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <li>An exporter produces scan, observation, and change tables.</li>
 <li>Offline tests check known inputs; live checks expose failures on real websites.</li>
 </ul>
-<p>Many fields are debugging context rather than measures of openness. All 113 have code; 66 have matching real-site comparisons, and 42 are Ready within defined scopes. Start with the <a href="web-openness-review.html">progress page</a>, <a href="#latest">latest test coverage</a>, and <a href="#sources">reference catalogs</a>. <a href="#providers">Provider detection</a> remains incomplete; do not read a product clue as proof of blocking.</p>
-<p>For a quick example, open the <a href="access-atlas.html#progress">Access Atlas</a> or read <a href="#publisher-validation">why the six priority signals are still in testing</a>.</p>
+<p>Many fields are debugging context rather than measures of openness. All 113 have code; 66 have matching real-site comparisons, and 43 are Ready within defined scopes. Start with the <a href="web-openness-review.html">progress page</a>, <a href="#latest">latest test coverage</a>, and <a href="#sources">reference catalogs</a>. <a href="#providers">Provider detection</a> remains incomplete; do not read a product clue as proof of blocking.</p>
+<p>For a quick example, open the <a href="access-atlas.html#progress">Access Atlas</a> or read <a href="#publisher-validation">which priority signals passed and what remains</a>.</p>
 <h3 id="start--first-hour">First hour</h3>
 <pre><code class="language-bash">git clone https://github.com/shayne-longpre/web-openness-index.git
 cd web-openness-index
@@ -4662,7 +4804,7 @@ make check
 <p>Inspect declarations, raw headers/markup, or documented operator behavior—not just the collector&#39;s own output. For a paywall, label the page and whether content is actually blocked; a loaded vendor script is a different claim. Preserve only necessary evidence, not full pages or cookie values.</p>
 <p>Keep live comparisons outside CI: websites change. Use offline fixtures in CI and repeat the live cases before changing a readiness label. Publish counts of matches, mismatches, and unavailable cases; do not convert hand-assigned confidence scores into accuracy estimates.</p>
 <h3 id="validation--current-evidence">Current evidence</h3>
-<p>The <a href="#latest">ten-signal pilot</a> validates scoped bot purposes and explicit licenses; the <a href="#access-evidence">prior tranche</a> covers AI root policies and final HTTP responses. Together with the <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">HTML/DNS</a>, <a href="#responses">response</a>, <a href="#discovery">discovery</a> and <a href="#ready">core</a> tranches, <strong>42 fields are Ready; 66 have matching live evidence</strong>. The <a href="#providers">provider audit</a> retains its initial label mismatches and unvalidated products. The <a href="#live">earlier record</a> preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
+<p>The <a href="#latest">ten-signal pilot</a> includes the <a href="#prose-confirmation">bounded browser comparison</a>, scoped bot purposes and explicit licenses; the <a href="#access-evidence">prior tranche</a> covers AI root policies and final HTTP responses. Together with the <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">HTML/DNS</a>, <a href="#responses">response</a>, <a href="#discovery">discovery</a> and <a href="#ready">core</a> tranches, <strong>43 fields are Ready; 66 have matching live evidence</strong>. The <a href="#providers">provider audit</a> retains its initial label mismatches and unvalidated products. The <a href="#live">earlier record</a> preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
 <p>Abigail&#39;s descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.</p>
 
     </div></details>
@@ -4674,7 +4816,7 @@ make check
 <p><a href="access-atlas.html">Open the Access Atlas</a> · <a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#publisher-validation">Six priority signals: latest evidence</a></p>
 <p>Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The <a href="web-openness-review.html">progress page</a> tracks the evidence for each field. Rebuild the atlas with <code>python3 scripts/build_atlas.py</code>.</p>
 <h3 id="readme--what-works-today">What works today</h3>
-<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>66 fields have matching live comparisons; 42 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
+<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>66 fields have matching live comparisons; 43 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
 <p>Choose sites from the <a href="#site-index">ranked site catalog</a>: 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.</p>
 <p><a href="#sources">Reference catalogs</a> now connect Cloudflare&#39;s bot directory and Tranco rankings to reproducible offline snapshots. Website categories still need human review before sampling. The <a href="#providers">provider audit</a> separates documented markers, matching examples and unvalidated gaps.</p>
 <p>We do not publish an openness score. The next task is to extend the small labeled validation set, fix mismatches, and report remaining uncertainty.</p>

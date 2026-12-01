@@ -158,6 +158,7 @@
     live_capture: 'Live visit', combined_snapshots: 'Combined records',
     offline_http_replay: 'Saved page replay', offline_response_replay: 'Saved header replay',
     offline_discovery_replay: 'Saved discovery replay', offline_metadata_recheck: 'Saved metadata check',
+    offline_complete_archive_text_through_linked_policy_probe: 'Full archived policy text; not a live visit',
   };
   function sampleList(field) {
     if (!field.samples.length) return el('p', 'No case-level comparison is displayed here for this field. That does not imply the feature is absent on a site.', 'footnote');

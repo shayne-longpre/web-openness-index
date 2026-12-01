@@ -1,0 +1,31 @@
+{
+  "mode": "live_capture",
+  "case": "mchorse-hidden-section",
+  "url": "https://bmchorse.com/posts/using-nutshell/",
+  "eligibility": "eligible",
+  "design_file_frozen_at_utc_seconds": "2026-12-01T04:46:37Z",
+  "design_time_basis": "local filesystem modification time; hash recorded before capture, not a third-party timestamp",
+  "labels_sha256": "8d06a71c9ea0dbabd26721a82bb7220f91f4008d430a95b1960b247311dd4727",
+  "capture_code_sha256": "36bac69829bec861ab1ea3308afdb2dbf777c63a59a01590d6144f2ceed135cc",
+  "run_id": "7e1f8f3f-1fbd-40da-96ed-c44cf860deb6",
+  "started_at": "2026-12-01T04:46:47.315998Z",
+  "completed_at": "2026-12-01T04:46:55.047436Z",
+  "direct": {
+    "requests": 2, "robots_status": 404, "robots_response_bytes": 3449,
+    "robots_sha256": "8514f0009a58c6e0acb5468f88037732b59b70af5e524f452e3bef8fb33effc5",
+    "page_status": 200, "page_response_bytes": 11322, "page_truncated": false,
+    "html_sha256": "88837085d6de619e8a60b93e8ea4f72d267ecc05479d6ea6ea7dd90ea487e1b9",
+    "document_chars": 11270,
+    "fingerprint": "0d40c427162d320b45938cd73f0a97bafc797626c0dd3b0553eb885f89d096d3",
+    "passages": {"hidden-explanation":true,"retained-explanation":true}
+  },
+  "browser": {
+    "navigations": 1, "status": 200, "requests": 2, "third_party_requests": 0,
+    "blocked_requests": 1, "transferred_response_bytes": 251204, "document_chars": 39686,
+    "document_char_delta": 28416, "article_paragraphs_changed": true, "main_paragraphs_changed": null,
+    "fingerprint": "dcf5ac31e440348836be7c34ae2852109ff5e5d05fbaa5c8fd06d041ccd3bdc1",
+    "passages": {"hidden-explanation":false,"retained-explanation":true},
+    "authorized_urls": ["https://bmchorse.com/posts/using-nutshell/","https://bmchorse.com/nutshell.js"]
+  },
+  "retries": 0, "interactions": 0
+}
