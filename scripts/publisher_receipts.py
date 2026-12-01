@@ -9,8 +9,9 @@ def summarize(manifests: list[Path]) -> list[dict]:
     receipts = []
     for path in manifests:
         capture = json.loads(path.read_text())
-        if not capture["limits"]["page_only"]:
-            raise ValueError(f"not a page-only capture: {path}")
+        limits = capture["limits"]
+        if not (limits["page_only"] or limits.get("policy_page")):
+            raise ValueError(f"not a selected-page capture: {path}")
         for case in capture["cases"]:
             inputs = json.loads(Path(case["inputs"]).read_text())
             page = next((r for r in inputs if r["requested_url"] == case["target"]), {})
@@ -21,7 +22,9 @@ def summarize(manifests: list[Path]) -> list[dict]:
                     "started": capture["started_at"],
                     "requests": case["request_count"],
                     "status": page.get("status"),
-                    "complete": page.get("status") == 200 and page.get("truncated") is False,
+                    "complete": page.get("status") == 200
+                    and page.get("truncated") is False
+                    and not page.get("error"),
                     "sha256": page.get("sha256"),
                     "run": Path(case["snapshot"]).stem,
                 }
