@@ -23,6 +23,24 @@ def collector_fingerprint() -> str:
     ).hexdigest()
 
 
+class PolicyWitness(BaseModel):
+    """A positive must cite this document and preserve its permission condition."""
+
+    model_config = ConfigDict(extra="forbid")
+    source_url: str
+    qualified: bool
+
+    def matches(self, value: Any) -> bool:
+        items = value.get("declarations") if isinstance(value, dict) else None
+        return isinstance(items, list) and any(
+            isinstance(item, dict)
+            and item.get("source_url") == self.source_url
+            and bool(item.get("rule"))
+            and ("qualifying language" in str(item.get("detail", ""))) == self.qualified
+            for item in items
+        )
+
+
 class Label(BaseModel):
     model_config = ConfigDict(extra="forbid")
     case: str
@@ -31,6 +49,7 @@ class Label(BaseModel):
     expected_value: Any
     value_path: list[str | int] = []
     evidence: str
+    policy_witness: PolicyWitness | None = None
 
 
 def _same_json(left: Any, right: Any) -> bool:
@@ -83,6 +102,8 @@ def compare_labels(
         observation = snapshot.observations.get(label.signal) if snapshot else None
         outcome = observation.outcome.value if observation else "not_recorded"
         value: Any = observation.value if observation else None
+        witness = label.policy_witness
+        witness_match = witness.matches(value) if witness is not None else None
         path_present = True
         for component in label.value_path:
             try:
@@ -100,12 +121,21 @@ def compare_labels(
                     path_present
                     and outcome == label.expected_outcome
                     and _same_json(value, label.expected_value)
+                    and witness_match is not False
                 )
                 else "mismatch"
             )
         results.append(
             {
-                **label.model_dump(),
+                **label.model_dump(exclude={"policy_witness"}),
+                **(
+                    {
+                        "policy_witness": witness.model_dump(),
+                        "policy_witness_matched": witness_match,
+                    }
+                    if witness is not None
+                    else {}
+                ),
                 "actual_outcome": outcome,
                 "actual_value": value,
                 "result": status,

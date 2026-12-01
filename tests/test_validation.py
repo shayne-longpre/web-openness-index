@@ -74,6 +74,50 @@ def test_unavailable_signal_is_not_a_negative_label(tmp_path: Path) -> None:
     assert compare_labels(labels, capture)["counts"] == {"unavailable": 1}
 
 
+@pytest.mark.parametrize(
+    "declarations,expected",
+    [
+        ([{"source_url": "https://example.org/terms", "detail": "qualifying language"}], "match"),
+        ([{"source_url": "https://example.org/terms"}], "mismatch"),
+        # The right URL and the condition have to belong to the same finding.
+        (
+            [
+                {"source_url": "https://example.org/terms"},
+                {"source_url": "https://elsewhere.org/", "detail": "qualifying language"},
+            ],
+            "mismatch",
+        ),
+    ],
+)
+def test_positive_policy_label_requires_its_own_qualified_source(
+    tmp_path: Path, declarations: list[dict[str, str]], expected: str
+) -> None:
+    labels, capture = _inputs(tmp_path)
+    signal = "legal.scraping_restrictions"
+    path = Path(json.loads(capture.read_text())["cases"][0]["snapshot"])
+    snapshot = load_domain_snapshot_json(path.read_text())
+    snapshot.observations[signal] = snapshot.observations["crawler.robots_exists"].model_copy(
+        update={
+            "value": {
+                "detected": True,
+                "declarations": [dict(d, rule="rule") for d in declarations],
+            }
+        }
+    )
+    path.write_text(snapshot.model_dump_json())
+    label = json.loads(labels.read_text())["labels"][0]
+    label.update(
+        signal=signal,
+        value_path=["detected"],
+        policy_witness={"source_url": "https://example.org/terms", "qualified": True},
+    )
+    labels.write_text(json.dumps({"labels": [label]}))
+    row = compare_labels(labels, capture)["results"][0]
+    assert row["actual_value"] is True
+    assert row["result"] == expected
+    assert row["policy_witness_matched"] == (expected == "match")
+
+
 def test_validation_rejects_duplicate_or_unknown_labels(tmp_path: Path) -> None:
     labels, capture = _inputs(tmp_path)
     document = json.loads(labels.read_text())
