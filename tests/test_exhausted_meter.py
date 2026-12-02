@@ -145,6 +145,11 @@ def test_exhaustion_and_subscribe_action_do_not_imply_a_charge(
         "<div>" + NOTICE + ACTION + "</div>",
         "<div>" + NOTICE + PRICE + "</div>",
         "<div>" + PRICE + ACTION + "</div>",
+        # A Newspack-style offer states an allowance, not this reader's remaining balance.
+        "<aside><h3>Unlock this article</h3><p>Get 3 free articles per month with an account.</p>"
+        + PRICE
+        + ACTION
+        + "</aside>",
         "<div>" + NOTICE + ACTION + "<p>$0 for 3 months</p></div>",
         "<div>" + NOTICE + ACTION + PRICE + "<p>Register for free to continue reading</p></div>",
         "<div>" + NOTICE + ACTION + PRICE + "<button>Create a free account</button></div>",

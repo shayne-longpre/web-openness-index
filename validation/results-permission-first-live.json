@@ -1,0 +1,74 @@
+{
+  "labels_sha256": "69cb90bec2475e5475ab1108c0f7ee6f2200565f49b9914d13de1f0dc85909b5",
+  "capture_code_sha256": "6a22272bf90f8a3e01878683cda6e51cbab71d652cedb5aa5a8f0f9ca9d1ef6e",
+  "mode": "live_capture",
+  "counts": {
+    "unavailable": 4
+  },
+  "signal_count": 2,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "gtm-directory-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "What is permitted welcomes identified programmatic retrieval. What is prohibited singles out bulk scraping faster than needed for search indexing; it also bars commercial scrape collections for AI training. The restriction is not on all automated reads.",
+      "policy_witness": {
+        "source_url": "https://thegtmdirectory.com/ai-policy",
+        "qualified": true
+      },
+      "policy_witness_matched": false,
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "3f30b87e-6fc9-46e3-9b54-8f9a5c9a6537"
+    },
+    {
+      "case": "gtm-directory-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Summary names Google-Extended as an exception to the training restriction on the publisher's content. Live attributed answers are separately permitted; Enforcement invites operators to negotiate a training licence.",
+      "policy_witness": {
+        "source_url": "https://thegtmdirectory.com/ai-policy",
+        "qualified": true
+      },
+      "policy_witness_matched": false,
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "3f30b87e-6fc9-46e3-9b54-8f9a5c9a6537"
+    },
+    {
+      "case": "scrape-this-site-faq",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Please Scrape This Site expressly invites automated extraction of any site information. The FAQ sets traffic rules for all clients (one request per second, identifying agent, robots); those rules do not prohibit scraping the site's content.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "710a565e-6029-4aa2-aa55-0814aed911ed"
+    },
+    {
+      "case": "scrape-this-site-faq",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The complete FAQ addresses automated collection and well-behaved clients. It says nothing about training, fine-tuning or other downstream AI use.",
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "710a565e-6029-4aa2-aa55-0814aed911ed"
+    }
+  ]
+}
