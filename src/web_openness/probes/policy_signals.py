@@ -37,7 +37,23 @@ ECONOMIC_SCOPE = (
     "economic.api_pricing",
 )
 
+# A named owner in these direct statements must match the source, not some other publisher.
+_OWNER = r"(?:(?P<owner>[\w-]+)['\u2019]s|our)"
+_APPROVAL = (
+    r"(?:(?:prior|express|explicit|written) ){0,3}(?:permission|approval|consent|licen[cs]e)"
+)
+
 SCRAPING_PATTERNS = (
+    (
+        "permission_before_scraping_command",
+        re.compile(
+            rf"^without (?:{_OWNER} )?{_APPROVAL},\s*(?:you (?:may|must|shall) not|do not) "
+            r"(?:scrape|crawl|data[- ]mine)(?:, [^.;:]{0,100}?\bor (?:otherwise )?"
+            r"(?:collect|extract|download|copy))? (?:our (?:content|data|articles|pages|website)|"
+            r"(?:the|this) (?:website|site|service)|(?:article|page|prompt) text)\b",
+            re.I,
+        ),
+    ),
     (
         "automated_access_prohibited",
         re.compile(
@@ -90,6 +106,18 @@ SCRAPING_PATTERNS = (
 )
 
 AI_PATTERNS = (
+    (
+        "training_publisher_material_requires_licence",
+        re.compile(
+            rf"^using {_OWNER} (?:content|data|material|articles)"
+            r"(?: (?:or|and) (?:content|data|material))? "
+            r"to (?:train|fine[- ]tune|develop) "
+            r"(?:AI|artificial[- ]intelligence|machine[- ]learning|"
+            r"large language) (?:models?|systems?) is not (?:allowed|permitted) without "
+            rf"(?:a |an |our )?{_APPROVAL}\b",
+            re.I,
+        ),
+    ),
     (
         "training_publisher_content_requires_permission",
         re.compile(
@@ -440,6 +468,9 @@ class _DocumentTextParser(HTMLParser):
 class PolicySignalsProbe:
     name = "policy_signals"
 
+    def __init__(self, *, follow_links: bool = True) -> None:
+        self.follow_links = follow_links
+
     async def collect(self, context: ProbeContext) -> dict[str, Observation]:
         html = context.shared.get("homepage_html")
         homepage_evidence = context.shared.get("homepage_evidence")
@@ -472,7 +503,7 @@ class PolicySignalsProbe:
         if homepage_parser.truncated or (isinstance(response, FetchResult) and response.truncated):
             _record_issue(issues, SIGNAL_KEYS, ObservationOutcome.ERROR)
 
-        candidates = discover_candidates(html, base_url)
+        candidates = discover_candidates(html, base_url) if self.follow_links else []
         available = max(
             0,
             context.config.request_budget - len(context.client.records) - RESERVED_REQUESTS,
@@ -880,6 +911,14 @@ def _rule_matches(
             if (found := pattern.search(sentence)) is None:
                 continue
             if policy:
+                owner = found.groupdict().get("owner")
+                if owner:
+                    try:
+                        publisher = registrable_domain(urlsplit(source_url).hostname or "")
+                    except ValueError:
+                        continue
+                    if owner.casefold() != publisher.split(".")[0]:
+                        continue
                 # A quoted/example rule, a statement about a rule, or activity occurring
                 # only after an exception is not a reliable visitor/content restriction.
                 prefix = sentence[: found.start()]

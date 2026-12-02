@@ -1,0 +1,409 @@
+{
+  "mode": "offline_complete_archive_text_through_linked_policy_probe",
+  "live_requests": 0,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "labels_sha256": "f19e9cd76581089b5cc34378b3ec62ded3679c6036ab0eb60c44ec5b03dd6f14",
+  "implementation_sha256": {
+    "policy_signals.py": "bf3fd976738836014b2c73d2f592ebc888dade1e2ede64d0a765ddb36d97442e",
+    "policy_clauses.py": "e050b390eccd4fa304f0d3eef9f4fdabbaf145ac267ca53ccccb2bf6c0ef9276"
+  },
+  "same_as_frozen_implementation": false,
+  "summary": {
+    "december-list": {
+      "scraping": {
+        "docs": 10,
+        "scored": 9,
+        "whole_document_matches": 7,
+        "span_supported_matches": 7,
+        "outcomes": {
+          "correct_abstention": 3,
+          "restriction_missed": 2,
+          "span_supported_positive": 4,
+          "unscored": 1
+        }
+      },
+      "ai": {
+        "docs": 10,
+        "scored": 8,
+        "whole_document_matches": 7,
+        "span_supported_matches": 7,
+        "outcomes": {
+          "correct_abstention": 3,
+          "restriction_missed": 1,
+          "span_supported_positive": 4,
+          "unscored": 2
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "britishairways.com",
+      "split": "december-list",
+      "body_bytes": 12645,
+      "body_lines": 120,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "calvinklein.us",
+      "split": "december-list",
+      "body_bytes": 5405,
+      "body_lines": 38,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "c878764e5e13c188c3e5229a6d7db40f2e671426ee03ce575368ff99ee8cf19e"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "c878764e5e13c188c3e5229a6d7db40f2e671426ee03ce575368ff99ee8cf19e"
+          ]
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "c878764e5e13c188c3e5229a6d7db40f2e671426ee03ce575368ff99ee8cf19e"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "c878764e5e13c188c3e5229a6d7db40f2e671426ee03ce575368ff99ee8cf19e"
+          ]
+        }
+      }
+    },
+    {
+      "id": "kompas.com",
+      "split": "december-list",
+      "body_bytes": 11700,
+      "body_lines": 90,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "incomparable",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "d3789989d2ff3a60a0437a7e3a48613186055201b50f935158fba49e34f1e07e"
+            }
+          ],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        }
+      }
+    },
+    {
+      "id": "essentiallysports.com",
+      "split": "december-list",
+      "body_bytes": 14870,
+      "body_lines": 135,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true,
+              "witness": "4fed6df61e20ae4265ee549cebdac5a4184c0130848fdfb2fc457272c6849e88"
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "bd1ae7e6282ff29a1975b9ebdcd96887c3a46db830e0e40765bca15b1b7379b8"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited",
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "4fed6df61e20ae4265ee549cebdac5a4184c0130848fdfb2fc457272c6849e88",
+            "bd1ae7e6282ff29a1975b9ebdcd96887c3a46db830e0e40765bca15b1b7379b8"
+          ]
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "1bae81094fedf750a690a28a7b58a61fd100dcbc4d2b1364f9b0e47ccd4cebab"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "1bae81094fedf750a690a28a7b58a61fd100dcbc4d2b1364f9b0e47ccd4cebab"
+          ]
+        }
+      }
+    },
+    {
+      "id": "encyclopedia.ushmm.org",
+      "split": "december-list",
+      "body_bytes": 15238,
+      "body_lines": 108,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "c690921af0d373132f25887439e2036843882f872154ffb7c82ca3472c66734a"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "c690921af0d373132f25887439e2036843882f872154ffb7c82ca3472c66734a"
+          ]
+        }
+      }
+    },
+    {
+      "id": "trustpilot.com",
+      "split": "december-list",
+      "body_bytes": 22783,
+      "body_lines": 325,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true,
+              "witness": "afacc250a5f104df84f641f635f71e1d33d7b701b22e3cb08b320082392a663e"
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "afacc250a5f104df84f641f635f71e1d33d7b701b22e3cb08b320082392a663e"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited",
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "afacc250a5f104df84f641f635f71e1d33d7b701b22e3cb08b320082392a663e"
+          ]
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "5438ee327bedd4ac15a51f02e88a019734df8c2dd6bc72a9215683b71e878e77"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "5438ee327bedd4ac15a51f02e88a019734df8c2dd6bc72a9215683b71e878e77"
+          ]
+        }
+      }
+    },
+    {
+      "id": "loc.gov",
+      "split": "december-list",
+      "body_bytes": 15875,
+      "body_lines": 201,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "boredbutton.com",
+      "split": "december-list",
+      "body_bytes": 3139,
+      "body_lines": 33,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "tuasaude.com",
+      "split": "december-list",
+      "body_bytes": 3283,
+      "body_lines": 45,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "pointclickcare.com",
+      "split": "december-list",
+      "body_bytes": 4747,
+      "body_lines": 38,
+      "fields": {
+        "scraping": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        },
+        "ai": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        }
+      }
+    }
+  ]
+}
