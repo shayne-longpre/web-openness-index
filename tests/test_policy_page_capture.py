@@ -49,6 +49,17 @@ async def test_policy_page_profile_does_not_follow_other_terms(
     snapshot = json.loads(Path(case["snapshot"]).read_text())["observations"]
     assert paths == ["/robots.txt", "/article-policy/"]
     assert snapshot["legal.scraping_restrictions"]["outcome"] == "skipped"
+    if profile == "policy_page":
+        replay = importlib.import_module("replay_validation")
+        labels = tmp_path / "labels.json"
+        labels.write_text('{"labels":[{"case":"one","signal":"legal.scraping_restrictions"}]}')
+        out = tmp_path / "selected"
+        await replay.replay([dest / "capture.json"], labels, out, policy_page_only=True)
+        result = json.loads((out / "capture.json").read_text())
+        assert result["mode"] == "offline_selected_policy_page" and result["live_requests"] == 0
+        observation = json.loads(Path(result["cases"][0]["snapshot"]).read_text())["observations"]
+        assert observation["legal.scraping_restrictions"]["outcome"] == "no_evidence"
+        assert paths == ["/robots.txt", "/article-policy/"]
 
 
 def test_published_html_comparisons_keep_skips_and_replays_distinct() -> None:

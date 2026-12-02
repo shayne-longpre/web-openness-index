@@ -1,0 +1,40 @@
+{
+  "protocol": "Second project AI reader read the complete assigned texts without seeing matcher output or the first reader's labels. Collins was excluded for owner overlap before scoring; Miacademy was read as its replacement. Ranges are one-based and inclusive. These are readings of the archived wording, not human adjudication or conclusions about current access.",
+  "documents": [
+    {
+      "member": "tos/celebritynetworth.com.txt",
+      "sha256": "1bcc99b6bb24e784e7edef2b91b63fb83e834e8585cd037fcf45f37380043253",
+      "fields": {
+        "scraping": {"meaning":"qualified","spans":[[20,22],[25,27]],"additional_unqualified_spans":[[27,27]],"reason":"The commercial-use rule conditions scraping on express authorization. The IP clause also conditions scraping the service or its content on written authorization and excepts one's own legally uploaded submissions. A separate sentence in line 27 bans using scraping methods without repeating those exceptions. The conditional label identifies the express conditions; it does not establish that consent or ownership waives every methods rule."},
+        "ai": {"meaning":"qualified","spans":[[23,24]],"reason":"Users and third parties, including automated actors, cannot use site content to develop, train or operate AI/ML systems without the owner's written authorization; electronic writing counts."}
+      }
+    },
+    {
+      "member": "tos/artfight.net.txt",
+      "sha256": "f6300732866ee2d42215bffa5d2c3d6a93518782ce0fc2ee4d444bd27cbc8ea1",
+      "fields": {
+        "scraping": {"meaning":"restriction","spans":[[21,21]],"reason":"No individual or entity may scrape or bulk-collect Art Fight data, manually or automatically. Describing possible liability for unauthorized activity does not supply a permission exception."},
+        "ai": {"meaning":"restriction","spans":[[15,17]],"reason":"Use of the website, code, user works or metadata to train, test, develop or otherwise support AI is prohibited. Artist consent for outside purposes generally (19) does not expressly override this AI-specific rule. The upload license at 73 runs to Art Fight, not visitors."}
+      }
+    },
+    {
+      "member": "tos/miacademy.co.txt",
+      "sha256": "dc8514a3c3de4945f0fa06c40ae5198bf2d4771d028d6851c543044c3f02f7be",
+      "fields": {
+        "scraping": {"meaning":"restriction","spans":[[46,50],[66,68]],"reason":"Two lists forbid the user from scraping the service. Written consent for reproduction of material in line 101 is not an exception to the separate access rules."},
+        "ai": {"meaning":"qualified","spans":[[101,102]],"reason":"Visitors need Miaplaza's prior written consent to develop, train or refine machine-learning models using content, data or materials from the service."}
+      }
+    }
+  ],
+  "excluded_before_scoring": [
+    {
+      "member": "tos/collinsdictionary.com.txt",
+      "exclusion": "Publisher ownership overlap; original reading preserved for audit only.",
+      "sha256": "4d28fc090b2c9aaacada52975875b5f595ad34b4b696ceb18c002061373e0cd9",
+      "fields": {
+        "scraping": {"meaning":"restriction","spans":[[62,70]],"reason":"The prohibited-activity list bars automated use of the system. Scripted social interactions are examples, not an exhaustive list. Line 13 allows a limited personal download but does not expressly authorize automated retrieval."},
+        "ai": {"meaning":"restriction","spans":[[17,20]],"reason":"Site users must not use site content or assistant-generated material for training, fine-tuning, or incorporation into AI technologies. The separate commercial-use restriction does not make noncommercial training permissible."}
+      }
+    }
+  ]
+}
