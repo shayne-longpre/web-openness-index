@@ -30,6 +30,7 @@ class PolicyWitness(BaseModel):
     source_url: str
     qualified: bool
     sentence_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    passage_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
     def matches(self, value: Any) -> bool:
         items = value.get("declarations") if isinstance(value, dict) else None
@@ -41,6 +42,7 @@ class PolicyWitness(BaseModel):
             and (
                 self.sentence_sha256 is None or item.get("sentence_sha256") == self.sentence_sha256
             )
+            and (self.passage_sha256 is None or item.get("passage_sha256") == self.passage_sha256)
             for item in items
         )
 

@@ -9,9 +9,9 @@ from urllib.parse import quote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
-LATEST_POLICY = "2026-12-01-december-transfer"
+LATEST_POLICY = "december-list-holdout"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "f893b0c3fd0f6a2da6c23969655f937c9e7b0b7c"
+EDITION = "11bc3fbff712f735140d65aed19edd2211214816"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -93,7 +93,7 @@ def atlas(revision: str):
         if report.get("mode") == "offline_complete_archive_text_through_linked_policy_probe":
             apply_policy_audit(report, audit)
             for case in report["cases"]:
-                if path.stem.endswith(("-policy-repair", "-repair-v2")):
+                if path.stem.endswith(("-policy-repair", "-repair-v2", "-development")):
                     split = "Previously seen"
                 elif case["split"] in {
                     "holdout",
@@ -102,6 +102,7 @@ def atlas(revision: str):
                     "transfer-primary",
                     "transfer-reserve",
                     "december-transfer",
+                    "december-list",
                 }:
                     split = "Previously unseen"
                 else:
@@ -319,7 +320,8 @@ def policy_scorecard():
             "2026-12-01-policy-transfer-reserve",
             "transfer-reserve",
         ),
-        ("After repair 6 (same reader)", LATEST_POLICY, "december-transfer"),
+        ("After repair 6 (same reader)", "2026-12-01-december-transfer", "december-transfer"),
+        ("After repair 7 (separate reader)", LATEST_POLICY, "december-list"),
     ):
         filename = f"results-{name}.json"
         scores = read(VALIDATION / filename)["summary"][split]

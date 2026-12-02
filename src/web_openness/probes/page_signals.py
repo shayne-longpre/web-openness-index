@@ -4,7 +4,7 @@ from urllib.parse import urljoin, urlsplit
 
 from web_openness.client import FetchResult
 from web_openness.meter_notice import MARKER as EXHAUSTED_METER_MARKER
-from web_openness.meter_notice import MeterNotice
+from web_openness.meter_notice import UNKNOWN_BRANCH, MeterNotice
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
 from web_openness.probes.base import ProbeContext, mark_absences_inconclusive, observation
 from web_openness.purchase_notice import PurchaseNotice
@@ -122,12 +122,15 @@ class PageSignalsHTMLParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
         values = {key.lower(): value or "" for key, value in reversed(attrs)}
-        self.meter_notice.start(tag, values)
+        if self.meter_notice.start(tag, values):
+            self.purchase_notice.text(UNKNOWN_BRANCH)
+            self._cta_heading = False
         if tag in {"template", "svg", "math", "code", "pre"}:
             self._inert.append(tag)
         if self._inert:
             return
-        self.purchase_notice.start(tag, values)
+        if self.meter_notice.accepts_notice:
+            self.purchase_notice.start(tag, values)
         if tag == "form":
             self._inside_form = True
         if tag in {"div", "aside", "section"} and (
@@ -180,12 +183,13 @@ class PageSignalsHTMLParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
+        if not self._inert and self.meter_notice.accepts_notice:
+            self.purchase_notice.end(tag)
         self.meter_notice.end(tag)
         if self._inert:
             if self._inert[-1] == tag:
                 self._inert.pop()
             return
-        self.purchase_notice.end(tag)
         if self._cta_wrappers and tag == self._cta_wrappers[-1]:
             self._cta_wrappers.pop()
         if tag == "form":
@@ -214,10 +218,11 @@ class PageSignalsHTMLParser(HTMLParser):
         if not self._ignore_text and not self._noscript_depth and not self._inert:
             text = " ".join(data[:512].split())
             self.login_notice |= bool(LOGIN_NOTICE.match(text))
-            self.paid_notice |= bool(PAID_NOTICE.match(text))
-            self.purchase_notice.text(data)
-            if self._cta_heading:
-                self._heading_text += data[: 513 - len(self._heading_text)]
+            if self.meter_notice.accepts_notice:
+                self.paid_notice |= bool(PAID_NOTICE.match(text))
+                self.purchase_notice.text(data)
+                if self._cta_heading:
+                    self._heading_text += data[: 513 - len(self._heading_text)]
         if self._in_json_ld:
             chunk = data[: MAX_JSON_LD_CHARS - self._json_ld_chars]
             if chunk:

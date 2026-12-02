@@ -54,8 +54,8 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
         and s["report"].endswith("policy-transfer-reserve-audit.json")
         for s in fields["legal.ai_restrictions"]["samples"]
     )
-    assert "0 of 2 restrictions matched" in PAGE.read_text()
-    assert "4 of 5 restrictions matched" in PAGE.read_text()
+    assert "3 of 5 restrictions matched" in PAGE.read_text()
+    assert "3 of 6 restrictions matched" in PAGE.read_text()
     for field, case, result in (
         ("scraping", "apnews.com", "mismatch"),
         ("ai", "foxnews.com", "match"),
@@ -163,6 +163,7 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             "results-2026-12-01-policy-transfer-primary",
             "results-2026-12-01-policy-transfer-reserve",
             "results-2026-12-01-december-transfer",
+            "results-december-list-holdout",
         }
         for row in cards.all():
             report = Path(row.get_by_role("link").get_attribute("href") or "").name

@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 
 MARKER = "text:exhausted-meter-paid-offer"
+UNKNOWN_BRANCH = "\ufffc"  # An AMP entitlement branch is unknown text, not the empty string.
 _PERIOD = r"(?:(?:daily|weekly|monthly|annual) )?"
 _WORK = r"(?:article|story|post)"
 _WORKS = r"(?:articles|stories|posts)"
@@ -92,6 +93,12 @@ _VOID = {
     "wbr",
 }
 _HIDDEN = re.compile(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b", re.I)
+_AMP_CONDITIONAL = {
+    "amp-access",
+    "amp-access-hide",
+    "subscriptions-display",
+    "subscriptions-section",
+}
 _GHOST_PARTS = {
     "body": "post-template",
     "article": "single-post",
@@ -130,6 +137,11 @@ class MeterNotice:
         self._ghost_heading = ""
 
     @property
+    def accepts_notice(self) -> bool:
+        """This branch can supply static offer text, independently of any entitlement check."""
+        return not self.disabled and not (self.stack and self.stack[-1].suppressed)
+
+    @property
     def selected_ghost_heading(self) -> str:
         """A completed gate in one main post, not a card for a neighboring article."""
         return self._ghost_heading if self._ghost_articles == 1 and not self.disabled else ""
@@ -140,14 +152,19 @@ class MeterNotice:
         # Without a render, apparently active but contradictory counters are ambiguous.
         return self._matched and not self._remaining and not self.disabled
 
-    def start(self, tag: str, attrs: dict[str, str]) -> None:
+    def start(self, tag: str, attrs: dict[str, str]) -> bool:
+        """Return true at the start of an unresolved branch in otherwise eligible content."""
         if self.disabled or tag in _VOID:
-            return
+            return False
         if len(self.stack) >= 96:
             self.disabled = True
-            return
+            return False
+        starts_condition = self.accepts_notice and not _AMP_CONDITIONAL.isdisjoint(attrs)
+        if starts_condition:
+            self.data(UNKNOWN_BRANCH)
         suppressed = bool(self.stack and self.stack[-1].suppressed) or (
             tag in _SUPPRESS
+            or starts_condition
             or (tag in {"dialog", "details"} and "open" not in attrs)
             or "hidden" in attrs
             or "inert" in attrs
@@ -159,6 +176,7 @@ class MeterNotice:
             part = ""
         self._ghost_articles += part == "single-post"
         self.stack.append(_Node(tag, suppressed, self._chars, ghost_part=part))
+        return starts_condition
 
     def data(self, value: str) -> None:
         self._chars += len(value)

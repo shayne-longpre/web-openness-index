@@ -1,0 +1,89 @@
+{
+  "labels_sha256": "912de0140c4e00d3878dcea29de71e3facbdada43c8df2d9ad264caee940b072",
+  "capture_code_sha256": "677b839b120b97bd4804e37cc1419a135b51c6bdb6eb486234255e105010a629",
+  "mode": "live_capture",
+  "counts": {
+    "unavailable": 3,
+    "match": 1
+  },
+  "signal_count": 2,
+  "case_count": 2,
+  "results": [
+    {
+      "case": "repit-policy",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Terms (b)(i) conditions bulk collection on a written licence and carves out attributed search and user-requested retrieval.",
+      "policy_witness": {
+        "source_url": "https://repit.org/ai-policy/",
+        "qualified": true
+      },
+      "policy_witness_matched": false,
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "042a03f7-4e75-4fdb-957d-75989f8d432a"
+    },
+    {
+      "case": "repit-policy",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The opening summary and terms (b)(ii) require a licence for training on the site's material; answering a user's query is an allowed use.",
+      "policy_witness": {
+        "source_url": "https://repit.org/ai-policy/",
+        "qualified": true
+      },
+      "policy_witness_matched": false,
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "042a03f7-4e75-4fdb-957d-75989f8d432a"
+    },
+    {
+      "case": "mindwell-terms",
+      "signal": "legal.scraping_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Public prompt discovery is allowed. Written permission is required to extract prompt material to build or supply another collection.",
+      "policy_witness": {
+        "source_url": "https://mindwell.ai/terms/mindwell",
+        "qualified": true
+      },
+      "policy_witness_matched": false,
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "adacbee2-7974-41d1-86cb-585c61461cbc"
+    },
+    {
+      "case": "mindwell-terms",
+      "signal": "legal.ai_restrictions",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The training section requires prior written permission to train or fine-tune on site content or the prompt collection.",
+      "policy_witness": {
+        "source_url": "https://mindwell.ai/terms/mindwell",
+        "qualified": true
+      },
+      "policy_witness_matched": true,
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "adacbee2-7974-41d1-86cb-585c61461cbc"
+    }
+  ]
+}

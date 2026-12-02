@@ -295,6 +295,7 @@ class Declaration:
     rule: str
     detail: str | None = None
     sentence_sha256: str | None = None
+    passage_sha256: str | None = None
 
     def as_dict(self) -> dict[str, str]:
         value = {"source_url": self.source_url, "rule": self.rule}
@@ -302,6 +303,8 @@ class Declaration:
             value["detail"] = self.detail
         if self.sentence_sha256 is not None:
             value["sentence_sha256"] = self.sentence_sha256
+        if self.passage_sha256 is not None:
+            value["passage_sha256"] = self.passage_sha256
         return value
 
 
@@ -593,7 +596,8 @@ def analyze_public_text(
     findings = TextFindings()
     findings.scraping = _rule_matches(legal, source_url, SCRAPING_PATTERNS, policy=True)
     findings.ai = _rule_matches(legal, source_url, AI_PATTERNS, policy=True)
-    rules = plain_text_policy_rules(legal_source)
+    witnesses: dict[tuple[str, str], str] = {}
+    rules = plain_text_policy_rules(legal_source, witnesses=witnesses)
     rules.update(scoped_rules or set())
     for signal, scope in sorted(rules):
         declarations = findings.ai if signal == "ai" else findings.scraping
@@ -609,6 +613,7 @@ def analyze_public_text(
                 "qualifying language in governing heading or item; review the source"
                 if qualified
                 else None,
+                passage_sha256=witnesses.get((signal, scope)),
             )
         )
     findings.registration_required = _presence_matches(

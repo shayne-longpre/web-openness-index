@@ -71,6 +71,26 @@ def test_completed_positive_offer(html: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "condition",
+    [
+        'amp-access="NOT access"',
+        "amp-access-hide",
+        'subscriptions-section="content-not-granted"',
+        'subscriptions-display="NOT granted"',
+    ],
+)
+def test_amp_entitlement_templates_are_not_observed_meter_state(condition: str) -> None:
+    # AMP selects the branch after authorization. Neither the offer nor a remaining
+    # count in that branch is evidence about the anonymous reader's current state.
+    parser = PageSignalsHTMLParser()
+    offer = "<aside>" + NOTICE + ACTION + PRICE + "</aside>"
+    parser.feed(f"<article><section {condition}>{offer}</section>")
+    assert not parser.meter_notice.found
+    parser.feed(f"<div {condition}><p>You have 1 free article left</p></div>{offer}</article>")
+    assert parser.meter_notice.found
+
+
+@pytest.mark.parametrize(
     ("term", "expected"),
     [
         ("1¢ for 1 month", True),

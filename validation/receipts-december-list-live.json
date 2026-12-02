@@ -1,0 +1,22 @@
+[
+  {
+    "case": "repit-policy",
+    "url": "https://repit.org/ai-policy/",
+    "started": "2026-12-01T22:11:10.107972+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "5c7c9bbe71068898b56cff57ada8f6770b5ff4a656fffa48b53ff83af24a0c90",
+    "run": "042a03f7-4e75-4fdb-957d-75989f8d432a"
+  },
+  {
+    "case": "mindwell-terms",
+    "url": "https://mindwell.ai/terms/mindwell",
+    "started": "2026-12-01T22:11:10.107972+00:00",
+    "requests": 2,
+    "status": 200,
+    "complete": true,
+    "sha256": "5fe76d4b2e3227c13e0917f293f5d8b388953f5093776ed88a58b5ea3b9e8541",
+    "run": "adacbee2-7974-41d1-86cb-585c61461cbc"
+  }
+]
