@@ -1,0 +1,7 @@
+{
+  "method":"Prospective source-template label, frozen before fetching the page or seeing predictions. Rawkode's library names Iroh as a published recording; its watch-page component assigns the literal JSON boolean false to the primary VideoObject for playable recordings. This is a prediction about the served document, not a test of playing the video. Stop on refusal, robots denial, redirect or missing page. No substitutes.",
+  "sources":["https://rawkode.academy/watch","https://github.com/rawkode-academy/rawkode-academy/blob/a2032d15330859d3b588c6bab2c349a157adb60e/projects/rawkode.academy/website/src/components/html/video-metadata.astro#L163-L241"],
+  "labels":[
+    {"case":"rawkode-iroh","signal":"economic.subscription_required","expected_outcome":"observed","expected_value":false,"evidence":"The recording 'Hands-on Introduction to Iroh' is in the publisher's watch library. The publisher's VideoObject template declares requiresSubscription false for a playable recording."}
+  ]
+}
