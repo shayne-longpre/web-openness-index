@@ -1,0 +1,78 @@
+{
+  "method": "In-session model reading of all lines of nine specified archived documents (tos.zip SHA-256 5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab). IDs are domains, hashes are of unmodified member bytes, and spans are inclusive [first, last] pairs counted from one, including blank lines. Judgments describe the supplied text, not the entire domain. An express permission requirement or actor, purpose or material limitation is qualified. Unresolvable conflicts or a missing policy are incomparable. A rule about a different actor does not grant visitors permission.",
+  "limitations": "Feasibility trial on nine already studied development domains. Not production extraction, held-out validation, independent human review, a legal determination, or an inference-cost benchmark. No live pages, linked terms, release data, answer keys, previous predictions, policy-detection code, or external model APIs were consulted. Absence of an express clause does not authorize the activity.",
+  "cases": [
+    {
+      "id": "celebritynetworth.com",
+      "sha256": "1bcc99b6bb24e784e7edef2b91b63fb83e834e8585cd037fcf45f37380043253",
+      "fields": {
+        "ai": {"meaning": "qualified", "spans": [[24,24]], "scope": "Third parties, including automated visitors, need the owner's written authorization to use or download site content to develop, train or operate AI or machine-learning systems."},
+        "scraping": {"meaning": "qualified", "spans": [[22,22],[27,27]], "scope": "Commercial scraping requires authorization, but the separate service-use rule bars bots, mining and extraction without a commercial-purpose limit. The IP clause separately recognizes written authorization and visitors' own lawful uploads; neither is a general license to scrape publisher content."}
+      }
+    },
+    {
+      "id": "artfight.net",
+      "sha256": "f6300732866ee2d42215bffa5d2c3d6a93518782ce0fc2ee4d444bd27cbc8ea1",
+      "fields": {
+        "ai": {"meaning": "restriction", "spans": [[17,17],[19,19]], "scope": "Visitors may not use the site, code, artist works or metadata to train, develop, test or support AI. Artist consent is separately required for off-platform use; it does not expressly override the AI ban."},
+        "scraping": {"meaning": "restriction", "spans": [[21,21]], "scope": "Individuals and organizations may not crawl, scrape, bulk-download or otherwise collect site data, even manually. No public-indexing exception is stated."}
+      }
+    },
+    {
+      "id": "miacademy.co",
+      "sha256": "dc8514a3c3de4945f0fa06c40ae5198bf2d4771d028d6851c543044c3f02f7be",
+      "fields": {
+        "ai": {"meaning": "qualified", "spans": [[102,102]], "scope": "Users need Miaplaza's prior express written consent to develop, train or refine models using any service materials or data."},
+        "scraping": {"meaning": "restriction", "spans": [[47,47],[50,50],[67,68]], "scope": "Users may not attempt extraction or indexing and may not crawl or scrape the educational service; no search-engine exception is stated."}
+      }
+    },
+    {
+      "id": "olympics.com",
+      "sha256": "5c11c9ec805e9a15c5a9ce5e4f1e6bd625c589e9f19a81e100891053b12e8a21",
+      "fields": {
+        "ai": {"meaning": "restriction", "spans": [[67,67]], "scope": "Users of the covered IOC services may not use Olympic material or other service data to develop, train or improve software, algorithms or models, including generative AI."},
+        "scraping": {"meaning": "qualified", "spans": [[67,67]], "scope": "Users may not systematically gather service content or data to create or extend a collection, directory or similar resource. Automated access and copying are listed as examples; the stated collection purpose limits the first sentence."}
+      }
+    },
+    {
+      "id": "apartmenttherapy.com",
+      "sha256": "df5d8ad02b4849bbc0985a77ac9873c3e583595f3a21975cc965ed70e7998a17",
+      "fields": {
+        "ai": {"meaning": "no_explicit", "spans": [], "scope": "Personal-use limits, restrictions on copying, and rights over user submissions do not expressly address visitors training models on publisher content."},
+        "scraping": {"meaning": "qualified", "spans": [[19,19],[25,25],[45,45]], "scope": "Users need written permission to scrape the sites or their content, even manually. A revocable exception permits public search engines to copy only what they need for a publicly searchable index."}
+      }
+    },
+    {
+      "id": "aarp.org",
+      "sha256": "3f331f2bd639b2f8074e78817ed350cee91ef4554c2cafd083b886481af7dabd",
+      "fields": {
+        "ai": {"meaning": "restriction", "spans": [[93,93]], "scope": "Users may not use service content for model development, training, testing, fine-tuning, grounding or operation. The separate written-permission clause covers generating outputs and does not expressly qualify the training ban."},
+        "scraping": {"meaning": "qualified", "spans": [[93,93]], "scope": "Users need AARP's advance written permission to monitor or copy its pages or content by automatic tools or a manual process."}
+      }
+    },
+    {
+      "id": "minnstate.edu",
+      "sha256": "1b8489c1d620e9dad18f0cd7bffd78d5e53dac934b2f6039e6736c24a32d3fa0",
+      "fields": {
+        "ai": {"meaning": "no_explicit", "spans": [], "scope": "The MyCPL credit-petition portal describes its own uses of applicant data, not visitors training models on publisher material. This is not a system-wide policy."},
+        "scraping": {"meaning": "different_actor", "spans": [], "scope": "MyCPL collects information from applicants' forms and uses cookies. Neither practice regulates a visitor's automated collection of published material; the terms concern only the petition portal."}
+      }
+    },
+    {
+      "id": "illinois.edu",
+      "sha256": "15e5cb702e4fa8dfd8000f1b46aa4f801f189908053bd29cbb8152407c6a5453",
+      "fields": {
+        "ai": {"meaning": "no_explicit", "spans": [], "scope": "The system-wide notice addresses data accuracy, third-party rights and lawful use, but does not expressly set terms for model development or training on university pages."},
+        "scraping": {"meaning": "no_explicit", "spans": [], "scope": "The notice describes university infrastructure monitoring and gives data-use disclaimers, not an express grant or ban for visitors' automated collection."}
+      }
+    },
+    {
+      "id": "ksl.com",
+      "sha256": "5e7ffb36fb3190c48812ddbabe0e3e7ee7ed9e6ccbb972e2cbc97176deee97b8",
+      "fields": {
+        "ai": {"meaning": "incomparable", "spans": [], "scope": "The archived page reports a missing page and displays a cookie-consent interface, not the linked visitor terms. It cannot establish training policy."},
+        "scraping": {"meaning": "incomparable", "spans": [], "scope": "The missing-page capture contains partner tracking disclosures, not the terms for visitors collecting published news. No site-wide judgment is possible."}
+      }
+    }
+  ]
+}

@@ -54,8 +54,8 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
         and s["report"].endswith("policy-transfer-reserve-audit.json")
         for s in fields["legal.ai_restrictions"]["samples"]
     )
-    assert "3 of 5 restrictions matched" in PAGE.read_text()
-    assert "2 of 5 restrictions matched" in PAGE.read_text()
+    assert "8 of 17 restrictions matched" in PAGE.read_text()
+    assert "5 of 13 restrictions matched" in PAGE.read_text()
     for field, case, result in (
         ("scraping", "apnews.com", "mismatch"),
         ("ai", "foxnews.com", "match"),
@@ -144,6 +144,11 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         assert set(visible.evaluate_all("rows => rows.map(r => r.dataset.key)")) == set(guide)
         assert page.get_by_role("heading", name="Three pages loaded.", exact=False).is_visible()
         assert page.locator("#publisher-cases article").count() == 3
+        plans = page.locator("#documented-offers tr")
+        assert plans.count() == 4
+        paid_and_free = plans.filter(has=page.get_by_role("link", name="Stratechery", exact=True))
+        assert "Free subscription or account · Paid subscription" in paid_and_free.inner_text()
+        assert plans.get_by_role("link").count() == plans.count()
         assert (
             page.get_by_role("region", name="Six priority measures in focus")
             .locator("tbody tr")
@@ -165,6 +170,7 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             "results-2026-12-01-december-transfer",
             "results-december-list-holdout",
             "results-permission-first-holdout",
+            "results-policy-release",
         }
         for row in cards.all():
             report = Path(row.get_by_role("link").get_attribute("href") or "").name

@@ -158,6 +158,7 @@
     live_capture: 'Live visit', combined_snapshots: 'Combined records',
     offline_http_replay: 'Saved page replay', offline_response_replay: 'Saved header replay',
     offline_selected_policy_page: 'Saved selected page only; linked terms not assessed',
+    offline_archive_policy_reader_trial: 'Offline release trial; experimental for AI, not a live result',
     offline_discovery_replay: 'Saved discovery replay', offline_metadata_recheck: 'Saved metadata check',
     offline_complete_archive_text_through_linked_policy_probe: 'Full archived policy text; not a live visit',
   };
@@ -234,6 +235,13 @@
     render();
   }
   renderPeople();
+  const tierNames = {free: 'Free subscription or account', paid: 'Paid subscription', no_subscription_required: 'No subscription required'};
+  for (const offer of Object.values(data.offers)) {
+    const row = el('tr'), publisher = el('th'); publisher.scope = 'row';
+    publisher.append(externalLink(offer.source, offer.name));
+    row.append(publisher, el('td', offer.tiers.map(t => tierNames[t]).join(' · ')), el('td', offer.scope));
+    byId('documented-offers').append(row);
+  }
   setupRules();
   renderCases('api-cases', data.apis, ['Description retrieved', 'No verified description']);
   renderCases('provider-cases', data.providers, ['Marker observed', 'Claim not established']);

@@ -202,6 +202,13 @@
         <p>These are three works from the same site. The comparison reads the returned pages themselves: a signup link alone does not make a work members-only.</p>
       </div>
       <div id="publisher-cases" class="case-grid"></div>
+      <h3 id="plans">Is the subscription paid?</h3>
+      <p>Ask the publisher first. These are documented offers, not paywall guesses. “Free subscription” still means signing up; “no subscription required” does not.</p>
+      <div class="table-scroll" role="region" aria-labelledby="plans" tabindex="0"><table>
+        <thead><tr><th scope="col">Publisher’s source</th><th scope="col">Documented options</th><th scope="col">What they cover</th></tr></thead>
+        <tbody id="documented-offers"></tbody>
+      </table></div>
+      <p class="footnote matrix-note">The offer alone does not label every article. Stratechery’s own catalog identifies a paid Update and a free Article; the scanner missed the paid one. <a href="<!-- EVIDENCE_ROOT -->/docs/operator-evidence-followup.md">Compare the two works</a>.</p>
       <p class="takeaway"><b>One cent makes a difference.</b> One <a href="https://nano-unlock-next.vercel.app/posts/bread-on-a-workday">recipe</a> asks for a penny to unlock the rest. A <a href="https://nano-unlock-next.vercel.app/posts/one-cent-door">free article about penny pricing</a> does not. The collector now tells those pages apart.</p>
       <details class="footnote"><summary>Why a price, a subscription and a meter count differently</summary>
         <p>The original <a href="https://www.paperwall.app/demo">Paperwall</a> example was a miss; its saved response now tests positive for a single purchase. A Manchester Mill story instead showed a subscriber notice. <a href="https://demo.fingerprint.com/paywall/article/1">Fingerprint’s demo</a> announced a free allowance. We did not exhaust it, pay or sign in. These checks identify notices, not what happens at checkout.</p>
@@ -237,7 +244,7 @@
       </div>
     </section>
     <section id="progress" class="section" aria-labelledby="progress-title">
-      <div class="section-heading"><div><span class="eyebrow">Validation ledger · 1 December</span><h2 id="progress-title">Which claims can we trust?</h2></div>
+      <div class="section-heading"><div><span class="eyebrow">Validation ledger · 5 December</span><h2 id="progress-title">Which claims can we trust?</h2></div>
         <p><strong><!-- PRIORITY_COUNT --> priority measures are Ready.</strong> The grade is for the measuring tool, not the website. Here is what it read correctly and where you still need to check the source.</p></div>
       <div class="table-scroll" role="region" aria-label="Six priority measures in focus" tabindex="0"><table>
         <thead><tr><th scope="col">Research question</th><th scope="col">What the evidence shows</th><th scope="col">Where the claim ends</th></tr></thead><tbody>
@@ -245,17 +252,19 @@
         <tr><th scope="row">Do the terms restrict AI use?</th><td><!-- AI_FINDING --></td><td>A rule can protect tagged artwork without banning training on every upload. A platform’s right to train on user uploads is not permission for visitors.</td></tr>
         <tr><th scope="row">Do the terms restrict scraping?</th><td><!-- SCRAPING_FINDING --></td><td>A publisher can permit normal indexing but restrict bulk collection. A missing rule is not permission.</td></tr>
         <tr><th scope="row">Does a browser get different text?</th><td><strong>Ready for this comparison.</strong> On Brianna McHorse’s essay, an explanatory passage disappeared from the article paragraphs while a nearby passage remained. Static articles stayed unchanged.</td><td>This compares one browser visit with one direct request. On Nicky Case’s essay, capped resources left two passages in place. It does not measure what every reader sees.</td></tr>
-        <tr><th scope="row">Does the work declare a subscription?</th><td>Two videos on one site declared opposite answers. An intact archived page from another publisher named a subscription plan; the scanner read that as “yes.”</td><td>The archive is not a current visit. A third publisher’s recording returned 404. Neither a missing page nor missing metadata means “free.”</td></tr>
+        <tr><th scope="row">Does the work declare a subscription?</th><td>Two videos on one site declared opposite answers. A second publisher’s archived page explicitly named a plan. At Rawkode the saved start of a real video page said “false,” but the full page exceeded the scanner’s limit.</td><td>We still need a complete, current affirmative on a second publisher’s work. An incomplete response is unknown; a plan advertised elsewhere is a different fact.</td></tr>
         <tr><th scope="row">Was this request challenged?</th><td>AWS lets operators choose their own status code for a block. Even a “200 OK” does not prove a reader got the page.</td><td>We need two operator-labeled responses from one setup: a challenge and an ordinary visit, both with visible client headers.</td></tr>
         </tbody></table></div>
       <p class="footnote matrix-note"><a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Six decisions &amp; source records</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/article-prose-confirmation.md">Browser test</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/ghost-editorial-pair.md">Publisher and AWS evidence</a></p>
+      <p class="footnote matrix-note">Can you document an article meter or a challenge? <a href="<!-- EVIDENCE_ROOT -->/docs/operator-evidence-request.md">What a publisher or AWS operator can share</a> (no accounts, cookies or new visits).</p>
       <h3 id="policy-scores">Can the collector read a new publisher’s terms?</h3>
-      <p>Each row tests a new set of archived agreements. A separate AI reader labeled the latest nine before scoring; another read three of them. A restriction counts only if the rule and its condition match on the labeled passage. Unclear cases are excluded. These hand-picked examples do not estimate accuracy across the web.</p>
+      <p>Two AI readers independently labeled the latest 30 archived policies before testing. The table uses the first reader’s frozen labels. A restriction counts only when the activity and presence of a condition match on the cited passage. This does not establish that every exception was interpreted correctly. These selected examples do not estimate web-wide accuracy.</p>
       <div class="table-scroll" role="region" aria-labelledby="policy-scores" tabindex="0"><table id="policy-scorecard">
         <thead><tr><th scope="col">Version on unseen policies</th><th scope="col">Scraping: matched / tested</th><th scope="col">AI use: matched / tested</th></tr></thead>
         <tbody><!-- POLICY_SCORECARD --></tbody>
       </table></div>
-      <p class="footnote matrix-note"><strong>Known pages:</strong> all four clauses now match the saved wording at Mindwell and Repit. <strong>New pages:</strong> the scanner missed the bulk-scraping limit and the training exception in <a href="https://thegtmdirectory.com/ai-policy">The GTM Directory’s policy</a>. The other site disallowed its FAQ; we stopped without reading it. <a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Three requests and their results</a>.</p>
+      <p class="footnote matrix-note"><strong>Earlier live check:</strong> the production scanner missed both rules in <a href="https://thegtmdirectory.com/ai-policy">The GTM Directory’s policy</a>. The trial reader recovered the training exception from the saved HTML, but not the scraping limit in its selected configuration. The other site's FAQ was disallowed, so we did not read it. <a href="<!-- EVIDENCE_ROOT -->/docs/policy-reader-trial.md">What the replay tells us</a>.</p>
+      <p class="footnote matrix-note"><strong>Where both readers agreed:</strong> the release test found 8 of 17 scraping restrictions and 5 of 13 AI-training restrictions. All 26 agreed controls passed. Four judgments need human review. The experimental AI reader remains offline; no policy field was promoted. <a href="<!-- EVIDENCE_ROOT -->/docs/policy-release.md">See the disagreements and what was tested</a>.</p>
       <p class="footnote matrix-note">The earlier table keeps its original labels; a <a href="<!-- EVIDENCE_ROOT -->/validation/policy-transfer-reserve-audit.json">second reading at Edpuzzle</a> changed that round’s AI score from 8/11 to 7/11.</p>
       <p class="footnote matrix-note"><a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Latest field decisions and sources</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/policy-transfer.md">Earlier blinded trials</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/policy-html-pilot.md">Earlier live HTML checks</a>.</p>
     </section>

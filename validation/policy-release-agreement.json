@@ -1,0 +1,53 @@
+{
+  "hashes": {
+    "primary": "3720b6d5c155afbfd6289801b12e3436c459db5ef0646ce932c36fdc1b07aa50",
+    "secondary": "0e4032ff12ddc8fe4e95fec07e524078b13c36d626f6ed85a8f11fba5a2b4524",
+    "score": "cb9a5e94357e9dd18a3f9a5f72e4a637dbea2af2347091d1f5d2b27905e6c749",
+    "finalist": "dad206b927e89acff945cc73b0c7d39b52d47da66a850f8ad7209af826c8dd25"
+  },
+  "unit": "One field per document. Disagreements are shown, not resolved by the scanner.",
+  "counts": {
+    "scraping": {
+      "restrictions": 17,
+      "restrictions_found": 8,
+      "identical_passage": 3,
+      "disputed": 3,
+      "controls": 10,
+      "controls_matched": 10
+    },
+    "ai": {
+      "restrictions": 13,
+      "restrictions_found": 5,
+      "identical_passage": 5,
+      "controls": 16,
+      "controls_matched": 16,
+      "disputed": 1
+    }
+  },
+  "needs_adjudication": [
+    {
+      "case": "dayforcehcm.com",
+      "field": "scraping",
+      "primary": "no_explicit",
+      "second": "different_actor"
+    },
+    {
+      "case": "behindthename.com",
+      "field": "scraping",
+      "primary": "no_explicit",
+      "second": "qualified"
+    },
+    {
+      "case": "clevelandclinic.org",
+      "field": "ai",
+      "primary": "no_explicit",
+      "second": "qualified"
+    },
+    {
+      "case": "municipalonlinepayments.com",
+      "field": "scraping",
+      "primary": "no_explicit",
+      "second": "different_actor"
+    }
+  ]
+}

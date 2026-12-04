@@ -9,7 +9,7 @@ from urllib.parse import quote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
-LATEST_POLICY = "permission-first-holdout"
+LATEST_POLICY = "policy-release"
 # Immutable evidence links survive deletion of the working branch.
 EDITION = "a8a803d6be5bdf1c34e185714a5444548765c244"
 PRIORITIES = (
@@ -90,7 +90,10 @@ def atlas(revision: str):
                     "path": "",
                 }
             )
-        if report.get("mode") == "offline_complete_archive_text_through_linked_policy_probe":
+        if report.get("mode") in {
+            "offline_complete_archive_text_through_linked_policy_probe",
+            "offline_archive_policy_reader_trial",
+        }:
             apply_policy_audit(report, audit)
             for case in report["cases"]:
                 if path.stem.endswith(("-policy-repair", "-repair-v2", "-development")):
@@ -104,6 +107,7 @@ def atlas(revision: str):
                     "december-transfer",
                     "december-list",
                     "permission-first",
+                    "release",
                 }:
                     split = "Previously unseen"
                 else:
@@ -303,6 +307,7 @@ def atlas(revision: str):
         apis=apis,
         providers=providers,
         people=people,
+        offers=read(VALIDATION / "publisher-offers.json"),
         examples_url=base + "atlas-homepages.json",
     )
 
@@ -323,7 +328,8 @@ def policy_scorecard():
         ),
         ("After repair 6 (same reader)", "2026-12-01-december-transfer", "december-transfer"),
         ("After repair 7 (separate reader)", "december-list-holdout", "december-list"),
-        ("After repair 8 (permission-first)", LATEST_POLICY, "permission-first"),
+        ("After repair 8 (permission-first)", "permission-first-holdout", "permission-first"),
+        ("Release test (live scraping reader; experimental AI reader)", LATEST_POLICY, "release"),
     ):
         filename = f"results-{name}.json"
         scores = read(VALIDATION / filename)["summary"][split]
@@ -349,7 +355,7 @@ def policy_finding(cases, field):
     hits = sum(d["span_supported_match"] is True for d in positives)
     abstentions = sum(d["span_supported_match"] is True for d in negatives)
     return (
-        f"On the latest unseen policies, {hits} of {len(positives)} restrictions matched, "
+        f"Against the first reader's labels, {hits} of {len(positives)} restrictions matched, "
         "including whether a condition applied. The reader correctly found no restriction "
         f"in {abstentions} of {len(negatives)} comparable controls."
     )
