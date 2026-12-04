@@ -8,7 +8,7 @@ from collections import Counter
 from html import escape
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urldefrag, urlsplit
 from xml.etree.ElementTree import fromstring
 from zipfile import ZipFile
 
@@ -69,13 +69,15 @@ async def read_policy(
                 }
             )
         return result
+    # A fragment identifies a place in the source; HTTP never sends it to the host.
+    request_url = urldefrag(url).url
     origin = "https://" + urlsplit(url).netloc
     home = origin + "/__offline_policy_index__/"
     robots = origin + "/robots.txt"
     routes = {
         robots: ("text/plain", b"User-agent: *\nAllow: /\n"),
         home: ("text/html", f'<a href="{escape(url, quote=True)}">Terms of Use</a>'.encode()),
-        url: ("text/plain; charset=utf-8", body),
+        request_url: ("text/plain; charset=utf-8", body),
     }
     attempts: list[str] = []
 
@@ -96,7 +98,7 @@ async def read_policy(
         probes=(RobotsProbe(), HomepageProbe(), PolicySignalsProbe()),
         transport=httpx.MockTransport(respond),
     ).scan(home)
-    if snapshot.errors or attempts != [robots, home, url]:
+    if snapshot.errors or attempts != [robots, home, request_url]:
         raise ValueError(f"invalid replay: {url}, {attempts}, {snapshot.errors}")
     result = {}
     for field in FIELDS:
@@ -104,7 +106,9 @@ async def read_policy(
         if obs.outcome not in {"observed", "no_evidence"}:
             raise ValueError(f"inconclusive measurement: {url} {field}: {obs.outcome}")
         decls = (obs.value or {}).get("declarations", [])
-        if bool(decls) != (obs.outcome == "observed") or any(d["source_url"] != url for d in decls):
+        if bool(decls) != (obs.outcome == "observed") or any(
+            d["source_url"] != request_url for d in decls
+        ):
             raise ValueError(f"rule not attributed to tested policy: {url}")
         result[field] = {
             "outcome": str(obs.outcome),
