@@ -1,0 +1,246 @@
+{
+  "protocol": "Second project AI reader, blind to the primary answers and all collector code and predictions. Reviewed the 30 named archive texts, not current sites or linked policies. Judgments describe reader-facing terms, not actual blocking or legal advice. A qualified restriction has an express exception or material purpose, size or use condition. Ordinary copying/copyright language alone is not an explicit scraping or model-training clause. Negative spans locate the closest passage, not proof of permission. Some material and actor boundaries are explained in the notes.",
+  "provenance": {"source":"tos.zip","archive_sha256":"5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab","roster":"woi-dec5-blind-members.txt (all 30 named documents)","reviewed":"2026-12-05","hash":"SHA-256 of unmodified member bytes","spans":"1-based inclusive lines of the complete UTF-8 text (splitlines, no reflow)","acquisition":"offline archive only; no network requests"},
+  "documents": [
+    {
+      "member":"tos/currys.co.uk.txt",
+      "sha256":"a5a51482d923dba70747948abd518e174b129f3c80d2f0005c5a690404161eac",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[50,55],[59,61]],"reason":"UK visitors may not use automated methods on the site or related services. The express carve-out is for activity the applicable law does not allow Currys to exclude, not blanket research permission."},
+        "ai":{"meaning":"qualified","spans":[[50,55],[57,59]],"reason":"Training and validation using site materials require prior written consent; the mining-law carve-out also narrows the associated collection ban."}
+      }
+    },
+    {
+      "member":"tos/edgepipeline.com.txt",
+      "sha256":"8ecf804869aa0faa198c1579387c4aa0f62d7720709d25d1212cd643351a47c4",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[53,58],[61,62]],"reason":"View-only use of protected auction content; scraping is a prohibited example unless another agreement expressly authorizes the use. The subsequent liability warning is not a separate license."},
+        "ai":{"meaning":"qualified","spans":[[55,58]],"reason":"All ML use, including training a bot, is a prohibited non-viewing use of auction content; the express alternative-agreement proviso introduces the examples."}
+      }
+    },
+    {
+      "member":"tos/quora.com.txt",
+      "sha256":"626a55903bc4c84c8f90e51b31337d0f349a9bc772613b47420ea7725423446f",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[44,44],[64,66],[70,77]],"reason":"Automated copying, aggregation and collection for listed purposes are restricted. Search engines have a distinct conditional crawl permission requiring identification, contact, robots compliance and no adverse impact. That grant does not authorize training."},
+        "ai":{"meaning":"restriction","spans":[[64,66],[70,72]],"reason":"The repost licence specifically forbids training on Quora materials. Item (2) separately forbids collection to train; the trailing written-consent language most immediately modifies item (4), other commercial purposes, not the repost licence."}
+      }
+    },
+    {
+      "member":"tos/snapchat.com.txt",
+      "sha256":"8df87907a1448d0433b12ef9211f29d58388538d1fbbc203f8f71b3782b3706d",
+      "fields":{
+        "scraping":{"meaning":"restriction","spans":[[108,110],[116,124]],"reason":"A standalone list item bars automated and semi-automated scraping of service content and data. Neighboring written-consent, normal browser caching and app rules are not part of that item."},
+        "ai":{"meaning":"qualified","spans":[[62,62],[68,68],[80,84]],"reason":"Permission is required for the user to share or use generated outputs for downstream training; the rule covers AI-feature outputs, not all posted content, and business services have separate terms."}
+      }
+    },
+    {
+      "member":"tos/scryfall.com.txt",
+      "sha256":"7bab550de8b14ddd408fce31b474b9406bde102621c853e3e76fd74b7dcea9f2",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[97,100],[132,136]],"reason":"Scraping is forbidden for recruitment, head-hunting or job boards; undue automated load is independently forbidden. Neither clause bars all automated reading."},
+        "ai":{"meaning":"no_explicit","spans":[[125,131],[196,214]],"reason":"The AI rule concerns what users may post, with a historical-example exception. Neither that rule nor the wiki reuse license addresses visitor training on site material."}
+      }
+    },
+    {
+      "member":"tos/dayforcehcm.com.txt",
+      "sha256":"2ef5e053548587593f164259c8c2c2481c21de05310de79606db6587eb443742",
+      "fields":{
+        "scraping":{"meaning":"different_actor","spans":[[19,32],[69,69]],"reason":"Dayforce collects applicant and device information and may source candidates from public records; security protections are not conditions on visitors collecting the publisher's material."},
+        "ai":{"meaning":"different_actor","spans":[[32,38]],"reason":"Dayforce trains recruiting technology on applicant data with an opt-out. The applicant is not licensed or barred from training a separate model."}
+      }
+    },
+    {
+      "member":"tos/ctabustracker.com.txt",
+      "sha256":"e1305c05ff59593829a1c4cf6da0d517d485a5f50c6bd9458c3ce6b18dd9b9ff",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[7,8],[19,20]],"reason":"Printing, redistribution, reuse and mirroring rights concern copies; no automated collection rule is stated for visitors."},
+        "ai":{"meaning":"no_explicit","spans":[[7,8]],"reason":"The operator's copyright and limits on using text or graphics do not specifically address training."}
+      }
+    },
+    {
+      "member":"tos/behindthename.com.txt",
+      "sha256":"e0d0baa273e52ab9f64294a2d4d08a52ba5ce851c3d716ff09ef161667119e15",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[5,6],[20,21]],"reason":"Users must not extract significant portions of the site's files for use in other applications; this purpose-and-amount restriction is narrower than a ban on all retrieval. Written permission in line 6 applies to redistribution."},
+        "ai":{"meaning":"no_explicit","spans":[[20,21]],"reason":"Restrictions on derivative works and supplying other applications do not identify model development or training."}
+      }
+    },
+    {
+      "member":"tos/asahi.com.txt",
+      "sha256":"47a57e634f9427c4437f382d2df3e0597c9f8d6a921263036969564bf71d9e15",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[42,43],[50,50]],"reason":"Prior written permission is required for users to collect, extract, analyze or store digital-edition data using robots or mining."},
+        "ai":{"meaning":"restriction","spans":[[42,43],[50,50]],"reason":"A separate coordinated clause prohibits collecting, analyzing or storing edition data for AI development, learning or use. The permission phrase is attached to the preceding robot/mining clause, not repeated for AI."}
+      }
+    },
+    {
+      "member":"tos/sportingnews.com.txt",
+      "sha256":"6ea98a6b1df96bd102537bbac07b41b29c1cf4e4d6cf15f373e20e09154ef236",
+      "fields":{
+        "scraping":{"meaning":"restriction","spans":[[40,41],[53,57],[80,82]],"reason":"Users may not automate gathering or extraction; archive restrictions explicitly cover scraping and bulk downloads, independently of the competing-database rule."},
+        "ai":{"meaning":"restriction","spans":[[40,41],[54,54]],"reason":"Users cannot use site material or data to train, fine-tune, prompt or instruct AI/ML tools."}
+      }
+    },
+    {
+      "member":"tos/uefa.com.txt",
+      "sha256":"90a865ddfa2de1d3edd226bef0fd910200f24b7b7ba3d9a6cfb9a78fb139415c",
+      "fields":{
+        "scraping":{"meaning":"restriction","spans":[[65,69]],"reason":"Section 6.2 prohibits systematic collection and automated scraping of UEFA content; permission for private viewing is not a scrape grant."},
+        "ai":{"meaning":"restriction","spans":[[65,69]],"reason":"Visitors must not develop or train any model, algorithm or AI tool on the content."}
+      }
+    },
+    {
+      "member":"tos/france24.com.txt",
+      "sha256":"9cff0b05607f28947e1d2069e17d9b525317efa2dc5ad20bb92bee355cc8ee25",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[176,181]],"reason":"Collecting or extracting any protected site content, by automated or manual means, requires authorization; private service use remains subject to the terms."},
+        "ai":{"meaning":"qualified","spans":[[176,181]],"reason":"The same authorization condition applies to use of site material for training and development. The publisher's separate technical reservation is not permission."}
+      }
+    },
+    {
+      "member":"tos/downshiftology.com.txt",
+      "sha256":"f8981003fb5f59ad596e8241aee53511b586192bf9a0fb805b40d17806930bd7",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[22,23]],"reason":"Section 10 covers downloading content for AI purposes without written permission and expressly includes third parties using automated systems. This is a purpose-specific collection condition, not a general ban on bots."},
+        "ai":{"meaning":"qualified","spans":[[22,23]],"reason":"Visitors and third parties need written authorization to use website content to develop, train or operate AI, whether or not a no-AI tag is present."}
+      }
+    },
+    {
+      "member":"tos/netflix.com.txt",
+      "sha256":"cc3b5f784875f61f2219c3d4a66a9ea4a0ecc02e21706b680f031a2ad510d97c",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[36,36],[42,42],[48,48]],"reason":"The express-authorization lead-in controls the listed bans on robot access and data mining, gathering or extraction."},
+        "ai":{"meaning":"qualified","spans":[[36,38],[48,52]],"reason":"The authorization lead-in also controls item (viii), applying the foregoing content-use, copying and extraction rules when done to develop, train or validate ML."}
+      }
+    },
+    {
+      "member":"tos/subscriptions.teachtci.com.txt",
+      "sha256":"4c08b30ec15013d856838bd1ecb0e8ecece7e4225dafea5e170f98f5b77ffb0a",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[16,21],[43,43],[50,54]],"reason":"Section 3(iv) prohibits harvesting site materials for use with AI; separate conduct rules cover personal data and means not intentionally made available. No blanket statement forbids scraping for every purpose."},
+        "ai":{"meaning":"restriction","spans":[[16,21]],"reason":"Users may not use TCI materials to train or improve models or feed training datasets. Section 2's generic copying licence is not a training exception."}
+      }
+    },
+    {
+      "member":"tos/buffalowildwings.com.txt",
+      "sha256":"f22e46e26355f37a5f6e805174bf5188e0a4cb40c9eb2cd8fbc235d8cd35cdf5",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[35,37]],"reason":"Express written permission is needed to access or copy site data by automated means. Personal data and circumvention have separate rules."},
+        "ai":{"meaning":"restriction","spans":[[37,38]],"reason":"The next, independent sentence prohibits using website material for AI training, development or improvement. It does not inherit the previous sentence's permission proviso."}
+      }
+    },
+    {
+      "member":"tos/nextdoor.com.txt",
+      "sha256":"ed08e5921fc60f91822f953009e0a9a3ad73677b22f9f56c08131379aa68b5d7",
+      "fields":{
+        "scraping":{"meaning":"restriction","spans":[[32,36],[44,50],[59,59]],"reason":"The US agreement allows normal sharing features but separately prohibits web scraping or using scripts to copy profiles and other service data."},
+        "ai":{"meaning":"restriction","spans":[[59,59]],"reason":"Members and visitors may not use scraped/copied service data for inclusion in or training an AI model; the clause is about the specified acquisition route, not an operator promise about handling member data."}
+      }
+    },
+    {
+      "member":"tos/tureng.com.txt",
+      "sha256":"f50a90b9d68e31a5f900717ab93993861ea29a8081f7441e6705b5a6542d5f1d",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[10,14]],"reason":"Search indexing is the narrow exception to the crawler ban; screen scraping and competing uses of collected data are separately prohibited. Database creation or other uses require permission."},
+        "ai":{"meaning":"no_explicit","spans":[[10,14]],"reason":"Competitive products, screen scraping and database construction are restricted, but model training or development is not specified."}
+      }
+    },
+    {
+      "member":"tos/clevelandclinic.org.txt",
+      "sha256":"b809921f8404ae230cc9364476b599ae33655c20f06b2c4ae1a0a6045b00f742",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[24,28],[31,32]],"reason":"Users need express permission to access or harvest service material with automated tools. Unauthorized bot access and oversized loads are also barred."},
+        "ai":{"meaning":"qualified","spans":[[25,29]],"reason":"The visitor cannot use service material to develop, train, fine-tune or ground a model, absent express permission in a mutually negotiated agreement."}
+      }
+    },
+    {
+      "member":"tos/fanfiction.net.txt",
+      "sha256":"e8edaf06f3a5b957bf7351054ecf63a50f7625020f91bb3e69cbeb707c4e5940",
+      "fields":{
+        "scraping":{"meaning":"qualified","spans":[[33,35],[42,42]],"reason":"The service forbids faster-than-human automated requests but expressly allows public search spiders to create indexes, not archives or caches. That exception can be revoked."},
+        "ai":{"meaning":"no_explicit","spans":[[42,42],[52,61]],"reason":"The crawl grant is expressly limited to public search. General personal-use/licensing rules do not name training; the terms neither explicitly grant nor specifically prohibit it."}
+      }
+    },
+    {
+      "member":"tos/spacebattles.com.txt",
+      "sha256":"e7008fc03c0f3a73329cabf91098098cd1f72543bea727b42780325286642e7f",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[37,41]],"reason":"Rules apply to submissions, verification and the operator's republication licence; they do not address visitor scraping."},
+        "ai":{"meaning":"no_explicit","spans":[[38,41]],"reason":"The submission licence identifies no visitor or operator model training."}
+      }
+    },
+    {
+      "member":"tos/dragcave.net.txt",
+      "sha256":"ccf77e9527f29114d3766ec69dd2958a18ee086b7bf093b9a397110f2950a6ac",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[14,24],[27,28]],"reason":"Game-cheating scripts modify pages to gain advantage. That is not a visitor content-collection rule."},
+        "ai":{"meaning":"no_explicit","spans":[[16,17],[27,28]],"reason":"The artist-permission and reverse-engineering clauses do not mention downstream model training."}
+      }
+    },
+    {
+      "member":"tos/geediting.com.txt",
+      "sha256":"57a14a9cb0eeeb64c6e60f475b0418c6207237c8c3b9636ddbcd26dff587e2c3",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[3,9]],"reason":"Permission is required for generic copying or modifying content; no automated collection use is singled out."},
+        "ai":{"meaning":"no_explicit","spans":[[4,9]],"reason":"Site copyright and client-document confidentiality are addressed, not training."}
+      }
+    },
+    {
+      "member":"tos/marksandspencer.com.txt",
+      "sha256":"984e26d128fb91df6ee8c185e498556f1a3f03f0c2f353bc39d52bb85eeeff17",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[4,5],[19,20]],"reason":"Nonpersonal use, copying and storage need permission; these terms specify no scraping method or collection rule."},
+        "ai":{"meaning":"no_explicit","spans":[[4,5]],"reason":"No model-training provision appears in these general ownership and reuse limits."}
+      }
+    },
+    {
+      "member":"tos/s3waas.gov.in.txt",
+      "sha256":"b58295ff746356833837dc6b38cc14dd681813a53deaed21feedf88866299d81",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[6,10],[13,23]],"reason":"Government website operators must manage their own hosted content. Bulk hosting and automatic deletion have nothing to do with collecting published material."},
+        "ai":{"meaning":"no_explicit","spans":[[6,10],[17,23]],"reason":"The document concerns website generation and hosting; a paid pricing model is not an AI model."}
+      }
+    },
+    {
+      "member":"tos/byu.edu.txt",
+      "sha256":"f1766fc3968e8e72cb4b245731fa2724bbb9f15214c6dda42ea85451ba9f76dc",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[9,13],[21,22],[31,34]],"reason":"The BYU Box user may not harvest confidential information in violation of privacy/security; staff may monitor uploads. Neither addresses automated collection of the publisher's site material."},
+        "ai":{"meaning":"no_explicit","spans":[[21,26],[31,34]],"reason":"FERPA training is completed by a human account holder; no visitor model training clause is stated."}
+      }
+    },
+    {
+      "member":"tos/cloudconvert.com.txt",
+      "sha256":"2817241e0ec431037ae911afedfefac0e1e1a993b769a78ef4568b0e0d809b73",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[11,25],[98,103]],"reason":"The API converts customer-supplied files within quotas. That is not a grant or restriction on scraping publisher material."},
+        "ai":{"meaning":"no_explicit","spans":[[20,25],[98,103]],"reason":"The algorithm rule protects CloudConvert's source code from reverse engineering; it does not address model training."}
+      }
+    },
+    {
+      "member":"tos/maptons.com.txt",
+      "sha256":"35ef517286af7438049caf92d6a24612727c4b31de5829c106cbd3af1df02b4f",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[8,16]],"reason":"Permission for one temporary personal viewing copy and a ban on mirroring do not specifically address automated collection."},
+        "ai":{"meaning":"no_explicit","spans":[[8,16]],"reason":"The site's personal-viewing licence has no explicit training provision."}
+      }
+    },
+    {
+      "member":"tos/municipalonlinepayments.com.txt",
+      "sha256":"6ee8727d0bb4f8ca522b6c8374f3b92452ecc2a3bffa80be8a2ee869ac9baa8d",
+      "fields":{
+        "scraping":{"meaning":"different_actor","spans":[[6,19]],"reason":"Madison's payment site describes its own collection of browser/request and voluntarily provided customer data, not visitor collection of the site's material."},
+        "ai":{"meaning":"no_explicit","spans":[[6,19],[22,32]],"reason":"The selected municipal privacy, payment-security and refund terms do not address training a model."}
+      }
+    },
+    {
+      "member":"tos/poki.com.txt",
+      "sha256":"ed451ccbb33ef92c3b248a6b380e1d3b873dc757394cf5d96e95acb74a038464",
+      "fields":{
+        "scraping":{"meaning":"no_explicit","spans":[[4,10],[11,18]],"reason":"These children's terms ban collecting information about other users, not scraping publisher material. They exempt normal technical browser copying from a generic copyright clause; this is not permission to run a collector."},
+        "ai":{"meaning":"no_explicit","spans":[[10,18]],"reason":"Neither the children's acceptable-use rules nor the general rights to games mention AI training."}
+      }
+    }
+  ]
+}
