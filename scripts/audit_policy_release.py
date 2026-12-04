@@ -10,13 +10,25 @@ POSITIVE = {"qualified", "restriction"}
 CONTROL = {"explicit_grant", "no_explicit", "different_actor"}
 
 
-def audit(primary: Path, secondary: Path, score: Path) -> dict:
+def audit(primary: Path, secondary: Path, score: Path, finalist: Path | None = None) -> dict:
     key, other, report = (json.loads(p.read_bytes()) for p in (primary, secondary, score))
     hashes = {
         k: hashlib.sha256(p.read_bytes()).hexdigest()
         for k, p in (("primary", primary), ("secondary", secondary), ("score", score))
     }
-    if report["labels_sha256"] != hashes["primary"] or not report["same_as_frozen_implementation"]:
+    frozen = report["same_as_frozen_implementation"] is True
+    if finalist:
+        choice = json.loads(finalist.read_bytes())
+        frozen = (
+            report.get("baseline_matches_manifest") is True
+            and all(
+                choice[k] == report.get(k)
+                for k in ("reader", "trial_sha256", "implementation_sha256")
+            )
+            and all(choice[k] == hashes[k] for k in ("primary", "secondary"))
+        )
+        hashes["finalist"] = hashlib.sha256(finalist.read_bytes()).hexdigest()
+    if report["labels_sha256"] != hashes["primary"] or not frozen:
         raise ValueError("score does not belong to the frozen reader and answer key")
     second = {d["member"]: d for d in other["documents"]}
     scored = {c["id"]: c for c in report["cases"]}
@@ -90,8 +102,9 @@ if __name__ == "__main__":
     for name in ("primary", "secondary", "score", "output"):
         cli.add_argument(name, type=Path)
     cli.add_argument("--blind-form", type=Path)
+    cli.add_argument("--finalist", type=Path)
     args = cli.parse_args()
-    result = audit(args.primary, args.secondary, args.score)
+    result = audit(args.primary, args.secondary, args.score, args.finalist)
     with args.output.open("x") as dest:
         dest.write(json.dumps(result, indent=2) + "\n")
     if args.blind_form:

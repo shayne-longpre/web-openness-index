@@ -29,11 +29,46 @@ def digest(payload: bytes) -> str:
 
 
 async def read_policy(
-    url: str, body: bytes, *, witness_audit: bool = False
+    url: str, body: bytes, *, witness_audit: bool = False, reader: str = "baseline"
 ) -> dict[str, dict[str, Any]]:
     """Use the fetched policy's exact bytes, not HTML reconstructed from its lines."""
     if not body or len(body.decode("utf-8")) >= MAX_DOCUMENT_TEXT_CHARS:
         raise ValueError("empty/oversized policy; cannot assert complete analysis")
+    if reader != "baseline":
+        from policy_passages import (
+            read_passages,
+        )  # An offline experiment, not a scanner dependency.
+
+        if reader not in {"passage", "fallback", "ai-fallback"}:
+            raise ValueError("unknown policy reader")
+        result = (
+            await read_policy(url, body, witness_audit=witness_audit)
+            if reader in {"fallback", "ai-fallback"}
+            else {f: {"outcome": "no_evidence", "rules": []} for f in FIELDS}
+        )
+        missing = {f for f in FIELDS if result[f]["outcome"] == "no_evidence"}
+        if reader == "ai-fallback":
+            missing &= {"ai"}  # Keep the existing scraping reader unchanged.
+        for finding in read_passages(body.decode(), url):
+            if finding.field not in missing:
+                continue
+            row = result[finding.field]
+            row["outcome"] = "observed"
+            row["rules"].append(
+                {
+                    "id": f"explicit_{finding.field}_passage",
+                    "qualified": finding.condition is not None,
+                    "witness": finding.witness,
+                    # Locate the evidence without publishing the third-party passages.
+                    "source_ranges": {
+                        k: [index, index + len(s)]
+                        for k in ("actor", "activity", "material", "condition")
+                        if (s := getattr(finding, k))
+                        and (index := finding.passage.lower().find(s.lower())) >= 0
+                    },
+                }
+            )
+        return result
     origin = "https://" + urlsplit(url).netloc
     home = origin + "/__offline_policy_index__/"
     robots = origin + "/robots.txt"
@@ -155,7 +190,7 @@ def shared_witnesses(label: str, whole: dict, spans: list[dict]) -> list[str]:
 
 
 async def replay(
-    archive: Path, labels: Path = LABELS, *, witness_audit: bool = False
+    archive: Path, labels: Path = LABELS, *, witness_audit: bool = False, reader: str = "baseline"
 ) -> dict[str, Any]:
     manifest = json.loads(labels.read_bytes())
     with archive.open("rb") as source:
@@ -168,6 +203,7 @@ async def replay(
     implementation = {
         f: digest((files / f).read_bytes()) for f in manifest["protocol"]["collector"]
     }
+    baseline_matches = implementation == manifest["protocol"]["collector"]
     with ZipFile(archive) as bundle:
         for case in manifest["cases"]:
             if case["operator"] in split_by_operator:
@@ -176,7 +212,9 @@ async def replay(
             member = bundle.read(f"tos/{case['id']}.txt")
             if digest(member) != case["sha256"]:
                 raise ValueError("source version mismatch")
-            whole = await read_policy(case["url"], member, witness_audit=witness_audit)
+            whole = await read_policy(
+                case["url"], member, witness_audit=witness_audit, reader=reader
+            )
             lines = member.decode().splitlines()
             fields: dict[str, Any] = {}
             for field in FIELDS:
@@ -188,9 +226,11 @@ async def replay(
                     if label in {"restriction", "qualified"}:
                         sub = "\n".join(lines[first - 1 : last]).encode()
                         focused.append(
-                            (await read_policy(case["url"], sub, witness_audit=witness_audit))[
-                                field
-                            ]
+                            (
+                                await read_policy(
+                                    case["url"], sub, witness_audit=witness_audit, reader=reader
+                                )
+                            )[field]
                         )
                 fields[field] = comparison(
                     label,
@@ -224,12 +264,28 @@ async def replay(
                 "outcomes": dict(sorted(Counter(v["result"] for v in selected).items())),
             }
     return {
-        "mode": "offline_complete_archive_text_through_linked_policy_probe",
+        "mode": (
+            "offline_complete_archive_text_through_linked_policy_probe"
+            if reader == "baseline"
+            else "offline_archive_policy_reader_trial"
+        ),
+        **(
+            {
+                "reader": reader,
+                "baseline_matches_manifest": baseline_matches,
+                "trial_sha256": {
+                    path: digest((ROOT / path).read_bytes())
+                    for path in ("scripts/policy_passages.py", "scripts/replay_full_policy.py")
+                },
+            }
+            if reader != "baseline"
+            else {}
+        ),
         "live_requests": 0,
         "archive_sha256": archive_hash,
         "labels_sha256": digest(labels.read_bytes()),
         "implementation_sha256": implementation,
-        "same_as_frozen_implementation": implementation == manifest["protocol"]["collector"],
+        "same_as_frozen_implementation": baseline_matches if reader == "baseline" else None,
         "summary": totals,
         "cases": rows,
     }
@@ -308,6 +364,12 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--labels", type=Path, default=LABELS)
     parser.add_argument(
+        "--reader",
+        choices=["baseline", "passage", "fallback", "ai-fallback"],
+        default="baseline",
+        help="offline experiment only: passage rules alone, or only when baseline found nothing",
+    )
+    parser.add_argument(
         "--witness-audit",
         action="store_true",
         help="also compare source passage hashes, not just rule IDs",
@@ -318,7 +380,9 @@ if __name__ == "__main__":
     elif args.prior_grant_control:
         report = asyncio.run(prior_grant_control(args.prior_grant_control))
     else:
-        report = asyncio.run(replay(args.archive, args.labels, witness_audit=args.witness_audit))
+        report = asyncio.run(
+            replay(args.archive, args.labels, witness_audit=args.witness_audit, reader=args.reader)
+        )
     with args.output.open("x", encoding="utf-8") as f:
         f.write(json.dumps(report, indent=2) + "\n")
     print(
