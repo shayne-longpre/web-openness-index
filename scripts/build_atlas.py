@@ -11,7 +11,7 @@ VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 LATEST_POLICY = "policy-release"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "a8a803d6be5bdf1c34e185714a5444548765c244"
+EDITION = "85d352f80b3baca2b056758b4c9544ee41e5b9cf"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
