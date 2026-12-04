@@ -36,6 +36,21 @@
     "tiers": ["free"],
     "scope": "A free newsletter subscription unlocks the reading pass. Public articles do not need the pass."
   },
+  "www.sbs.com.au": {
+    "name": "SBS On Demand",
+    "path_prefix": "/ondemand",
+    "reviewed": "2026-12-05",
+    "source": "https://help.sbs.com.au/hc/en-au/articles/5698114022543-How-do-I-create-and-verify-my-SBS-On-Demand-account",
+    "tiers": ["free"],
+    "scope": "A free account is required to watch On Demand programs. This does not describe SBS News."
+  },
+  "www.mediasetinfinity.es": {
+    "name": "Mediaset Infinity (Spain)",
+    "reviewed": "2026-12-05",
+    "source": "https://ayuda.mediasetinfinity.es/hc/es/articles/34304334755985--Qu%C3%A9-es-Mediaset-Infinity",
+    "tiers": ["free", "paid"],
+    "scope": "Basic streaming access is free. Infinity+ and other paid plans add selected content and features."
+  },
   "www.propublica.org": {
     "name": "ProPublica",
     "reviewed": "2026-12-05",

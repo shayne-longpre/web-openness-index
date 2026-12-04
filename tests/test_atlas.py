@@ -145,9 +145,9 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         assert page.get_by_role("heading", name="Three pages loaded.", exact=False).is_visible()
         assert page.locator("#publisher-cases article").count() == 3
         plans = page.locator("#documented-offers tr")
-        assert plans.count() == 4
+        assert plans.count() == 6
         paid_and_free = plans.filter(has=page.get_by_role("link", name="Stratechery", exact=True))
-        assert "Free subscription or account · Paid subscription" in paid_and_free.inner_text()
+        assert "Free option · Paid subscription" in paid_and_free.inner_text()
         assert plans.get_by_role("link").count() == plans.count()
         assert (
             page.get_by_role("region", name="Six priority measures in focus")

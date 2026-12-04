@@ -235,7 +235,7 @@
     render();
   }
   renderPeople();
-  const tierNames = {free: 'Free subscription or account', paid: 'Paid subscription', no_subscription_required: 'No subscription required'};
+  const tierNames = {free: 'Free option', paid: 'Paid subscription', no_subscription_required: 'No subscription required'};
   for (const offer of Object.values(data.offers)) {
     const row = el('tr'), publisher = el('th'); publisher.scope = 'row';
     publisher.append(externalLink(offer.source, offer.name));

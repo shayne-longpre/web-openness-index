@@ -14,7 +14,10 @@ def lookup(references: dict, url: str) -> dict:
         raise ValueError("use an HTTP(S) URL without credentials")
     # No transfer to subdomains, ports, rewritten paths, or another query variant.
     record = references.get(target.netloc.lower())
-    if not record:
+    prefix = record.get("path_prefix") if record else None
+    if not record or (
+        prefix and target.path != prefix and not target.path.startswith(prefix + "/")
+    ):
         return {"publisher": None, "work": None}
     return {
         "publisher": {k: v for k, v in record.items() if k != "works"},

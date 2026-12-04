@@ -6,6 +6,8 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from web_openness.domains import registrable_domain
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -16,9 +18,10 @@ def test_publisher_offers_have_sources_and_never_label_a_work_by_domain(
     tool = importlib.import_module("publisher_offers")
     records = json.loads(tool.REFERENCES.read_bytes())
     for host, record in records.items():
-        assert urlsplit(record["source"]).hostname == host and date.fromisoformat(
-            record["reviewed"]
+        assert registrable_domain(urlsplit(record["source"]).hostname or "") == registrable_domain(
+            host
         )
+        assert date.fromisoformat(record["reviewed"])
         assert (
             set(record["tiers"]) <= {"free", "paid", "no_subscription_required"} and record["scope"]
         )
@@ -35,6 +38,11 @@ def test_publisher_offers_have_sources_and_never_label_a_work_by_domain(
         "work": None,
     }
     assert tool.lookup(records, "https://synoptikon.com/")["publisher"]["tiers"] == ["free"]
+    assert tool.lookup(records, "https://www.sbs.com.au/ondemand/film")["publisher"]["tiers"] == [
+        "free"
+    ]
+    assert tool.lookup(records, "https://www.sbs.com.au/ondemand-news")["publisher"] is None
+    assert tool.lookup(records, "https://www.sbs.com.au/news/article")["publisher"] is None
     assert tool.lookup(records, "https://www.propublica.org/")["publisher"]["tiers"] == [
         "no_subscription_required"
     ]
