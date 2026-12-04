@@ -15,6 +15,17 @@
 
 **Finding a policy and reading it are separate tests.** The release replay supplies a link to the complete archived document; it tests reading, *not* the chance of discovering that link on a real homepage. On the earlier [two-site live run](../validation/receipts-permission-first-live.json), one policy arrived complete and the other was robots-disallowed. Only the first can test interpretation. Across the two sites there were two real page-level misses, not four negatives. The finalist subsequently found the first site's named AI exception on saved HTML; there was no second live success.
 
-[Per-document predictions](../validation/results-policy-release.json) · [Reader comparison and disputes](../validation/policy-release-agreement.json) · [Blind human review form](../validation/policy-release-human-review.json) · [Development and HTML replay](policy-reader-trial.md). Give an adjudicator **only the blank form and the linked archive**, not the predictions or either reader’s answers.
+[Per-document predictions](../validation/results-policy-release.json) · [First two readings compared](../validation/policy-release-agreement.json) · [Archived source and four document hashes](../validation/policy-release-human-review.json) · [Development and HTML replay](policy-reader-trial.md).
 
-**Next decision:** test model-suggested citations for reviewers, not another batch of hand-written phrases. The separate development trial found all ten comparable restrictions on nine opened documents, but also assigned a verdict to a disputed policy. For prevalence estimates, keep “not established,” “document unavailable” and “confirmed grant” distinct.
+### What the four disputed documents actually say
+
+A third AI reader received only the blank form and pinned archive, not earlier labels or predictions. We checked its source references against the same bytes. This is a post-test explanation, **not** human adjudication, a new crawl, or a change to the scores above. Lines are counted with Python’s `splitlines()`.
+
+| Archived document | Source-based reading |
+| --- | --- |
+| Cleveland Clinic, AI (lines 11, 15, 26–29) | The terms expressly restrict using the services to train or fine-tune a model, unless the Clinic expressly permits it in a negotiated agreement. The first answer key missed this clause. The scanner flagged a condition, but its saved result has no exact passage hash: not a verified passage match. |
+| Dayforce, scraping (lines 19–32) | Dayforce describes collecting applicants’ information. That is the **publisher** collecting, not a rule restricting **visitors** who collect site content. No visitor restriction established; no grant either. |
+| Municipal Online Payments, scraping (lines 6–19, 22–25) | The service describes collecting user and browser information. Its security requirement concerns payments, not scraping. Same classification as Dayforce. |
+| Behind the Name, scraping (lines 6, 20–21) | It restricts extracting significant portions of site files for use in other apps, without specifying manual or automated extraction. Its written-permission rule is about **redistribution**. Record the limited extraction rule; leave the broader automated-scraping label unresolved. |
+
+**Next decision:** evaluate model-suggested citations by replaying the cited passage and its governing context on separate documents. Do not substitute model agreement for a source. The development trial found all ten comparable restrictions on nine opened documents, but also assigned a verdict to a disputed policy. Keep “not established,” “document unavailable” and “confirmed grant” distinct.
