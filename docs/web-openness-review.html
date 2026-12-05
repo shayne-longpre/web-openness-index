@@ -188,7 +188,7 @@
     </section>
 
     <section class="section" id="catalog" aria-labelledby="catalog-title">
-      <div class="section-head"><h2 id="catalog-title">What do we actually measure?</h2><a href="#latest">What changed in this batch</a></div>
+      <div class="section-head"><h2 id="catalog-title">What do we actually measure?</h2><a href="access-atlas.html#evidence">See the progress table by access question</a></div>
       <p class="note">Each row is one saved field. Open a question for its method, technical key and evidence. Possible answers describe the field's range—not the results of a particular website.</p>
       <div class="legend"><span><b>Declaration</b> · what the site says</span><span><b>Observation</b> · what this scan received</span><span><b>Hint</b> · a clue, not proof</span><span><b>Context</b> · helps interpret results</span></div>
       <form class="filters" role="search" aria-label="Filter fields">
@@ -5391,7 +5391,7 @@ make check
     <h2 id="readme--web-openness-observatory">Web Openness Observatory</h2>
 <p>We study how websites allow, restrict, and describe access to their public content. The scanner checks a site&#39;s homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.</p>
 <p><a href="access-atlas.html">Open the Access Atlas</a> · <a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#publisher-validation">Six priority signals: latest evidence</a></p>
-<p>Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The <a href="web-openness-review.html">progress page</a> tracks the evidence for each field. Rebuild the atlas with <code>python3 scripts/build_atlas.py</code>.</p>
+<p>Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The <a href="access-atlas.html#evidence">signal progress table</a> groups fields by access question, shows how many are Ready, and opens to the evidence for each. The <a href="web-openness-review.html">validation handbook</a> has the full test reports. Rebuild the atlas with <code>python3 scripts/build_atlas.py</code>.</p>
 <h3 id="readme--what-works-today">What works today</h3>
 <p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>66 fields have matching live comparisons; 43 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
 <p>Choose sites from the <a href="#site-index">ranked site catalog</a>: 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.</p>

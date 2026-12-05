@@ -6,6 +6,8 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
+from atlas_sections import IMPORTANCE, SECTIONS, field_placements
+
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
@@ -172,6 +174,7 @@ def atlas(revision: str):
     examples = read(VALIDATION / "atlas-homepages.json")
     if any(set(case["fields"]) != set(guide["fields"]) for case in examples):
         raise ValueError("example snapshots do not cover this edition's field guide")
+    placements = field_placements(guide["fields"])
     fields = []
     for line in (ROOT / "docs/signals.md").read_text().splitlines():
         if not line.startswith("| `"):
@@ -182,6 +185,7 @@ def atlas(revision: str):
             dict(
                 key=key,
                 **guide["fields"][key],
+                **placements[key],
                 group=group,
                 what=what,
                 how=how,
@@ -200,6 +204,8 @@ def atlas(revision: str):
         )
     if {f["key"] for f in fields} != set(guide["fields"]) or len(fields) != len(guide["fields"]):
         raise ValueError("registry and field guide disagree")
+    order = {key: i for i, key in enumerate(placements)}
+    fields.sort(key=lambda f: order[f["key"]])
 
     def results(stem):
         return read(VALIDATION / f"results-2026-11-29-{stem}.json")["results"]
@@ -302,6 +308,8 @@ def atlas(revision: str):
         )
     return dict(
         access=guide["access_types"],
+        sections=SECTIONS,
+        importance=IMPORTANCE,
         fields=fields,
         bots=bots,
         apis=apis,
