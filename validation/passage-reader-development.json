@@ -1,0 +1,69 @@
+{
+  "scope": "Offline development only; all nine referenced archived panels had been opened before this comparison. Repeat exposures or publisher ownership may overlap across historical panels; do not pool these into a sample of the web.",
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "code_sha256": {
+    "scripts/replay_full_policy.py": "b6e54ad2b7af2cb0bc26095ff74bb7966d1d464ab2f02dadb43e2a49faf46291",
+    "scripts/policy_passages.py": "82a43b692bc3ad04df96cb7018d55c7246148f041b66c7ff20b8b79358d359bc",
+    "src/web_openness/probes/policy_signals.py": "bf3fd976738836014b2c73d2f592ebc888dade1e2ede64d0a765ddb36d97442e",
+    "src/web_openness/probes/policy_clauses.py": "e050b390eccd4fa304f0d3eef9f4fdabbaf145ac267ca53ccccb2bf6c0ef9276"
+  },
+  "modes": {
+    "baseline": "unmodified production scanner",
+    "passage": "experimental passage rules alone",
+    "fallback": "use passage rules only for a field where production yielded no_evidence",
+    "ai-fallback": "frozen finalist: production scraping, AI-only fallback (not enabled for live scans)"
+  },
+  "columns": [
+    "span_supported_restrictions",
+    "labeled_restrictions",
+    "same_source_digest_among_positive_matches",
+    "matching_controls",
+    "labeled_controls",
+    "unscored"
+  ],
+  "cases": "rows reproduced via scripts/replay_full_policy.py --archive <pinned ZIP> --labels validation/<panel>.json --reader <mode> --witness-audit --output <new path>",
+  "panels": {
+    "december-transfer-panel": {
+      "baseline": {"scraping":[5,5,5,2,2,0],"ai":[2,2,2,5,5,0]},
+      "passage": {"scraping":[0,5,0,2,2,0],"ai":[0,2,0,5,5,0]},
+      "fallback": {"scraping":[5,5,5,2,2,0],"ai":[2,2,2,5,5,0]},
+      "ai-fallback": {"scraping":[5,5,5,2,2,0],"ai":[2,2,2,5,5,0]}
+    },
+    "december-list-panel": {
+      "baseline": {"scraping":[4,6,3,3,3,1],"ai":[4,5,4,3,3,2]},
+      "passage": {"scraping":[0,6,0,3,3,1],"ai":[1,5,1,3,3,2]},
+      "fallback": {"scraping":[4,6,3,3,3,1],"ai":[5,5,5,3,3,2]},
+      "ai-fallback": {"scraping":[4,6,3,3,3,1],"ai":[5,5,5,3,3,2]}
+    },
+    "permission-first-panel": {
+      "baseline": {"scraping":[3,5,2,2,2,2],"ai":[2,5,2,3,3,1]},
+      "passage": {"scraping":[3,5,3,2,2,2],"ai":[4,5,4,3,3,1]},
+      "fallback": {"scraping":[5,5,4,2,2,2],"ai":[5,5,5,3,3,1]},
+      "ai-fallback": {"scraping":[3,5,2,2,2,2],"ai":[5,5,5,3,3,1]}
+    },
+    "full-policy-panel": {
+      "baseline": {"scraping":[10,10,7,1,1,1],"ai":[7,7,7,4,4,1]},
+      "ai-fallback": {"scraping":[10,10,7,1,1,1],"ai":[7,7,7,4,4,1]}
+    },
+    "fresh-policy-panel": {
+      "baseline": {"scraping":[9,9,8,4,4,1],"ai":[5,5,3,8,8,1]},
+      "ai-fallback": {"scraping":[9,9,8,4,4,1],"ai":[5,5,3,8,8,1]}
+    },
+    "reserve-policy-panel": {
+      "baseline": {"scraping":[4,4,3,2,2,0],"ai":[4,4,4,2,2,0]},
+      "ai-fallback": {"scraping":[4,4,3,2,2,0],"ai":[4,4,4,2,2,0]}
+    },
+    "final-policy-panel": {
+      "baseline": {"scraping":[5,6,2,4,4,2],"ai":[4,5,2,6,6,1]},
+      "ai-fallback": {"scraping":[5,6,2,4,4,2],"ai":[5,5,3,6,6,1]}
+    },
+    "policy-transfer-primary": {
+      "baseline": {"scraping":[6,7,3,4,4,1],"ai":[4,4,3,6,6,2]},
+      "ai-fallback": {"scraping":[6,7,3,4,4,1],"ai":[4,4,3,6,6,2]}
+    },
+    "policy-transfer-reserve": {
+      "baseline": {"scraping":[7,7,2,4,4,1],"ai":[4,4,0,6,7,1]},
+      "ai-fallback": {"scraping":[7,7,2,4,4,1],"ai":[4,4,0,6,7,1]}
+    }
+  }
+}

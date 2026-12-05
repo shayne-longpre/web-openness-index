@@ -54,8 +54,8 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
         and s["report"].endswith("policy-transfer-reserve-audit.json")
         for s in fields["legal.ai_restrictions"]["samples"]
     )
-    assert "3 of 5 restrictions matched" in PAGE.read_text()
-    assert "2 of 5 restrictions matched" in PAGE.read_text()
+    assert "8 of 17 restrictions matched" in PAGE.read_text()
+    assert "5 of 13 restrictions matched" in PAGE.read_text()
     for field, case, result in (
         ("scraping", "apnews.com", "mismatch"),
         ("ai", "foxnews.com", "match"),
@@ -140,10 +140,54 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         page.on("request", lambda r: requests.append(r.url))
         # No server, browser visit to a publisher, or network even for the main document.
         page.set_content(PAGE.read_text())
-        visible = page.locator("#field-list details:not([hidden])")
+        visible = page.locator("#field-list .signal-row:not([hidden])")
         assert set(visible.evaluate_all("rows => rows.map(r => r.dataset.key)")) == set(guide)
+        sections = page.locator(".guide-section:not([hidden])")
+        jumps = page.locator("#guide-jumps a:not([hidden])")
+        names = sections.locator("h3").all_text_contents()
+        assert (
+            names
+            == jumps.all_text_contents()
+            == [
+                "Human Access",
+                "Crawler Access",
+                "Agent & Machine Access",
+                "Policy & Reuse",
+                "Preservation",
+                "Technical Context",
+            ]
+        )
+        totals = sections.locator(".guide-score").all_text_contents()
+        counted = 0
+        for section, jump in zip(sections.all(), jumps.all(), strict=True):
+            assert jump.get_attribute("href") == "#" + str(section.get_attribute("id"))
+            assert section.get_by_role("columnheader").all_text_contents() == [
+                "Subcategory",
+                "Importance",
+                "Openness question",
+                "Possible answers",
+                "Status",
+            ]
+            states = section.locator(".signal-row .badge").all_text_contents()
+            total, nready = len(states) - states.count("Alias"), states.count("Ready")
+            counted += total
+            score = section.locator(".guide-score")
+            assert (
+                score.locator("strong").inner_text()
+                == f"{int(100 * nready / total + 0.5)}% complete"
+            )
+            assert score.locator("span").inner_text() == f"{nready} of {total} Ready"
+        assert counted == 111
+        assert (
+            page.locator("#guide-total").inner_text() == "39% complete · 43 of 111 measures Ready"
+        )
         assert page.get_by_role("heading", name="Three pages loaded.", exact=False).is_visible()
         assert page.locator("#publisher-cases article").count() == 3
+        plans = page.locator("#documented-offers tr")
+        assert plans.count() == 6
+        paid_and_free = plans.filter(has=page.get_by_role("link", name="Stratechery", exact=True))
+        assert "Free option · Paid subscription" in paid_and_free.inner_text()
+        assert plans.get_by_role("link").count() == plans.count()
         assert (
             page.get_by_role("region", name="Six priority measures in focus")
             .locator("tbody tr")
@@ -165,6 +209,7 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             "results-2026-12-01-december-transfer",
             "results-december-list-holdout",
             "results-permission-first-holdout",
+            "results-policy-release",
         }
         for row in cards.all():
             report = Path(row.get_by_role("link").get_attribute("href") or "").name
@@ -201,21 +246,37 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
         page.locator("#field-status").select_option("Ready")
+        for section in sections.all():
+            i = names.index(section.locator("h3").inner_text())
+            assert section.locator(".guide-score").text_content() == totals[i]
         page.locator("#field-access").select_option("ai-training")
         assert set(visible.evaluate_all("rows => rows.map(r => r.dataset.key)")) == expected
         search = page.locator("#field-search")
         search.fill("unfindable-field-tag")
         assert visible.count() == 0
+        assert jumps.count() == sections.count() == 0
         page.get_by_role("button", name="Clear filters").click()
         assert visible.count() == len(guide)
+        page.locator("#field-status").select_option("Alias")
+        assert visible.count() == 2
+        assert jumps.count() == sections.count() == 2
+        page.get_by_role("button", name="Clear filters").click()
+        page.locator("#field-importance").select_option("Core")
+        assert 0 < visible.count() < len(guide)
+        assert set(visible.locator(".weight").all_text_contents()) == {"Core"}
         search.fill("human.paywall_detected")
-        item = visible.locator("summary")
+        item = visible.get_by_role("button")
         assert item.count() == 1
+        panel = page.locator("#" + str(item.get_attribute("aria-controls")))
+        assert panel.locator("h4").count() == 0
         item.focus()
         page.keyboard.press("Enter")
-        assert visible.locator("h4", has_text="Case evidence").is_visible()
-        assert visible.get_by_role("link", name="Validation record for letterharbor paid").count()
+        assert item.get_attribute("aria-expanded") == "true"
+        assert panel.locator("h4", has_text="Case evidence").is_visible()
+        assert panel.get_by_role("link", name="Validation record for letterharbor paid").count()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.keyboard.press("Space")
+        assert item.get_attribute("aria-expanded") == "false" and panel.is_hidden()
         assert not errors
         assert not requests
         browser.close()

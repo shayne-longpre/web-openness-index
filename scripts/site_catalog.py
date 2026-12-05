@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
+from publisher_offers import REFERENCES, lookup
 
 from web_openness.catalogs import ReferenceClient
 from web_openness.domains import canonical_hostname
@@ -57,6 +58,7 @@ def main() -> None:
     )
     join.add_argument("snapshots", nargs="+", type=Path)
     join.add_argument("--signal", required=True, action="append", choices=sorted(SIGNAL_KEYS))
+    join.add_argument("--publisher-offers", action="store_true", help="add dated reference context")
     estimate = commands.add_parser(
         "estimate", help="Dolma 3 web-component document total and sampling error"
     )
@@ -122,6 +124,7 @@ def main() -> None:
                 writer.writerow((args.host, *result))
         elif args.action == "join":
             db.row_factory = sqlite3.Row
+            offers = json.loads(REFERENCES.read_bytes()) if args.publisher_offers else None
             for path in args.snapshots:
                 snap = load_domain_snapshot_json(path.read_text())
                 url = snap.target_url or snap.origin
@@ -142,6 +145,11 @@ def main() -> None:
                             "requested_host": host,
                             "observed_at": snap.completed_at.isoformat(),
                             "signals": fields,
+                            **(
+                                {"documented_access": lookup(offers, url)}
+                                if offers is not None
+                                else {}
+                            ),
                             "measures": [
                                 dict(r)
                                 for r in db.execute(

@@ -48,6 +48,12 @@ def test_page_hit_must_also_reproduce_with_expected_qualifier_at_span() -> None:
     assert result["result"] == "document_positive_only"
 
 
+async def test_policy_source_can_point_to_a_fragment_without_sending_it_over_http() -> None:
+    body = b"You may not scrape our articles."
+    url = "https://example.org/terms?version=1"
+    assert await replay.read_policy(url + "#access", body) == await replay.read_policy(url, body)
+
+
 @pytest.mark.asyncio
 async def test_explicit_permission_and_unrelated_actor_do_not_become_general_license() -> None:
     # Synthetic grant (not a publisher comparison): project meanings stay distinct even

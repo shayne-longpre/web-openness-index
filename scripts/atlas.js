@@ -158,6 +158,7 @@
     live_capture: 'Live visit', combined_snapshots: 'Combined records',
     offline_http_replay: 'Saved page replay', offline_response_replay: 'Saved header replay',
     offline_selected_policy_page: 'Saved selected page only; linked terms not assessed',
+    offline_archive_policy_reader_trial: 'Offline release trial; experimental for AI, not a live result',
     offline_discovery_replay: 'Saved discovery replay', offline_metadata_recheck: 'Saved metadata check',
     offline_complete_archive_text_through_linked_policy_probe: 'Full archived policy text; not a live visit',
   };
@@ -183,57 +184,104 @@
     return list;
   }
   function fieldDetails(field) {
-    const box = el('details'), summary = el('summary'), key = el('code', field.key);
-    box.dataset.key = field.key;
-    summary.append(field.label, ' ', badge(field.status, statusColors[field.status] || 'neutral'));
-    box.append(summary, labeled('What it measures:', field.what), labeled('How it is measured:', field.how));
-    box.append(labeled('Possible answers:', field.answers),
+    const box = el('div', null, 'field-content');
+    box.append(labeled('What it measures:', field.what), labeled('How it is measured:', field.how),
       labeled('Applies to:', field.access.map(accessName).join(', ')),
-      labeled('Field:', key, 'source'));
+      labeled('Field:', el('code', field.key), 'source'));
     const comparison = field.live ? 'Matching real-site comparison recorded.' : 'A matching real-site comparison is not established in the registry.';
     box.append(el('p', [statusNotes[field.status], comparison].filter(Boolean).join(' '), 'footnote'));
     box.append(el('h4', 'Two homepage readings · Nov 28'), el('p',field.readings.map(r => r.site + ': ' + reading(r)).join(' · ')));
     box.append(el('h4', 'Case evidence'), sampleList(field));
     return box;
   }
+  const columns = ['Subcategory', 'Importance', 'Openness question', 'Possible answers', 'Status'];
+  function guideRow(field, body) {
+    const row = el('tr', null, 'signal-row'), detail = el('tr', null, 'signal-detail');
+    row.dataset.key = field.key;
+    const panel = el('td'), toggle = el('button', field.label, 'disclose');
+    detail.id = 'detail-' + field.key.replaceAll('.', '-'); detail.hidden = true;
+    panel.colSpan = columns.length; detail.append(panel);
+    toggle.type = 'button'; toggle.setAttribute('aria-controls', detail.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => {
+      const opening = detail.hidden;
+      if (opening && !panel.firstChild) panel.append(fieldDetails(field));
+      toggle.setAttribute('aria-expanded', String(opening)); detail.hidden = !opening;
+    });
+    const weight = el('span', field.importance, 'weight'); weight.title = data.importance[field.importance];
+    const values = [field.subcategory, weight, toggle, field.answers, badge(field.status, statusColors[field.status])];
+    values.forEach((value, i) => {
+      const cell = el(i === 2 ? 'th' : 'td'); if (i === 2) cell.scope = 'row';
+      cell.dataset.label = columns[i]; cell.append(value); row.append(cell);
+    });
+    body.append(row, detail);
+    const words = normalize([field.key, field.label, field.group, field.kind, field.what, field.how, field.answers,
+      field.section, field.subcategory, field.importance, ...field.access, ...field.access.map(accessName), field.status,
+      ...field.samples.flatMap(s => [s.case, s.value, s.evidence, s.outcome])].join(' '));
+    return {field, row, detail, toggle, words};
+  }
+  function completion(fields) {
+    const total = fields.filter(f => f.status !== 'Alias').length, ready = fields.filter(f => f.status === 'Ready').length;
+    return {total, ready, label: total ? Math.round(100 * ready / total) + '% complete' : 'Not scored'};
+  }
   function setupFields() {
-    const query = byId('field-search'), access = byId('field-access'), status = byId('field-status');
+    const query = byId('field-search'), access = byId('field-access'), status = byId('field-status'), importance = byId('field-importance');
     access.replaceChildren(option('', 'All access types'), ...Object.entries(data.access).map(([slug, name]) => option(slug, name)));
     status.replaceChildren(option('', 'All statuses'), ...Object.keys(statusNotes).map(name => option(name, name)));
-    const index = data.fields.map(field => ({
-      field, node:fieldDetails(field),
-      words:normalize([field.key, field.label, field.group, field.kind, field.what, field.how, field.answers,
-        ...field.access, ...field.access.map(accessName), field.status,
-        ...field.samples.flatMap(s => [s.case, s.value, s.evidence, s.outcome])].join(' ')),
-    }));
-    // Lead with questions a reader can investigate; retain registry order for the rest.
-    const featured = ['human.paywall_detected', 'human.login_required', 'economic.registration_required', 'crawler.ai_homepage_policies', 'agent.openapi', 'infrastructure.challenge_response'];
-    const rank = key => featured.includes(key) ? featured.indexOf(key) : featured.length;
-    index.sort((a, b) => rank(a.field.key) - rank(b.field.key));
-    const list = byId('field-list'), count = byId('field-count');
-    list.replaceChildren(...index.map(x => x.node));
-    const empty = el('p', null, 'footnote');
-    empty.append('No fields match. ');
-    const clear = el('button', 'Clear filters'); clear.type = 'button';
-    clear.addEventListener('click', () => { query.value=''; access.value=''; status.value=''; render(); query.focus(); });
-    empty.append(clear); list.append(empty);
+    importance.replaceChildren(option('', 'All importance levels'), ...Object.keys(data.importance).map(name => option(name, name)));
+    for (const [name, meaning] of Object.entries(data.importance)) {
+      const item = el('span'); item.append(el('strong', name + ': '), meaning); byId('importance-key').append(item);
+    }
+    const overall = completion(data.fields);
+    byId('guide-total').textContent = overall.label + ' · ' + overall.ready + ' of ' + overall.total + ' measures Ready';
+    const sections = Object.entries(data.sections).map(([name, description]) => {
+      const fields = data.fields.filter(f => f.section === name), score = completion(fields);
+      const section = el('section', null, 'guide-section'), header = el('header', null, 'guide-section-head');
+      section.id = 'guide-' + name.toLowerCase().replace(/[^a-z]+/g, '-');
+      const title = el('h3', name); title.id = section.id + '-title';
+      section.setAttribute('aria-labelledby', title.id);
+      const intro = el('div'); intro.append(title, el('p', description));
+      const scorebox = el('div', null, 'guide-score'), bar = el('progress');
+      bar.max = score.total || 1; bar.value = score.ready; bar.setAttribute('aria-hidden', 'true');
+      scorebox.append(el('strong', score.label), el('span', score.ready + ' of ' + score.total + ' Ready'), bar);
+      header.append(intro, scorebox);
+      const table = el('table', null, 'guide-table'), head = el('thead'), titles = el('tr'), body = el('tbody');
+      table.setAttribute('aria-labelledby', title.id);
+      for (const label of columns) { const th = el('th', label); th.scope = 'col'; titles.append(th); }
+      head.append(titles); table.append(head, body); section.append(header, table); byId('field-list').append(section);
+      const jump = el('a', name); jump.href = '#' + section.id; byId('guide-jumps').append(jump);
+      return {section, jump, entries: fields.map(f => guideRow(f, body))};
+    });
+    const clear = byId('clear-fields');
+    clear.addEventListener('click', () => { query.value=''; access.value=''; status.value=''; importance.value=''; render(); query.focus(); });
     function render() {
       const words = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
       let found = 0;
-      for (const entry of index) {
-        const match = (!access.value || entry.field.access.includes(access.value)) &&
-          (!status.value || entry.field.status === status.value) && words.every(word => entry.words.includes(word));
-        entry.node.hidden = !match;
-        if (match) found++;
+      for (const {section, jump, entries} of sections) {
+        let matches = 0;
+        for (const {field, row, detail, toggle, words: haystack} of entries) {
+          const match = (!access.value || field.access.includes(access.value)) && (!status.value || field.status === status.value) &&
+            (!importance.value || field.importance === importance.value) && words.every(word => haystack.includes(word));
+          row.hidden = !match; detail.hidden = !match || toggle.getAttribute('aria-expanded') !== 'true';
+          if (match) matches++;
+        }
+        section.hidden = jump.hidden = !matches; found += matches;
       }
-      count.textContent = 'Showing ' + found + ' of ' + index.length + ' fields. Select a field for its definition and evidence.';
-      empty.hidden = Boolean(found);
+      byId('field-count').textContent = found ? 'Showing ' + found + ' of ' + data.fields.length + ' fields.' : 'No fields match these filters.';
+      clear.hidden = !(words.length || access.value || status.value || importance.value);
     }
     query.addEventListener('input', render);
-    access.addEventListener('change', render); status.addEventListener('change', render);
+    for (const menu of [access, status, importance]) menu.addEventListener('change', render);
     render();
   }
   renderPeople();
+  const tierNames = {free: 'Free option', paid: 'Paid subscription', no_subscription_required: 'No subscription required'};
+  for (const offer of Object.values(data.offers)) {
+    const row = el('tr'), publisher = el('th'); publisher.scope = 'row';
+    publisher.append(externalLink(offer.source, offer.name));
+    row.append(publisher, el('td', offer.tiers.map(t => tierNames[t]).join(' · ')), el('td', offer.scope));
+    byId('documented-offers').append(row);
+  }
   setupRules();
   renderCases('api-cases', data.apis, ['Description retrieved', 'No verified description']);
   renderCases('provider-cases', data.providers, ['Marker observed', 'Claim not established']);

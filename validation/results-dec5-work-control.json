@@ -1,0 +1,24 @@
+{
+  "labels_sha256": "1b761edb62b9e84a4b7e05d67ec387c90caa37c3fd2cb20d41ce3f7a73425c81",
+  "capture_code_sha256": "dd239e6395e5df7af951164fd4fa11d2b973361b851dc5d31ba0d762af8173ab",
+  "mode": "live_capture",
+  "counts": {
+    "unavailable": 1
+  },
+  "signal_count": 1,
+  "case_count": 1,
+  "results": [
+    {
+      "case": "rawkode-iroh",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The recording 'Hands-on Introduction to Iroh' is in the publisher's watch library. The publisher's VideoObject template declares requiresSubscription false for a playable recording.",
+      "actual_outcome": "error",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "c5c43ab7-bf79-40bd-a7ed-2a063d3034a1"
+    }
+  ]
+}

@@ -188,7 +188,7 @@
     </section>
 
     <section class="section" id="catalog" aria-labelledby="catalog-title">
-      <div class="section-head"><h2 id="catalog-title">What do we actually measure?</h2><a href="#latest">What changed in this batch</a></div>
+      <div class="section-head"><h2 id="catalog-title">What do we actually measure?</h2><a href="access-atlas.html#evidence">See the progress table by access question</a></div>
       <p class="note">Each row is one saved field. Open a question for its method, technical key and evidence. Possible answers describe the field's range—not the results of a particular website.</p>
       <div class="legend"><span><b>Declaration</b> · what the site says</span><span><b>Observation</b> · what this scan received</span><span><b>Hint</b> · a clue, not proof</span><span><b>Context</b> · helps interpret results</span></div>
       <form class="filters" role="search" aria-label="Filter fields">
@@ -1572,7 +1572,90 @@
 
     <section class="section" id="documents" aria-labelledby="documents-title">
       <h2 id="documents-title">Evidence when you need it.</h2><p class="note">The latest scope report comes first. Older audits are preserved as history, not current totals. Everything below is embedded in this file.</p>
-      <details class="document" id="unseen-transfer">
+      <details class="document" id="release-test">
+    <summary>Release test: 30 publishers, two independent readings</summary><div class="document-body">
+    <div class="source-line">docs/policy-release.md · <a href="#top">Back to top</a></div>
+    <h2 id="release-test--can-the-scanner-read-a-new-publishers-policy">Can the scanner read a new publisher’s policy?</h2>
+<p><strong>Not reliably enough to call either policy signal Ready.</strong> For example, both independent readers found AI-use restrictions at Sporting News and France 24. The finalist missed both. Silence from this reader is not permission to train.</p>
+<table>
+<thead>
+<tr>
+<th>How we score the 30 unseen documents</th>
+<th align="right">Scraping</th>
+<th align="right">AI training</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Restrictions found where readers agreed</td>
+<td align="right">8 / 17</td>
+<td align="right">5 / 13</td>
+</tr>
+<tr>
+<td>Controls correctly left unflagged where readers agreed</td>
+<td align="right">10 / 10</td>
+<td align="right">16 / 16</td>
+</tr>
+<tr>
+<td>Disputed judgments, excluded above</td>
+<td align="right">3</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>Matches against the first frozen answer key, including controls</td>
+<td align="right">21 / 30</td>
+<td align="right">21 / 30</td>
+</tr>
+</tbody></table>
+<p><strong>Readers and evidence.</strong> Two project AI readers independently examined all 30 archive documents (60 decisions each); neither saw predictions or the other key. Agreements are not human judgments. A restriction must appear under the expected condition in both the full document and the labeled passage. Of the eight scraping matches, three reproduced an identical passage hash; all five AI matches did. Two of the four disagreements are about whether the text regulates a different actor; the other two could change whether a restriction exists. At Cleveland Clinic, the AI result is a false positive against the frozen first reading but the second reader labels a conditional restriction. We did not pick the reading friendliest to the scanner.</p>
+<p><strong>The experiment.</strong> We froze the <a href="../validation/policy-release-protocol.md">release criteria</a>, the <a href="../validation/release-policy-panel.json">primary labels</a> and the <a href="../validation/release-policy-second-reading.json">second reading</a> before scoring. On 26 previously studied documents, an offline passage reader used <em>only as a fallback</em> lifted AI restrictions found from 8/12 to 12/12, preserving all 11 controls. The <a href="../validation/policy-release-finalist.json">selected finalist</a> therefore kept production scraping and supplemented only AI. It did not transfer well enough to ship. The first replay attempt stopped before scoring because its mock transport treated a URL fragment as part of an HTTP request; fixing that transport bug changed neither reader nor answer key.</p>
+<p><strong>Finding a policy and reading it are separate tests.</strong> The release replay supplies a link to the complete archived document; it tests reading, <em>not</em> the chance of discovering that link on a real homepage. On the earlier <a href="../validation/receipts-permission-first-live.json">two-site live run</a>, one policy arrived complete and the other was robots-disallowed. Only the first can test interpretation. Across the two sites there were two real page-level misses, not four negatives. The finalist subsequently found the first site&#39;s named AI exception on saved HTML; there was no second live success.</p>
+<p><a href="../validation/results-policy-release.json">Per-document predictions</a> · <a href="../validation/policy-release-agreement.json">First two readings compared</a> · <a href="../validation/policy-release-human-review.json">Archived source and four document hashes</a> · <a href="policy-reader-trial.md">Development and HTML replay</a>.</p>
+<h4 id="release-test--what-the-four-disputed-documents-actually-say">What the four disputed documents actually say</h4>
+<p>A third AI reader received only the blank form and pinned archive, not earlier labels or predictions. We checked its source references against the same bytes. This is a post-test explanation, <strong>not</strong> human adjudication, a new crawl, or a change to the scores above. Lines are counted with Python’s <code>splitlines()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Archived document</th>
+<th>Source-based reading</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cleveland Clinic, AI (lines 11, 15, 26–29)</td>
+<td>The terms expressly restrict using the services to train or fine-tune a model, unless the Clinic expressly permits it in a negotiated agreement. The first answer key missed this clause. The scanner flagged a condition, but its saved result has no exact passage hash: not a verified passage match.</td>
+</tr>
+<tr>
+<td>Dayforce, scraping (lines 19–32)</td>
+<td>Dayforce describes collecting applicants’ information. That is the <strong>publisher</strong> collecting, not a rule restricting <strong>visitors</strong> who collect site content. No visitor restriction established; no grant either.</td>
+</tr>
+<tr>
+<td>Municipal Online Payments, scraping (lines 6–19, 22–25)</td>
+<td>The service describes collecting user and browser information. Its security requirement concerns payments, not scraping. Same classification as Dayforce.</td>
+</tr>
+<tr>
+<td>Behind the Name, scraping (lines 6, 20–21)</td>
+<td>It restricts extracting significant portions of site files for use in other apps, without specifying manual or automated extraction. Its written-permission rule is about <strong>redistribution</strong>. Record the limited extraction rule; leave the broader automated-scraping label unresolved.</td>
+</tr>
+</tbody></table>
+<p><strong>Next decision:</strong> evaluate model-suggested citations by replaying the cited passage and its governing context on separate documents. Do not substitute model agreement for a source. The development trial found all ten comparable restrictions on nine opened documents, but also assigned a verdict to a disputed policy. Keep “not established,” “document unavailable” and “confirmed grant” distinct.</p>
+
+    </div></details>
+<details class="document" id="evidence-requests">
+    <summary>What an operator can share</summary><div class="document-body">
+    <div class="source-line">docs/operator-evidence-request.md · <a href="#top">Back to top</a></div>
+    <h2 id="evidence-requests--two-requests-you-can-forward">Two requests you can forward</h2>
+<p><strong>For a publisher’s subscriptions or audience engineer</strong></p>
+<blockquote>
+<p>We study what an ordinary visitor can tell about article access. Do you already have examples from the same publication of (1) an open article, (2) a free-registration gate and (3) an article where the free allowance was exhausted and payment was required? For each, could you identify the article or a stable pseudonym, date, and state according to your publishing system, plus whether the remaining text was withheld? Please distinguish what was in the original anonymous HTML from anything shown later by JavaScript. A link to your plan documentation is also useful. No new reader sessions or subscriptions are needed.</p>
+</blockquote>
+<p>Please share only material you control and can release. A short, sanitized original HTML excerpt preserving the gate and its surrounding article tags can validate the <em>notice</em>; a full-response claim requires a suitable authorized, anonymized original response or operator-run replay. Do not send article text, personal data, subscriber IDs, cookies, scripts, analytics payloads or raw browser exports. If the necessary evidence cannot be safely shared, a description is context, not a verified response. Say whether the project may publish the minimal facts or only an aggregate.</p>
+<p><strong>For an AWS WAF operator</strong></p>
+<blockquote>
+<p>We study whether a client can recognize an explicit challenge. Could you share two <strong>already-recorded</strong> responses from one deployment: an AWS WAF CAPTCHA or Challenge and an ordinary response allowed through to the application? For each, please provide the approximate date, an anonymous deployment label, the action as known on your side, HTTP status, and the value or confirmed absence of the client response header <code>x-amzn-waf-action</code>. If the header list was not inspected, mark it unknown rather than absent. No URL, IP, body, logs, request headers, tokens or cookies are needed. Please tell us which sanitized facts we may publish.</p>
+</blockquote>
+<p>We will compare labels with an offline replay. Two unrelated deployments, a generic block, a hidden header panel or a subscription plan alone cannot fill either gap. These are draft requests, not claims that records have been received.</p>
+
+    </div></details>
+<details class="document" id="unseen-transfer">
     <summary>Does the policy reader transfer to new publishers?</summary><div class="document-body">
     <div class="source-line">docs/policy-transfer.md · <a href="#top">Back to top</a></div>
     <h2 id="unseen-transfer--transfer-test-scope-and-exceptions-in-unfamiliar-policies">Transfer test: scope and exceptions in unfamiliar policies</h2>
@@ -2304,13 +2387,13 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 </tr>
 <tr>
 <td>Do the terms restrict AI use?</td>
-<td>On <a href="../validation/results-permission-first-holdout.json">nine fresh archived agreements</a>, <strong>2/5 restrictions</strong> matched, including their conditions. All three controls matched.</td>
-<td>Art Fight and the Olympic committee prohibit training; Miaplaza requires written consent. None of the three clauses was detected.</td>
+<td>In the <a href="#release-test">30-publisher release test</a>, the experimental reader matched <strong>5/13 restrictions</strong> and <strong>16/16 controls</strong> where both readers agreed.</td>
+<td>It still misses explicit visitor restrictions. The disputed Cleveland Clinic result is not a confirmed success.</td>
 </tr>
 <tr>
 <td>Do the terms restrict scraping?</td>
-<td>On the same agreements, <strong>3/5 restrictions</strong> matched and neither of the two controls was flagged.</td>
-<td>The scanner missed Art Fight’s collection ban and the Olympic committee’s restriction on building a separate collection.</td>
+<td>Production matched <strong>8/17 restrictions</strong>, and <strong>10/10 controls</strong> where both readers agreed.</td>
+<td>Conditions were lost at sites including Currys and Scryfall. A matched rule and a matched passage are not interchangeable.</td>
 </tr>
 <tr>
 <td>Does the browser get different article text?</td>
@@ -2319,8 +2402,8 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 </tr>
 <tr>
 <td>Does the work declare a subscription?</td>
-<td>One live publisher declared both true and false. An intact archived page from another publisher named a subscription object; the scanner read true. <a href="#subscription">Current vs. archived checks</a></td>
-<td>A second current affirmative declaration. Rawkode’s source template was a lead, but the selected recording returned 404.</td>
+<td>One live publisher declared both true and false. An intact archived page from another publisher named a subscription object. Another Rawkode recording really contains false in the saved prefix, but the full document exceeded the cap. <a href="#subscription">Current vs. archived checks</a></td>
+<td>A complete affirmative on a second current publisher. A pricing page answers a different question.</td>
 </tr>
 <tr>
 <td>Was this response challenged?</td>
@@ -2328,7 +2411,8 @@ uv run python scripts/replay_validation.py data/validation/exhausted-meter-notic
 <td>Inspectable, ordinary client headers from the same deployment as a CAPTCHA or Challenge. The <a href="#providers--aws-captcha-one-published-response-not-a-complete-pair">published 200</a> collapses its header panel.</td>
 </tr>
 </tbody></table>
-<h4 id="publisher-validation--latest-test-when-permission-comes-first">Latest test: when permission comes first</h4>
+<p><strong>Publisher documentation:</strong> a pricing or membership page can establish which tiers are paid. A publisher index can also assign a specific article to a tier. Neither is evidence that a particular visitor hit a meter. <a href="#site-index">Look up a documented offer</a> · <a href="#evidence-requests">Operator evidence requests</a>.</p>
+<h4 id="publisher-validation--previous-test-when-permission-comes-first">Previous test: when permission comes first</h4>
 <p><strong>Known pages.</strong> On the saved Mindwell and Repit HTML, the scanner went from one to <strong>four of four</strong>: scraping and training at both sites. Each now cites the exact passage recorded in the <a href="../validation/december-list-page-audit.json">original audit</a>, with its permission condition intact. <a href="../validation/results-permission-first-known-witnesses.json">Verified replay</a>. Neither site was revisited.</p>
 <p><strong>Nine new archived agreements.</strong> A separate project AI reader <a href="../validation/permission-first-panel.json">labeled the agreements</a> before predictions; the code and labels were frozen at <code>d16e165</code>. Including controls, the scanner matched <strong>5/7 scraping</strong> and <strong>5/8 AI</strong> judgments. Four of the five positive matches also returned the identical passage hash; at Apartment Therapy the rule and condition matched but the passage boundaries differed. KSL’s archive contained a missing-page notice. At Celebrity Net Worth two scraping clauses differed on permission; the <a href="../validation/permission-first-second-reading.json">second reader</a> noted the same tension but assigned a qualified restriction. The frozen reference excludes that judgment. This is AI review of selected documents, not independent human review or an accuracy estimate for the web.</p>
 <p><strong>Two new live targets, three HTTP attempts.</strong> <a href="https://thegtmdirectory.com/ai-policy" target="_blank" rel="noopener noreferrer">The GTM Directory</a> permits attributed retrieval, limits bulk scraping beyond indexing, and names an exception to its training restriction. Both rules were present in the complete HTML; the scanner missed both. <a href="https://www.scrapethissite.com/robots.txt" target="_blank" rel="noopener noreferrer">Please Scrape This Site</a> disallowed its FAQ, so we did not fetch it. The <a href="../validation/results-permission-first-live.json">bounded site scan</a> properly returned unknown where it could not visit linked terms; <a href="../validation/results-permission-first-selected.json">replaying just the selected pages</a> distinguishes two actual misses from two unavailable judgments. <a href="../validation/receipts-permission-first-live.json">Request receipts</a>. No retries, redirects or browser.</p>
@@ -2624,6 +2708,10 @@ uv run pytest -q tests/test_publisher_policy_scanner.py tests/test_policy_signal
     <div class="source-line">docs/readiness-subscription.md · <a href="#top">Back to top</a></div>
     <h2 id="subscription--does-this-work-declare-a-subscription-requirement">Does this work declare a subscription requirement?</h2>
 <p><strong>Testing.</strong> The scanner read both yes and no on one live publisher, and a named subscription plan on a second publisher’s archived page. It reads what an identifiable work declares in its JSON-LD, not whether a person could play it or what it costs. A subscription can be free. <a href="https://schema.org/requiresSubscription" target="_blank" rel="noopener noreferrer">Schema.org definition</a></p>
+<p><strong>December 5: price, declaration and access are different facts.</strong> <a href="https://ayuda.mediasetinfinity.es/hc/es/articles/34304334755985--Qu%C3%A9-es-Mediaset-Infinity" target="_blank" rel="noopener noreferrer">Mediaset’s own FAQ</a> confirms a free basic service and paid plans. Its <a href="https://www.mediasetinfinity.es/infinity-plus" target="_blank" rel="noopener noreferrer">Spanish plan page</a> lists Infinity+ from €5.99/month. That answers the site-level question without testing playback. We did not scan a Mediaset work: its published terms prohibit automated extraction.</p>
+<p>On <a href="https://rawkode.academy/watch/hands-on-introduction-to-iroh" target="_blank" rel="noopener noreferrer">Rawkode’s Iroh recording</a>, the named video explicitly declared <strong>false</strong> in the first 500,000 bytes, as the <a href="https://github.com/rawkode-academy/rawkode-academy/blob/a2032d15330859d3b588c6bab2c349a157adb60e/projects/rawkode.academy/website/src/components/html/video-metadata.astro#L163-L241" target="_blank" rel="noopener noreferrer">publisher template</a> predicted. The scanner stopped at its byte cap and <a href="../validation/results-dec5-work-control.json">reported unavailable</a>: it cannot rule out a later conflict. Two HTTP attempts total; no retry or playback. Independently inspecting Dailymotion&#39;s <strong>complete</strong> saved response confirmed the expected URL in its canonical link but no JSON-LD or subscription property. That reconciles the response, not the prior URL-level mismatch. <a href="../validation/dec5-work-observations.json">Byte-level records and checksums</a></p>
+<p>For future positive cases, <a href="../scripts/find_subscription_leads.py">the offline lead finder</a> looks for an explicit true or a typed subscription on a work node in Web Data Commons. It prints at most one URL per host; publisher independence and primary-work identity still need review. A fresh capped shard fragment contained 4,275 complete source pages and <strong>no affirmative candidates</strong>. No second current affirmative was verified. Do not promote the field or equate “no declaration” with “free.”</p>
+<p>A targeted search turned up two genuine affirmative flags that do <strong>not</strong> meet this test. An <a href="https://github.com/ytdl-org/youtube-dl/issues/31841#issuecomment-1473838038" target="_blank" rel="noopener noreferrer">SBS episode report</a> shows a true flag in Android-context data, not JSON-LD from the original web page; <a href="https://help.sbs.com.au/hc/en-au/articles/5698114022543-How-do-I-create-and-verify-my-SBS-On-Demand-account" target="_blank" rel="noopener noreferrer">SBS confirms the account is free</a>. <a href="https://github.com/hameda9795/bitzomax-NL/blob/master/frontend/src/app/services/schema-markup.service.ts" target="_blank" rel="noopener noreferrer">Bitzomax’s source</a> sets the premium-video flag in a script inserted by the browser. Neither warranted another live request.</p>
 <p><strong>December 1.</strong> The <a href="../validation/results-archived-work-object.json">checksum-verified replay</a> found a typed <code>MediaSubscription</code> on the primary video in an intact third-party HTML fixture. The publisher was not contacted; its current state and the capture date are unknown. To reproduce, pass the pinned source file in the <a href="../validation/archived-work-object.json">manifest</a> to <code>python scripts/replay_archived_work.py validation/archived-work-object.json --output /tmp/new-work-receipt.json</code> on stdin. No raw page is redistributed here. Separately, the <a href="../validation/receipts-2026-12-01-december-priority.json">public recording at Rawkode</a> returned 404 despite an explicit false declaration in the publisher’s watch-page template. No media was loaded and no alternate page substituted. Still missing: a current affirmative declaration on a second publisher’s identifiable work.</p>
 <table>
 <thead>
@@ -3165,6 +3253,7 @@ uv run pytest -q tests/test_publisher_policy_scanner.py tests/test_policy_signal
     <div class="source-line">docs/site-catalog.md · <a href="#top">Back to top</a></div>
     <h2 id="site-index--which-websites-should-we-study">Which websites should we study?</h2>
 <p>Use the <strong>site catalog</strong> to choose a sample. Use the <strong>scanner</strong> to measure access on a particular URL, on a particular date. Popularity, corpus presence and website purpose are different things; none establishes that a site is open.</p>
+<p><strong>Is the subscription paid?</strong> Look up the publisher’s own documentation first: <code>uv run python scripts/publisher_offers.py https://stratechery.com/</code>. The <a href="../validation/publisher-offers.json">reviewed offers</a> list the named product or content, free/paid options, first-party source and review date. A separate <code>work</code> value is populated only for an exact URL independently tied to a tier in a publisher catalog. Missing entries mean unknown. These are reference annotations, not an automated classifier. Pass <code>--publisher-offers</code> to the offline <code>join</code> command to include them alongside, never instead of, a snapshot’s original signals; the review and observation dates may differ.</p>
 <table>
 <thead>
 <tr>
@@ -5302,7 +5391,7 @@ make check
     <h2 id="readme--web-openness-observatory">Web Openness Observatory</h2>
 <p>We study how websites allow, restrict, and describe access to their public content. The scanner checks a site&#39;s homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.</p>
 <p><a href="access-atlas.html">Open the Access Atlas</a> · <a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#publisher-validation">Six priority signals: latest evidence</a></p>
-<p>Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The <a href="web-openness-review.html">progress page</a> tracks the evidence for each field. Rebuild the atlas with <code>python3 scripts/build_atlas.py</code>.</p>
+<p>Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The <a href="access-atlas.html#evidence">signal progress table</a> groups fields by access question, shows how many are Ready, and opens to the evidence for each. The <a href="web-openness-review.html">validation handbook</a> has the full test reports. Rebuild the atlas with <code>python3 scripts/build_atlas.py</code>.</p>
 <h3 id="readme--what-works-today">What works today</h3>
 <p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>66 fields have matching live comparisons; 43 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
 <p>Choose sites from the <a href="#site-index">ranked site catalog</a>: 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.</p>

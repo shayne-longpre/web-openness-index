@@ -6,12 +6,14 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
+from atlas_sections import IMPORTANCE, SECTIONS, field_placements
+
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
-LATEST_POLICY = "permission-first-holdout"
+LATEST_POLICY = "policy-release"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "a8a803d6be5bdf1c34e185714a5444548765c244"
+EDITION = "a9e89680c3132dae2d2a2ab3354143ad0ba42b3a"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -90,7 +92,10 @@ def atlas(revision: str):
                     "path": "",
                 }
             )
-        if report.get("mode") == "offline_complete_archive_text_through_linked_policy_probe":
+        if report.get("mode") in {
+            "offline_complete_archive_text_through_linked_policy_probe",
+            "offline_archive_policy_reader_trial",
+        }:
             apply_policy_audit(report, audit)
             for case in report["cases"]:
                 if path.stem.endswith(("-policy-repair", "-repair-v2", "-development")):
@@ -104,6 +109,7 @@ def atlas(revision: str):
                     "december-transfer",
                     "december-list",
                     "permission-first",
+                    "release",
                 }:
                     split = "Previously unseen"
                 else:
@@ -168,6 +174,7 @@ def atlas(revision: str):
     examples = read(VALIDATION / "atlas-homepages.json")
     if any(set(case["fields"]) != set(guide["fields"]) for case in examples):
         raise ValueError("example snapshots do not cover this edition's field guide")
+    placements = field_placements(guide["fields"])
     fields = []
     for line in (ROOT / "docs/signals.md").read_text().splitlines():
         if not line.startswith("| `"):
@@ -178,6 +185,7 @@ def atlas(revision: str):
             dict(
                 key=key,
                 **guide["fields"][key],
+                **placements[key],
                 group=group,
                 what=what,
                 how=how,
@@ -196,6 +204,8 @@ def atlas(revision: str):
         )
     if {f["key"] for f in fields} != set(guide["fields"]) or len(fields) != len(guide["fields"]):
         raise ValueError("registry and field guide disagree")
+    order = {key: i for i, key in enumerate(placements)}
+    fields.sort(key=lambda f: order[f["key"]])
 
     def results(stem):
         return read(VALIDATION / f"results-2026-11-29-{stem}.json")["results"]
@@ -298,11 +308,14 @@ def atlas(revision: str):
         )
     return dict(
         access=guide["access_types"],
+        sections=SECTIONS,
+        importance=IMPORTANCE,
         fields=fields,
         bots=bots,
         apis=apis,
         providers=providers,
         people=people,
+        offers=read(VALIDATION / "publisher-offers.json"),
         examples_url=base + "atlas-homepages.json",
     )
 
@@ -323,7 +336,8 @@ def policy_scorecard():
         ),
         ("After repair 6 (same reader)", "2026-12-01-december-transfer", "december-transfer"),
         ("After repair 7 (separate reader)", "december-list-holdout", "december-list"),
-        ("After repair 8 (permission-first)", LATEST_POLICY, "permission-first"),
+        ("After repair 8 (permission-first)", "permission-first-holdout", "permission-first"),
+        ("Release test (live scraping reader; experimental AI reader)", LATEST_POLICY, "release"),
     ):
         filename = f"results-{name}.json"
         scores = read(VALIDATION / filename)["summary"][split]
@@ -349,7 +363,7 @@ def policy_finding(cases, field):
     hits = sum(d["span_supported_match"] is True for d in positives)
     abstentions = sum(d["span_supported_match"] is True for d in negatives)
     return (
-        f"On the latest unseen policies, {hits} of {len(positives)} restrictions matched, "
+        f"Against the first reader's labels, {hits} of {len(positives)} restrictions matched, "
         "including whether a condition applied. The reader correctly found no restriction "
         f"in {abstentions} of {len(negatives)} comparable controls."
     )

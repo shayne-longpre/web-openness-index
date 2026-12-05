@@ -1,0 +1,15 @@
+{
+  "reader": "ai-fallback",
+  "transport_erratum": "The first attempt at 7958d22 stopped before producing any score: the archive link for Snap contains a fragment, which is not sent in an HTTP request. The harness now maps the same original link to its fragment-free transport URL, preserving its query and checking document attribution. No predictions were opened, no case or label changed, and neither reader was edited.",
+  "decision": "Keep the production scraping reader. For AI, use the offline passage reader only if the production reader reports no evidence. This choice was made on previously opened documents; it is not a change to the live scanner.",
+  "primary": "3720b6d5c155afbfd6289801b12e3436c459db5ef0646ce932c36fdc1b07aa50",
+  "secondary": "0e4032ff12ddc8fe4e95fec07e524078b13c36d626f6ed85a8f11fba5a2b4524",
+  "implementation_sha256": {
+    "policy_signals.py": "bf3fd976738836014b2c73d2f592ebc888dade1e2ede64d0a765ddb36d97442e",
+    "policy_clauses.py": "e050b390eccd4fa304f0d3eef9f4fdabbaf145ac267ca53ccccb2bf6c0ef9276"
+  },
+  "trial_sha256": {
+    "scripts/policy_passages.py": "82a43b692bc3ad04df96cb7018d55c7246148f041b66c7ff20b8b79358d359bc",
+    "scripts/replay_full_policy.py": "d6c265b7a7a197949370d9867fbc388660df25a518a50a49ef45017bb03e21c0"
+  }
+}

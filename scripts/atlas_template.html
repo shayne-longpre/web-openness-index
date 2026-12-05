@@ -106,21 +106,39 @@
     .search-filters {padding:.9rem 1rem 1rem;background:#e8eee7;border:1px solid var(--line);align-items:end}
     .search-filters label {flex:1 1 10rem;min-width:0}
     .search-filters .search {flex:2.5 1 16rem}
-    #field-count {display:block;min-height:1.5rem;color:var(--muted);margin:.85rem 0 .4rem;font-size:.9rem}
-    #field-list {border-top:1px solid var(--line)}
-    #field-list:has(>table) {overflow-x:auto}
-    #field-list>article,#field-list>details,#field-list>.field-row {border-bottom:1px solid var(--line);padding:.85rem .3rem}
-    #field-list :is(h3,h4) {font-size:1.05rem;line-height:1.35}
-    #field-list summary .badge {margin-left:.4rem}
-    #field-list details[open] {padding:.85rem .8rem}
-    #field-list details[open]>p {max-width:74ch;margin:.38rem 0}
-    #field-list details[open]>h4 {margin:.95rem 0 .35rem}
-    #field-list details>ul {max-width:80ch;padding-left:1.3rem}
-    #field-list details li+li {margin-top:.55rem}
-    #field-list details li .meta {font-size:.86rem;color:var(--muted)}
-    #field-list button {font:inherit;color:var(--teal);background:var(--sheet);border:1px solid var(--line);border-radius:.2rem;padding:.3rem .6rem;cursor:pointer}
-    #field-list code,#field-list a,.case-grid code {overflow-wrap:anywhere;word-break:normal}
-    #field-list details[open] {background:#fff}
+    .guide-overview {display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem 1.8rem;padding:.85rem 0;border-block:1px solid var(--line)}
+    .guide-overview strong {font:600 1.22rem/1.3 var(--serif);color:var(--deep)}
+    .guide-overview span {flex:1 1 24rem;color:var(--muted);font-size:.9rem}
+    #guide-jumps {gap:.25rem 1.1rem;margin:.5rem 0 .9rem}
+    #guide-jumps a {color:var(--teal);text-decoration:underline}
+    .guide-key {display:flex;gap:.4rem 1.4rem;flex-wrap:wrap;margin:.65rem 0;color:var(--muted);font-size:.86rem}
+    .guide-key span {flex:1 1 12rem}
+    .guide-tools {display:flex;align-items:center;gap:.9rem;min-height:2rem;font-size:.9rem;color:var(--muted)}
+    #clear-fields {font:inherit;color:var(--teal);cursor:pointer;background:none;border:0;text-decoration:underline}
+    .guide-section {margin:1rem 0 2.6rem}
+    .guide-section-head {display:flex;justify-content:space-between;gap:1rem;align-items:center;border-top:3px solid var(--deep);padding:1rem 0}
+    .guide-section h3 {font:400 clamp(1.5rem,2.4vw,2rem)/1.12 var(--serif);letter-spacing:-.03em}
+    .guide-section-head p {font-size:.91rem;color:var(--muted);margin-top:.2rem}
+    .guide-score {display:grid;min-width:8.4rem;line-height:1.3;text-align:right}
+    .guide-score strong {color:var(--teal);white-space:nowrap}.guide-score span {color:var(--muted);font-size:.82rem}
+    .guide-score progress {width:100%;height:4px;accent-color:var(--teal);border:0;background:var(--pale);margin-top:.4rem}
+    .guide-score progress::-webkit-progress-bar {background:var(--pale)}
+    .guide-score progress::-webkit-progress-value {background:var(--teal)}
+    .guide-table {table-layout:fixed;background:var(--sheet);border-bottom:1px solid var(--line)}
+    .guide-table :is(td,th) {padding:.7rem .6rem;overflow-wrap:anywhere}
+    .guide-table thead th:nth-child(1) {width:17%}.guide-table thead th:nth-child(2) {width:11%}
+    .guide-table thead th:nth-child(3) {width:32%}.guide-table thead th:nth-child(4) {width:30%}
+    .guide-table .weight {font-size:.9rem;color:var(--muted)}.guide-table .badge {font-size:.875rem}
+    .disclose {display:flex;align-items:baseline;gap:.45rem;padding:0;border:0;background:none;text-align:left;color:var(--teal);font:inherit;cursor:pointer}
+    .disclose::before {content:"";flex:none;width:.45rem;height:.45rem;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+    .disclose[aria-expanded=true]::before {transform:translateY(-.15em) rotate(135deg)}
+    .disclose:hover {text-decoration:underline}
+    .signal-detail td {background:#f0f5ef;padding:1rem clamp(1rem,3vw,2.2rem)}
+    .field-content {max-width:80ch}.field-content p+p {margin-top:.35rem}
+    .field-content h4 {margin:.85rem 0 .35rem}.field-content ul {padding-left:1.25rem}
+    .field-content li+li {margin-top:.7rem}.field-content li .meta {font-size:.86rem;color:var(--muted)}
+    #field-list code,.case-grid code {overflow-wrap:anywhere}
+    .guide-compare {border-block:1px solid var(--line);padding:.8rem 0}
     details>summary {cursor:pointer;font-weight:600}
     details>summary+* {margin-top:.65rem}
     details:not([open]) > :not(summary) {display:none}
@@ -152,7 +170,16 @@
       .specimens {gap:.8rem}
       .section {padding-block:2.2rem}
       #rules-matrix {max-width:100%}
-      .search-filters label,.search-filters .search {flex-basis:100%}
+      .search-filters label {flex:1 1 8rem}.search-filters .search {flex-basis:100%}
+      .guide-key {display:grid;gap:.25rem}
+      .guide-score {min-width:6.3rem}
+      .guide-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .guide-table,.guide-table tbody,.signal-detail,.signal-detail td {display:block}
+      .signal-row {display:grid;grid-template-columns:1fr auto;gap:.35rem .7rem;padding:.85rem .55rem;border-top:1px solid var(--line)}
+      .signal-row>:is(td,th) {padding:0;border:none}
+      .signal-row th {grid-area:1/1/2/-1}.signal-row td:nth-child(4) {grid-area:2/1/3/-1}
+      .signal-row td:first-child {grid-area:3/1/4/-1}.signal-row td:nth-child(2) {grid-area:4/1}.signal-row td:last-child {grid-area:4/2}
+      .signal-row td::before {content:attr(data-label) ": ";color:var(--muted);font-size:.8rem}
       footer {align-items:flex-start}
     }
     @media (prefers-reduced-motion:reduce) {html{scroll-behavior:auto}}
@@ -174,7 +201,7 @@
     <div class="mast-inner wrap">
       <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Web Openness Observatory</a>
       <nav aria-label="Atlas sections">
-        <a href="#lead">Readers</a><a href="#rules">Crawlers</a><a href="#machines">Machines</a><a href="#progress">Validation</a><a href="#evidence">Field guide</a>
+        <a href="#lead">Readers</a><a href="#rules">Crawlers</a><a href="#machines">Machines</a><a href="#progress">Validation</a><a href="#evidence">Progress table</a>
       </nav>
     </div>
   </header>
@@ -202,6 +229,13 @@
         <p>These are three works from the same site. The comparison reads the returned pages themselves: a signup link alone does not make a work members-only.</p>
       </div>
       <div id="publisher-cases" class="case-grid"></div>
+      <h3 id="plans">Is the subscription paid?</h3>
+      <p>Ask the publisher first. These are documented offers, not paywall guesses. “Free subscription” still means signing up; “no subscription required” does not.</p>
+      <div class="table-scroll" role="region" aria-labelledby="plans" tabindex="0"><table>
+        <thead><tr><th scope="col">Publisher’s source</th><th scope="col">Documented options</th><th scope="col">What they cover</th></tr></thead>
+        <tbody id="documented-offers"></tbody>
+      </table></div>
+      <p class="footnote matrix-note">The offer alone does not label every article. Stratechery’s own catalog identifies a paid Update and a free Article; the scanner missed the paid one. <a href="<!-- EVIDENCE_ROOT -->/docs/operator-evidence-followup.md">Compare the two works</a>.</p>
       <p class="takeaway"><b>One cent makes a difference.</b> One <a href="https://nano-unlock-next.vercel.app/posts/bread-on-a-workday">recipe</a> asks for a penny to unlock the rest. A <a href="https://nano-unlock-next.vercel.app/posts/one-cent-door">free article about penny pricing</a> does not. The collector now tells those pages apart.</p>
       <details class="footnote"><summary>Why a price, a subscription and a meter count differently</summary>
         <p>The original <a href="https://www.paperwall.app/demo">Paperwall</a> example was a miss; its saved response now tests positive for a single purchase. A Manchester Mill story instead showed a subscriber notice. <a href="https://demo.fingerprint.com/paywall/article/1">Fingerprint’s demo</a> announced a free allowance. We did not exhaust it, pay or sign in. These checks identify notices, not what happens at checkout.</p>
@@ -237,7 +271,7 @@
       </div>
     </section>
     <section id="progress" class="section" aria-labelledby="progress-title">
-      <div class="section-heading"><div><span class="eyebrow">Validation ledger · 1 December</span><h2 id="progress-title">Which claims can we trust?</h2></div>
+      <div class="section-heading"><div><span class="eyebrow">Validation ledger · 5 December</span><h2 id="progress-title">Which claims can we trust?</h2></div>
         <p><strong><!-- PRIORITY_COUNT --> priority measures are Ready.</strong> The grade is for the measuring tool, not the website. Here is what it read correctly and where you still need to check the source.</p></div>
       <div class="table-scroll" role="region" aria-label="Six priority measures in focus" tabindex="0"><table>
         <thead><tr><th scope="col">Research question</th><th scope="col">What the evidence shows</th><th scope="col">Where the claim ends</th></tr></thead><tbody>
@@ -245,36 +279,42 @@
         <tr><th scope="row">Do the terms restrict AI use?</th><td><!-- AI_FINDING --></td><td>A rule can protect tagged artwork without banning training on every upload. A platform’s right to train on user uploads is not permission for visitors.</td></tr>
         <tr><th scope="row">Do the terms restrict scraping?</th><td><!-- SCRAPING_FINDING --></td><td>A publisher can permit normal indexing but restrict bulk collection. A missing rule is not permission.</td></tr>
         <tr><th scope="row">Does a browser get different text?</th><td><strong>Ready for this comparison.</strong> On Brianna McHorse’s essay, an explanatory passage disappeared from the article paragraphs while a nearby passage remained. Static articles stayed unchanged.</td><td>This compares one browser visit with one direct request. On Nicky Case’s essay, capped resources left two passages in place. It does not measure what every reader sees.</td></tr>
-        <tr><th scope="row">Does the work declare a subscription?</th><td>Two videos on one site declared opposite answers. An intact archived page from another publisher named a subscription plan; the scanner read that as “yes.”</td><td>The archive is not a current visit. A third publisher’s recording returned 404. Neither a missing page nor missing metadata means “free.”</td></tr>
+        <tr><th scope="row">Does the work declare a subscription?</th><td>Two videos on one site declared opposite answers. A second publisher’s archived page explicitly named a plan. At Rawkode the saved start of a real video page said “false,” but the full page exceeded the scanner’s limit.</td><td>We still need a complete, current affirmative on a second publisher’s work. An incomplete response is unknown; a plan advertised elsewhere is a different fact.</td></tr>
         <tr><th scope="row">Was this request challenged?</th><td>AWS lets operators choose their own status code for a block. Even a “200 OK” does not prove a reader got the page.</td><td>We need two operator-labeled responses from one setup: a challenge and an ordinary visit, both with visible client headers.</td></tr>
         </tbody></table></div>
       <p class="footnote matrix-note"><a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Six decisions &amp; source records</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/article-prose-confirmation.md">Browser test</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/ghost-editorial-pair.md">Publisher and AWS evidence</a></p>
+      <p class="footnote matrix-note">For article meters and AWS challenges, published examples must identify the state of the actual response. Pricing pages and product manuals alone cannot do that.</p>
       <h3 id="policy-scores">Can the collector read a new publisher’s terms?</h3>
-      <p>Each row tests a new set of archived agreements. A separate AI reader labeled the latest nine before scoring; another read three of them. A restriction counts only if the rule and its condition match on the labeled passage. Unclear cases are excluded. These hand-picked examples do not estimate accuracy across the web.</p>
+      <p>Two AI readers independently labeled the latest 30 archived policies before testing. The table uses the first reader’s frozen labels. A restriction counts only when the activity and presence of a condition match on the cited passage. This does not establish that every exception was interpreted correctly. These selected examples do not estimate web-wide accuracy.</p>
       <div class="table-scroll" role="region" aria-labelledby="policy-scores" tabindex="0"><table id="policy-scorecard">
         <thead><tr><th scope="col">Version on unseen policies</th><th scope="col">Scraping: matched / tested</th><th scope="col">AI use: matched / tested</th></tr></thead>
         <tbody><!-- POLICY_SCORECARD --></tbody>
       </table></div>
-      <p class="footnote matrix-note"><strong>Known pages:</strong> all four clauses now match the saved wording at Mindwell and Repit. <strong>New pages:</strong> the scanner missed the bulk-scraping limit and the training exception in <a href="https://thegtmdirectory.com/ai-policy">The GTM Directory’s policy</a>. The other site disallowed its FAQ; we stopped without reading it. <a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Three requests and their results</a>.</p>
+      <p class="footnote matrix-note"><strong>Earlier live check:</strong> the production scanner missed both rules in <a href="https://thegtmdirectory.com/ai-policy">The GTM Directory’s policy</a>. The trial reader recovered the training exception from the saved HTML, but not the scraping limit in its selected configuration. The other site's FAQ was disallowed, so we did not read it. <a href="<!-- EVIDENCE_ROOT -->/docs/policy-reader-trial.md">What the replay tells us</a>.</p>
+      <p class="footnote matrix-note"><strong>Where both readers agreed:</strong> the release test found 8 of 17 scraping restrictions and 5 of 13 AI-training restrictions. All 26 agreed controls passed. A later source check found a missed training clause in the answer key and two privacy policies about the publisher’s own collection. One scraping label remains ambiguous. The scores above are unchanged. <a href="<!-- EVIDENCE_ROOT -->/docs/policy-release.md">Read the four source checks</a>.</p>
       <p class="footnote matrix-note">The earlier table keeps its original labels; a <a href="<!-- EVIDENCE_ROOT -->/validation/policy-transfer-reserve-audit.json">second reading at Edpuzzle</a> changed that round’s AI score from 8/11 to 7/11.</p>
       <p class="footnote matrix-note"><a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Latest field decisions and sources</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/policy-transfer.md">Earlier blinded trials</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/policy-html-pilot.md">Earlier live HTML checks</a>.</p>
     </section>
     <section id="evidence" class="section" aria-labelledby="fields-title">
       <div class="section-heading">
-        <div><span class="eyebrow">Evidence index</span><h2 id="fields-title">The field guide</h2></div>
-        <p>Search all 113 scanner fields by name or research question. The status describes how well the field has been checked—not how open any site is.</p>
+        <div><span class="eyebrow">Field guide</span><h2 id="fields-title">Signal progress</h2></div>
+        <p>What can a person or a program access, and how well can we measure it? Choose a question to see how we test it and what we found.</p>
       </div>
+      <div class="guide-overview"><strong id="guide-total"></strong><span>Completion is the share of distinct measures marked Ready, not the share of websites that are open. Duplicate fields (aliases) are listed but not counted.</span></div>
+      <nav id="guide-jumps" aria-label="Jump to a signal section"></nav>
       <div class="controls search-filters" role="search" aria-label="Filter the field guide">
         <label class="search"><span>Find a field</span><input id="field-search" type="search" placeholder="Try “paywall” or “training”" autocomplete="off"></label>
         <label><span>Access type</span><select id="field-access"><option value="">All access types</option></select></label>
+        <label><span>Research importance</span><select id="field-importance"><option value="">All importance levels</option></select></label>
         <label><span>Validation status</span><select id="field-status"><option value="">All statuses</option></select></label>
       </div>
-      <details><summary>Compare two whole homepage scans</summary>
-        <p>Two examples from November 28, 2026, not a web-wide sample. Each field below opens to readings from both sites. These are scanner outputs, not independent labels.</p>
+      <p id="importance-key" class="guide-key"></p>
+      <div class="guide-tools"><p id="field-count" role="status" aria-live="polite" aria-atomic="true"></p><button id="clear-fields" type="button" hidden>Clear filters</button></div>
+      <div id="field-list"></div>
+      <details class="guide-compare"><summary>Compare two whole homepage scans</summary>
+        <p>Two examples from November 28, 2026, not a web-wide sample. These are scanner outputs, not independent labels.</p>
         <div class="table-scroll" id="comparison-table"></div>
       </details>
-      <p id="field-count" role="status" aria-live="polite" aria-atomic="true"></p>
-      <div id="field-list"></div>
     </section>
     <section id="notes" class="notes" aria-labelledby="notes-title">
       <span class="eyebrow">Scope &amp; methods</span>
