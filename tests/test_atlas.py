@@ -177,10 +177,32 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
                 == f"{int(100 * nready / total + 0.5)}% complete"
             )
             assert score.locator("span").inner_text() == f"{nready} of {total} Ready"
-        assert counted == 111
+        assert counted == 114
         assert (
-            page.locator("#guide-total").inner_text() == "39% complete · 43 of 111 measures Ready"
+            page.locator("#guide-total").inner_text() == "38% complete · 43 of 114 measures Ready"
         )
+        assert page.locator("#release-total").inner_text() == "First release: 8 of 20 Ready"
+        page.locator("#show-release").click()
+        assert visible.count() == 20
+        assert visible.first.get_attribute("data-key") == "human.paywall_detected"
+        assert visible.locator(".v1").count() == 20
+        assert sections.count() == jumps.count() == 4
+        page.locator("#field-status").select_option("Ready")
+        assert visible.count() == 8
+        page.get_by_role("button", name="Clear filters").click()
+        assert visible.count() == len(guide)
+        panel_rows = page.locator("#purpose-examples tbody tr")
+        assert panel_rows.count() == 12
+        assert (
+            panel_rows.filter(has_text="daringfireball.net").locator("td").nth(2).inner_text()
+            == "1 of 3"
+        )
+        assert (
+            panel_rows.filter(has_text="akamai.com").locator("td").all_text_contents()[:4]
+            == ["Unknown"] * 4
+        )
+        page.locator("#panel-names summary").click()
+        assert "perplexity-user" in page.locator("#panel-names").inner_text()
         assert page.get_by_role("heading", name="Three pages loaded.", exact=False).is_visible()
         assert page.locator("#publisher-cases article").count() == 3
         plans = page.locator("#documented-offers tr")
@@ -194,6 +216,7 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             .count()
             == 6
         )
+        page.locator("details:has(#policy-scorecard) > summary").click()
         cards = page.locator("#policy-scorecard tbody tr")
         reports = [
             Path(href).stem
@@ -220,7 +243,8 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
                 for key in ("scraping", "ai")
             ]
         assert "docs/publisher-validation.md" in (
-            page.locator("#progress a").first.get_attribute("href") or ""
+            page.get_by_role("link", name="Six decisions & source records").get_attribute("href")
+            or ""
         )
         assert page.get_by_text("Look at LinkedIn.", exact=True).is_visible()
         assert "2 of 4" in page.locator("#api-total").inner_text()
@@ -263,7 +287,11 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         page.get_by_role("button", name="Clear filters").click()
         page.locator("#field-importance").select_option("Core")
         assert 0 < visible.count() < len(guide)
-        assert set(visible.locator(".weight").all_text_contents()) == {"Core"}
+        assert set(
+            visible.locator(".weight").evaluate_all(
+                "cells => cells.map(c => c.firstChild.textContent)"
+            )
+        ) == {"Core"}
         search.fill("human.paywall_detected")
         item = visible.get_by_role("button")
         assert item.count() == 1

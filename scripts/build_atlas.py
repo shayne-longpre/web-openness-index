@@ -6,14 +6,14 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from atlas_sections import IMPORTANCE, SECTIONS, field_placements
+from atlas_sections import FIRST_RELEASE, IMPORTANCE, SECTIONS, field_placements
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 LATEST_POLICY = "policy-release"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "a9e89680c3132dae2d2a2ab3354143ad0ba42b3a"
+EDITION = "f8d25d936a8d4c975ee7c5da06c7773db70cdf1e"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -172,8 +172,13 @@ def atlas(revision: str):
                         }
                     )
     examples = read(VALIDATION / "atlas-homepages.json")
-    if any(set(case["fields"]) != set(guide["fields"]) for case in examples):
-        raise ValueError("example snapshots do not cover this edition's field guide")
+    original_fields = guide["fields"].keys() - {
+        "crawler.purpose_policies",
+        "crawler.content_signals",
+        "crawler.page_directives",
+    }
+    if any(case["fields"].keys() != original_fields for case in examples):
+        raise ValueError("historical examples must cover the original registry exactly")
     placements = field_placements(guide["fields"])
     fields = []
     for line in (ROOT / "docs/signals.md").read_text().splitlines():
@@ -186,6 +191,7 @@ def atlas(revision: str):
                 key=key,
                 **guide["fields"][key],
                 **placements[key],
+                first_release=key in FIRST_RELEASE,
                 group=group,
                 what=what,
                 how=how,
@@ -195,8 +201,8 @@ def atlas(revision: str):
                 readings=[
                     {
                         "site": case["site"],
-                        "outcome": case["fields"][key][0],
-                        "value": case["fields"][key][1],
+                        "outcome": case["fields"].get(key, ["not_recorded"])[0],
+                        "value": case["fields"].get(key, [None, None])[1],
                     }
                     for case in examples
                 ],
@@ -311,6 +317,8 @@ def atlas(revision: str):
         sections=SECTIONS,
         importance=IMPORTANCE,
         fields=fields,
+        panel=read(VALIDATION / "access-panel.json"),
+        tests_url=GITHUB + quote(revision, safe="/") + "/tests/",
         bots=bots,
         apis=apis,
         providers=providers,
