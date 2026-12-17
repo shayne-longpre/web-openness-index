@@ -4,7 +4,7 @@ from urllib.parse import urljoin, urlsplit
 
 from web_openness.client import FetchResult
 from web_openness.meter_notice import MARKER as EXHAUSTED_METER_MARKER
-from web_openness.meter_notice import UNKNOWN_BRANCH, MeterNotice
+from web_openness.meter_notice import UNKNOWN_BRANCH, MeterNotice, hidden_or_conditional
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
 from web_openness.probes.base import ProbeContext, mark_absences_inconclusive, observation
 from web_openness.purchase_notice import PurchaseNotice
@@ -148,7 +148,8 @@ class PageSignalsHTMLParser(HTMLParser):
             tag == "input"
             and self._inside_form
             and values.get("type", "").lower() == "password"
-            and not self._noscript_depth
+            and self.meter_notice.accepts_notice
+            and not hidden_or_conditional(values)
         ):
             self.has_password = True
         if tag == "base" and self.base_href is None and "href" in values:
@@ -217,8 +218,8 @@ class PageSignalsHTMLParser(HTMLParser):
         self.meter_notice.data(data)
         if not self._ignore_text and not self._noscript_depth and not self._inert:
             text = " ".join(data[:512].split())
-            self.login_notice |= bool(LOGIN_NOTICE.match(text))
             if self.meter_notice.accepts_notice:
+                self.login_notice |= bool(LOGIN_NOTICE.match(text))
                 self.paid_notice |= bool(PAID_NOTICE.match(text))
                 self.purchase_notice.text(data)
                 if self._cta_heading:
@@ -303,7 +304,10 @@ class PageSignalsProbe:
             paywall_markers.add("text:single-purchase-notice")
         if parser.meter_notice.found:
             paywall_markers.add(EXHAUSTED_METER_MARKER)
-        if set(structured.accessible_for_free) == {False}:
+        incomplete = structured.ambiguous or (
+            isinstance(response, FetchResult) and response.truncated
+        )
+        if not incomplete and set(structured.accessible_for_free) == {False}:
             paywall_markers.add("jsonld:isAccessibleForFree=false")
 
         javascript_markers = (
@@ -362,7 +366,19 @@ class PageSignalsProbe:
                 evidence=evidence,
                 outcome=ObservationOutcome.ERROR,
             )
-        if structured.ambiguous or (isinstance(response, FetchResult) and response.truncated):
+        if not paywall_markers and (
+            len(set(structured.accessible_for_free)) > 1
+            or (incomplete and False in structured.accessible_for_free)
+        ):
+            observations["human.paywall_detected"] = observation(
+                None,
+                confidence=Confidence.UNKNOWN,
+                score=0.0,
+                method="incomplete or conflicting primary-work free-access declarations",
+                evidence=evidence,
+                outcome=ObservationOutcome.ERROR,
+            )
+        if incomplete:
             for key in ("legal.license", "economic.subscription_required"):
                 observations[key] = observation(
                     None,

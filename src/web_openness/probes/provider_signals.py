@@ -119,7 +119,9 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
     checked = []
     challenge_reading = None
     for result in responses:
-        if result.error is not None or result.status_code is None:
+        # A body read can fail after the headers arrived. Keep their markers;
+        # a failure before a response supplies no such evidence.
+        if result.status_code is None or (result.error and not result.headers):
             continue
         source = evidence_from_fetch(
             result,

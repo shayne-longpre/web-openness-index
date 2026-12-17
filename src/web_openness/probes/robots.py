@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 import math
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urljoin
+from typing import TYPE_CHECKING
+from urllib.parse import quote, urljoin
 
 import httpx
 from protego import Protego
@@ -16,7 +19,11 @@ from web_openness.bots import (
     operator_purpose,
 )
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
+from web_openness.probes.access_rules import access_rules
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
+
+if TYPE_CHECKING:
+    from protego._ruleset import _RuleSet
 
 KNOWN_AI_AGENTS = AI_AGENTS
 
@@ -31,6 +38,8 @@ ROBOTS_KEYS = (
     "crawler.homepage_policy_allowed",
     "crawler.bot_categories",
     "crawler.declared_path_policies",
+    "crawler.purpose_policies",
+    "crawler.content_signals",
 )
 
 
@@ -41,18 +50,60 @@ class ParsedRobots:
     crawl_delays: dict[str, str]
     sitemaps: tuple[str, ...]
     policy: Protego
+    extensions: Protego
 
 
-def _declared_user_agents(text: str) -> set[str]:
-    """Extract declaration names for evidence; Protego owns policy evaluation."""
+def _product_key(name: str) -> str:
+    # Protego silently registers "GPT*Bot" as "GPTBot" too. Escape literal
+    # names on both input and lookup so only a solitary "*" is special.
+    return "*" if name == "*" else quote(name.lower(), safe="").lower()
+
+
+class _ProductPolicy(Protego):
+    """Compare product names, not substrings of a browser identification string."""
+
+    directory_policy: Protego | None = None
+
+    def can_fetch(self, url: str, user_agent: str) -> bool:
+        if self.directory_policy is not None and url.endswith("/"):
+            return self.directory_policy.can_fetch(url, user_agent)
+        return super().can_fetch(url, user_agent)
+
+    def _get_matching_rule_set(self, user_agent: str) -> _RuleSet | None:
+        # Protego's default substring search lets e.g. "bot" override "*" for
+        # GPTBot, and is quadratic when querying every declared group.
+        name = user_agent.strip()
+        return (
+            self._user_agents.get(_product_key(name))
+            or self._user_agents.get(_product_key(name.partition("/")[0]))
+            or self._user_agents.get("*")
+        )
+
+
+def _robots_records(text: str) -> tuple[set[str], list[str], list[str]]:
+    """Extensions cannot split a group of names before its rules (RFC 9309 §2.2.4)."""
 
     user_agents: set[str] = set()
+    rules: list[str] = []
+    extensions: list[str] = []
     for raw_line in text.splitlines():
         line = raw_line.split("#", maxsplit=1)[0].strip()
         key, separator, value = line.partition(":")
-        if separator and key.strip().lower() == "user-agent" and value.strip():
-            user_agents.add(value.strip().lower())
-    return user_agents
+        if not separator:
+            continue
+        key, value = key.strip().lower(), value.strip()
+        if key == "user-agent" and value:
+            user_agents.add(value.lower())
+            line = f"User-agent: {_product_key(value)}"
+            extensions.append(line)
+            rules.append(line)
+        elif key in {"allow", "disallow"}:
+            rules.append(line)
+            if extensions and extensions[-1] != "Disallow:":
+                extensions.append("Disallow:")  # preserve the group boundary
+        elif key in {"crawl-delay", "sitemap"}:
+            extensions.append(line)
+    return user_agents, rules, extensions
 
 
 def _looks_like_robots(text: str, content_type: str) -> bool:
@@ -71,7 +122,9 @@ def _looks_like_robots(text: str, content_type: str) -> bool:
     ):
         return False
     return not lines or any(
-        re.match(r"(?:user-agent|sitemap|allow|disallow|crawl-delay)\s*:", line, re.I)
+        re.match(
+            r"(?:user-agent|sitemap|allow|disallow|crawl-delay|content-signal)\s*:", line, re.I
+        )
         for line in lines
     )
 
@@ -87,12 +140,20 @@ def _schedulable(delay: float) -> bool:
 
 def parse_robots(text: str) -> ParsedRobots:
     text = text.lstrip("\ufeff")
-    policy = Protego.parse(text)
-    user_agents = _declared_user_agents(text)
+    user_agents, rules, extensions = _robots_records(text)
+    policy = _ProductPolicy.parse("\n".join(rules))
+    # Protego adds an implicit Allow for a directory when its index.html is
+    # allowed. A rule about that file alone must not authorize a visit to /.
+    index = re.compile(r"allow\s*:.*?/index\.html$", re.I)
+    if any(index.match(line) for line in rules):
+        policy.directory_policy = _ProductPolicy.parse(
+            "\n".join("Allow:" if index.match(line) else line for line in rules)
+        )
+    extras = _ProductPolicy.parse("\n".join(extensions))
     crawl_delays = {
         agent: str(delay or 0).removesuffix(".0")
         for agent in user_agents
-        if (delay := policy.crawl_delay(agent)) is not None and math.isfinite(delay) and delay >= 0
+        if (delay := extras.crawl_delay(agent)) is not None and math.isfinite(delay) and delay >= 0
     }
 
     ai_user_agents = tuple(sorted(user_agents & KNOWN_AI_AGENTS))
@@ -100,8 +161,9 @@ def parse_robots(text: str) -> ParsedRobots:
         user_agents=tuple(sorted(user_agents)),
         ai_user_agents=ai_user_agents,
         crawl_delays=dict(sorted(crawl_delays.items())),
-        sitemaps=tuple(sorted(set(policy.sitemaps))),
+        sitemaps=tuple(sorted(set(extras.sitemaps))),
         policy=policy,
+        extensions=extras,
     )
 
 
@@ -148,7 +210,7 @@ class RobotsProbe:
             )
 
         parsed = parse_robots("" if missing else result.text)
-        crawl_delay = parsed.policy.crawl_delay(context.config.user_agent_token)
+        crawl_delay = parsed.extensions.crawl_delay(context.config.user_agent_token)
         if crawl_delay is None or _schedulable(crawl_delay):
             await context.client.set_domain_delay(
                 url,
@@ -173,6 +235,9 @@ class RobotsProbe:
         context.shared["robots_sitemaps"] = list(parsed.sitemaps)
 
         return {
+            **access_rules(
+                parsed.policy, "" if missing else result.text, context.page_url, evidence
+            ),
             "crawler.bot_categories": observation(
                 {
                     "catalog_version": CATALOG.version,

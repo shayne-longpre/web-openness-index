@@ -2,11 +2,14 @@
   "access_types": {
     "human": "People",
     "crawler": "General crawlers",
+    "web-search": "Web search",
+    "user-requested": "User-requested visits",
     "ai-search": "AI search",
     "ai-training": "AI training",
     "agent": "Agents",
     "archive": "Archives",
-    "context": "Shared context"
+    "context": "Shared context",
+    "browser-agent": "Browser assistants"
   },
   "fields": {
     "network.dns_resolved": {
@@ -186,7 +189,7 @@
       "answers": "Same values as the CDN field; do not count twice"
     },
     "infrastructure.cdn": {
-      "label": "Which delivery network is suggested?",
+      "label": "Which network appears to deliver the page or its crawler rules?",
       "access": [
         "context"
       ],
@@ -210,14 +213,16 @@
       "answers": "AWS WAF action / no product-specific evidence; a Cloudflare challenge alone is not WAF-specific"
     },
     "infrastructure.challenge_response": {
-      "label": "Did a header announce a challenge or block?",
+      "label": "Did the site ask our scanner to pass a challenge?",
       "access": [
         "human",
         "crawler",
-        "agent"
+        "agent",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Hint",
-      "answers": "Cloudflare challenge / AWS WAF challenge or CAPTCHA / none seen"
+      "answers": "Cloudflare challenge / AWS challenge or CAPTCHA / conflicting evidence / none seen"
     },
     "infrastructure.cache_status": {
       "label": "Was this response reportedly cached?",
@@ -265,7 +270,9 @@
         "crawler",
         "ai-search",
         "ai-training",
-        "agent"
+        "agent",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Hint",
       "answers": "Cloudflare / Akamai / DataDome / HUMAN clues, possibly several / none seen; enabled rules unknown"
@@ -318,6 +325,42 @@
       "kind": "Hint",
       "answers": "Platform names matched from DNS suffixes / none"
     },
+    "crawler.purpose_policies": {
+      "label": "Which bots does the site ask to stay off this page?",
+      "access": [
+        "crawler",
+        "web-search",
+        "ai-training",
+        "ai-search",
+        "user-requested",
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Names allowed or excluded out of 2 web search, 2 AI training, 3 AI search and 3 user-requested bots / unknown"
+    },
+    "crawler.content_signals": {
+      "label": "Does the site say its content can be used for search, AI answers or training?",
+      "access": [
+        "crawler",
+        "web-search",
+        "ai-search",
+        "ai-training",
+        "agent",
+        "user-requested"
+      ],
+      "kind": "Declaration",
+      "answers": "Yes / no / both / not stated per use. Reuse may be immediate, reference or full. Unrecognized values stay separate."
+    },
+    "crawler.page_directives": {
+      "label": "Can search engines list this page or show a preview?",
+      "access": [
+        "crawler",
+        "web-search",
+        "ai-search"
+      ],
+      "kind": "Declaration",
+      "answers": "Indexing, link-following or preview instructions, by audience / none found / unknown. Not actual search visibility."
+    },
     "crawler.robots_exists": {
       "label": "Is a crawler-rules file available?",
       "access": [
@@ -325,7 +368,9 @@
         "ai-search",
         "ai-training",
         "agent",
-        "archive"
+        "archive",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Observation",
       "answers": "Recognized response / not found / inconclusive"
@@ -337,7 +382,9 @@
         "ai-search",
         "ai-training",
         "agent",
-        "archive"
+        "archive",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Observation",
       "answers": "HTTP status: success, missing, denied, rate-limited or error"
@@ -349,7 +396,9 @@
         "ai-search",
         "ai-training",
         "agent",
-        "archive"
+        "archive",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Declaration",
       "answers": "Named tokens / wildcard (*) / no tokens"
@@ -360,10 +409,12 @@
         "crawler",
         "ai-search",
         "ai-training",
-        "agent"
+        "agent",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Hint",
-      "answers": "Directory categories and documented uses: search, grounding, training, user-requested, or unknown; a policy name need not crawl"
+      "answers": "Web search, AI answers, training, user requests, several uses or unknown. Some names only express a preference."
     },
     "crawler.declared_path_policies": {
       "label": "What do the rules say for each named bot?",
@@ -372,7 +423,9 @@
         "ai-search",
         "ai-training",
         "agent",
-        "archive"
+        "archive",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Declaration",
       "answers": "Allowed / disallowed for declared tokens and unmatched bots; wildcard or no-applicable-rule default"
@@ -383,7 +436,8 @@
         "crawler",
         "ai-search",
         "ai-training",
-        "agent"
+        "agent",
+        "user-requested"
       ],
       "kind": "Declaration",
       "answers": "Named matches / no matches / unknown; catalog is not exhaustive"
@@ -394,7 +448,8 @@
         "crawler",
         "ai-search",
         "ai-training",
-        "agent"
+        "agent",
+        "user-requested"
       ],
       "kind": "Declaration",
       "answers": "Allowed / disallowed at / for every pinned name, or rules unknown"
@@ -406,7 +461,9 @@
         "ai-search",
         "ai-training",
         "agent",
-        "archive"
+        "archive",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Declaration",
       "answers": "Bot name or wildcard → seconds / no usable delay / unknown"
@@ -429,7 +486,9 @@
         "crawler",
         "ai-search",
         "ai-training",
-        "agent"
+        "agent",
+        "web-search",
+        "user-requested"
       ],
       "kind": "Declaration",
       "answers": "Allowed / disallowed / unknown for our scanner at the root path"
@@ -459,20 +518,23 @@
       "answers": "429 count / response count / fraction; unknown with no responses"
     },
     "crawler.browser_http_difference": {
-      "label": "Did a browser and direct request differ?",
+      "label": "Did running the page in a browser change the article text?",
       "access": [
         "crawler",
         "human",
-        "agent"
+        "agent",
+        "user-requested",
+        "browser-agent"
       ],
       "kind": "Observation",
-      "answers": "Status, address and scoped paragraphs: same / different / unknown. Article and main are separate; not visual readability."
+      "answers": "Same / different / unknown for comparable paragraphs. This does not test whether the full article was visible."
     },
     "browser.navigation": {
       "label": "Where did the optional browser visit end?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "browser-agent"
       ],
       "kind": "Observation",
       "answers": "Final URL, status and nominal reachability"
@@ -481,7 +543,8 @@
       "label": "What did the browser-rendered page contain?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "browser-agent"
       ],
       "kind": "Observation",
       "answers": "Title, document length and visible-text length"
@@ -490,7 +553,8 @@
       "label": "How much did the browser request?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "browser-agent"
       ],
       "kind": "Observation",
       "answers": "Request, third-party, blocked-request and byte counts"
@@ -532,10 +596,11 @@
       "answers": "Header string, such as HTML, text or JSON / not sent"
     },
     "human.http_access_disposition": {
-      "label": "What does the response status suggest about access?",
+      "label": "Did the site return a page, ask for payment or refuse the request?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "user-requested"
       ],
       "kind": "Hint",
       "answers": "Reachable / authentication / payment / forbidden / rate limit / legal restriction / other client error / server error / other"
@@ -550,22 +615,24 @@
       "answers": "401 or advertised HTTP scheme / none seen / unknown; a 200 can advertise a scheme"
     },
     "human.login_required": {
-      "label": "Did this request require login?",
+      "label": "Did the request meet a sign-in requirement?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "user-requested"
       ],
       "kind": "Hint",
-      "answers": "HTTP 401 / likely form gate (redirect, password and access notice) / no evidence / unknown"
+      "answers": "Sign-in requested / likely login form after redirect / no evidence / unknown"
     },
     "human.rate_limited": {
-      "label": "Did the page's request chain encounter rate limiting?",
+      "label": "Did the site say we made too many requests?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "user-requested"
       ],
       "kind": "Observation",
-      "answers": "429 seen / no 429 on a completed fetch / unknown or skipped"
+      "answers": "Rate-limit response (429) / none in a completed request / unknown or skipped"
     },
     "human.geographic_restriction": {
       "label": "Did we see an HTTP legal-restriction response?",
@@ -577,10 +644,11 @@
       "answers": "451 seen / not seen; geographic blocking is unproven"
     },
     "human.paywall_detected": {
-      "label": "Are there signs of a paywall?",
+      "label": "Is there evidence that a reader must pay for this work?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "user-requested"
       ],
       "kind": "Hint",
       "answers": "Single purchase / subscriber notice / exhausted allowance with paid offer / paid-work declaration / weaker hints / none seen"
@@ -616,7 +684,8 @@
       "label": "Is a known login marker visible in the browser?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "browser-agent"
       ],
       "kind": "Hint",
       "answers": "Matching visible selectors / none; not proof login is required"
@@ -625,7 +694,8 @@
       "label": "Is a known paywall marker visible in the browser?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "browser-agent"
       ],
       "kind": "Hint",
       "answers": "Matching visible selectors / none; not proof content is blocked"
@@ -634,7 +704,8 @@
       "label": "Is a consent interface visible in the browser?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "browser-agent"
       ],
       "kind": "Hint",
       "answers": "Matching visible selectors / none; not proof it blocks access"
@@ -643,7 +714,8 @@
       "label": "Is a CAPTCHA marker visible in the browser?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "browser-agent"
       ],
       "kind": "Hint",
       "answers": "Matching visible selectors / none; no challenge is solved"
@@ -817,15 +889,15 @@
       "answers": "HTTP status for /llms.txt"
     },
     "agent.interface_links": {
-      "label": "Are machine-interface links advertised?",
+      "label": "Does the page point software to tools or instructions?",
       "access": [
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Candidate links with relation, type and source tag / none"
+      "answers": "Links to API catalogs, tools, agent skills or sign-in guides in the page or its response headers / none found"
     },
     "agent.openapi": {
-      "label": "Could we read an advertised API description?",
+      "label": "Can software read a description of the site’s API?",
       "access": [
         "agent"
       ],
@@ -841,20 +913,20 @@
       "answers": "Candidate URLs / none; may be documentation"
     },
     "agent.oauth_metadata": {
-      "label": "Are authentication-discovery links advertised?",
+      "label": "Does the page link to sign-in instructions for software?",
       "access": [
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Candidate OAuth/OpenID URLs / none"
+      "answers": "OAuth protected resource, authorization server or OpenID metadata links / none found"
     },
     "agent.mcp": {
-      "label": "Are there links that look like MCP interfaces?",
+      "label": "Is there a link to an MCP tool server?",
       "access": [
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Candidate Model Context Protocol URLs / none; no connection test"
+      "answers": "Possible Model Context Protocol server address / none found. No tools are called."
     },
     "agent.a2a": {
       "label": "Are there links that look like agent-to-agent interfaces?",
@@ -862,10 +934,10 @@
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Candidate Agent-to-Agent URLs / none"
+      "answers": "Possible Agent-to-Agent service or description link / none found"
     },
     "agent.agent_card": {
-      "label": "Are there links to an agent description?",
+      "label": "Can software find a description of another agent’s abilities?",
       "access": [
         "agent"
       ],
@@ -881,7 +953,7 @@
       "answers": "Candidate API/developer URLs / none"
     },
     "agent.tollbit_gateway": {
-      "label": "Is a conventional paid-access gateway suggested?",
+      "label": "Is there a sign of a TollBit gateway for paid machine access?",
       "access": [
         "agent"
       ],
@@ -967,13 +1039,14 @@
       "answers": "Candidate login/sign-up links / none; not proof it is required"
     },
     "economic.subscription_required": {
-      "label": "Does structured data declare a subscription requirement?",
+      "label": "Does the publisher label this work as subscription-only?",
       "access": [
         "human",
-        "agent"
+        "agent",
+        "user-requested"
       ],
       "kind": "Declaration",
-      "answers": "Primary work declares true / false / no declaration / ambiguous or incomplete"
+      "answers": "Yes / no / not stated / conflicting or incomplete. A subscription need not cost money."
     },
     "economic.registration_required": {
       "label": "Does selected text say an account is required?",

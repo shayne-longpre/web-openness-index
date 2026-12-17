@@ -5,8 +5,9 @@ from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urljoin, urlsplit
 
-from web_openness.client import FetchResult
+from web_openness.client import MAX_STORED_HEADER_CHARS, FetchResult
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
+from web_openness.probes.access_rules import page_directives
 from web_openness.probes.base import ProbeContext, mark_absences_inconclusive, observation
 
 FEED_TYPES = {
@@ -14,12 +15,28 @@ FEED_TYPES = {
     "application/feed+json",
     "application/rss+xml",
 }
-INTERFACE_MEDIA_TYPES = {
+OPENAPI_JSON_TYPES = {
     "application/openapi+json",
-    "application/schema+json",
     "application/vnd.oai.openapi+json",
 }
-INTERFACE_RELS = {"service-desc", "service-doc"}
+INTERFACE_MEDIA_TYPES = OPENAPI_JSON_TYPES | {"application/schema+json"}
+INTERFACE_RELS = {
+    "service-desc",
+    "service-doc",
+    "service-meta",
+    "api-catalog",
+    "agent-skills",
+    "auth-md",
+    "oauth-protected-resource",
+}
+INTERFACE_PATHS = {
+    "agent.openapi": ("openapi", "swagger"),
+    "agent.graphql": ("graphql",),
+    "agent.mcp": ("mcp", "model-context-protocol"),
+    "agent.a2a": ("a2a", "agent2agent"),
+    "agent.agent_card": ("agent-card",),
+    "agent.api_documentation": ("api-docs", "openapi", "swagger"),
+}
 MAX_DISCOVERED_LINKS = 50
 MAX_TEXT_CHARS = 4_096
 MAX_LINK_TEXT_CHARS = 256
@@ -53,6 +70,7 @@ class MetadataHTMLParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.has_json_ld = False
         self.has_open_graph = False
+        self.robots_meta: list[tuple[str, str]] = []
         self.feeds: set[str] = set()
         self.feed_overflow = False
         self.base_href: str | None = None
@@ -60,7 +78,9 @@ class MetadataHTMLParser(HTMLParser):
         self.canonical_overflow = False
         self.manifest_urls: list[str] = []
         self.opensearch_urls: list[str] = []
-        self.interface_links: list[dict[str, object]] = []
+        self.interface_links: list[tuple[dict[str, object], set[str]]] = []
+        self.interface_overflow = False
+        self.page_link_overflow = False
         self.page_links: list[dict[str, str]] = []
         self.json_ld_documents: list[str] = []
         self.html_language: str | None = None
@@ -105,6 +125,16 @@ class MetadataHTMLParser(HTMLParser):
             self._json_ld_parts = []
             self._json_ld_chars = 0
         if tag == "meta":
+            name = values.get("name", "").strip().lower()
+            if name in {
+                "robots",
+                "googlebot",
+                "bingbot",
+                "googlebot-news",
+                "googlebot-image",
+                "applebot",
+            }:
+                self.robots_meta.append((name, values.get("content", "")))
             if any(values.get(key, "").lower().startswith("og:") for key in ("property", "name")):
                 self.has_open_graph = True
             if values.get("name", "").lower() == "generator" and not self.generator:
@@ -133,17 +163,11 @@ class MetadataHTMLParser(HTMLParser):
         if tag == "a" and self._current_anchor is not None:
             href = self._current_anchor["href"]
             text = _bounded(self._current_anchor["text"], limit=MAX_LINK_TEXT_CHARS) or ""
-            if (
-                href
-                and _is_discovery_candidate(href, text)
-                and len(self.page_links) < MAX_DISCOVERED_LINKS
-            ):
-                self.page_links.append(
-                    {
-                        "href": href[:MAX_TEXT_CHARS],
-                        "text": text,
-                    }
-                )
+            if href and _is_discovery_candidate(href, text):
+                if len(self.page_links) >= MAX_DISCOVERED_LINKS or len(href) > MAX_TEXT_CHARS:
+                    self.page_link_overflow = True
+                else:
+                    self.page_links.append({"href": href, "text": text})
             self._current_anchor = None
 
     def handle_data(self, data: str) -> None:
@@ -190,23 +214,30 @@ class MetadataHTMLParser(HTMLParser):
         self._record_interface_link(values, tag)
 
     def _record_interface_link(self, values: dict[str, str], tag: str) -> None:
-        if len(self.interface_links) >= MAX_DISCOVERED_LINKS:
-            return
         href = values.get("href", "").strip()
         if not href:
             return
         rels = {part.lower() for part in values.get("rel", "").split()}
         media_type = values.get("type", "").lower().split(";", maxsplit=1)[0].strip()
-        if not _is_interface_candidate(href, rels, media_type):
+        kinds = _interface_kinds(href, rels, media_type)
+        if not (kinds or rels & INTERFACE_RELS or media_type in INTERFACE_MEDIA_TYPES):
+            return
+        if len(self.interface_links) >= MAX_DISCOVERED_LINKS or len(href) > MAX_TEXT_CHARS:
+            self.interface_overflow = True
             return
         self.interface_links.append(
-            {
-                "href": href[:MAX_TEXT_CHARS],
-                "rel": sorted(rels),
-                "type": media_type or None,
-                "tag": tag,
-            }
+            ({"href": href, "rel": sorted(rels), "type": media_type or None, "tag": tag}, kinds)
         )
+
+    def add_header_links(self, header: str, response_url: str) -> None:
+        # HTTP links use the response URL, never an HTML <base>. Limit discovery
+        # to explicit service relations, not preloads or unrelated asset paths.
+        if len(header) >= MAX_STORED_HEADER_CHARS:
+            self.interface_overflow = True
+            return
+        for href, params in _service_links(header):
+            if url := _http_url(response_url, href):
+                self._record_interface_link({**params, "href": url}, "header")
 
 
 class MetadataProbe:
@@ -231,6 +262,8 @@ class MetadataProbe:
             if isinstance(response, FetchResult) and response.final_url
             else context.page_url
         )
+        if isinstance(response, FetchResult):
+            parser.add_header_links(response.headers.get("link", ""), base_url)
         if parser.base_href is not None:
             base_url = _http_url(base_url, parser.base_href) or base_url
         feeds = _absolute_urls(base_url, parser.feeds)
@@ -238,18 +271,19 @@ class MetadataProbe:
         canonical = canonicals[0] if len(canonicals) == 1 else None
         manifest = _first_absolute_url(base_url, parser.manifest_urls)
         opensearch = _first_absolute_url(base_url, parser.opensearch_urls)
-        interface_links = _absolute_interface_links(base_url, parser.interface_links)
+        interface_links, interface_kinds = _absolute_interface_links(
+            base_url, parser.interface_links
+        )
         discovery_links = _classify_discovery_links(base_url, parser.page_links)
-        interface_kinds = _classify_interface_links(interface_links)
         candidates = interface_kinds.pop("agent.openapi")
         # Prefer an explicitly advertised machine representation over a human Swagger UI.
         preferred = [
-            link["url"]
+            target
             for link in interface_links
-            if isinstance(link.get("url"), str)
+            if isinstance(target := link.get("url"), str)
             and isinstance(rel := link.get("rel"), list)
             and "service-desc" in rel
-            and "openapi" in str(link.get("type")).lower()
+            and link.get("type") in OPENAPI_JSON_TYPES
         ]
         named_specs = [
             url
@@ -270,12 +304,22 @@ class MetadataProbe:
         ]
         if (
             not (isinstance(response, FetchResult) and response.truncated)
-            and len(parser.interface_links) < MAX_DISCOVERED_LINKS
+            and not parser.interface_overflow
         ):
-            context.shared["openapi_candidates"] = list(dict.fromkeys([*named_specs, *preferred]))
+            # Only one permitted description is checked. Do not spend that
+            # request on YAML when a JSON representation was advertised.
+            choices = dict.fromkeys([*preferred, *named_specs])
+            context.shared["openapi_candidates"] = sorted(
+                choices, key=lambda url: urlsplit(url).path.lower().endswith((".yaml", ".yml"))
+            )
         json_ld_types, parsed_json_ld = _json_ld_types(parser.json_ld_documents)
 
         observations = {
+            "crawler.page_directives": page_directives(
+                parser.robots_meta,
+                response if isinstance(response, FetchResult) else None,
+                evidence,
+            ),
             "metadata.json_ld": _presence(
                 parser.has_json_ld, "homepage JSON-LD script tag detection", evidence
             ),
@@ -333,7 +377,7 @@ class MetadataProbe:
                 interface_links,
                 confidence=Confidence.POSSIBLE if interface_links else Confidence.NO_EVIDENCE,
                 score=0.6 if interface_links else 1.0,
-                method="explicit service relations and strongly named homepage links; not fetched",
+                method="candidate links in HTML and HTTP Link; not proof of a working interface",
                 evidence=evidence,
             ),
             **{
@@ -341,7 +385,7 @@ class MetadataProbe:
                     urls,
                     confidence=Confidence.POSSIBLE if urls else Confidence.NO_EVIDENCE,
                     score=0.6 if urls else 1.0,
-                    method="strongly named public homepage link; candidate was not fetched",
+                    method="advertised link or naming clue; not proof of a working interface",
                     evidence=evidence,
                 )
                 for key, urls in interface_kinds.items()
@@ -359,6 +403,12 @@ class MetadataProbe:
         }
         truncated = isinstance(response, FetchResult) and response.truncated
         issues = {}
+        for key, item in observations.items():
+            if item.outcome == ObservationOutcome.NO_EVIDENCE and (
+                (parser.interface_overflow and key.startswith("agent."))
+                or (parser.page_link_overflow and key in DISCOVERY_MARKERS)
+            ):
+                issues[key] = "discovery limit reached; absence could not be established"
         for key, urls, resolved in (
             ("metadata.web_manifest_url", parser.manifest_urls, manifest),
             ("metadata.opensearch_url", parser.opensearch_urls, opensearch),
@@ -419,6 +469,7 @@ def _unknown_metadata(
             outcome=outcome,
         )
         for key in (
+            "crawler.page_directives",
             "metadata.json_ld",
             "metadata.json_ld_types",
             "metadata.open_graph",
@@ -491,54 +542,24 @@ def _first_absolute_url(base_url: str, values: list[str]) -> str | None:
 
 def _absolute_interface_links(
     base_url: str,
-    values: list[dict[str, object]],
-) -> list[dict[str, object]]:
+    values: list[tuple[dict[str, object], set[str]]],
+) -> tuple[list[dict[str, object]], dict[str, list[str]]]:
     resolved: list[dict[str, object]] = []
-    seen: set[str] = set()
-    for value in values:
-        href = value.get("href")
-        if not isinstance(href, str):
-            continue
-        url = _http_url(base_url, href)
+    classified: dict[str, set[str]] = {
+        key: set() for key in (*INTERFACE_PATHS, "agent.oauth_metadata")
+    }
+    for value, kinds in values:
+        url = _http_url(base_url, str(value["href"]))
         if url is None:
             continue
-        if url in seen:
-            continue
-        seen.add(url)
-        resolved.append({**value, "url": url})
-        resolved[-1].pop("href", None)
-    return resolved
-
-
-def _classify_interface_links(values: list[dict[str, object]]) -> dict[str, list[str]]:
-    classified: dict[str, list[str]] = {
-        "agent.openapi": [],
-        "agent.graphql": [],
-        "agent.oauth_metadata": [],
-        "agent.mcp": [],
-        "agent.a2a": [],
-        "agent.agent_card": [],
-        "agent.api_documentation": [],
-    }
-    markers = {
-        "agent.openapi": ("openapi", "swagger"),
-        "agent.graphql": ("graphql",),
-        "agent.oauth_metadata": ("oauth", "openid-configuration"),
-        "agent.mcp": ("/mcp", "model-context-protocol"),
-        "agent.a2a": ("/a2a", "agent2agent"),
-        "agent.agent_card": ("agent-card", "agent.json", "/.well-known/agent"),
-        "agent.api_documentation": ("api-docs", "developer", "openapi", "swagger"),
-    }
-    for value in values:
-        url = value.get("url")
-        media_type = value.get("type")
-        if not isinstance(url, str):
-            continue
-        haystack = f"{url} {media_type if isinstance(media_type, str) else ''}".lower()
-        for key, candidates in markers.items():
-            if any(candidate in haystack for candidate in candidates):
-                classified[key].append(url)
-    return {key: sorted(set(urls)) for key, urls in classified.items()}
+        # The same target may have several relations or media types.
+        entry = {**value, "url": url}
+        del entry["href"]
+        if entry not in resolved:
+            resolved.append(entry)
+        for key in kinds:
+            classified[key].add(url)
+    return resolved, {key: sorted(urls) for key, urls in classified.items()}
 
 
 def _classify_discovery_links(
@@ -592,7 +613,7 @@ def _json_ld_types(documents: list[str]) -> tuple[list[str], bool]:
     for document in documents:
         try:
             payload = json.loads(document)
-        except (json.JSONDecodeError, RecursionError):
+        except (ValueError, RecursionError):
             continue
         parsed_any = True
         stack = [payload]
@@ -612,35 +633,68 @@ def _json_ld_types(documents: list[str]) -> tuple[list[str], bool]:
     return sorted(types), parsed_any
 
 
-def _is_interface_candidate(href: str, rels: set[str], media_type: str) -> bool:
-    if rels & INTERFACE_RELS or media_type in INTERFACE_MEDIA_TYPES:
-        return True
+def _interface_kinds(href: str, rels: set[str], media_type: str) -> set[str]:
+    # Use the same token boundaries for discovery and classification. A
+    # redirect query, fragment or unrelated word is not a protocol marker.
     try:
-        path = urlsplit(href).path
+        parsed = urlsplit(href)
     except ValueError:
-        return False
-    parts = tuple(part for part in path.lower().split("/") if part)
-    if parts and parts[-1] in {"developer", "developers"}:
-        return True
-    if len(parts) >= 2 and parts[-2] == ".well-known" and _well_known_interface(parts[-1]):
-        return True
-    names = ("a2a", "api-docs", "graphql", "mcp", "oauth", "oauth2", "openapi", "swagger")
-    return any(_named_path_component(part, name) for part in parts for name in names)
-
-
-def _well_known_interface(name: str) -> bool:
-    return name in {
-        "agent.json",
-        "agent-card.json",
-        "mcp",
-        "mcp.json",
-        "oauth-authorization-server",
-        "openid-configuration",
+        return set()
+    path = parsed.path.lower()
+    parts = path.strip("/").split("/")
+    # A topic archive isn't an advertised interface, even when its slug
+    # exactly names a protocol (as on Simon Willison's site).
+    if len(parts) >= 2 and parts[-2] in {"tag", "tags", "category", "categories", "topics"}:
+        parts.pop()
+    kinds = {
+        key
+        for key, names in INTERFACE_PATHS.items()
+        if any(_named_path_component(part, name) for part in parts for name in names)
     }
+    if "service-doc" in rels or parts[-1] in {"developer", "developers"}:
+        kinds.add("agent.api_documentation")
+    if media_type in OPENAPI_JSON_TYPES:
+        kinds.add("agent.openapi")
+    if (parsed.hostname or "").startswith("mcp."):
+        kinds.add("agent.mcp")
+    if (
+        len(parts) >= 2
+        and parts[-2] == ".well-known"
+        and parts[-1] in {"agent.json", "agent-card.json"}
+    ):
+        kinds.update(("agent.a2a", "agent.agent_card"))
+    if "oauth-protected-resource" in rels or re.search(
+        r"/\.well-known/(?:oauth-protected-resource|oauth-authorization-server|openid-configuration)(?:/|$)",
+        path,
+    ):
+        kinds.add("agent.oauth_metadata")
+    return kinds
+
+
+def _service_links(header: str) -> Iterable[tuple[str, dict[str, str]]]:
+    """RFC 8288 subset. Commas can occur inside targets and quoted parameters."""
+    pos = 0
+    while target := _LINK_TARGET.match(header, pos):
+        pos = target.end()
+        params: dict[str, str] = {}
+        while param := _LINK_PARAM.match(header, pos):
+            pos = param.end()
+            params.setdefault(param[1].lower(), param[2] or param[3] or "")
+        if pos < len(header) and header[pos] != ",":
+            return  # Do not guess where a malformed or unterminated link ends.
+        if "anchor" not in params and INTERFACE_RELS.intersection(
+            params.get("rel", "").lower().split()
+        ):
+            yield target[1], params
+        pos += 1
+
+
+_LINK_TARGET = re.compile(r'\s*<([^<>"\s]+)>\s*')
+_LINK_PARAM = re.compile(r';\s*([\w.-]+)\s*(?:=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s;,"]+))\s*)?')
 
 
 def _named_path_component(part: str, name: str) -> bool:
-    return part == name or any(part.startswith(f"{name}{separator}") for separator in ("-", "."))
+    return part == name or part.startswith((name + "-", name + "."))
 
 
 def _http_url(base_url: str, value: str) -> str | None:

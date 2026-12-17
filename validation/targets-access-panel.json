@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cf-preferences",
+    "url": "https://www.cloudflare.com/",
+    "purpose": "Training, search and answer-time input allowed in public preference line."
+  },
+  {
+    "id": "daring-search",
+    "url": "https://daringfireball.net/",
+    "purpose": "One search bot disallowed, not the full search panel."
+  },
+  {
+    "id": "sewing-training",
+    "url": "https://www.ohsewfearless.com/",
+    "purpose": "Dedicated training groups disallowed; ordinary search left open."
+  },
+  {
+    "id": "calendar-path",
+    "url": "https://calendar.google.com/calendar/",
+    "purpose": "Only the robots file is requested. Exact-root exception does not include this path."
+  },
+  {
+    "id": "kasada-html",
+    "url": "https://www.kasada.io/",
+    "purpose": "Training opt-out alongside permissive fetch rules and index/follow HTML."
+  },
+  {
+    "id": "example-html",
+    "url": "https://example.org/",
+    "purpose": "Absent robots file; HTML with no indexing or preview directives."
+  }
+]

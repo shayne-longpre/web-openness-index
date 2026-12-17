@@ -43,6 +43,7 @@ async def capture(
     robots_only: bool = False,
     openapi_only: bool = False,
     browser_pair: bool = False,
+    no_redirects: bool = False,
     browser_max_requests: int = 4,
 ) -> None:
     if not 1 <= len(targets) <= 8:
@@ -74,7 +75,7 @@ async def capture(
         transient_retry_limit=0,
         cease_list_path=Path("examples/cease_list.txt"),
     )
-    if policy_page or selected_page:
+    if policy_page or selected_page or no_redirects:
         config = replace(config, max_redirects=0)
     summary = {
         "code_sha256": collector_fingerprint(),
@@ -124,6 +125,7 @@ async def capture(
                     "http_version": result.http_version,
                     "headers": result.headers,
                     "cookie_names": result.cookie_names,
+                    "robots_tags": result.robots_tags,
                     "text": result.text,
                     "truncated": result.truncated,
                     "error": result.error,
@@ -202,6 +204,7 @@ def main() -> None:
         "--output", type=Path, required=True, help="new private directory under data/validation/"
     )
     parser.add_argument("--case", action="append", help="only these case IDs")
+    parser.add_argument("--no-redirects", action="store_true", help="stop at the first redirect")
     parser.add_argument(
         "--browser-max-requests",
         type=int,
@@ -261,6 +264,7 @@ def main() -> None:
             robots_only=args.robots_only,
             openapi_only=args.openapi_only,
             browser_pair=args.browser_pair,
+            no_redirects=args.no_redirects,
             browser_max_requests=args.browser_max_requests,
         )
     )

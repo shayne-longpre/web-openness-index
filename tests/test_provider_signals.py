@@ -1,11 +1,86 @@
 """Documented passive markers through the real scanner/client path; no extra probes."""
 
+import json
+from collections.abc import AsyncIterator
+from pathlib import Path
+
 import httpx
 import pytest
 
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
 from web_openness.probes import HomepageProbe, ResponseProbe, RobotsProbe
+
+# Minimal projections of the Nov 28 robots responses used in the Nov 29 review.
+# Only the fields needed to replay these three labels are retained. Cache-node
+# numbers and request IDs are placeholders; no cookie or page content is needed.
+_PROVIDER_HEADERS = {
+    "python": {"via": "1.1 varnish", "x-served-by": "cache-iad-kcgs123-IAD, cache-bur-kbur456-BUR"},
+    "mdn": {"via": "1.1 google, 1.1 varnish", "x-served-by": "cache-bfi-kbfi123-BFI"},
+    "cloudflare-site": {"cf-ray": "redacted", "x-served-by": "marketing-site"},
+    "akamai-site": {"akamai-grn": "redacted"},
+    "datadome-site": {"server": "CloudFront", "x-amz-cf-id": "redacted"},
+    "f5-site": {"server": "volt-adc"},
+    "imperva-site": {"x-cdn": "Imperva", "x-iinfo": "redacted"},
+    "sucuri-docs": {"server": "Sucuri/Cloudproxy", "x-sucuri-id": "redacted"},
+    "human-site": {"cf-cache-status": "REVALIDATED", "server": "cloudflare"},
+    "kasada-site": {"server": "Vercel"},
+}
+
+
+@pytest.mark.parametrize("case", _PROVIDER_HEADERS)
+async def test_reviewed_provider_markers_against_saved_labels(case: str) -> None:
+    path = Path(__file__).resolve().parents[1] / "validation/labels-2026-11-29-providers.json"
+    labels = [r for r in json.loads(path.read_text())["labels"] if r["case"] == case]
+    assert len(labels) == 3
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            status = 403 if case in {"akamai-site", "datadome-site"} else 200
+            return httpx.Response(status, headers=_PROVIDER_HEADERS[case], text="User-agent: *")
+        return httpx.Response(200)
+
+    scan = await Scanner(
+        ScanConfig(request_delay_seconds=0, politeness_db_path=None),
+        probes=(RobotsProbe(), HomepageProbe(), ResponseProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan("example.org")
+    assert not scan.errors
+    for row in labels:
+        item = scan.observations[row["signal"]]
+        assert item.value == row["expected_value"]
+        assert item.outcome.value == row["expected_outcome"]
+        if item.value:
+            assert [e.source_url for e in item.evidence] == ["https://example.org/robots.txt"]
+
+
+@pytest.mark.asyncio
+async def test_header_challenge_survives_an_interrupted_body() -> None:
+    class Interrupted(httpx.AsyncByteStream):
+        async def __aiter__(self) -> AsyncIterator[bytes]:
+            yield b"<html>"
+            raise httpx.ReadError("body interrupted")
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(
+            403,
+            headers={"CF-Mitigated": "challenge", "CF-Ray": "redacted"},
+            stream=Interrupted(),
+        )
+
+    scan = await Scanner(
+        ScanConfig(request_delay_seconds=0, transient_retry_limit=0, politeness_db_path=None),
+        probes=(RobotsProbe(), HomepageProbe(), ResponseProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan("example.org")
+    result = scan.observations
+    assert result["human.homepage_status"].outcome.value == "error"
+    assert result["infrastructure.cdn"].value == ["cloudflare"]
+    challenge = result["infrastructure.challenge_response"]
+    assert challenge.value == {"provider": "cloudflare", "type": "challenge"}
+    assert [e.http_status for e in challenge.evidence] == [403]
 
 
 @pytest.mark.asyncio

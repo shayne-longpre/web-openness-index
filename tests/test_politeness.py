@@ -114,6 +114,16 @@ def test_retry_after_parses_seconds_dates_and_invalid_values() -> None:
     assert parse_retry_after("Sat, 01 Aug 2026 12:00:20 GMT", now=now) == 20
     assert parse_retry_after("-1", now=now) is None
     assert parse_retry_after("later", now=now) is None
+    assert (
+        parse_retry_after("9" * 5000, now=now)
+        == (datetime(9999, 1, 1, tzinfo=UTC) - now).total_seconds()
+    )
+
+
+@pytest.mark.parametrize("value", [float("inf"), float("nan")])
+def test_pacing_requires_finite_intervals(value: float) -> None:
+    with pytest.raises(ValueError, match="finite"):
+        ScanConfig(request_delay_seconds=value)
 
 
 @pytest.mark.asyncio

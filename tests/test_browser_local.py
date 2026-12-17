@@ -30,11 +30,16 @@ def fixture_url() -> Iterator[str]:
             body = (
                 b"<html><title>Fixture</title>"
                 b'<div class="paywall" style="display:none">Hidden</div>'
+                b'<div style="opacity:0"><div id="paywall">Transparent parent</div></div>'
+                b'<h2 id="how-to-add-a-paywall">Documentation</h2>'
+                b'<div style="visibility:hidden"><div class="g-recaptcha">Hidden</div></div>'
                 b'<div id="onetrust-banner-sdk">Nonblocking banner</div>'
                 b'<form action="/login"><input type="password"><button>Log in</button></form>'
             )
             if self.path == "/large":
                 body += b"x" * 200_000
+            if self.path == "/offer":
+                body += b'<aside id="paywall-offer">Subscribe to continue reading.</aside>'
             if self.path in {"/static", "/dynamic"}:
                 body += b"<article><p>Morning report</p></article>"
                 if self.path == "/dynamic":
@@ -107,6 +112,14 @@ async def test_real_browser_distinguishes_hidden_marker_and_visible_banner(
     assert result.markers["cookie_wall"] == ("#onetrust-banner-sdk",)
     assert result.markers["login"]
     assert result.markers["captcha"] == ()
+
+
+async def test_real_browser_recognizes_a_displayed_paywall_offer(fixture_url: str) -> None:
+    url = fixture_url + "/offer"
+    result = await PlaywrightBrowserWorker(user_agent="LocalFixture", settle_milliseconds=0).render(
+        url, LoopbackFixtureGate(url, BrowserPolicy(enabled=True))
+    )
+    assert result.markers["paywall"] == ('[id^="paywall-" i]',)
 
 
 @pytest.mark.asyncio

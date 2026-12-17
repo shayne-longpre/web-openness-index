@@ -22,6 +22,21 @@ from web_openness.probes import (
         (True, "Log in to comment", True, None),
         (True, "You must login to view the secure area!", False, None),
         (True, "<template>You must login to view the secure area!</template>", True, None),
+        (True, "<blockquote>Sign in to read this article</blockquote>", True, None),
+        (True, "<span hidden>Sign in to read this article</span>", True, None),
+        (True, '<div amp-access="anon">Log in to continue reading</div>', True, None),
+        (
+            False,
+            'Sign in to read this article<form hidden><input type="password"></form>',
+            True,
+            None,
+        ),
+        (
+            False,
+            'Sign in to read this article<form><input type="password" hidden></form>',
+            True,
+            None,
+        ),
     ],
 )
 async def test_logged_out_redirect(

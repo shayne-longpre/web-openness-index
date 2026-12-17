@@ -1,0 +1,202 @@
+{
+  "method": "Predictions fixed before recheck, from earlier independently read public inputs (November 28–December 1). These are regression checks, not new independent publisher labels. One URL per host; check for site drift before interpreting a mismatch.",
+  "sources": {
+    "cf-preferences": "https://www.cloudflare.com/",
+    "daring-search": "https://daringfireball.net/",
+    "sewing-training": "https://www.ohsewfearless.com/",
+    "calendar-path": "https://calendar.google.com/calendar/",
+    "kasada-html": "https://www.kasada.io/",
+    "example-html": "https://example.org/"
+  },
+  "labels": [
+    {
+      "case": "cf-preferences",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "search": [
+          "yes"
+        ],
+        "ai-train": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "value_path": [],
+      "evidence": "The operator lists three affirmative uses, separately from Allow lines."
+    },
+    {
+      "case": "cf-preferences",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "user_requested",
+        "disallowed"
+      ],
+      "evidence": "No user-requested name is denied at the root."
+    },
+    {
+      "case": "daring-search",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "perplexitybot"
+      ],
+      "value_path": [
+        "ai_search",
+        "disallowed"
+      ],
+      "evidence": "A single root denial names PerplexityBot."
+    },
+    {
+      "case": "daring-search",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "No Content-Signal field in the file."
+    },
+    {
+      "case": "sewing-training",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "gptbot",
+        "claudebot"
+      ],
+      "value_path": [
+        "ai_training",
+        "disallowed"
+      ],
+      "evidence": "Both training names in one group with a root denial."
+    },
+    {
+      "case": "sewing-training",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_search",
+        "disallowed"
+      ],
+      "evidence": "The wildcard has an empty exclusion; search names occur in comments only."
+    },
+    {
+      "case": "sewing-training",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "googlebot",
+        "bingbot"
+      ],
+      "value_path": [
+        "search",
+        "allowed"
+      ],
+      "evidence": "The general search names use the wildcard."
+    },
+    {
+      "case": "calendar-path",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "chatgpt-user",
+        "claude-user",
+        "perplexity-user"
+      ],
+      "value_path": [
+        "user_requested",
+        "disallowed"
+      ],
+      "evidence": "The Allow /$ exception does not cover /calendar/."
+    },
+    {
+      "case": "calendar-path",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "googlebot",
+        "bingbot"
+      ],
+      "value_path": [
+        "search",
+        "disallowed"
+      ],
+      "evidence": "Wildcard denial applies beyond the root."
+    },
+    {
+      "case": "kasada-html",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "search": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "value_path": [],
+      "evidence": "One published training refusal; yes for search and AI input."
+    },
+    {
+      "case": "kasada-html",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_training",
+        "disallowed"
+      ],
+      "evidence": "Wildcard permits fetching / regardless of the training preference."
+    },
+    {
+      "case": "kasada-html",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "meta": {
+          "robots": [
+            "follow",
+            "index"
+          ]
+        }
+      },
+      "value_path": [],
+      "evidence": "The HTML meta tag requests indexing and link following."
+    },
+    {
+      "case": "example-html",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_search",
+        "disallowed"
+      ],
+      "evidence": "A missing robots file imposes no exclusions."
+    },
+    {
+      "case": "example-html",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "No Content-Signal expected when the file is missing."
+    },
+    {
+      "case": "example-html",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Static example with no published indexing or preview directives expected."
+    }
+  ]
+}

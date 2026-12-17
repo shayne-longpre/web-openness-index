@@ -109,6 +109,16 @@ _GHOST_PARTS = {
 _GHOST_PATH = ["post-template", "main", "single-post", "gh-content", "gh-cta"]
 
 
+def hidden_or_conditional(attrs: dict[str, str]) -> bool:
+    return (
+        "hidden" in attrs
+        or "inert" in attrs
+        or attrs.get("aria-hidden", "").casefold() == "true"
+        or _HIDDEN.search(attrs.get("style", "")) is not None
+        or not _AMP_CONDITIONAL.isdisjoint(attrs)
+    )
+
+
 @dataclass(slots=True)
 class _Node:
     tag: str
@@ -164,12 +174,8 @@ class MeterNotice:
             self.data(UNKNOWN_BRANCH)
         suppressed = bool(self.stack and self.stack[-1].suppressed) or (
             tag in _SUPPRESS
-            or starts_condition
             or (tag in {"dialog", "details"} and "open" not in attrs)
-            or "hidden" in attrs
-            or "inert" in attrs
-            or attrs.get("aria-hidden", "").casefold() == "true"
-            or _HIDDEN.search(attrs.get("style", "")) is not None
+            or hidden_or_conditional(attrs)
         )
         part = _GHOST_PARTS.get(tag, "")
         if suppressed or part not in attrs.get("class", "").split():

@@ -29,6 +29,16 @@ def test_compares_json_values_not_python_coercions(
     assert _same_json(value, label) == match
 
 
+@pytest.mark.parametrize("wrong", ["https://other.org", "https://example.org/paid"])
+def test_cannot_score_a_different_page_under_the_same_case_id(tmp_path: Path, wrong: str) -> None:
+    labels, capture = _inputs(tmp_path)
+    manifest = json.loads(capture.read_text())
+    manifest["cases"][0]["target"] = wrong
+    capture.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="capture target does not match snapshot"):
+        compare_labels(labels, capture)
+
+
 def _inputs(tmp_path: Path, outcome: str = "observed") -> tuple[Path, Path]:
     fixture = Path(__file__).parent / "fixtures/domain_snapshot_v0.3.0.json"
     snapshot = load_domain_snapshot_json(fixture.read_text())
@@ -129,6 +139,30 @@ def test_validation_rejects_duplicate_or_unknown_labels(tmp_path: Path) -> None:
     labels.write_text(json.dumps(document))
     with pytest.raises(ValueError, match="unknown signal"):
         compare_labels(labels, capture)
+
+
+def test_validation_rejects_ambiguous_primary_capture(tmp_path: Path) -> None:
+    labels, capture = _inputs(tmp_path)
+    document = json.loads(capture.read_text())
+    document["cases"].append({"id": "one"})
+    capture.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match="ambiguous capture"):
+        compare_labels(labels, capture)
+
+
+@pytest.mark.parametrize("value, index", [("yes", 0), (["yes"], -1)])
+def test_validation_requires_json_array_paths(tmp_path: Path, value: object, index: int) -> None:
+    labels, capture = _inputs(tmp_path)
+    path = Path(json.loads(capture.read_text())["cases"][0]["snapshot"])
+    snapshot = load_domain_snapshot_json(path.read_text())
+    snapshot.observations["crawler.robots_exists"].value = value
+    path.write_text(snapshot.model_dump_json())
+    document = json.loads(labels.read_text())
+    document["labels"][0].update(
+        value_path=[index], expected_value=value[index] if isinstance(value, (str, list)) else None
+    )
+    labels.write_text(json.dumps(document))
+    assert compare_labels(labels, capture)["counts"] == {"mismatch": 1}
 
 
 @pytest.mark.parametrize(

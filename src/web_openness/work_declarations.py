@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 MAX_LICENSE_VALUES = 50
 MAX_VALUE_CHARS = 4_096
@@ -47,6 +48,26 @@ def _is_work(types: object) -> bool:
     )
 
 
+def _page_urls(nodes: list[dict[str, object]], page_url: str) -> set[str]:
+    """A WebPage may explicitly connect its canonical ID to a shorter permalink."""
+    page = urlsplit(page_url)
+    urls = {page_url}
+    for node in nodes:
+        if node.get("@type") != "WebPage" or node.get("@id") != page_url:
+            continue
+        url = node.get("url")
+        if not isinstance(url, str):
+            continue
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            continue
+        if (parsed.scheme, parsed.netloc) == (page.scheme, page.netloc):
+            urls.add(url)
+    # Do not resolve competing aliases by picking whichever has a restriction.
+    return urls if len(urls) <= 2 else {page_url}
+
+
 def work_declarations(documents: list[str], page_url: str) -> StructuredFindings:
     findings = StructuredFindings()
     nodes = []
@@ -61,17 +82,18 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
                 nodes.append(node)
                 if isinstance(graph := node.get("@graph"), list):
                     nodes.extend(n for n in graph if isinstance(n, dict))
+    page_urls = _page_urls(nodes, page_url)
     works = []
     primary = []
     for node in nodes:
         if not _is_work(node.get("@type")):
             continue
-        if isinstance(node.get("url"), str) and node["url"] != page_url:
+        if isinstance(node.get("url"), str) and node["url"] not in page_urls:
             continue
         page = node.get("mainEntityOfPage")
         if isinstance(page, dict):
             page = page.get("@id")
-        if isinstance(page, str) and page.partition("#")[0] not in {"", page_url}:
+        if isinstance(page, str) and page.partition("#")[0] not in {"", *page_urls}:
             continue
         identifier = node.get("@id")
         if (
@@ -79,7 +101,7 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
             and not page
             and isinstance(identifier, str)
             and identifier.startswith(("http://", "https://"))
-            and identifier.partition("#")[0] != page_url
+            and identifier.partition("#")[0] not in page_urls
         ):
             continue
         works.append(node)
@@ -90,18 +112,39 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
                 matched = [n for n in nodes if n.get("@id") == ref]
                 primary.extend(matched)
                 findings.ambiguous |= len(matched) != 1
-        if isinstance(page, str) and page.partition("#")[0] == page_url:
+        if isinstance(page, str) and page.partition("#")[0] in page_urls:
             primary.append(node)
     candidates = primary or works
     if not candidates:
-        return findings
-    if any(n != candidates[0] for n in candidates):
-        findings.ambiguous = True
         return findings
     work = candidates[0]
     if not _is_work(work.get("@type")):
         findings.ambiguous = True
         return findings
+    # Some publishers emit separate SEO and analytics descriptions of the
+    # same article. A matching headline alone is not evidence of identity.
+    headline = work.get("headline")
+    if any(n != work for n in candidates) and not (
+        primary
+        and isinstance(headline, str)
+        and headline.strip()
+        and all(
+            n.get("@type") == work.get("@type")
+            and n.get("headline") == headline
+            and isinstance(n.get("url"), str)
+            and n["url"] in page_urls
+            and n.get("mainEntityOfPage")
+            for n in candidates
+        )
+    ):
+        findings.ambiguous = True
+        return findings
+    for candidate in candidates:
+        _record_declarations(findings, candidate)
+    return findings
+
+
+def _record_declarations(findings: StructuredFindings, work: dict[str, object]) -> None:
     _record_licenses(findings, work.get("license"))
     if (free := _schema_bool(work.get("isAccessibleForFree"))) is not None:
         findings.accessible_for_free.append(free)
@@ -118,7 +161,6 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
                 findings.requires_subscription.append(parsed)
             else:
                 findings.subscription_unrecognized = True
-    return findings
 
 
 def _subscription_bool(value: object) -> bool | None:

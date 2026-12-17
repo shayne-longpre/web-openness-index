@@ -1,0 +1,188 @@
+{
+  "scope": "Hand-selected cases. Minimal excerpts of captured robots directives relevant to each test, not entire files. The original hash covers the complete private response, not the excerpt. Only robots.txt is replayed. A path is a rule query, not evidence of a page visit.",
+  "purposes": {
+    "search": ["googlebot", "bingbot"],
+    "ai_training": ["gptbot", "claudebot"],
+    "ai_search": ["oai-searchbot", "claude-searchbot", "perplexitybot"],
+    "user_requested": ["chatgpt-user", "claude-user", "perplexity-user"]
+  },
+  "cases": [
+    {
+      "source": "dec16-panel-rules/cf-preferences",
+      "url": "https://www.cloudflare.com/",
+      "status": 200,
+      "captured_utc": "2026-12-17T00:39:57.530813+00:00",
+      "original_sha256": "c6e360cc6e931ea35c33ae917ff9e2194eb55f79f68e949ec54bcd4533324d98",
+      "rules": "User-agent: *\nAllow: /\nUser-agent: GPTBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Cohere-ai\nAllow: /\nContent-Signal: ai-train=yes, search=yes, ai-input=yes",
+      "denied": [],
+      "signals": {
+        "ai-train": [
+          "yes"
+        ],
+        "search": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "why": "Search, training and AI input all say yes."
+    },
+    {
+      "source": "dec16-panel-rules/daring-search",
+      "url": "https://daringfireball.net/",
+      "status": 200,
+      "captured_utc": "2026-12-17T00:39:57.774558+00:00",
+      "original_sha256": "8ba6c3dbbe216314707ded568acc08b93a2ffbcccac6360c1dc908e9641a359f",
+      "rules": "User-agent: PerplexityBot\nDisallow: /",
+      "denied": [
+        "perplexitybot"
+      ],
+      "signals": {},
+      "why": "Only one of three AI search names is excluded."
+    },
+    {
+      "source": "dec16-panel-rules/sewing-training",
+      "url": "https://www.ohsewfearless.com/",
+      "status": 200,
+      "captured_utc": "2026-12-17T00:39:58.191786+00:00",
+      "original_sha256": "7f7fb644cbddcd2431284bbcbae6ade17cd8e73477493bbe2d2790011c509906",
+      "rules": "User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\nUser-agent: *\nDisallow:",
+      "denied": [
+        "gptbot",
+        "claudebot"
+      ],
+      "signals": {},
+      "why": "Training is excluded; search and user requests are not."
+    },
+    {
+      "source": "dec16-panel-rules/calendar-path",
+      "url": "https://calendar.google.com/calendar/",
+      "status": 200,
+      "captured_utc": "2026-12-17T00:39:59.115776+00:00",
+      "original_sha256": "58c711dc6ae00ad0a6a82199bf0256d6ab9ed0bce140e53f2b8aaa33d09de926",
+      "rules": "User-agent: *\nAllow: /$\nDisallow: /",
+      "denied": "all",
+      "signals": {},
+      "why": "Only the exact root is excepted. We evaluated a different path without visiting it."
+    },
+    {
+      "source": "dec16-panel-pages/kasada-html",
+      "url": "https://www.kasada.io/",
+      "status": 200,
+      "captured_utc": "2026-12-17T00:40:06.330101+00:00",
+      "original_sha256": "c312b4da8638fe4c9d988ec9d42ba8329900ca156a6783e3119688503dfa6bc8",
+      "rules": "User-agent: *\nAllow: /\nDisallow: /admin\nContent-Signal: ai-train=no, search=yes, ai-input=yes",
+      "denied": [],
+      "signals": {
+        "ai-train": [
+          "no"
+        ],
+        "search": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "why": "Fetching is allowed at the root, but the training preference says no."
+    },
+    {
+      "source": "dec16-panel-pages/example-html",
+      "url": "https://example.org/",
+      "status": 404,
+      "captured_utc": "2026-12-17T00:40:11.790959+00:00",
+      "original_sha256": "25ddf2c883e0d1958ea971d279a7e4f0fd446724ee3db7db19dadabd4a62e484",
+      "rules": "",
+      "denied": [],
+      "signals": {},
+      "why": "Missing file (404): no robots restriction, not an affirmative grant."
+    },
+    {
+      "source": "2026-11-29-rules/reddit-rules",
+      "url": "https://www.reddit.com/",
+      "status": 200,
+      "captured_utc": "2026-11-29T21:47:05.819625+00:00",
+      "original_sha256": "41aea42110242175c7b4247f222fa95ac6caee62044af686b684785832781857",
+      "rules": "User-agent: *\nDisallow: /",
+      "denied": "all",
+      "signals": {},
+      "why": "The wildcard excludes the entire panel."
+    },
+    {
+      "source": "2026-11-28/simon",
+      "url": "https://simonwillison.net/search/",
+      "status": 200,
+      "captured_utc": "2026-11-28T19:06:22.130415+00:00",
+      "original_sha256": "a8a0f94587ad3d4c347205481ddce94396d86102af84c29f3d2ca52becc5b9b3",
+      "rules": "User-agent: ChatGPT-User\nDisallow:\nUser-agent: *\nDisallow: /admin/\nDisallow: /search/",
+      "denied": [
+        "googlebot",
+        "bingbot",
+        "gptbot",
+        "claudebot",
+        "oai-searchbot",
+        "claude-searchbot",
+        "perplexitybot",
+        "claude-user",
+        "perplexity-user"
+      ],
+      "signals": {},
+      "why": "One named fetcher is excepted on this path; the wildcard excludes the rest."
+    },
+    {
+      "source": "2026-11-28-providers/akamai-site",
+      "url": "https://www.akamai.com/",
+      "status": 403,
+      "captured_utc": "2026-11-28T23:37:12.114892+00:00",
+      "original_sha256": "8beea11a8d5ea765d861bcd3d2268fd7198d69112a3b1090c04f250683fd45bc",
+      "rules": "",
+      "denied": null,
+      "signals": null,
+      "why": "Rules request denied (403): none of the ten decisions can be inferred."
+    },
+    {
+      "source": "2026-11-28-supplement/nature",
+      "url": "https://www.nature.com/",
+      "status": 200,
+      "captured_utc": "2026-11-28T19:10:46.619418+00:00",
+      "original_sha256": "542ab5d887e3f7171534cae96934bf64b7a1ad4226be398169aa9ca006da4521",
+      "rules": "User-agent: *\nDisallow: /search\nUser-agent: ClaudeBot\nDisallow: /\nUser-agent: GPTBot\nDisallow: /\nUser-agent: PerplexityBot\nDisallow: /\nUser-agent: ChatGPT-User\nDisallow: /",
+      "denied": [
+        "claudebot",
+        "gptbot",
+        "perplexitybot",
+        "chatgpt-user"
+      ],
+      "signals": {},
+      "why": "Both training names and selected search and user fetchers are excluded."
+    },
+    {
+      "source": "2026-11-29-priority/guardian-policy",
+      "url": "https://www.theguardian.com/",
+      "status": 200,
+      "captured_utc": "2026-11-30T00:17:11.424153+00:00",
+      "original_sha256": "3387cd8d393a0c257e687ce63fcf30558ada1eb1fc167bfc51cb216e29005db2",
+      "rules": "User-agent: *\nDisallow: /search\nUser-agent: PerplexityBot\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nDisallow: /",
+      "denied": [
+        "perplexitybot",
+        "claudebot",
+        "claude-searchbot",
+        "claude-user"
+      ],
+      "signals": {},
+      "why": "One training, two AI search and one user-requested name are excluded."
+    },
+    {
+      "source": "2026-11-28/mdn",
+      "url": "https://developer.mozilla.org/en-US/files/demo",
+      "status": 200,
+      "captured_utc": "2026-11-28T19:06:42.659935+00:00",
+      "original_sha256": "8f2712e11105e549aa4fa1ea4de6a9fd5292ee805d773d669ca98a9e0e54273a",
+      "rules": "User-agent: *\nSitemap: https://developer.mozilla.org/sitemap.xml\nDisallow: /api/\nDisallow: /*/files/\nDisallow: /media",
+      "denied": "all",
+      "signals": {},
+      "why": "An interior wildcard excludes matching file paths, not every page."
+    }
+  ]
+}

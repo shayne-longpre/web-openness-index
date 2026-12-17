@@ -289,6 +289,56 @@ async def test_subscription_scope_and_ambiguity(payload: str, expected: str) -> 
     assert values["economic.subscription_required"].outcome.value == expected
 
 
+@pytest.mark.parametrize(
+    ("alias", "headline", "second_free", "expected"),
+    [
+        ("https://www.example.org/?p=20", "Same work", None, "observed"),
+        ("https://www.example.org/?p=20", "Same work", True, "error"),
+        ("https://www.example.org/?p=20", "Different work", None, "no_evidence"),
+        ("https://other.example.org/?p=20", "Same work", None, "no_evidence"),
+        ("https://[invalid/", "Same work", None, "no_evidence"),
+    ],
+)
+async def test_canonical_and_short_url_must_describe_one_article(
+    alias: str, headline: str, second_free: bool | None, expected: str
+) -> None:
+    # Structural reduction of the Daily Record capture: separate article descriptions
+    # on the same page, only one of which reports the free-access flag.
+    page = "https://www.example.org/article"
+    article = {"@type": "NewsArticle", "mainEntityOfPage": {"@id": page}}
+    graph = [
+        {"@type": "WebPage", "@id": page, "url": alias},
+        {**article, "headline": "Same work", "url": alias, "isAccessibleForFree": False},
+    ]
+    analytics: dict[str, object] = {**article, "headline": headline, "url": page}
+    if second_free is not None:
+        analytics["isAccessibleForFree"] = second_free
+    scripts = [
+        f'<script type="application/ld+json">{json.dumps(doc)}</script>'
+        for doc in ({"@graph": graph}, analytics)
+    ]
+    for html in ("".join(scripts), "".join(reversed(scripts))):
+        result = await PageSignalsProbe().collect(_context(html))
+        paid = result["human.paywall_detected"]
+        assert paid.outcome.value == expected
+        if expected == "observed":
+            assert paid.value["markers"] == ["jsonld:isAccessibleForFree=false"]
+        assert result["economic.subscription_required"].value is None
+
+
+async def test_incomplete_graph_does_not_establish_a_paid_work() -> None:
+    html = (
+        '<script type="application/ld+json">'
+        '{"@type":"NewsArticle","isAccessibleForFree":false}</script>'
+    )
+    result = await PageSignalsProbe().collect(_context(html, truncated=True))
+    assert result["human.paywall_detected"].outcome == ObservationOutcome.ERROR
+    result = await PageSignalsProbe().collect(
+        _context('<aside class="paywall"></aside>' + html, truncated=True)
+    )
+    assert result["human.paywall_detected"].value["markers"] == ["dom:paywall"]
+
+
 _GHOST_HEADING = '<h4 class="gh-cta-title">This post is for paying subscribers only</h4>'
 _GHOST_GATE = '<section class="gh-cta">' + _GHOST_HEADING + "</section>"
 _GHOST_ARTICLE = (

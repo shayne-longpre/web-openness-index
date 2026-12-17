@@ -141,15 +141,15 @@
   <a class="skip" href="#main">Skip to overview</a>
   <div class="topbar"><a class="brand" href="#top">WEB OPENNESS OBSERVATORY</a><nav aria-label="Contents"><a href="#access">Access types</a><a href="#catalog">Fields</a><a href="#references">Sources</a><a href="#tests">Tests</a><a href="#documents">Evidence & docs</a></nav></div>
   <main id="main">
-    <header><p class="eyebrow">Measurement & progress · 29 November 2026</p><h1>How open is the web—to whom?</h1>
+    <header><p class="eyebrow">Validation handbook · 16 December 2026</p><h1>How open is the web—to whom?</h1>
       <p class="intro">We record what websites say about access, what our requests receive, and what tools they advertise. We keep these separate: a stated rule, a successful response and a product clue do not mean the same thing.</p>
     </header>
     <div class="stats">
-  <div><strong>113</strong><span>fields with code</span><small>Includes context and 2 duplicates</small></div>
-  <div><strong>66</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
+  <div><strong>116</strong><span>fields with code</span><small>Includes context and 2 duplicates</small></div>
+  <div><strong>68</strong><span>have real-site comparisons</span><small>Some still need wider coverage</small></div>
   <div><strong>43</strong><span>Complete within scope</span><small>Each links to its evidence below</small></div>
-</div><div class="progress" aria-label="Implementation progress"><span class="mvp" style="flex:45" title="MVP: 45"></span><span class="testing" style="flex:23" title="Testing: 23"></span><span class="complete" style="flex:43" title="Complete: 43"></span><span class="reference" style="flex:2" title="Reference: 2"></span></div>
-<div class="progress-key"><span class="pill mvp">45 MVP</span><span class="pill testing">23 Testing</span><span class="pill complete">43 Complete</span><span class="pill reference">2 Reference</span></div>
+</div><div class="progress" aria-label="Implementation progress"><span class="mvp" style="flex:46" title="MVP: 46"></span><span class="testing" style="flex:25" title="Testing: 25"></span><span class="complete" style="flex:43" title="Complete: 43"></span><span class="reference" style="flex:2" title="Reference: 2"></span></div>
+<div class="progress-key"><span class="pill mvp">46 MVP</span><span class="pill testing">25 Testing</span><span class="pill complete">43 Complete</span><span class="pill reference">2 Reference</span></div>
     <div class="milestones">
       <div><b>01 · MVP</b><p>Code exists. No matching, inspected real-site baseline yet.</p></div>
       <div><b>02 · Testing</b><p>Real examples match, but the range of cases is not complete.</p></div>
@@ -172,18 +172,24 @@
       <div class="table-wrap" tabindex="0" role="region" aria-label="Access types and implementation coverage"><table class="access-matrix"><thead><tr><th>Relevant to</th><th>What that means</th><th class="number">Complete</th><th class="number">Testing</th><th class="number">MVP</th><th class="number">Fields</th></tr></thead><tbody><tr><th scope="row"><span class="pill access-human">People</span></th><td>A person reading or using a page.</td>
     <td class="number">8</td><td class="number">9</td><td class="number">16</td>
     <td class="number">33</td></tr><tr><th scope="row"><span class="pill access-crawler">General crawlers</span></th><td>Software collecting or indexing pages.</td>
-    <td class="number">28</td><td class="number">7</td><td class="number">1</td>
-    <td class="number">36</td></tr><tr><th scope="row"><span class="pill access-ai-search">AI search</span></th><td>Retrieving pages to answer a current question.</td>
-    <td class="number">24</td><td class="number">8</td><td class="number">1</td>
-    <td class="number">33</td></tr><tr><th scope="row"><span class="pill access-ai-training">AI training</span></th><td>Collecting material to train or update models.</td>
-    <td class="number">11</td><td class="number">4</td><td class="number">1</td>
-    <td class="number">16</td></tr><tr><th scope="row"><span class="pill access-agent">Agents</span></th><td>Software using pages, tools or APIs to perform a task.</td>
-    <td class="number">32</td><td class="number">15</td><td class="number">23</td>
-    <td class="number">70</td></tr><tr><th scope="row"><span class="pill access-archive">Archives</span></th><td>Saving copies for later access.</td>
+    <td class="number">28</td><td class="number">9</td><td class="number">2</td>
+    <td class="number">39</td></tr><tr><th scope="row"><span class="pill access-web-search">Web search</span></th><td>Collecting pages for a conventional search engine.</td>
+    <td class="number">7</td><td class="number">4</td><td class="number">1</td>
+    <td class="number">12</td></tr><tr><th scope="row"><span class="pill access-user-requested">User-requested visits</span></th><td>Fetching a specific page at a person’s request.</td>
+    <td class="number">13</td><td class="number">6</td><td class="number">0</td>
+    <td class="number">19</td></tr><tr><th scope="row"><span class="pill access-ai-search">AI search</span></th><td>Retrieving pages to answer a current question.</td>
+    <td class="number">24</td><td class="number">10</td><td class="number">2</td>
+    <td class="number">36</td></tr><tr><th scope="row"><span class="pill access-ai-training">AI training</span></th><td>Collecting material to train or update models.</td>
+    <td class="number">11</td><td class="number">6</td><td class="number">1</td>
+    <td class="number">18</td></tr><tr><th scope="row"><span class="pill access-agent">Agents</span></th><td>Software using pages, tools or APIs to perform a task.</td>
+    <td class="number">32</td><td class="number">17</td><td class="number">23</td>
+    <td class="number">72</td></tr><tr><th scope="row"><span class="pill access-archive">Archives</span></th><td>Saving copies for later access.</td>
     <td class="number">6</td><td class="number">0</td><td class="number">3</td>
     <td class="number">10</td></tr><tr><th scope="row"><span class="pill access-context">Shared context</span></th><td>Network, security and diagnostic facts—not access scores.</td>
     <td class="number">8</td><td class="number">8</td><td class="number">19</td>
-    <td class="number">36</td></tr></tbody></table></div>
+    <td class="number">36</td></tr><tr><th scope="row"><span class="pill access-browser-agent">Browser assistants</span></th><td>Software reading through a browser, without clicking or signing in.</td>
+    <td class="number">1</td><td class="number">0</td><td class="number">7</td>
+    <td class="number">8</td></tr></tbody></table></div>
       <p class="small">Fields can have several access tags, so rows overlap and must not be added together. Totals include reference copies where present. Shared context is not another visitor type.</p>
     </section>
 
@@ -193,12 +199,48 @@
       <div class="legend"><span><b>Declaration</b> · what the site says</span><span><b>Observation</b> · what this scan received</span><span><b>Hint</b> · a clue, not proof</span><span><b>Context</b> · helps interpret results</span></div>
       <form class="filters" role="search" aria-label="Filter fields">
         <label>Find a question<input id="signal-search" type="search" placeholder="Try: sitemap, paywall, language…" autocomplete="off"></label>
-        <label>Relevant access<select id="signal-access"><option value="">All access types</option><option value="human">People</option><option value="crawler">General crawlers</option><option value="ai-search">AI search</option><option value="ai-training">AI training</option><option value="agent">Agents</option><option value="archive">Archives</option><option value="context">Shared context</option></select></label>
+        <label>Relevant access<select id="signal-access"><option value="">All access types</option><option value="human">People</option><option value="crawler">General crawlers</option><option value="web-search">Web search</option><option value="user-requested">User-requested visits</option><option value="ai-search">AI search</option><option value="ai-training">AI training</option><option value="agent">Agents</option><option value="archive">Archives</option><option value="context">Shared context</option><option value="browser-agent">Browser assistants</option></select></label>
         <label>Progress<select id="signal-stage"><option value="">All stages</option><option>MVP</option><option>Testing</option><option>Complete</option><option>Reference</option></select></label>
         <button type="reset">Clear filters</button>
       </form>
       <div class="filter-summary"><span id="signal-count" role="status" aria-live="polite"></span><span>Read “none seen” as a bounded search, not proof of absence.</span></div>
-      <div class="table-wrap catalog-wrap" tabindex="0" role="region" aria-label="Searchable field catalog"><table id="catalog-table"><thead><tr><th>Question & evidence type</th><th>Relevant access</th><th>Possible answers</th><th>Progress</th></tr></thead><tbody><tr data-access="crawler ai-search ai-training agent archive" data-stage="Complete" data-key="crawler.robots_exists">
+      <div class="table-wrap catalog-wrap" tabindex="0" role="region" aria-label="Searchable field catalog"><table id="catalog-table"><thead><tr><th>Question & evidence type</th><th>Relevant access</th><th>Possible answers</th><th>Progress</th></tr></thead><tbody><tr data-access="crawler web-search ai-training ai-search user-requested agent" data-stage="Testing" data-key="crawler.purpose_policies">
+    <td data-label="Question"><details class="field"><summary>Which bots does the site ask to stay off this page?</summary>
+      <div><p>Which of ten bots do the rules exclude from this URL?</p><p><b>How:</b> Evaluate the selected path for web search, AI training, AI search and user-requested names; list allowed and disallowed names per group, including wildcard defaults.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+
+
+      <p class="field-key">crawler.purpose_policies · Crawlers</p></div></details>
+      <span class="kind">Declaration</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-web-search">Web search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-user-requested">User-requested visits</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Possible answers">Names allowed or excluded out of 2 web search, 2 AI training, 3 AI search and 3 user-requested bots / unknown</td>
+    <td data-label="Progress"><span class="pill testing">Testing</span></td>
+  </tr>
+<tr data-access="crawler web-search ai-search ai-training agent user-requested" data-stage="Testing" data-key="crawler.content_signals">
+    <td data-label="Question"><details class="field"><summary>Does the site say its content can be used for search, AI answers or training?</summary>
+      <div><p>Which search, AI input, training or reuse preferences does the site publish?</p><p><b>How:</b> Record distinct Content-Signal values in robots.txt, keeping conflicting values; do not infer a site-wide rule or assign them to specific bots.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
+
+      <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
+      <p class="field-key">crawler.content_signals · Policy</p></div></details>
+      <span class="kind">Declaration</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-web-search">Web search</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span></td>
+    <td data-label="Possible answers">Yes / no / both / not stated per use. Reuse may be immediate, reference or full. Unrecognized values stay separate.</td>
+    <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
+  </tr>
+<tr data-access="crawler web-search ai-search" data-stage="MVP" data-key="crawler.page_directives">
+    <td data-label="Question"><details class="field"><summary>Can search engines list this page or show a preview?</summary>
+      <div><p>Does this HTML response state indexing or preview rules?</p><p><b>How:</b> Read recognized X-Robots-Tag and robots or selected engine meta directives separately by audience; do not infer actual indexing.</p>
+      <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
+
+
+      <p class="field-key">crawler.page_directives · Crawlers</p></div></details>
+      <span class="kind">Declaration</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-web-search">Web search</span> <span class="pill access-ai-search">AI search</span></td>
+    <td data-label="Possible answers">Indexing, link-following or preview instructions, by audience / none found / unknown. Not actual search visibility.</td>
+    <td data-label="Progress"><span class="pill mvp">MVP</span></td>
+  </tr>
+<tr data-access="crawler ai-search ai-training agent archive web-search user-requested" data-stage="Complete" data-key="crawler.robots_exists">
     <td data-label="Question"><details class="field"><summary>Is a crawler-rules file available?</summary>
       <div><p>Whether the checked robots URL appears to supply a robots file.</p><p><b>How:</b> Recognize a complete text policy (including empty); distinguish a 404/410 from a refusal or fallback.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -206,11 +248,11 @@
 
       <p class="field-key">crawler.robots_exists · Crawlers</p></div></details>
       <span class="kind">Observation</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Recognized response / not found / inconclusive</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent archive" data-stage="Complete" data-key="crawler.robots_status">
+<tr data-access="crawler ai-search ai-training agent archive web-search user-requested" data-stage="Complete" data-key="crawler.robots_status">
     <td data-label="Question"><details class="field"><summary>What happened when we requested crawler rules?</summary>
       <div><p>The status returned when fetching crawler rules.</p><p><b>How:</b> Record the robots response&#39;s HTTP status.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -218,11 +260,11 @@
 
       <p class="field-key">crawler.robots_status · Diagnostic</p></div></details>
       <span class="kind">Observation</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">HTTP status: success, missing, denied, rate-limited or error</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent archive" data-stage="Complete" data-key="crawler.user_agents">
+<tr data-access="crawler ai-search ai-training agent archive web-search user-requested" data-stage="Complete" data-key="crawler.user_agents">
     <td data-label="Question"><details class="field"><summary>Which bots are named in the rules?</summary>
       <div><p>All user-agent tokens declared in the robots file.</p><p><b>How:</b> Parse User-agent directives independently of the AI shortlist.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -230,11 +272,11 @@
 
       <p class="field-key">crawler.user_agents · Crawlers</p></div></details>
       <span class="kind">Declaration</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Named tokens / wildcard (*) / no tokens</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent" data-stage="Complete" data-key="crawler.bot_categories">
+<tr data-access="crawler ai-search ai-training agent web-search user-requested" data-stage="Complete" data-key="crawler.bot_categories">
     <td data-label="Question"><details class="field"><summary>What kinds of bots are named?</summary>
       <div><p>Source-provided purposes for recognized declared bot names.</p><p><b>How:</b> Keep the directory match separate from operator-reviewed uses for 11 names; retain multiple purposes, policy-only names and unknowns.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -242,11 +284,11 @@
 
       <p class="field-key">crawler.bot_categories · Crawlers</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Directory categories and documented uses: search, grounding, training, user-requested, or unknown; a policy name need not crawl</td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
+    <td data-label="Possible answers">Web search, AI answers, training, user requests, several uses or unknown. Some names only express a preference.</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent archive" data-stage="Complete" data-key="crawler.declared_path_policies">
+<tr data-access="crawler ai-search ai-training agent archive web-search user-requested" data-stage="Complete" data-key="crawler.declared_path_policies">
     <td data-label="Question"><details class="field"><summary>What do the rules say for each named bot?</summary>
       <div><p>Rules at the selected path for declared bots and the unmatched-bot default.</p><p><b>How:</b> Evaluate named groups and wildcard fallback with Protego; record the path and default-rule basis.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -254,11 +296,11 @@
 
       <p class="field-key">crawler.declared_path_policies · Crawlers</p></div></details>
       <span class="kind">Declaration</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Allowed / disallowed for declared tokens and unmatched bots; wildcard or no-applicable-rule default</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent" data-stage="Complete" data-key="crawler.ai_specific_user_agents">
+<tr data-access="crawler ai-search ai-training agent user-requested" data-stage="Complete" data-key="crawler.ai_specific_user_agents">
     <td data-label="Question"><details class="field"><summary>Which named bots match our AI catalog?</summary>
       <div><p>Declared tokens that match the current AI shortlist.</p><p><b>How:</b> Match declared tokens to the pinned external catalog; its selection is not exhaustive.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -266,11 +308,11 @@
 
       <p class="field-key">crawler.ai_specific_user_agents · Crawlers</p></div></details>
       <span class="kind">Declaration</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Named matches / no matches / unknown; catalog is not exhaustive</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent" data-stage="Complete" data-key="crawler.ai_homepage_policies">
+<tr data-access="crawler ai-search ai-training agent user-requested" data-stage="Complete" data-key="crawler.ai_homepage_policies">
     <td data-label="Question"><details class="field"><summary>What rules apply to selected AI bots?</summary>
       <div><p>Homepage permission for the listed AI-related tokens.</p><p><b>How:</b> Use Protego to evaluate the homepage for cataloged AI-related tokens; this is declared permission, not tested bot access.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -278,11 +320,11 @@
 
       <p class="field-key">crawler.ai_homepage_policies · Crawlers</p></div></details>
       <span class="kind">Declaration</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Allowed / disallowed at / for every pinned name, or rules unknown</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent archive" data-stage="Complete" data-key="crawler.crawl_delays">
+<tr data-access="crawler ai-search ai-training agent archive web-search user-requested" data-stage="Complete" data-key="crawler.crawl_delays">
     <td data-label="Question"><details class="field"><summary>What waiting times do the rules request?</summary>
       <div><p>Declared waiting times for named crawlers.</p><p><b>How:</b> Parse effective Crawl-delay values into a token-to-seconds-string mapping.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -290,7 +332,7 @@
 
       <p class="field-key">crawler.crawl_delays · Crawlers</p></div></details>
       <span class="kind">Declaration</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-archive">Archives</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Bot name or wildcard → seconds / no usable delay / unknown</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
@@ -306,7 +348,7 @@
     <td data-label="Possible answers">Declared sitemap URLs / none</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent" data-stage="Complete" data-key="crawler.homepage_policy_allowed">
+<tr data-access="crawler ai-search ai-training agent web-search user-requested" data-stage="Complete" data-key="crawler.homepage_policy_allowed">
     <td data-label="Question"><details class="field"><summary>Do the rules allow our scanner at the homepage?</summary>
       <div><p>Whether robots rules allow this scanner&#39;s homepage request.</p><p><b>How:</b> Evaluate the configured scanner token at the homepage URL.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -314,7 +356,7 @@
 
       <p class="field-key">crawler.homepage_policy_allowed · Crawlers</p></div></details>
       <span class="kind">Declaration</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Allowed / disallowed / unknown for our scanner at the root path</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
@@ -354,16 +396,16 @@
     <td data-label="Possible answers">429 count / response count / fraction; unknown with no responses</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="crawler human agent" data-stage="Complete" data-key="crawler.browser_http_difference">
-    <td data-label="Question"><details class="field"><summary>Did a browser and direct request differ?</summary>
+<tr data-access="crawler human agent user-requested browser-agent" data-stage="Complete" data-key="crawler.browser_http_difference">
+    <td data-label="Question"><details class="field"><summary>Did running the page in a browser change the article text?</summary>
       <div><p>Whether one direct request and one bounded browser visit returned different statuses or article paragraphs.</p><p><b>How:</b> Compare normalized paragraphs only on eligible, complete, same-URL HTML. A main-only comparison is reported separately; neither measures visual access.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
       <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">crawler.browser_http_difference · Humans</p></div></details>
       <span class="kind">Observation</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Status, address and scoped paragraphs: same / different / unknown. Article and main are separate; not visual readability.</td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span> <span class="pill access-browser-agent">Browser assistants</span></td>
+    <td data-label="Possible answers">Same / different / unknown for comparable paragraphs. This does not test whether the full article was visible.</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
 <tr data-access="human agent" data-stage="Testing" data-key="human.homepage_accessible">
@@ -414,15 +456,15 @@
     <td data-label="Possible answers">Header string, such as HTML, text or JSON / not sent</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="human agent" data-stage="Complete" data-key="human.http_access_disposition">
-    <td data-label="Question"><details class="field"><summary>What does the response status suggest about access?</summary>
+<tr data-access="human agent user-requested" data-stage="Complete" data-key="human.http_access_disposition">
+    <td data-label="Question"><details class="field"><summary>Did the site return a page, ask for payment or refuse the request?</summary>
       <div><p>What does the final response status say about this request?</p><p><b>How:</b> Classify that status, not earlier redirects or whether the content is readable.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
       <p><a href="#access-evidence">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">human.http_access_disposition · Humans</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Reachable / authentication / payment / forbidden / rate limit / legal restriction / other client error / server error / other</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
@@ -438,28 +480,28 @@
     <td data-label="Possible answers">401 or advertised HTTP scheme / none seen / unknown; a 200 can advertise a scheme</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="human agent" data-stage="Complete" data-key="human.login_required">
-    <td data-label="Question"><details class="field"><summary>Did this request require login?</summary>
+<tr data-access="human agent user-requested" data-stage="Complete" data-key="human.login_required">
+    <td data-label="Question"><details class="field"><summary>Did the request meet a sign-in requirement?</summary>
       <div><p>Evidence that this request required a login.</p><p><b>How:</b> Record a 401 or a redirect to a password login page with an explicit notice; optional sign-in alone does not count.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
       <p><a href="#latest">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">human.login_required · Humans</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">HTTP 401 / likely form gate (redirect, password and access notice) / no evidence / unknown</td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span></td>
+    <td data-label="Possible answers">Sign-in requested / likely login form after redirect / no evidence / unknown</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
-<tr data-access="human agent" data-stage="Complete" data-key="human.rate_limited">
-    <td data-label="Question"><details class="field"><summary>Did the page&#39;s request chain encounter rate limiting?</summary>
+<tr data-access="human agent user-requested" data-stage="Complete" data-key="human.rate_limited">
+    <td data-label="Question"><details class="field"><summary>Did the site say we made too many requests?</summary>
       <div><p>Whether the homepage request chain encountered HTTP rate limiting.</p><p><b>How:</b> Inspect 429 evidence from its redirects/retries, not every request in the scan.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
       <p><a href="#access-report">Read scope, test cases and evidence</a></p>
 
       <p class="field-key">human.rate_limited · Humans</p></div></details>
       <span class="kind">Observation</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">429 seen / no 429 on a completed fetch / unknown or skipped</td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span></td>
+    <td data-label="Possible answers">Rate-limit response (429) / none in a completed request / unknown or skipped</td>
     <td data-label="Progress"><span class="pill complete">Complete</span><small>Within stated scope</small></td>
   </tr>
 <tr data-access="human agent" data-stage="MVP" data-key="human.geographic_restriction">
@@ -474,15 +516,15 @@
     <td data-label="Possible answers">451 seen / not seen; geographic blocking is unproven</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human agent" data-stage="Testing" data-key="human.paywall_detected">
-    <td data-label="Question"><details class="field"><summary>Are there signs of a paywall?</summary>
+<tr data-access="human agent user-requested" data-stage="Testing" data-key="human.paywall_detected">
+    <td data-label="Question"><details class="field"><summary>Is there evidence that a reader must pay for this work?</summary>
       <div><p>Signs that a work costs money, not proof payment is enforced.</p><p><b>How:</b> Look for a price to read, a subscriber notice, an exhausted allowance with a paid offer, paid-work metadata, or weaker markup hints.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">human.paywall_detected · Humans</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Single purchase / subscriber notice / exhausted allowance with paid offer / paid-work declaration / weaker hints / none seen</td>
     <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
@@ -522,7 +564,7 @@
     <td data-label="Possible answers">Explicit noscript instruction / none seen</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="human.browser_login_marker_visible">
+<tr data-access="human agent browser-agent" data-stage="MVP" data-key="human.browser_login_marker_visible">
     <td data-label="Question"><details class="field"><summary>Is a known login marker visible in the browser?</summary>
       <div><p>A matching login marker appears visible in the optional render.</p><p><b>How:</b> Test known selectors with the browser&#39;s visibility checks.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
@@ -530,11 +572,11 @@
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">human.browser_login_marker_visible · Humans</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-browser-agent">Browser assistants</span></td>
     <td data-label="Possible answers">Matching visible selectors / none; not proof login is required</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="human.browser_paywall_marker_visible">
+<tr data-access="human agent browser-agent" data-stage="MVP" data-key="human.browser_paywall_marker_visible">
     <td data-label="Question"><details class="field"><summary>Is a known paywall marker visible in the browser?</summary>
       <div><p>A matching paywall marker appears visible in the optional render.</p><p><b>How:</b> Test known selectors; visibility does not prove content is blocked.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
@@ -542,11 +584,11 @@
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">human.browser_paywall_marker_visible · Humans</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-browser-agent">Browser assistants</span></td>
     <td data-label="Possible answers">Matching visible selectors / none; not proof content is blocked</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="human.browser_cookie_wall_marker_visible">
+<tr data-access="human agent browser-agent" data-stage="MVP" data-key="human.browser_cookie_wall_marker_visible">
     <td data-label="Question"><details class="field"><summary>Is a consent interface visible in the browser?</summary>
       <div><p>A matching consent marker appears visible in the optional render.</p><p><b>How:</b> Test known selectors without claiming a blocking cookie wall.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
@@ -554,11 +596,11 @@
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">human.browser_cookie_wall_marker_visible · Humans</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-browser-agent">Browser assistants</span></td>
     <td data-label="Possible answers">Matching visible selectors / none; not proof it blocks access</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="human.browser_captcha_marker_visible">
+<tr data-access="human agent browser-agent" data-stage="MVP" data-key="human.browser_captcha_marker_visible">
     <td data-label="Question"><details class="field"><summary>Is a CAPTCHA marker visible in the browser?</summary>
       <div><p>A matching CAPTCHA marker appears visible in the optional render.</p><p><b>How:</b> Test known selectors without attempting the challenge.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
@@ -566,7 +608,7 @@
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">human.browser_captcha_marker_visible · Humans</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-browser-agent">Browser assistants</span></td>
     <td data-label="Possible answers">Matching visible selectors / none; no challenge is solved</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
@@ -775,19 +817,19 @@
     <td data-label="Progress"><span class="pill testing">Testing</span></td>
   </tr>
 <tr data-access="agent" data-stage="MVP" data-key="agent.interface_links">
-    <td data-label="Question"><details class="field"><summary>Are machine-interface links advertised?</summary>
-      <div><p>The combined set of candidate machine-interface links.</p><p><b>How:</b> Classify selected homepage links by URL patterns.</p>
+    <td data-label="Question"><details class="field"><summary>Does the page point software to tools or instructions?</summary>
+      <div><p>The combined set of candidate machine-interface links.</p><p><b>How:</b> Check HTML and HTTP Link headers for service relations, API catalogs, agent skills and sign-in guides, without calling tools.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">agent.interface_links · Discovery</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Candidate links with relation, type and source tag / none</td>
+    <td data-label="Possible answers">Links to API catalogs, tools, agent skills or sign-in guides in the page or its response headers / none found</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="agent" data-stage="Complete" data-key="agent.openapi">
-    <td data-label="Question"><details class="field"><summary>Could we read an advertised API description?</summary>
+    <td data-label="Question"><details class="field"><summary>Can software read a description of the site’s API?</summary>
       <div><p>A linked description recognized as OpenAPI JSON.</p><p><b>How:</b> Check one permitted advertised description within budget; no API operations or remote references.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
       <p><a href="#latest">Read scope, test cases and evidence</a></p>
@@ -811,43 +853,43 @@
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="agent" data-stage="MVP" data-key="agent.oauth_metadata">
-    <td data-label="Question"><details class="field"><summary>Are authentication-discovery links advertised?</summary>
-      <div><p>Links resembling OAuth or OpenID discovery metadata.</p><p><b>How:</b> Match linked discovery paths without authenticating or verifying them.</p>
+    <td data-label="Question"><details class="field"><summary>Does the page link to sign-in instructions for software?</summary>
+      <div><p>Links resembling OAuth or OpenID discovery metadata.</p><p><b>How:</b> Match discovery links, including OAuth protected-resource metadata; never authenticate.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">agent.oauth_metadata · Discovery</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Candidate OAuth/OpenID URLs / none</td>
+    <td data-label="Possible answers">OAuth protected resource, authorization server or OpenID metadata links / none found</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="agent" data-stage="MVP" data-key="agent.mcp">
-    <td data-label="Question"><details class="field"><summary>Are there links that look like MCP interfaces?</summary>
-      <div><p>Links that look related to Model Context Protocol.</p><p><b>How:</b> Match candidate URLs without establishing an operating MCP service.</p>
+    <td data-label="Question"><details class="field"><summary>Is there a link to an MCP tool server?</summary>
+      <div><p>Links that look related to Model Context Protocol.</p><p><b>How:</b> Check MCP hosts and paths, not query text; never call a tool.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">agent.mcp · Discovery</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Candidate Model Context Protocol URLs / none; no connection test</td>
+    <td data-label="Possible answers">Possible Model Context Protocol server address / none found. No tools are called.</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="agent" data-stage="MVP" data-key="agent.a2a">
     <td data-label="Question"><details class="field"><summary>Are there links that look like agent-to-agent interfaces?</summary>
-      <div><p>Links that look related to Agent-to-Agent interfaces.</p><p><b>How:</b> Match candidate URLs; results may overlap agent-card links.</p>
+      <div><p>Links that look related to Agent-to-Agent interfaces.</p><p><b>How:</b> Check A2A and current or legacy agent-card paths, not actual capabilities.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">agent.a2a · Discovery</p></div></details>
       <span class="kind">Hint</span></td>
     <td data-label="Relevant access" class="access-pills"><span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Candidate Agent-to-Agent URLs / none</td>
+    <td data-label="Possible answers">Possible Agent-to-Agent service or description link / none found</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="agent" data-stage="MVP" data-key="agent.agent_card">
-    <td data-label="Question"><details class="field"><summary>Are there links to an agent description?</summary>
+    <td data-label="Question"><details class="field"><summary>Can software find a description of another agent’s abilities?</summary>
       <div><p>Links that resemble agent description files.</p><p><b>How:</b> Match candidate paths without checking the file or its capabilities.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
 
@@ -860,7 +902,7 @@
   </tr>
 <tr data-access="agent" data-stage="MVP" data-key="agent.api_documentation">
     <td data-label="Question"><details class="field"><summary>Can we find developer documentation links?</summary>
-      <div><p>Candidate API or developer documentation links.</p><p><b>How:</b> Match selected API/developer path names in homepage links.</p>
+      <div><p>Candidate API or developer documentation links.</p><p><b>How:</b> Check service-doc relations and selected API or developer paths.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
@@ -871,7 +913,7 @@
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="agent" data-stage="Testing" data-key="agent.tollbit_gateway">
-    <td data-label="Question"><details class="field"><summary>Is a conventional paid-access gateway suggested?</summary>
+    <td data-label="Question"><details class="field"><summary>Is there a sign of a TollBit gateway for paid machine access?</summary>
       <div><p>DNS evidence of a possible conventional TollBit gateway.</p><p><b>How:</b> Distinguish provider-named DNS from a generic alias or delegation; never infer payment enforcement.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
@@ -966,16 +1008,16 @@
     <td data-label="Possible answers">Candidate login/sign-up links / none; not proof it is required</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span></td>
   </tr>
-<tr data-access="human agent" data-stage="Testing" data-key="economic.subscription_required">
-    <td data-label="Question"><details class="field"><summary>Does structured data declare a subscription requirement?</summary>
+<tr data-access="human agent user-requested" data-stage="Testing" data-key="economic.subscription_required">
+    <td data-label="Question"><details class="field"><summary>Does the publisher label this work as subscription-only?</summary>
       <div><p>Subscription declarations in homepage structured data.</p><p><b>How:</b> Read requiresSubscription on the selected work; conflicting, ambiguous, or incomplete declarations are not a confirmed requirement.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">economic.subscription_required · Cost</p></div></details>
       <span class="kind">Declaration</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Primary work declares true / false / no declaration / ambiguous or incomplete</td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-user-requested">User-requested visits</span></td>
+    <td data-label="Possible answers">Yes / no / not stated / conflicting or incomplete. A subscription need not cost money.</td>
     <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="human agent" data-stage="Testing" data-key="economic.registration_required">
@@ -1062,7 +1104,7 @@
     <td data-label="Possible answers">Unchanged (304) / returned representation / other response / unavailable; optional</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="browser.navigation">
+<tr data-access="human agent browser-agent" data-stage="MVP" data-key="browser.navigation">
     <td data-label="Question"><details class="field"><summary>Where did the optional browser visit end?</summary>
       <div><p>The optional browser&#39;s navigation result and final URL.</p><p><b>How:</b> Record one bounded non-interactive homepage navigation.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
@@ -1070,11 +1112,11 @@
 
       <p class="field-key">browser.navigation · Diagnostic</p></div></details>
       <span class="kind">Observation</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-browser-agent">Browser assistants</span></td>
     <td data-label="Possible answers">Final URL, status and nominal reachability</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="browser.rendered_document">
+<tr data-access="human agent browser-agent" data-stage="MVP" data-key="browser.rendered_document">
     <td data-label="Question"><details class="field"><summary>What did the browser-rendered page contain?</summary>
       <div><p>A small summary of the rendered page.</p><p><b>How:</b> Read bounded title/language/element information after rendering.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
@@ -1082,11 +1124,11 @@
 
       <p class="field-key">browser.rendered_document · Diagnostic</p></div></details>
       <span class="kind">Observation</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-browser-agent">Browser assistants</span></td>
     <td data-label="Possible answers">Title, document length and visible-text length</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span></td>
   </tr>
-<tr data-access="human agent" data-stage="MVP" data-key="browser.network_summary">
+<tr data-access="human agent browser-agent" data-stage="MVP" data-key="browser.network_summary">
     <td data-label="Question"><details class="field"><summary>How much did the browser request?</summary>
       <div><p>Browser requests, transfers, and blocked-request counts.</p><p><b>How:</b> Summarize the bounded browser run, whose limits may interrupt page loading.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Not validated.</p>
@@ -1094,7 +1136,7 @@
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">browser.network_summary · Diagnostic</p></div></details>
       <span class="kind">Observation</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-agent">Agents</span> <span class="pill access-browser-agent">Browser assistants</span></td>
     <td data-label="Possible answers">Request, third-party, blocked-request and byte counts</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
@@ -1159,7 +1201,7 @@
     <td data-label="Progress"><span class="pill reference">Reference</span></td>
   </tr>
 <tr data-access="context" data-stage="Testing" data-key="infrastructure.cdn">
-    <td data-label="Question"><details class="field"><summary>Which delivery network is suggested?</summary>
+    <td data-label="Question"><details class="field"><summary>Which network appears to deliver the page or its crawler rules?</summary>
       <div><p>Response markers suggesting a content-delivery provider.</p><p><b>How:</b> Match a small set of named header signatures; misses remain possible.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
@@ -1194,16 +1236,16 @@
     <td data-label="Possible answers">AWS WAF action / no product-specific evidence; a Cloudflare challenge alone is not WAF-specific</td>
     <td data-label="Progress"><span class="pill mvp">MVP</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="human crawler agent" data-stage="Testing" data-key="infrastructure.challenge_response">
-    <td data-label="Question"><details class="field"><summary>Did a header announce a challenge or block?</summary>
+<tr data-access="human crawler agent web-search user-requested" data-stage="Testing" data-key="infrastructure.challenge_response">
+    <td data-label="Question"><details class="field"><summary>Did the site ask our scanner to pass a challenge?</summary>
       <div><p>Whether the response explicitly indicates a challenge.</p><p><b>How:</b> Match Cloudflare’s challenge header or an AWS WAF action/status pair on acquired responses.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
 
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">infrastructure.challenge_response · Humans</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-crawler">General crawlers</span> <span class="pill access-agent">Agents</span></td>
-    <td data-label="Possible answers">Cloudflare challenge / AWS WAF challenge or CAPTCHA / none seen</td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-human">People</span> <span class="pill access-crawler">General crawlers</span> <span class="pill access-agent">Agents</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
+    <td data-label="Possible answers">Cloudflare challenge / AWS challenge or CAPTCHA / conflicting evidence / none seen</td>
     <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
 <tr data-access="context" data-stage="Complete" data-key="infrastructure.cache_status">
@@ -1266,7 +1308,7 @@
     <td data-label="Possible answers">Recognized product/name markers / none; never cookie values</td>
     <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
-<tr data-access="crawler ai-search ai-training agent" data-stage="Testing" data-key="infrastructure.bot_management_hints">
+<tr data-access="crawler ai-search ai-training agent web-search user-requested" data-stage="Testing" data-key="infrastructure.bot_management_hints">
     <td data-label="Question"><details class="field"><summary>Are there clues of bot-control software?</summary>
       <div><p>Product-specific clues associated with bot controls.</p><p><b>How:</b> Match known headers/cookie names; a match does not establish the active rules.</p>
       <p><b>Code:</b> Implemented. <b>Real-site baseline:</b> Matching examples recorded.</p>
@@ -1274,7 +1316,7 @@
       <p class="caution">Narrow scope or incomplete coverage: read the definition before interpreting this field.</p>
       <p class="field-key">infrastructure.bot_management_hints · Context</p></div></details>
       <span class="kind">Hint</span></td>
-    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span></td>
+    <td data-label="Relevant access" class="access-pills"><span class="pill access-crawler">General crawlers</span> <span class="pill access-ai-search">AI search</span> <span class="pill access-ai-training">AI training</span> <span class="pill access-agent">Agents</span> <span class="pill access-web-search">Web search</span> <span class="pill access-user-requested">User-requested visits</span></td>
     <td data-label="Possible answers">Cloudflare / Akamai / DataDome / HUMAN clues, possibly several / none seen; enabled rules unknown</td>
     <td data-label="Progress"><span class="pill testing">Testing</span><small>Scope caution</small></td>
   </tr>
@@ -1572,7 +1614,72 @@
 
     <section class="section" id="documents" aria-labelledby="documents-title">
       <h2 id="documents-title">Evidence when you need it.</h2><p class="note">The latest scope report comes first. Older audits are preserved as history, not current totals. Everything below is embedded in this file.</p>
-      <details class="document" id="release-test">
+      <details class="document" id="mvp-review">
+    <summary>First release: what to measure and what still needs checking</summary><div class="document-body">
+    <div class="source-line">docs/mvp-review.md · <a href="#top">Back to top</a></div>
+    <h2 id="mvp-review--what-can-we-say-about-access">What can we say about access?</h2>
+<p><strong>16 December 2026 · Recommendation: share a measurement pilot, not a ranking.</strong> Ask three questions about the same URL: What did a logged-out request receive? Which uses does the site ask software to avoid? Which machine interfaces can software find?</p>
+<p>For example, <a href="../validation/access-panel.json">Kasada’s saved rules</a> allow the ten names we checked at the homepage but say no to AI training. Those answers are compatible. Neither tells us what a verified crawler actually received.</p>
+<h3 id="mvp-review--the-first-20-fields">The first 20 fields</h3>
+<p>Use the <a href="access-atlas.html#evidence">progress table</a> to filter by audience, importance or status. <strong>Eight Ready</strong> fields support the narrow statements below. <strong>Ten Limited</strong> fields have scope or evidence gaps. <strong>Two MVP</strong> fields are new and need more examples. Keep the last twelve visible as exploratory results, separate from the eight.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Ready to report</th>
+<th>Show with limits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Can a person get in?</td>
+<td>Final HTTP response category; a rate-limit response on the page request; explicit sign-in evidence</td>
+<td>Paywall clues; a subscription declaration on this work; an explicit challenge on a recorded response</td>
+</tr>
+<tr>
+<td>Which crawlers are invited?</td>
+<td>Named and default rules at a path; known purposes of declared names; comparable paragraph changes after browser rendering</td>
+<td>Ten-name comparison by purpose (MVP); stated content-use preferences; indexing and preview rules (MVP); bot-management clues</td>
+</tr>
+<tr>
+<td>Can an agent find another route?</td>
+<td>A recognized OpenAPI JSON description; advertised feed links</td>
+<td>Possible MCP links; agent cards; other advertised interfaces; TollBit gateway clues</td>
+</tr>
+<tr>
+<td>Who delivered the response?</td>
+<td>—</td>
+<td>Delivery network clues. A provider name alone says nothing about blocking.</td>
+</tr>
+</tbody></table>
+<p>The registry has <strong>116 fields</strong>. Two duplicate earlier outputs, leaving <strong>43 Ready out of 114</strong>. Many are diagnostics. The earlier <a href="#publisher-validation">ten difficult measures</a> are a different set, still <strong>5/10</strong>. Do not add these counts together.</p>
+<h3 id="mvp-review--what-changed-and-how-we-checked-it">What changed and how we checked it</h3>
+<ol>
+<li><strong>Wrong crawler, wrong page.</strong> Partial names could inherit another crawler’s rules. An index-file allowance could extend to its directory. We now match product names, preserve groups across extra directives, and compare the requested path. The fixed panel covers web search (2 names), AI training (2), AI search (3) and user-requested retrieval (3). It is not a census. The older 67-name root comparison includes controls that do not fetch pages. <a href="../tests/test_robots.py">Tests</a> · <a href="#sources">Name sources</a>.</li>
+<li><strong>Weak evidence looked stronger than it was.</strong> We separated hidden prompts from visible notices and linked article declarations to the right work. <a href="../validation/results-2026-12-16-human-replay.json">18 saved pages</a>: 14/15 paywall and 2/3 subscription comparisons matched. The Daily Record now matches. Stratechery’s paid update and Dailymotion’s teaser still do not. These were known examples, not a fresh accuracy test.</li>
+<li><strong>Missed or misleading interfaces.</strong> The scanner reads published HTTP links as well as HTML. A topic tag or query mentioning MCP is not a server. A link is not a working service. <a href="../tests/test_machine_discovery.py">Machine tests</a> include FlowData, The GTM Directory, Simon Willison, an agent card, and Kasada and Cloudflare headers. <a href="../tests/test_provider_signals.py">Ten provider examples</a> pass 30 marker comparisons, not 30 confirmations of protection.</li>
+<li><strong>Incorrect records or repeat visits.</strong> Duplicate capture IDs, invalid label paths, mixed page/origin resumes and duplicate analysis runs could corrupt comparisons. Those paths now reject bad inputs or avoid double counting. Retries discard cookies, sibling smoke targets wait their turn, and an excessive retry delay defers work. <a href="../tests/test_validation.py">Validation</a> · <a href="../tests/test_runner.py">Runner</a> · <a href="../tests/test_client_safety.py">Client</a>.</li>
+</ol>
+<p><strong>Fresh check:</strong> eight requests to six hosts, including just two HTML pages. <a href="../validation/results-2026-12-16-access-panel.json">14 of 15 saved expectations matched</a>. Kasada’s HTML included an extra Google-specific preview rule missed in the <a href="../validation/labels-2026-12-16-access-panel.json">original label</a>. We confirmed it in the capture and kept the disagreement. The sites were selected using prior observations, not sampled at random.</p>
+<h3 id="mvp-review--try-it-without-contacting-websites">Try it without contacting websites</h3>
+<p>From the repository root after <a href="#start">setup</a>:</p>
+<pre><code class="language-sh">uv run pytest -qs tests/test_access_panel.py tests/test_provider_signals.py tests/test_machine_discovery.py tests/test_publisher_replay.py
+</code></pre>
+<p>The <a href="../validation/access-panel.json">12-site comparison</a> replays short real rules through the scanner. Look for Daring Fireball (one AI search name excluded), Reddit (all ten excluded), and Akamai (unreadable file, not ten denials). Full private captures are checked when present. Without them, the tests use public excerpts, controls and saved results; private-only tests skip. A replay does not say what is live today.</p>
+<p>Optional: to recheck <strong>one</strong> public rules file, use a new output directory. This does not fetch the page or follow redirects.</p>
+<pre><code class="language-sh">uv run python scripts/capture_validation.py --robots-only --no-redirects --targets validation/targets-access-panel.json --case daring-search --output data/validation/daring-check
+</code></pre>
+<h3 id="mvp-review--what-to-check-next-in-order">What to check next, in order</h3>
+<ol>
+<li><strong>Readers:</strong> pair a homepage with a specific article. Find publisher-labeled free, login-only, paid and exhausted-meter responses, including a free article on a paid site. A plan page alone cannot classify the article.</li>
+<li><strong>Crawlers:</strong> freeze a fresh panel with named exceptions, different paths, conflicting <a href="https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/" target="_blank" rel="noopener noreferrer">content preferences</a> and repeated <a href="https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag" target="_blank" rel="noopener noreferrer">page directives</a>. Keep “not stated,” “could not read” and “excluded” distinct.</li>
+<li><strong>Agents and hybrid access:</strong> distinguish an <a href="https://www.rfc-editor.org/rfc/rfc9727.html" target="_blank" rel="noopener noreferrer">API catalog</a>, <a href="https://a2a-protocol.org/latest/specification/agent-card/" target="_blank" rel="noopener noreferrer">agent card</a>, remote MCP link and <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp" target="_blank" rel="noopener noreferrer">in-browser tool</a>. Next, validate public descriptions separately from sign-in, price and tool execution. Do not invoke tools or simulate verified identities.</li>
+<li><strong>Enforcement and payment:</strong> get labeled ordinary and challenged responses for AWS CAPTCHA and Kasada; pair a published bot price with a corresponding payment-required response. Keep delivery clues separate from the action taken. <a href="#providers">Provider gaps</a>.</li>
+<li><strong>Written terms:</strong> leave automated legal conclusions out. On agreed examples, the <a href="#release-test">policy trial</a> found only 8/17 scraping and 5/13 training restrictions. Link to the clause for review.</li>
+</ol>
+<p>For the next pilot, freeze the site list, URL pairs, dates, panel version and expected labels first. Publish the number attempted, comparable, unavailable and excluded for every breakdown. Count sites separately from URLs. Do not average these fields into one openness score.</p>
+
+    </div></details>
+<details class="document" id="release-test">
     <summary>Release test: 30 publishers, two independent readings</summary><div class="document-body">
     <div class="source-line">docs/policy-release.md · <a href="#top">Back to top</a></div>
     <h2 id="release-test--can-the-scanner-read-a-new-publishers-policy">Can the scanner read a new publisher’s policy?</h2>
@@ -3952,9 +4059,9 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
     <summary>Technical registry: all field keys</summary><div class="document-body">
     <div class="source-line">docs/signals.md · <a href="#top">Back to top</a></div>
     <h2 id="signals--signal-table">Signal table</h2>
-<p>This is the full 113-field registry, not 113 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.</p>
+<p>This is the full 116-field registry, not 116 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.</p>
 <p><strong>Code exists</strong> answers whether a collector path is implemented. <strong>Live checked</strong> answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. <strong>Maturity</strong> describes the claim&#39;s limits: MVP, Limited, Alias, or Ready; see <a href="#validation">the criteria</a>.</p>
-<p>Current totals: <strong>113 code paths, 66 fields with matching live comparisons, 43 Ready</strong>. These are separate counts. The <a href="web-openness-review.html">readable progress page</a> shows each field&#39;s question, possible answers, relevant access types, and progress. It calls scoped Ready fields <strong>Complete</strong>; this does not mean universal coverage. See the <a href="#latest">ten-signal pilot</a>, <a href="#access-evidence">AI policy and HTTP access results, plus the top ten gaps</a>, <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">page declarations and DNS</a>, <a href="#responses">seven response fields</a>, <a href="#discovery">earlier ten</a> and <a href="#ready">first four</a>.</p>
+<p>Current totals: <strong>116 code paths, 68 fields with matching live comparisons, 43 Ready</strong>. <a href="#mvp-review">First-release scope and audit</a> · <a href="access-atlas.html#evidence">Progress by access type</a> · <a href="#validation">Validation history</a>.</p>
 <p>Groups describe use: <strong>Crawlers</strong>, <strong>Humans</strong>, <strong>Discovery</strong>, <strong>Policy</strong>, <strong>Cost</strong>, <strong>Preservation</strong>, <strong>Context</strong> (infrastructure), and <strong>Diagnostic</strong> (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With <code>--page</code>, they concern the selected <code>target_url</code>, including legacy <code>homepage_*</code> keys; they never describe the whole site.</p>
 <table>
 <thead>
@@ -4309,6 +4416,33 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td align="center">Y</td>
 <td align="center">N</td>
 <td>Limited</td>
+</tr>
+<tr>
+<td><code>crawler.purpose_policies</code></td>
+<td>Crawlers</td>
+<td>Which of ten bots do the rules exclude from this URL?</td>
+<td>Evaluate the selected path for web search, AI training, AI search and user-requested names; list allowed and disallowed names per group, including wildcard defaults.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>MVP</td>
+</tr>
+<tr>
+<td><code>crawler.content_signals</code></td>
+<td>Policy</td>
+<td>Which search, AI input, training or reuse preferences does the site publish?</td>
+<td>Record distinct Content-Signal values in robots.txt, keeping conflicting values; do not infer a site-wide rule or assign them to specific bots.</td>
+<td align="center">Y</td>
+<td align="center">Y</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><code>crawler.page_directives</code></td>
+<td>Crawlers</td>
+<td>Does this HTML response state indexing or preview rules?</td>
+<td>Read recognized X-Robots-Tag and robots or selected engine meta directives separately by audience; do not infer actual indexing.</td>
+<td align="center">Y</td>
+<td align="center">N</td>
+<td>MVP</td>
 </tr>
 <tr>
 <td><code>crawler.robots_exists</code></td>
@@ -4764,7 +4898,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td><code>agent.interface_links</code></td>
 <td>Discovery</td>
 <td>The combined set of candidate machine-interface links.</td>
-<td>Classify selected homepage links by URL patterns.</td>
+<td>Check HTML and HTTP Link headers for service relations, API catalogs, agent skills and sign-in guides, without calling tools.</td>
 <td align="center">Y</td>
 <td align="center">N</td>
 <td>Limited</td>
@@ -4791,7 +4925,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td><code>agent.oauth_metadata</code></td>
 <td>Discovery</td>
 <td>Links resembling OAuth or OpenID discovery metadata.</td>
-<td>Match linked discovery paths without authenticating or verifying them.</td>
+<td>Match discovery links, including OAuth protected-resource metadata; never authenticate.</td>
 <td align="center">Y</td>
 <td align="center">N</td>
 <td>Limited</td>
@@ -4800,7 +4934,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td><code>agent.mcp</code></td>
 <td>Discovery</td>
 <td>Links that look related to Model Context Protocol.</td>
-<td>Match candidate URLs without establishing an operating MCP service.</td>
+<td>Check MCP hosts and paths, not query text; never call a tool.</td>
 <td align="center">Y</td>
 <td align="center">N</td>
 <td>Limited</td>
@@ -4809,7 +4943,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td><code>agent.a2a</code></td>
 <td>Discovery</td>
 <td>Links that look related to Agent-to-Agent interfaces.</td>
-<td>Match candidate URLs; results may overlap agent-card links.</td>
+<td>Check A2A and current or legacy agent-card paths, not actual capabilities.</td>
 <td align="center">Y</td>
 <td align="center">N</td>
 <td>Limited</td>
@@ -4827,7 +4961,7 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <td><code>agent.api_documentation</code></td>
 <td>Discovery</td>
 <td>Candidate API or developer documentation links.</td>
-<td>Match selected API/developer path names in homepage links.</td>
+<td>Check service-doc relations and selected API or developer paths.</td>
 <td align="center">Y</td>
 <td align="center">N</td>
 <td>Limited</td>
@@ -5281,12 +5415,12 @@ uv run pytest tests/test_core_collection.py tests/test_signal_docs.py
 <p>The current scanner visits a homepage and a small set of public resources. It reads crawler rules, records responses, and looks for access-related declarations and hints. It does not test every page, represent a typical human visitor, or determine a site&#39;s complete legal policy.</p>
 <h3 id="start--what-exists">What exists</h3>
 <ul>
-<li>Small Python probes collect 113 fields into JSON snapshots.</li>
+<li>Small Python probes collect 116 fields into JSON snapshots.</li>
 <li>A resumable batch runner tracks jobs in SQLite.</li>
 <li>An exporter produces scan, observation, and change tables.</li>
 <li>Offline tests check known inputs; live checks expose failures on real websites.</li>
 </ul>
-<p>Many fields are debugging context rather than measures of openness. All 113 have code; 66 have matching real-site comparisons, and 43 are Ready within defined scopes. Start with the <a href="web-openness-review.html">progress page</a>, <a href="#latest">latest test coverage</a>, and <a href="#sources">reference catalogs</a>. <a href="#providers">Provider detection</a> remains incomplete; do not read a product clue as proof of blocking.</p>
+<p>Many fields are debugging context rather than measures of openness. All 116 have code; 68 have matching real-site comparisons, and 43 are Ready within defined scopes. Start with the <a href="access-atlas.html#evidence">signal progress table</a>, <a href="#mvp-review">first-release audit</a>, and <a href="#sources">reference catalogs</a>. <a href="#providers">Provider detection</a> remains incomplete; do not read a product clue as proof of blocking.</p>
 <p>For a quick example, open the <a href="access-atlas.html#progress">Access Atlas</a> or read <a href="#publisher-validation">which priority signals passed and what remains</a>.</p>
 <h3 id="start--first-hour">First hour</h3>
 <pre><code class="language-bash">git clone https://github.com/shayne-longpre/web-openness-index.git
@@ -5297,7 +5431,7 @@ make check
 <p>Read <a href="#architecture">architecture</a> to find the code, then choose one signal family. Compare its documented claim with its tests and implementation. Keep live scans small and follow the <a href="#scanner">scanner policy</a>.</p>
 <h3 id="start--next-three-tasks">Next three tasks</h3>
 <ol>
-<li><strong>Check the labels.</strong> Recover the URLs and scan outputs behind Abigail&#39;s review, or label new examples independently. Choose clear positive, negative, and ambiguous examples; record the expected findings before running the detector.</li>
+<li><strong>Replay 12 sites.</strong> Run <code>uv run pytest -qs tests/test_access_panel.py</code> offline. Compare a wildcard rule, a named exception and a missing file. Write expected answers for new cases before running the detector.</li>
 <li><strong>Extend the validated core.</strong> Collect operator-labeled challenge and ordinary-response pairs, or label a new page-level declaration. Follow <a href="#validation">the validation checklist</a>, fix mismatches, and update the table; do not promote a field solely because unit tests pass.</li>
 <li><strong>Run a small pilot.</strong> Include batch job outcomes in exports and review privacy before publishing. Scan a reviewed domain list, inspect missing results, then make the <a href="#plots">first plots</a>. Increase sample size only when the results justify it.</li>
 </ol>
@@ -5381,7 +5515,7 @@ make check
 <p>Inspect declarations, raw headers/markup, or documented operator behavior—not just the collector&#39;s own output. For a paywall, label the page and whether content is actually blocked; a loaded vendor script is a different claim. Preserve only necessary evidence, not full pages or cookie values.</p>
 <p>Keep live comparisons outside CI: websites change. Use offline fixtures in CI and repeat the live cases before changing a readiness label. Publish counts of matches, mismatches, and unavailable cases; do not convert hand-assigned confidence scores into accuracy estimates.</p>
 <h3 id="validation--current-evidence">Current evidence</h3>
-<p>The <a href="#latest">ten-signal pilot</a> includes the <a href="#prose-confirmation">bounded browser comparison</a>, scoped bot purposes and explicit licenses; the <a href="#access-evidence">prior tranche</a> covers AI root policies and final HTTP responses. Together with the <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">HTML/DNS</a>, <a href="#responses">response</a>, <a href="#discovery">discovery</a> and <a href="#ready">core</a> tranches, <strong>43 fields are Ready; 66 have matching live evidence</strong>. The <a href="#providers">provider audit</a> retains its initial label mismatches and unvalidated products. The <a href="#live">earlier record</a> preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
+<p>The <a href="#latest">ten-signal pilot</a> includes the <a href="#prose-confirmation">bounded browser comparison</a>, scoped bot purposes and explicit licenses; the <a href="#access-evidence">prior tranche</a> covers AI root policies and final HTTP responses. Together with the <a href="#mvp-review">December pilot</a>, <a href="#rules-report">crawler rules</a>, <a href="#access-report">feeds and HTTP refusals</a>, <a href="#html-dns">HTML/DNS</a>, <a href="#responses">response</a>, <a href="#discovery">discovery</a> and <a href="#ready">core</a> tranches, <strong>43 fields are Ready; 68 have matching live evidence</strong>. The <a href="#providers">provider audit</a> retains its initial label mismatches and unvalidated products. The <a href="#live">earlier record</a> preserves the unavailable publisher case. These reports overlap: do not sum comparisons as independent samples. Earlier positive <code>llms.txt</code> cases remain in the <a href="#review--live-checks">original review</a>.</p>
 <p>Abigail&#39;s descriptive table lacks the per-site records needed to reconstruct her comparisons. Recover those where possible and add independently labeled cases. Do not infer correctness from agreement with our own detector output or promote fields solely because tests pass.</p>
 
     </div></details>
@@ -5391,9 +5525,9 @@ make check
     <h2 id="readme--web-openness-observatory">Web Openness Observatory</h2>
 <p>We study how websites allow, restrict, and describe access to their public content. The scanner checks a site&#39;s homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.</p>
 <p><a href="access-atlas.html">Open the Access Atlas</a> · <a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#publisher-validation">Six priority signals: latest evidence</a></p>
-<p>Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The <a href="access-atlas.html#evidence">signal progress table</a> groups fields by access question, shows how many are Ready, and opens to the evidence for each. The <a href="web-openness-review.html">validation handbook</a> has the full test reports. Rebuild the atlas with <code>python3 scripts/build_atlas.py</code>.</p>
+<p>Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The <a href="access-atlas.html#evidence">signal progress table</a> groups fields by access question, shows how many are Ready, and opens to the evidence for each. For the proposed 20-field first release, see the <a href="#mvp-review">MVP audit</a>. The <a href="web-openness-review.html">validation handbook</a> has the full test reports. Rebuild the atlas with <code>python3 scripts/build_atlas.py</code>.</p>
 <h3 id="readme--what-works-today">What works today</h3>
-<p>The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 113 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>66 fields have matching live comparisons; 43 are Ready within defined scopes</strong> (<a href="#latest">latest validation</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
+<p>The Python collector has code paths for 116 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 116 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>68 fields have matching live comparisons; 43 are Ready within defined scopes</strong> (<a href="#mvp-review">first-release audit</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
 <p>Choose sites from the <a href="#site-index">ranked site catalog</a>: 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.</p>
 <p><a href="#sources">Reference catalogs</a> now connect Cloudflare&#39;s bot directory and Tranco rankings to reproducible offline snapshots. Website categories still need human review before sampling. The <a href="#providers">provider audit</a> separates documented markers, matching examples and unvalidated gaps.</p>
 <p>We do not publish an openness score. The next task is to extend the small labeled validation set, fix mismatches, and report remaining uncertainty.</p>
@@ -5431,7 +5565,7 @@ uv run web-openness scan https://your-domain.example --json
 </tr>
 <tr>
 <td><a href="#signals">Signals</a></td>
-<td>All 113 fields, plain-language definitions, maturity</td>
+<td>All 116 fields, plain-language definitions, maturity</td>
 </tr>
 <tr>
 <td><a href="#validation">Validation</a></td>
@@ -6216,8 +6350,8 @@ Live sites are appropriate for drift and safety checks, but not stable detector 
     <summary>Coverage note</summary><div class="document-body">
     <div class="source-line">docs/measurement_coverage.md · <a href="#top">Back to top</a></div>
     <h2 id="coverage--measurement-coverage">Measurement coverage</h2>
-<p>The complete, current reference is the <a href="#signals">signal table</a>. It lists all 113 registered fields, what they actually measure, and whether their implementations have been checked against labeled live examples.</p>
-<p>For evidence and remaining gaps, read the <a href="#access-evidence">latest live checks</a>. For promotion criteria, read <a href="#validation">validation</a>.</p>
+<p>The complete, current reference is the <a href="#signals">signal table</a>. It lists all 116 registered fields, what they actually measure, and whether their implementations have been checked against labeled live examples.</p>
+<p>For evidence and remaining gaps, read the <a href="#mvp-review">first-release audit</a>. For promotion criteria, read <a href="#validation">validation</a>.</p>
 <p>The old “110 operational signals” count meant that code paths existed. It did not establish accuracy, relevance to openness, or independent measures. Do not use that count as a completion percentage.</p>
 
     </div></details>
