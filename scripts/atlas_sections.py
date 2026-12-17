@@ -24,30 +24,83 @@ IMPORTANCE = {
     "Context": "Describes the site or scan.",
 }
 
-# A proposed reporting set, not the older ten-signal validation challenge.
-# Order within each section is editorial. Never use it as a numerical weight.
-FIRST_RELEASE = (
-    "human.paywall_detected",
-    "human.login_required",
-    "economic.subscription_required",
-    "human.http_access_disposition",
-    "infrastructure.challenge_response",
-    "human.rate_limited",
-    "crawler.purpose_policies",
-    "crawler.content_signals",
-    "crawler.declared_path_policies",
-    "crawler.page_directives",
-    "crawler.browser_http_difference",
-    "crawler.bot_categories",
-    "infrastructure.bot_management_hints",
-    "agent.openapi",
-    "agent.mcp",
-    "agent.agent_card",
-    "agent.tollbit_gateway",
-    "metadata.feeds",
-    "agent.interface_links",
-    "infrastructure.cdn",
+
+# Each check has one reporting question. The order is not a numerical weight.
+def _question(topic: str, title: str, limit: str, *fields: str) -> dict[str, str | tuple[str, ...]]:
+    return {"topic": topic, "title": title, "limit": limit, "fields": fields}
+
+
+QUESTIONS = (
+    _question(
+        "Readers",
+        "Must a reader pay or sign in?",
+        "We look for a paid notice, sign-in requirement or subscription "
+        "declaration. A missing clue does not mean free access.",
+        "human.paywall_detected",
+        "human.login_required",
+        "economic.subscription_required",
+    ),
+    _question(
+        "Readers",
+        "What happened to the request?",
+        "We record the status, rate limit and known challenge markers. Even a "
+        "success code can accompany a challenge.",
+        "human.http_access_disposition",
+        "infrastructure.challenge_response",
+        "human.rate_limited",
+    ),
+    _question(
+        "Crawlers",
+        "Which crawlers does this page exclude?",
+        "We test ten names against the requested path and the default rule. We "
+        "never impersonate a bot.",
+        "crawler.purpose_policies",
+        "crawler.declared_path_policies",
+        "crawler.bot_categories",
+    ),
+    _question(
+        "Reuse",
+        "What reuse or previews does the site ask for?",
+        "We record preferences about training, indexing and previews. They do not "
+        "establish legal rights.",
+        "crawler.content_signals",
+        "crawler.page_directives",
+    ),
+    _question(
+        "Browsers",
+        "Does a browser show different prose?",
+        "We compare paragraphs from two visits. Different text does not prove that "
+        "a site targeted a crawler.",
+        "crawler.browser_http_difference",
+    ),
+    _question(
+        "Agents",
+        "What can software discover?",
+        "Feeds and tool links are leads. We check the structure of an advertised "
+        "API description only when the rules permit.",
+        "agent.openapi",
+        "agent.mcp",
+        "agent.agent_card",
+        "metadata.feeds",
+        "agent.interface_links",
+    ),
+    _question(
+        "Agents",
+        "Is there a sign of a licensing gateway?",
+        "A TollBit domain record suggests a route to licensing. We do not sign up, "
+        "pay or check prices.",
+        "agent.tollbit_gateway",
+    ),
+    _question(
+        "Context",
+        "Which delivery services left a trace?",
+        "Delivery and bot-control clues help explain a response. They cannot tell "
+        "us which settings are active.",
+        "infrastructure.bot_management_hints",
+        "infrastructure.cdn",
+    ),
 )
+FIRST_RELEASE = tuple(key for question in QUESTIONS for key in question["fields"])
 
 
 def _group(

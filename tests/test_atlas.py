@@ -140,6 +140,33 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         page.on("request", lambda r: requests.append(r.url))
         # No server, browser visit to a publisher, or network even for the main document.
         page.set_content(PAGE.read_text())
+
+        def view(name: str) -> None:
+            page.locator(f'nav a[href="#{name}"]:visible').first.click()
+            page.locator(f'nav a[href="#{name}"][aria-current="page"]:visible').first.wait_for(
+                timeout=3000
+            )
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        assert page.locator("#page-grid tbody tr").count() == 7
+        assert "The GTM Directory" in page.locator("#page-detail").inner_text()
+        page.locator("#page-grid [data-case=new-scientist-paid] button").click()
+        assert "8 of 10" in page.locator("#page-detail").inner_text()
+        page.locator("#page-detail summary").click()
+        assert "isAccessibleForFree=false" in page.locator("#page-detail").inner_text()
+        for cohort, count in (("restricted", 4), ("controls", 5), ("all", 30)):
+            page.locator("#page-cohort").select_option(cohort)
+            assert page.locator("#page-grid tbody tr").count() == count
+        assert page.locator("#page-grid [data-case=http-auth]").inner_text().find("Sign-in") >= 0
+        view("first-release")
+        assert page.locator("#release-total").inner_text() == "First release: 20 of 20 Ready"
+        assert page.locator("#questions .question").count() == 8
+        assert page.locator("#questions .question details").count() == 20
+        page.locator("#questions .question > summary").first.click()
+        page.locator("#questions .question details summary").first.click()
+        page.locator("#questions .field-content").first.wait_for()
+        assert "disagreed" in page.locator("#questions .field-content").first.inner_text()
+        view("evidence")
         visible = page.locator("#field-list .signal-row:not([hidden])")
         assert set(visible.evaluate_all("rows => rows.map(r => r.dataset.key)")) == set(guide)
         sections = page.locator(".guide-section:not([hidden])")
@@ -181,8 +208,7 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         assert (
             page.locator("#guide-total").inner_text() == "48% complete · 55 of 114 measures Ready"
         )
-        assert page.locator("#release-total").inner_text() == "First release: 20 of 20 Ready"
-        page.locator("#show-release").click()
+        view("checks")
         assert visible.count() == 20
         assert visible.first.get_attribute("data-key") == "human.paywall_detected"
         assert visible.locator(".v1").count() == 20
@@ -195,7 +221,7 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         ]
         page.locator("#field-status").select_option("Ready")
         assert visible.count() == 20
-        page.get_by_role("button", name="Latest checks (5)").click()
+        view("latest-checks")
         assert visible.count() == 5
         assert set(visible.locator(".badge").all_text_contents()) == {"Ready"}
         for question in visible.get_by_role("button").all():
@@ -206,8 +232,16 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             evidence = detail.get_by_role("link", name="See examples and limits")
             assert "/docs/" in str(evidence.get_attribute("href"))
             question.click()
-        page.get_by_role("button", name="Clear filters").click()
+        view("evidence")
         assert visible.count() == len(guide)
+        view("compare")
+        view("rules")
+        assert page.locator("#rank-chart button").count() == 29
+        assert "24 of 29" in page.locator("#rank-summary").inner_text()
+        page.locator("#rank-band").select_option("2")
+        assert "7 of 12" in page.locator("#rank-summary").inner_text()
+        page.locator("#rank-chart button:has(.unknown)").first.click()
+        assert "unknown" in page.locator("#rank-detail").inner_text()
         panel_rows = page.locator("#purpose-examples tbody tr")
         assert panel_rows.count() == 12
         assert (
@@ -218,8 +252,16 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             panel_rows.filter(has_text="akamai.com").locator("td").all_text_contents()[:4]
             == ["Unknown"] * 4
         )
+        calendar = panel_rows.filter(has_text="calendar.google.com")
+        assert calendar.locator("td").first.inner_text() == "2 of 2"
+        page.locator("#which-path").select_option("root")
+        assert calendar.locator("td").first.inner_text() == "0 of 2"
+        assert (
+            panel_rows.filter(has_text="akamai.com").locator("td").first.inner_text() == "Unknown"
+        )
         page.locator("#panel-names summary").click()
         assert "perplexity-user" in page.locator("#panel-names").inner_text()
+        view("lead")
         assert page.get_by_role("heading", name="Three pages loaded.", exact=False).is_visible()
         assert page.locator("#publisher-cases article").count() == 3
         plans = page.locator("#documented-offers tr")
@@ -227,13 +269,25 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         paid_and_free = plans.filter(has=page.get_by_role("link", name="Stratechery", exact=True))
         assert "Free option · Paid subscription" in paid_and_free.inner_text()
         assert plans.get_by_role("link").count() == plans.count()
+        view("machines")
+        assert page.locator("#machine-chart strong").all_text_contents() == [
+            "10 of 14",
+            "4 of 14",
+            "3 of 14",
+        ]
+        page.locator("#machine-chart summary").nth(1).click()
+        assert "socionet.cz" in page.locator("#machine-chart").inner_text()
+        assert "newsweek.com" in page.locator("#gateways").inner_text()
+        assert "2 of 4" in str(page.locator("#api-total").text_content())
+        view("progress")
+        page.locator("#history > summary").click()
         assert (
             page.get_by_role("region", name="Six priority measures in focus")
             .locator("tbody tr")
             .count()
             == 6
         )
-        page.locator("details:has(#policy-scorecard) > summary").click()
+        page.locator("#history details > summary").click()
         cards = page.locator("#policy-scorecard tbody tr")
         reports = [
             Path(href).stem
@@ -263,10 +317,12 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             page.get_by_role("link", name="Six decisions & source records").get_attribute("href")
             or ""
         )
-        assert page.get_by_text("Look at LinkedIn.", exact=True).is_visible()
-        assert "2 of 4" in page.locator("#api-total").inner_text()
+        page.locator("#providers summary").click()
         assert "1 of 2" in page.locator("#provider-total").inner_text()
         assert page.locator("#comparison-table tbody tr").count() == 5
+        view("compare")
+        view("rules")
+        assert page.get_by_text("Look at LinkedIn.", exact=True).is_visible()
 
         matrix = page.locator("#rules-matrix")
         assert matrix.locator("tbody tr").count() == 7
@@ -286,6 +342,8 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         ]
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
+        view("first-release")
+        view("evidence")
         page.locator("#field-status").select_option("Ready")
         for section in sections.all():
             i = names.index(section.locator("h3").inner_text())
