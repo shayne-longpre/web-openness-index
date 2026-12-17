@@ -10,6 +10,10 @@ const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
   ['mvp-review', 'First release: what to measure and what still needs checking', 'docs/mvp-review.md'],
+  ['technical-release', 'Seven technical measures: evidence and limits', 'docs/readiness-technical.md'],
+  ['reader-followup', 'Paid and free articles: two repaired misses', 'docs/reader-followup.md'],
+  ['machine-followup', 'What agent links actually show', 'docs/machine-followup.md'],
+  ['provider-followup', 'Which delivery markers matched?', 'docs/provider-followup.md'],
   ['release-test', 'Release test: 30 publishers, two independent readings', 'docs/policy-release.md'],
   ['evidence-requests', 'What an operator can share', 'docs/operator-evidence-request.md'],
   ['unseen-transfer', 'Does the policy reader transfer to new publishers?', 'docs/policy-transfer.md'],

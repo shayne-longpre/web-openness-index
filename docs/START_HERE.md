@@ -13,7 +13,7 @@ The current scanner visits a homepage and a small set of public resources. It re
 - An exporter produces scan, observation, and change tables.
 - Offline tests check known inputs; live checks expose failures on real websites.
 
-Many fields are debugging context rather than measures of openness. All 116 have code; 68 have matching real-site comparisons, and 43 are Ready within defined scopes. Start with the [signal progress table](access-atlas.html#evidence), [first-release audit](mvp-review.md), and [reference catalogs](reference-sources.md). [Provider detection](provider-coverage.md) remains incomplete; do not read a product clue as proof of blocking.
+Many fields are debugging context rather than measures of openness. All 116 have code; 72 have matching real-site comparisons, and 50 are Ready within defined scopes. Start with the [signal progress table](access-atlas.html#evidence), [first-release audit](mvp-review.md), and [reference catalogs](reference-sources.md). [Provider detection](provider-coverage.md) remains incomplete; do not read a product clue as proof of blocking.
 
 For a quick example, open the [Access Atlas](access-atlas.html#progress) or read [which priority signals passed and what remains](publisher-validation.md).
 

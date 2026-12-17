@@ -75,8 +75,50 @@ def test_signal_table_covers_registry_exactly_once() -> None:
 def test_ready_labels_have_scopes_and_varied_matching_evidence() -> None:
     table = (ROOT / "docs/signals.md").read_text()
     ready = set(re.findall(r"^\| `([^`]+)` \|.*\| Ready \|$", table, re.MULTILINE))
-    # The browser scope uses several independently dated reports (checked below).
-    assert ready == set.union(*READY_REPORTS.values(), {"crawler.browser_http_difference"})
+    # Several scopes use separate live and corrected comparisons, checked below.
+    assert ready == set.union(
+        *READY_REPORTS.values(),
+        {
+            "crawler.browser_http_difference",
+            "crawler.purpose_policies",
+            "crawler.content_signals",
+            "crawler.page_directives",
+            "infrastructure.cdn",
+            "agent.mcp",
+            "agent.agent_card",
+            "agent.interface_links",
+        },
+    )
+
+
+def test_release_evidence_keeps_varied_examples_and_controls() -> None:
+    directory = ROOT / "validation"
+    for source, signals in (
+        ("machine", ["agent.mcp", "agent.agent_card", "agent.interface_links"]),
+        ("provider", ["infrastructure.cdn"]),
+    ):
+        report = json.loads((directory / f"results-2026-12-16-{source}-followup.json").read_text())
+        for signal in signals:
+            checks = [r for r in report["results"] if r["signal"] == signal]
+            assert all(r["result"] == "match" for r in checks)
+            for state in ("observed", "no_evidence"):
+                assert len({r["case"] for r in checks if r["actual_outcome"] == state}) >= 2
+    cases = json.loads((directory / "crawler-followup.json").read_text())["cases"]
+    for field in ("tags", "uses"):
+        for positive in (True, False):
+            assert (
+                len(
+                    {
+                        case["url"].split("/")[2]
+                        for case in cases
+                        if case[field] is not None and bool(case[field]) is positive
+                    }
+                )
+                >= 2
+            )
+    panel = json.loads((directory / "access-panel.json").read_text())["cases"]
+    assert {str(c["denied"]) for c in panel} >= {"None", "all", "[]"}
+    assert sum(isinstance(c["denied"], list) and bool(c["denied"]) for c in panel) >= 4
 
 
 def test_browser_ready_scope_has_changed_unchanged_and_failed_predictions() -> None:

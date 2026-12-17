@@ -8,7 +8,7 @@ Download the atlas HTML and open it in a browser; it works offline. It compares 
 
 ## What works today
 
-The Python collector has code paths for 116 fields, a resumable batch runner, and CSV/JSON exports. These are **not 116 validated measures of openness**: some are diagnostics, hints, or duplicates. **68 fields have matching live comparisons; 43 are Ready within defined scopes** ([first-release audit](docs/mvp-review.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+The Python collector has code paths for 116 fields, a resumable batch runner, and CSV/JSON exports. These are **not 116 validated measures of openness**: some are diagnostics, hints, or duplicates. **72 fields have matching live comparisons; 50 are Ready within defined scopes** ([first-release audit](docs/mvp-review.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
 
 Choose sites from the [ranked site catalog](docs/site-catalog.md): 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.
 

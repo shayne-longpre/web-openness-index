@@ -80,29 +80,6 @@ async def _scan(html: str, *, link: str = "", spec: str | None = None) -> dict[s
     return result.observations
 
 
-@pytest.mark.parametrize(
-    "page,href,mcp,card",
-    [
-        ("https://simonwillison.net/", "/tags/model-context-protocol/", False, False),
-        ("https://content.piyushc.com/ai-policy", "/.well-known/agent-card.json", False, True),
-        (
-            "https://flowdata.one/en/help/flowdata-start/flowdata-api-documentation-and-openapi",
-            "https://flowdata.one/en/mcp",
-            True,
-            False,
-        ),
-        ("https://thegtmdirectory.com/ai-policy", "/mcp", True, False),
-    ],
-)
-async def test_captured_agent_links(page: str, href: str, mcp: bool, card: bool) -> None:
-    """Minimized Nov 28 to Dec 2 captures, replayed locally; never request the target."""
-    items = await _scan(f'<base href="{page}"><a href="{href}">Link</a>')
-    expected = [str(httpx.URL(page).join(href))]
-    assert items["agent.mcp"].value == (expected if mcp else [])
-    assert items["agent.agent_card"].value == (expected if card else [])
-    assert items["agent.a2a"].value == (expected if card else [])
-
-
 async def test_captured_kasada_discovery_header() -> None:
     # www.kasada.io, 2026-11-28. These are notices, not proof that any
     # interface works or that any particular bot defense is enabled.
@@ -241,6 +218,46 @@ async def test_limits_do_not_fabricate_a_target_or_prove_absence() -> None:
     )
     assert items["agent.mcp"].outcome == ObservationOutcome.ERROR
     assert items["legal.policy_links"].outcome == ObservationOutcome.NO_EVIDENCE
+
+
+async def test_repeated_navigation_does_not_hide_a_distinct_service() -> None:
+    items = await _scan('<a href="/mcp">MCP</a>' * 70 + '<a href="/agent-card.json">Card</a>')
+    assert items["agent.agent_card"].value == ["https://example.org/agent-card.json"]
+    assert len(items["agent.interface_links"].value) == 2
+
+
+async def test_same_site_compares_to_response_not_document_base() -> None:
+    items = await _scan(
+        '<base href="https://other.org/"><a href="/mcp">External</a>'
+        '<a href="https://tools.example.org/mcp">Sibling</a>'
+        '<a href="https://nonpublic.invalid/mcp">Unknown suffix</a>'
+    )
+    assert [x["same_site"] for x in items["agent.interface_links"].value] == [False, True, None]
+
+
+async def test_assets_and_article_slugs_are_not_machine_interface_declarations() -> None:
+    items = await _scan(
+        '<link rel="canonical" href="/mcp"><link rel="preload" href="/agent-card.json">'
+        '<link rel="stylesheet" href="/mcp/app.css"><a href="/mcp-launch-news">Article</a>'
+        '<a href="/img/agent-card.svg">Image</a><a href="/posts/agent-card-explainer">News</a>'
+    )
+    assert items["agent.interface_links"].outcome == ObservationOutcome.NO_EVIDENCE
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        '</old>; title="unfinished, </mcp>; rel="service-doc"',
+        "broken",
+        "<https://[>; rel=service-doc",
+    ],
+)
+async def test_broken_header_does_not_erase_html_or_turn_missing_links_into_absence(
+    bad: str,
+) -> None:
+    items = await _scan('<a href="/mcp">MCP</a>', link=bad)
+    assert items["agent.mcp"].value == ["https://example.org/mcp"]
+    assert items["agent.agent_card"].outcome == ObservationOutcome.ERROR
 
 
 async def test_invalid_large_json_number_does_not_erase_other_evidence() -> None:

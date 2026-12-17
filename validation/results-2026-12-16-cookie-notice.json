@@ -1,0 +1,28 @@
+{
+  "labels_sha256": "3d60fa6ff4920177e2d829cd7c9a474888a109ce58f327c1da221f3126f9232b",
+  "capture_code_sha256": "498100ba17fec79015f3510feb09ecfc4ce1f2f29d7429657d0ad93a5466ea86",
+  "mode": "live_capture",
+  "counts": {
+    "mismatch": 1
+  },
+  "signal_count": 1,
+  "case_count": 1,
+  "results": [
+    {
+      "case": "retail-notice",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "value_path": [],
+      "evidence": "The operator lists Akamai bot-management cookies. Check whether the rules or HTML response actually sets a supported name.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "cloudflare"
+      ],
+      "result": "mismatch",
+      "snapshot_run_id": "9b42a4e3-520d-4a14-ad38-d1f8618f1ddc"
+    }
+  ]
+}

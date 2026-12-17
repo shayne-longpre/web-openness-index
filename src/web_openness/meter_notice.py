@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 MARKER = "text:exhausted-meter-paid-offer"
 UNKNOWN_BRANCH = "\ufffc"  # An AMP entitlement branch is unknown text, not the empty string.
@@ -20,6 +21,13 @@ _OFFER = re.compile(
     re.I,
 )
 _AMOUNT = r"[€£$](?:[1-9]\d{0,4}(?:\.\d{1,2})?|0\.(?:0[1-9]|[1-9]\d?))"
+_RECURRING = rf"{_AMOUNT}\s*/\s*(?:month|year)"
+_PLAN_PRICE = re.compile(rf"{_RECURRING}(?: or {_RECURRING})?", re.I)
+_PLAN_NAME = re.compile(r"subscribe to (.{1,80}) for full access[.!]?", re.I)
+_PLAN_COVERAGE = re.compile(r"with (.{1,80}) you get access to the subscriber-only", re.I)
+_POST = "wp-block-post-content"
+_PANEL = "passport-marketing-page"
+_LOGGED_OUT = "wp-block-passport-logged-out-view"
 # A term price may be an introductory amount in cents. Keep this separate
 # from billing disclosures; a zero-cent authorization is not a purchase price.
 _TERM_AMOUNT = rf"(?:only )?(?:{_AMOUNT}|[1-9][0-9]?¢)"
@@ -100,13 +108,15 @@ _AMP_CONDITIONAL = {
     "subscriptions-section",
 }
 _GHOST_PARTS = {
-    "body": "post-template",
-    "article": "single-post",
-    "div": "gh-content",
-    "section": "gh-cta",
-    **dict.fromkeys(("h2", "h3", "h4"), "gh-cta-title"),
+    "body": ("post-template",),
+    "article": ("single-post", "post-section"),
+    "div": ("gh-content", "post-content", "members-cta"),
+    "section": ("gh-cta",),
+    **dict.fromkeys(("h2", "h3", "h4"), ("gh-cta-title",)),
 }
 _GHOST_PATH = ["post-template", "main", "single-post", "gh-content", "gh-cta"]
+_MEMBERS_PATH = ["post-template", "main", "post-section", "post-content", "members-cta"]
+_POST_PARTS = {"single-post", "post-section"}
 
 
 def hidden_or_conditional(attrs: dict[str, str]) -> bool:
@@ -132,6 +142,10 @@ class _Node:
     blocks: int = 0
     ghost_part: str = ""
     ghost_heading: str = ""
+    wp_part: str = ""
+    plan: str = ""
+    plan_price: bool = False
+    category_href: str = ""
 
 
 class MeterNotice:
@@ -145,6 +159,23 @@ class MeterNotice:
         self.disabled = False
         self._ghost_articles = 0
         self._ghost_heading = ""
+        self._categories: set[str] = set()
+        self._paid_category = ""
+
+    def paid_category(self, page_url: str) -> bool:
+        """A paid plan explicitly names this post's category, not merely the publication."""
+        if self.disabled or not self._paid_category:
+            return False
+        try:
+            link, page = urlsplit(self._paid_category), urlsplit(page_url)
+        except ValueError:
+            return False
+        return (
+            (link.scheme, link.netloc) == (page.scheme, page.netloc)
+            and not link.query
+            and not link.fragment
+            and link.path.removesuffix("/") in self._categories
+        )
 
     @property
     def accepts_notice(self) -> bool:
@@ -177,11 +208,23 @@ class MeterNotice:
             or (tag in {"dialog", "details"} and "open" not in attrs)
             or hidden_or_conditional(attrs)
         )
-        part = _GHOST_PARTS.get(tag, "")
-        if suppressed or part not in attrs.get("class", "").split():
-            part = ""
-        self._ghost_articles += part == "single-post"
-        self.stack.append(_Node(tag, suppressed, self._chars, ghost_part=part))
+        css = [] if suppressed else attrs.get("class", "").split()
+        part = next((p for p in _GHOST_PARTS.get(tag, ()) if p in css), "")
+        self._ghost_articles += part in _POST_PARTS
+        item = _Node(tag, suppressed, self._chars, ghost_part=part)
+        if tag == "body" and "single-post" in css:
+            self._categories = {
+                "/category/" + c.removeprefix("category-")
+                for c in css
+                if re.fullmatch(r"category-[a-z0-9][a-z0-9-]{0,100}", c)
+            }
+        if self._categories and not suppressed:
+            if tag == "div":
+                parts = {_POST, _PANEL, _LOGGED_OUT}
+                item.wp_part = next((c for c in css if c in parts), "")
+            elif tag == "a":
+                item.category_href = attrs.get("href", "")[:4097]
+        self.stack.append(item)
         return starts_condition
 
     def data(self, value: str) -> None:
@@ -209,22 +252,29 @@ class MeterNotice:
         del self.stack[index:]
         if item.suppressed or malformed:
             return
-        if item.ghost_part == "gh-cta-title" and len(item.block) <= 256 and self.stack:
+        if self._categories:
+            self._record_category_offer(item)
+        if (
+            tag in {"h2", "h3", "h4"}
+            and len(item.block) <= 256
+            and self.stack
+            and (item.ghost_part == "gh-cta-title" or self.stack[-1].ghost_part == "members-cta")
+        ):
             path = [
                 p.ghost_part or p.tag
                 for p in self.stack
                 if p.ghost_part
                 or p.tag in {"article", "main", "aside", "header", "dialog", "details", "math"}
             ]
-            if path == _GHOST_PATH and self.stack[-1].ghost_part == "gh-cta":
+            if path in (_GHOST_PATH, _MEMBERS_PATH) and self.stack[-1].ghost_part == path[-1]:
                 self.stack[-1].ghost_heading = " ".join(item.block.split())
-        elif item.ghost_part == "gh-cta" and item.ghost_heading:
+        elif item.ghost_part in {"gh-cta", "members-cta"} and item.ghost_heading:
             # The full path was validated when the heading closed.
             for parent in reversed(self.stack):
-                if parent.ghost_part == "single-post":
+                if parent.ghost_part in _POST_PARTS:
                     parent.ghost_heading = item.ghost_heading
                     break
-        elif item.ghost_part == "single-post" and item.ghost_heading:
+        elif item.ghost_part in _POST_PARTS and item.ghost_heading:
             self._ghost_heading = item.ghost_heading
         if tag in _PANELS:
             self._matched |= (
@@ -257,3 +307,30 @@ class MeterNotice:
                 nearest = False
             if panel.tag in _BOUNDARIES:
                 break
+
+    def _record_category_offer(self, item: _Node) -> None:
+        # Join a named, priced logged-out offer to its adjacent subscriber-only
+        # category link only within a single closed post-content marketing panel.
+        if item.tag not in {"p", "a"} and not item.wp_part:
+            return
+        ancestors = [n for n in self.stack if n.wp_part]
+        roles = [n.wp_part for n in ancestors]
+        if not roles and item.wp_part == _POST and item.category_href:
+            self._paid_category = item.category_href
+        elif roles == [_POST] and item.wp_part == _PANEL:
+            if item.plan and item.category_href and not item.alternative:
+                ancestors[-1].category_href = item.category_href
+        elif roles == [_POST, _PANEL]:
+            panel = ancestors[-1]
+            if item.wp_part == _LOGGED_OUT and item.plan_price:
+                panel.plan = item.plan
+            if item.tag == "a" and item.block.strip() and self.stack[-1].tag == "p":
+                text = " ".join(self.stack[-1].block.split())
+                match = _PLAN_COVERAGE.fullmatch(text)
+                if match and match[1].casefold() == panel.plan and len(item.category_href) <= 4096:
+                    panel.category_href = item.category_href
+        elif roles == [_POST, _PANEL, _LOGGED_OUT] and item.tag == "p":
+            text = " ".join(item.block.split())
+            if match := _PLAN_NAME.fullmatch(text):
+                ancestors[-1].plan = match[1].casefold()
+            ancestors[-1].plan_price |= _PLAN_PRICE.fullmatch(text) is not None

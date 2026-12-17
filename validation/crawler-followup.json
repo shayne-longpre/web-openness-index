@@ -1,0 +1,263 @@
+{
+  "reviewed": "2026-12-16",
+  "method": "Manual inspection of supplied robots.txt groups, response headers and raw meta tags, after collection. Independent of parser logic, not a blinded sample. The live predictions and discrepancies are retained separately. Excerpts include only Content-Signal and meta lines. Full-response hashes identify the private sources. Null tags mean incomplete HTML, not absence.",
+  "cases": [
+    {
+      "source": "dec16-panel-pages/example-html",
+      "url": "https://example.org/",
+      "hashes": [
+        "25ddf2c883e0d1958ea971d279a7e4f0fd446724ee3db7db19dadabd4a62e484",
+        "25ddf2c883e0d1958ea971d279a7e4f0fd446724ee3db7db19dadabd4a62e484"
+      ],
+      "status": 404,
+      "signals": [],
+      "meta": [],
+      "cap": false,
+      "headers": [],
+      "denied": [],
+      "uses": {},
+      "tags": {}
+    },
+    {
+      "source": "dec16-panel-pages/kasada-html",
+      "url": "https://www.kasada.io/",
+      "hashes": [
+        "c312b4da8638fe4c9d988ec9d42ba8329900ca156a6783e3119688503dfa6bc8",
+        "3426ad52e33bfa4e5a6a33cbadd5daac67ec54f5576119e90d203e7aa53bc27d"
+      ],
+      "status": 200,
+      "signals": [
+        "Content-Signal: ai-train=no, search=yes, ai-input=yes"
+      ],
+      "meta": [
+        "<meta name=\"robots\" content=\"index, follow\"/>",
+        "<meta name=\"googlebot\" content=\"index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1\"/>"
+      ],
+      "cap": false,
+      "headers": [],
+      "denied": [],
+      "uses": {
+        "search": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "tags": {
+        "robots": [
+          "follow",
+          "index"
+        ],
+        "googlebot": [
+          "follow",
+          "index",
+          "max-image-preview:large",
+          "max-snippet:-1",
+          "max-video-preview:-1"
+        ]
+      }
+    },
+    {
+      "source": "release-check/rfc-robots",
+      "url": "https://www.rfc-editor.org/rfc/rfc9309.html",
+      "hashes": [
+        "df052cf390448ea2916ce4d3b5f6e42880cd246ea2bf1d5efce5596b1b2e3827",
+        "bbaa280636d3e38f0a1a130a5ce40e9753db1ed18c860945b0bf795ff8dc1a87"
+      ],
+      "status": 200,
+      "signals": [],
+      "meta": [],
+      "cap": false,
+      "headers": [],
+      "denied": [],
+      "uses": {},
+      "tags": {}
+    },
+    {
+      "source": "release-check/tonywood-agent",
+      "url": "https://www.tonywood.org/for-agents/",
+      "hashes": [
+        "db90ba146354ffbe9800c46fdb47d64c9516d93cde9eba543864d8a2634dc2d0",
+        "c94a31762e6697a9b85ef06804b56a854e62bb1849e70cfe8a14d71fa752dca6"
+      ],
+      "status": 200,
+      "signals": [],
+      "meta": [
+        "<meta name=\"robots\" content=\"index,follow,max-image-preview:large\">"
+      ],
+      "cap": false,
+      "headers": [],
+      "denied": [],
+      "uses": {},
+      "tags": {
+        "robots": [
+          "follow",
+          "index",
+          "max-image-preview:large"
+        ]
+      }
+    },
+    {
+      "source": "release-check/socionet-agent",
+      "url": "https://socionet.cz/en/for-ai-agents/",
+      "hashes": [
+        "f9fa8c3a74d5abe1d78dacaf52783ddb9c6bb3dc71911f5dfdc09a34d22e0b06",
+        "85fb6c06a16bfaeca6f08d6bf5981f2d5821cca630efb31c5348f09fa4ac6f08"
+      ],
+      "status": 200,
+      "signals": [
+        "Content-Signal: ai-train=yes, search=yes, ai-input=yes",
+        "Content-Signal: ai-train=yes, search=yes, ai-input=yes"
+      ],
+      "meta": [
+        "<meta name=\"robots\" content=\"max-image-preview:large, max-snippet:-1, max-video-preview:-1\">"
+      ],
+      "cap": false,
+      "headers": [],
+      "denied": [],
+      "uses": {
+        "ai-train": [
+          "yes"
+        ],
+        "search": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "tags": {
+        "robots": [
+          "max-image-preview:large",
+          "max-snippet:-1",
+          "max-video-preview:-1"
+        ]
+      }
+    },
+    {
+      "source": "release-check/climate-rules",
+      "url": "https://www.climateandcapitalmedia.com/ai-policy/",
+      "hashes": [
+        "9f50fea747eae1694567fdd004ed7c050a04f2ebd86a7248558fa03dc2b78d29",
+        "72f7f16ebe06d5e6e25c12aa6944b0fc61a903725df85e800f96ce1bf7f8115a"
+      ],
+      "status": 200,
+      "signals": [
+        "Content-Signal: search=yes,ai-train=no,use=reference",
+        "Content-Signal: search=yes, ai-input=yes, ai-train=no"
+      ],
+      "meta": [
+        "<meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />"
+      ],
+      "cap": false,
+      "headers": [],
+      "denied": [
+        "gptbot",
+        "claudebot"
+      ],
+      "uses": {
+        "ai-input": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "search": [
+          "yes"
+        ],
+        "use": [
+          "reference"
+        ]
+      },
+      "tags": {
+        "robots": [
+          "follow",
+          "index",
+          "max-image-preview:large",
+          "max-snippet:-1",
+          "max-video-preview:-1"
+        ]
+      }
+    },
+    {
+      "source": "release-check/disconnect-paid",
+      "url": "https://disconnect.blog/roundup-elon-musk-unmasked/",
+      "hashes": [
+        "9655f5052ae2026704f72a1431814fcb7ebcca91831ddfa44dd1d448245c1c05",
+        "91320319623c24220267007ac70dcbd14858a034308212fa7a2f9c6a12cb8451"
+      ],
+      "status": 200,
+      "signals": [],
+      "meta": [
+        "<meta name=\"robots\" content=\"max-image-preview:large\">"
+      ],
+      "cap": false,
+      "headers": [],
+      "denied": [],
+      "uses": {},
+      "tags": {
+        "robots": [
+          "max-image-preview:large"
+        ]
+      }
+    },
+    {
+      "source": "release-pair/disconnect-free",
+      "url": "https://disconnect.blog/roundup-imploding-subs-and-a-billionaire/",
+      "hashes": [
+        "9655f5052ae2026704f72a1431814fcb7ebcca91831ddfa44dd1d448245c1c05",
+        "fe96e830c1f818b73353cb12b28d3651f80f598857bb81085a7b9e7fd19187c2"
+      ],
+      "status": 200,
+      "signals": [],
+      "meta": [
+        "<meta name=\"robots\" content=\"max-image-preview:large\">"
+      ],
+      "cap": false,
+      "headers": [],
+      "denied": [],
+      "uses": {},
+      "tags": {
+        "robots": [
+          "max-image-preview:large"
+        ]
+      }
+    },
+    {
+      "source": "release-check/vike-docs",
+      "url": "https://vike.io/data/api",
+      "hashes": [
+        "a06a1cd1c8c931f0206d21eecf02e5ab21c971e940589645de210e212d4492b1",
+        "d1d91ef30a5eee448d7801c58002d77826d6fb31237d08e808cea25ce0626aca"
+      ],
+      "status": 200,
+      "signals": [
+        "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+        "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+        "Content-Signal: search=yes, ai-input=yes, ai-train=no"
+      ],
+      "meta": [
+        "<meta name=\"robots\" content=\"index,follow,max-image-preview:large,max-snippet:-1\" />"
+      ],
+      "cap": true,
+      "headers": [],
+      "denied": [],
+      "uses": {
+        "search": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ]
+      },
+      "tags": null
+    }
+  ]
+}

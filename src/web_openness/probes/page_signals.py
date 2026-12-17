@@ -309,6 +309,12 @@ class PageSignalsProbe:
         )
         if not incomplete and set(structured.accessible_for_free) == {False}:
             paywall_markers.add("jsonld:isAccessibleForFree=false")
+        if (
+            not incomplete
+            and True not in structured.accessible_for_free
+            and parser.meter_notice.paid_category(base_url)
+        ):
+            paywall_markers.add("text:paid-category-offer")
 
         javascript_markers = (
             ["noscript:javascript-required"]

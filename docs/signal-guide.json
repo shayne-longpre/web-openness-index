@@ -352,14 +352,15 @@
       "answers": "Yes / no / both / not stated per use. Reuse may be immediate, reference or full. Unrecognized values stay separate."
     },
     "crawler.page_directives": {
-      "label": "Can search engines list this page or show a preview?",
+      "label": "What does this page say about indexing, previews or AI reuse?",
       "access": [
         "crawler",
+        "ai-training",
         "web-search",
         "ai-search"
       ],
       "kind": "Declaration",
-      "answers": "Indexing, link-following or preview instructions, by audience / none found / unknown. Not actual search visibility."
+      "answers": "Index, follow, preview or AI-use instructions by audience / none found / unknown. Not actual search visibility."
     },
     "crawler.robots_exists": {
       "label": "Is a crawler-rules file available?",
@@ -921,12 +922,12 @@
       "answers": "OAuth protected resource, authorization server or OpenID metadata links / none found"
     },
     "agent.mcp": {
-      "label": "Is there a link to an MCP tool server?",
+      "label": "Does this page link to an MCP resource?",
       "access": [
         "agent"
       ],
       "kind": "Hint",
-      "answers": "Possible Model Context Protocol server address / none found. No tools are called."
+      "answers": "Model Context Protocol server, descriptor or example links / none found. No tools are called."
     },
     "agent.a2a": {
       "label": "Are there links that look like agent-to-agent interfaces?",
@@ -937,7 +938,7 @@
       "answers": "Possible Agent-to-Agent service or description link / none found"
     },
     "agent.agent_card": {
-      "label": "Can software find a description of another agent’s abilities?",
+      "label": "Is there a link to an agent’s description?",
       "access": [
         "agent"
       ],

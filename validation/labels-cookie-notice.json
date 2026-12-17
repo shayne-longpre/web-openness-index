@@ -1,0 +1,15 @@
+{
+  "method": "16 December 2026. Prediction from the retailer’s first-party list of cookies for the Italian site, before checking. A browser disclosure does not guarantee that this particular logged-out request will receive a cookie. Inspect only returned names. No scripts, consent interaction, cookies sent, retries or following redirects.",
+  "source": "https://www.ikea.com/it/it/files/pdf/05/77/05772b91/new-cookie-scan-10022025.pdf",
+  "labels": [
+    {
+      "case": "retail-notice",
+      "signal": "infrastructure.bot_management_hints",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "akamai"
+      ],
+      "evidence": "The operator lists Akamai bot-management cookies. Check whether the rules or HTML response actually sets a supported name."
+    }
+  ]
+}

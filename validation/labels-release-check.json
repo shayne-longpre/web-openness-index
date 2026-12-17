@@ -1,0 +1,171 @@
+{
+  "method": "16 December 2026. Frozen before acquisition. Three hand-picked pairs (agent directories, publisher and technical reference) plus a separate within-publisher control, not a probability sample. Machine predictions are in labels-machine-followup.json. Prior HTML and rules reviewed for Climate and Vike. Author's live description used for Disconnect. RFC predictions are hypotheses pending inspection. No classifier output used for these labels.",
+  "labels": [
+    {
+      "case": "disconnect-paid",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The author requests a paid upgrade for the rest and labels this post for paying subscribers only."
+    },
+    {
+      "case": "disconnect-free",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The author explicitly made this roundup free for everyone, although it includes a paid offer."
+    },
+    {
+      "case": "climate-rules",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "ai-input": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "search": [
+          "yes"
+        ],
+        "use": [
+          "reference"
+        ]
+      },
+      "value_path": [],
+      "evidence": "Two declarations: one includes a reuse preference and the other an input preference."
+    },
+    {
+      "case": "climate-rules",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "gptbot",
+        "claudebot"
+      ],
+      "value_path": [
+        "ai_training",
+        "disallowed"
+      ],
+      "evidence": "Both training names have explicit root exclusions."
+    },
+    {
+      "case": "climate-rules",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "meta": {
+          "robots": [
+            "follow",
+            "index",
+            "max-image-preview:large",
+            "max-snippet:-1",
+            "max-video-preview:-1"
+          ]
+        }
+      },
+      "value_path": [],
+      "evidence": "The robots meta element lists three preview limits and two indexing directives."
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "ai-input": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "search": [
+          "yes"
+        ]
+      },
+      "value_path": [],
+      "evidence": "The same three uses appear in multiple blocks; preserve distinct values only."
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "meta": {
+          "robots": [
+            "follow",
+            "index",
+            "max-image-preview:large",
+            "max-snippet:-1"
+          ]
+        }
+      },
+      "value_path": [],
+      "evidence": "The page names two preview settings, not a video limit."
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "search",
+        "disallowed"
+      ],
+      "evidence": "The /data/ exception overrides a broader denial for named and default groups."
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_training",
+        "disallowed"
+      ],
+      "evidence": "The /data/ exception overrides a broader denial for named and default groups."
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_search",
+        "disallowed"
+      ],
+      "evidence": "The /data/ exception overrides a broader denial for named and default groups."
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "user_requested",
+        "disallowed"
+      ],
+      "evidence": "The /data/ exception overrides a broader denial for named and default groups."
+    },
+    {
+      "case": "rfc-robots",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Prediction for the public HTML edition: no indexing or preview controls. Verify against the response before scoring as a control."
+    },
+    {
+      "case": "rfc-robots",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "No use preference expected for the standards archive. Check the actual file before scoring."
+    }
+  ]
+}

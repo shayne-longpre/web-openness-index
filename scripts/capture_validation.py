@@ -57,6 +57,8 @@ async def capture(
     output.mkdir(parents=True, exist_ok=False)
     lightweight_pair = robots_only or browser_pair or policy_page or selected_page
     budget = 2 if lightweight_pair else 3 if page_only or openapi_only else 6
+    if no_redirects and (robots_only or page_only):
+        budget = 1 if robots_only else 2
     config = ScanConfig(
         page_mode=True,
         request_budget=budget,

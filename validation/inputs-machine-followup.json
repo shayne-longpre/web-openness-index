@@ -1,0 +1,93 @@
+{
+  "tonywood-agent": {
+    "dir": "release-check",
+    "observed_at": "2026-12-17T01:13:26.775110+00:00",
+    "sha256": "c94a31762e6697a9b85ef06804b56a854e62bb1849e70cfe8a14d71fa752dca6",
+    "html": "<a href=\"https://agent.tonywood.org/.well-known/agent-card.json\"></a><a href=\"https://agent.tonywood.org/a2a\"></a><a href=\"../.well-known/mcp.json\"></a><a href=\"../.well-known/agent-card.json\"></a>"
+  },
+  "socionet-agent": {
+    "dir": "release-check",
+    "observed_at": "2026-12-17T01:13:32.597960+00:00",
+    "sha256": "85fb6c06a16bfaeca6f08d6bf5981f2d5821cca630efb31c5348f09fa4ac6f08",
+    "link": "</.well-known/api-catalog>; rel=\"api-catalog\", </openapi.json>; rel=\"service-desc\"; type=\"application/vnd.oai.openapi+json\", </pro-ai-agenty/>; rel=\"service-doc\"; type=\"text/html\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\"",
+    "html": "<link rel=\"api-catalog\" href=\"/.well-known/api-catalog\"><link rel=\"service-desc\" href=\"/openapi.json\" type=\"application/vnd.oai.openapi+json\"><link rel=\"service-doc\" href=\"/en/for-ai-agents/\" type=\"text/html\"><a href=\"/.well-known/mcp/server-card.json\"></a><a href=\"https://socionet.cz/mcp/server-card\"></a><a href=\"/.well-known/mcp.json\"></a><a href=\"https://builtwith.com/.well-known/mcp.json\" rel=\"noopener\">example</a><a href=\"/.well-known/agent-card.json\"></a><a href=\"/openapi.json\"></a><a href=\"https://webmachinelearning.github.io/webmcp/\" rel=\"noopener\"></a>"
+  },
+  "kasada-html": {
+    "dir": "dec16-panel-pages",
+    "observed_at": "2026-12-17T00:40:11.497436+00:00",
+    "sha256": "3426ad52e33bfa4e5a6a33cbadd5daac67ec54f5576119e90d203e7aa53bc27d",
+    "link": "</auth.md>; rel=\"auth-md\", </.well-known/agent-skills/index.json>; rel=\"agent-skills\", </.well-known/api-catalog>; rel=\"api-catalog\", </.well-known/oauth-protected-resource>; rel=\"oauth-protected-resource\", </docs/api>; rel=\"service-doc\"",
+    "html": "<html></html>"
+  },
+  "example-html": {
+    "dir": "dec16-panel-pages",
+    "observed_at": "2026-12-17T00:40:16.914959+00:00",
+    "sha256": "25ddf2c883e0d1958ea971d279a7e4f0fd446724ee3db7db19dadabd4a62e484",
+    "html": "<link rel=icon href=data:,><script src=/s.js></script>"
+  },
+  "scope-html-grant": {
+    "dir": "2026-12-01-policy-scope-html",
+    "observed_at": "2026-12-01T06:23:30.992972+00:00",
+    "sha256": "0f1fca3a778517e3a32289214611b4225118b3cc7c942589ea572fe86dac7e40",
+    "html": "<a href=\"/.well-known/agent-card.json\"></a>"
+  },
+  "gtm-directory-policy": {
+    "dir": "permission-first-live",
+    "observed_at": "2026-12-02T05:27:41.415226+00:00",
+    "sha256": "c8aa6c80e201e2e4f22c939270101741cf5a7fe843c43d03c013452adbf54b9e",
+    "link": "</llms.txt>; rel=\"ai-agent\"; type=\"text/plain\", </ai-policy>; rel=\"license\"; type=\"text/html\"",
+    "html": "<a href=\"/mcp\"></a>"
+  },
+  "flow-data": {
+    "dir": "catalog-specs-extra",
+    "observed_at": "2026-11-30T02:04:01.237337+00:00",
+    "sha256": "28b9cdc03bcde85e287dd97591d5f63db5eb4db612668105d9263e1c89294c56",
+    "html": "<a href=\"https://flowdata.one/en/mcp\"></a><a href=\"https://flowdata.one/en/mcp\"></a><a href=\"https://flowdata.one/en/mcp\"></a><a href=\"https://flowdata.one/en/mcp\"></a>"
+  },
+  "simon": {
+    "dir": "2026-11-28",
+    "observed_at": "2026-11-28T19:06:32.237725+00:00",
+    "sha256": "8b1d2d8bdeb8f3db07064bf97c8ecd00547a77ad39e9a4c0f408ed5d43ce44b5",
+    "html": "<a href=\"/tags/model-context-protocol/\"></a><a href=\"/2026/Nov/27/datasette-mcp/\" rel=\"bookmark\"></a><a href=\"/2026/Jul/31/stateless-mcp/\"></a>"
+  },
+  "vike": {
+    "dir": "catalog-specs-extra",
+    "observed_at": "2026-11-30T02:03:49.071130+00:00",
+    "sha256": "99f4876f8dc8b2714261550066de3eb1ef3e9a002bf02fb8ab6c1cccdb159166",
+    "link": "<https://vike.io/data/openapi.json>; rel=\"service-desc\"; type=\"application/vnd.oai.openapi+json\", <https://vike.io/data/api>; rel=\"service-doc\"",
+    "html": "<link rel=\"service-desc\" type=\"application/vnd.oai.openapi+json\" href=\"/data/openapi.json\" /><a href=\"#mcp\"></a><a href=\"/data/openapi.json\"></a>"
+  },
+  "ask-earth": {
+    "dir": "catalog-specs",
+    "observed_at": "2026-11-30T02:02:15.553382+00:00",
+    "sha256": "d94d2e88a3422ecf0bbe61ae0c14a0d5dbef2798b4c8f275a5d3f93027ea00ec",
+    "html": "<link rel=\"canonical\" href=\"https://asktheearth.fortitude-omnis.group/developers/\"><a href=\"/developers/\"></a><a href=\"openapi.json\" download></a>"
+  },
+  "research-compute-policy": {
+    "dir": "catalog-policies",
+    "observed_at": "2026-11-30T02:15:22.821357+00:00",
+    "sha256": "5861129bb347dabb39abc6a3a1546166c7bc6a6801f43ce7e96ff9f2af1aa938",
+    "link": "<https://docs.rc.fas.harvard.edu/wp-json/>; rel=\"https://api.w.org/\", <https://docs.rc.fas.harvard.edu/wp-json/wp/v2/epkb_post_type_1/23311>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://docs.rc.fas.harvard.edu/?p=23311>; rel=shortlink, <https://docs.rc.fas.harvard.edu/kb/web-scraping-policy.md>; rel=\"alternate\"; type=\"text/markdown\"",
+    "html": "<link rel=\"https://api.w.org/\" href=\"https://docs.rc.fas.harvard.edu/wp-json/\" />"
+  },
+  "climate-rules": {
+    "dir": "release-check",
+    "observed_at": "2026-12-17T01:13:44.237221+00:00",
+    "sha256": "72f7f16ebe06d5e6e25c12aa6944b0fc61a903725df85e800f96ce1bf7f8115a",
+    "link": "<https://www.climateandcapitalmedia.com/wp-json/>; rel=\"https://api.w.org/\", <https://www.climateandcapitalmedia.com/wp-json/wp/v2/pages/453098>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://www.climateandcapitalmedia.com/?p=453098>; rel=shortlink",
+    "html": "<link rel=\"https://api.w.org/\" href=\"https://www.climateandcapitalmedia.com/wp-json/\" />"
+  },
+  "rfc-robots": {
+    "dir": "release-check",
+    "observed_at": "2026-12-17T01:13:57.814331+00:00",
+    "sha256": "bbaa280636d3e38f0a1a130a5ce40e9753db1ed18c860945b0bf795ff8dc1a87",
+    "link": "<https://www.rfc-editor.org/info/rfc9309/>; rel=\"canonical\"",
+    "html": "<a href=\"#name-the-user-agent-line\"></a>"
+  },
+  "disconnect-paid": {
+    "dir": "release-check",
+    "observed_at": "2026-12-17T01:13:38.449700+00:00",
+    "sha256": "91320319623c24220267007ac70dcbd14858a034308212fa7a2f9c6a12cb8451",
+    "html": "<a href=\"/author/parismarx/\"></a>"
+  }
+}

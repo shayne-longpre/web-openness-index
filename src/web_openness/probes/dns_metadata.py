@@ -82,6 +82,9 @@ class SystemDNSMetadataResolver:
             for error in (tollbit_cname.error, tollbit_ns.error, tollbit_a.error)
             if error is not None
         )
+        # A resolver may follow an alias on the address or NS lookup even when
+        # the explicit CNAME lookup timed out. Retain the alias and the error.
+        alias = _tollbit_alias(tollbit_cname, tollbit_ns, tollbit_a)
         record_types = _tollbit_record_types(
             cname=tollbit_cname,
             nameservers=tollbit_ns,
@@ -96,11 +99,7 @@ class SystemDNSMetadataResolver:
             nameservers=nameservers.values,
             soa_primary=_first(soa.values),
             tollbit_hostname=tollbit_hostname,
-            tollbit_canonical_name=(
-                _first(tollbit_cname.values)
-                or tollbit_cname.canonical_name
-                or tollbit_a.canonical_name
-            ),
+            tollbit_canonical_name=alias,
             tollbit_record_types=record_types,
             tollbit_nameservers=tollbit_ns.values,
             errors=errors,
@@ -347,18 +346,28 @@ def _edge_service_hints(canonical_name: str | None) -> list[str]:
     return []
 
 
+def _tollbit_alias(cname: _DNSLookup, nameservers: _DNSLookup, addresses: _DNSLookup) -> str | None:
+    return (
+        _first(cname.values)
+        or cname.canonical_name
+        or addresses.canonical_name
+        or nameservers.canonical_name
+    )
+
+
 def _tollbit_record_types(
     *,
     cname: _DNSLookup,
     nameservers: _DNSLookup,
     addresses: _DNSLookup,
 ) -> tuple[str, ...]:
-    strong_record = bool(cname.values or nameservers.values)
+    alias = bool(_tollbit_alias(cname, nameservers, addresses))
+    strong_record = alias or bool(nameservers.values)
     return tuple(
         record_type
         for record_type, present in (
             ("A", strong_record and bool(addresses.values)),
-            ("CNAME", bool(cname.values)),
+            ("CNAME", alias),
             ("NS", bool(nameservers.values)),
         )
         if present

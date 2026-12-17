@@ -9,8 +9,8 @@ from web_openness.client import MAX_STORED_HEADER_CHARS, FetchResult
 from web_openness.models import Confidence, Evidence, Observation
 from web_openness.probes.base import observation
 
-# Fixed comparison panel: one primary purpose per name. Mixed-use crawlers and
-# training opt-out tokens are not interchangeable with dedicated training bots.
+# Each name appears once for comparison. Search indexes may also serve AI answers.
+# Policy-only tokens are not crawlers and never enter these denominators.
 PANEL = {
     "search": ("googlebot", "bingbot"),
     "ai_training": ("gptbot", "claudebot"),
@@ -71,6 +71,8 @@ _PLAIN = {
     "notranslate",
     "indexifembedded",
     "noarchive",
+    "noai",
+    "noimageai",
 }
 _PARAM = re.compile(
     r"max-(?:(?:snippet|video-preview):(?:-1|[0-9]+)|image-preview:(?:none|standard|large))"
@@ -99,20 +101,23 @@ def page_directives(
         for scope, value in pairs:
             scope = scope.lower().strip()
             for part in value.lower().split(","):
-                rule = re.sub(r"\s*:\s*", ":", part.strip())
+                # A colon also appears in date/time values. Do not let a date or
+                # unsupported parameter change the scope of the following rules.
+                rule = ":".join(piece.strip() for piece in part.split(":"))
                 prefix, sep, rest = rule.partition(":")
                 if (
                     source == "header"
                     and sep
                     and not prefix.startswith("max-")
                     and prefix != "unavailable_after"
+                    and re.fullmatch(r"[a-z_*-][a-z0-9_*-]{0,63}", prefix)
                 ):
                     scope, rule = prefix, rest
                 if not re.fullmatch(r"[a-z0-9_*-]{1,64}", scope):
                     continue
-                for token in rule.split():
-                    if token in _PLAIN or _PARAM.fullmatch(token):
-                        found.setdefault(source, {}).setdefault(scope, set()).add(token)
+                tokens = rule.split()
+                if tokens and all(t in _PLAIN or _PARAM.fullmatch(t) for t in tokens):
+                    found.setdefault(source, {}).setdefault(scope, set()).update(tokens)
     return observation(
         {
             source: {name: sorted(rules) for name, rules in scopes.items()}
@@ -121,5 +126,5 @@ def page_directives(
         confidence=Confidence.CONFIRMED if found else Confidence.NO_EVIDENCE,
         score=1,
         evidence=evidence,
-        method="recognized indexing and preview directives on HTML, by source and named audience",
+        method="literal indexing, preview and AI directives on HTML by source and named audience",
     )

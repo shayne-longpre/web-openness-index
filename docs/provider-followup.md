@@ -1,0 +1,14 @@
+# Which network left a trace?
+
+**16 December 2026.** We replayed the saved `robots.txt` headers from 16 hosts, not their pages. [All 32 comparisons matched](../validation/results-2026-12-16-provider-followup.json). This is a regression test on selected examples, not an estimate of detection accuracy. It made no live requests.
+
+| Question | Result | What remains unknown |
+| --- | --- | --- |
+| Did a supported delivery network leave a response marker? | **Ready for four marker families.** 16/16: Cloudflare on six hosts, CloudFront on three, Fastly on three, Akamai on two. One response had two providers and three had no supported marker. | Which network delivered every page, whether a firewall ran, and what a different visitor would see. |
+| Did we see a bot-control cookie name? | **Limited.** 16/16: Cloudflare on four, DataDome and HUMAN on one each, ten without a supported name. | No [Akamai bot cookie](https://techdocs.akamai.com/identity-cloud/docs/hosted-login-cookies-and-local-storage-1) in this panel. A cookie does not explain a denial. |
+| Did a response explicitly request a challenge? | **Limited.** The [earlier operator evidence](provider-coverage.md) covers Cloudflare and published [AWS action/status pairs](https://docs.aws.amazon.com/waf/latest/developerguide/waf-captcha-and-challenge-actions.html). Conflicting actions now retain both sources and return unknown. | Still missing a second live Cloudflare positive and the corresponding ordinary AWS response headers. |
+| Is there a possible TollBit gateway? | **Limited.** [Four saved DNS answers](../validation/tollbit-dns-2026-11-29.json) include two conventional hostnames and two missing names. A partial lookup now retains an alias returned by another query. | The [provider-named delegation](https://docs.tollbit.com/docs/verifying-a-property) is tested only with fixtures. DNS does not establish a price, payment requirement or working service. |
+
+The old detector matched 14/16 delivery labels. Nature and Springer both put an internal cache before two [Fastly-shaped nodes](https://www.fastly.com/documentation/reference/http/http-headers/X-Served-By/). We now check the last node in [response order](https://www.fastly.com/documentation/guides/concepts/shielding/) plus the Varnish hop. A Varnish header alone, as on Reddit, is insufficient. Fingerprint's demo returned both a CloudFront request ID and a Cloudflare marker on a 404. We retain both.
+
+**Repeat offline:** `uv run pytest -q tests/test_provider_followup.py tests/test_provider_signals.py tests/test_dns_metadata_probe.py`. The [reviewed examples](../validation/labels-2026-12-16-provider-followup.json) preserve only relevant markers. When available, original private header sets and cookie names must produce the same results. No cookies are sent; no gateway is contacted.

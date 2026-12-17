@@ -1,0 +1,412 @@
+{
+  "mode": "offline_response_replay",
+  "source": "labels-2026-12-16-provider-followup.json",
+  "scope": "Selected robots response markers only. No deployment or enforcement determination.",
+  "labels_sha256": "5b7b272e26d230e3d6e1a583696d581d41f564992514502aa68c02ebe1dcd6ac",
+  "live_requests": 0,
+  "case_count": 16,
+  "counts": {
+    "match": 32,
+    "mismatch": 0
+  },
+  "results": [
+    {
+      "case": "www.nature.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Outer Fastly-shaped cache and Varnish after an internal node. Missed before this fix.",
+      "expected_value": [
+        "fastly"
+      ],
+      "actual_value": [
+        "fastly"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.nature.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Outer Fastly-shaped cache and Varnish after an internal node. Missed before this fix.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "link.springer.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Internal node before the recognisable Fastly edge; previously missed.",
+      "expected_value": [
+        "fastly"
+      ],
+      "actual_value": [
+        "fastly"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "link.springer.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Internal node before the recognisable Fastly edge; previously missed.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "www.last.fm",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "A single Fastly-shaped cache node and a Varnish hop.",
+      "expected_value": [
+        "fastly"
+      ],
+      "actual_value": [
+        "fastly"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.last.fm",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "A single Fastly-shaped cache node and a Varnish hop.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "www.reddit.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Varnish alone does not identify a provider.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "www.reddit.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Varnish alone does not identify a provider.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "www.linkedin.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Cloudflare delivery and a separate bot cookie.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.linkedin.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Cloudflare delivery and a separate bot cookie.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.akamai.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Akamai-GRN. Status 403 does not identify a bot product.",
+      "expected_value": [
+        "akamai"
+      ],
+      "actual_value": [
+        "akamai"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.akamai.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Akamai-GRN. Status 403 does not identify a bot product.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "www.mcdonalds.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Akamai-GRN on a second 403 without a bot cookie.",
+      "expected_value": [
+        "akamai"
+      ],
+      "actual_value": [
+        "akamai"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.mcdonalds.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Akamai-GRN on a second 403 without a bot cookie.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "datadome.co",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "CloudFront request ID, but a separate DataDome cookie.",
+      "expected_value": [
+        "amazon_cloudfront"
+      ],
+      "actual_value": [
+        "amazon_cloudfront"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "datadome.co",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "CloudFront request ID, but a separate DataDome cookie.",
+      "expected_value": [
+        "datadome"
+      ],
+      "actual_value": [
+        "datadome"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.humansecurity.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Cloudflare headers; HUMAN cookie name.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.humansecurity.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Cloudflare headers; HUMAN cookie name.",
+      "expected_value": [
+        "human"
+      ],
+      "actual_value": [
+        "human"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.northernminer.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "CloudFront ID without a supported bot cookie.",
+      "expected_value": [
+        "amazon_cloudfront"
+      ],
+      "actual_value": [
+        "amazon_cloudfront"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.northernminer.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "CloudFront ID without a supported bot cookie.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "www.kasada.io",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Vercel alone identifies none of the four delivery or bot markers.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "www.kasada.io",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Vercel alone identifies none of the four delivery or bot markers.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "demo.fingerprint.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Both CloudFront and Cloudflare headers on the same 404; Cloudflare bot cookie.",
+      "expected_value": [
+        "amazon_cloudfront",
+        "cloudflare"
+      ],
+      "actual_value": [
+        "amazon_cloudfront",
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "demo.fingerprint.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Both CloudFront and Cloudflare headers on the same 404; Cloudflare bot cookie.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "journals.plos.org",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "A proxy hop without a supported delivery or bot marker.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "journals.plos.org",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "A proxy hop without a supported delivery or bot marker.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "thedailyrecord.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Cloudflare delivery header and bot cookie.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "thedailyrecord.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Cloudflare delivery header and bot cookie.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "daringfireball.net",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Cloudflare headers but no supported bot cookie.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "daringfireball.net",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Cloudflare headers but no supported bot cookie.",
+      "expected_value": [],
+      "actual_value": [],
+      "actual_outcome": "no_evidence",
+      "result": "match"
+    },
+    {
+      "case": "www.cloudflare.com",
+      "signal": "infrastructure.cdn",
+      "value_path": [],
+      "evidence": "Cloudflare headers and bot cookie; a marketing label is not a Fastly marker.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    },
+    {
+      "case": "www.cloudflare.com",
+      "signal": "infrastructure.bot_management_hints",
+      "value_path": [],
+      "evidence": "Cloudflare headers and bot cookie; a marketing label is not a Fastly marker.",
+      "expected_value": [
+        "cloudflare"
+      ],
+      "actual_value": [
+        "cloudflare"
+      ],
+      "actual_outcome": "observed",
+      "result": "match"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urljoin, urlsplit
 
 from web_openness.client import MAX_STORED_HEADER_CHARS, FetchResult
+from web_openness.domains import registrable_domain
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
 from web_openness.probes.access_rules import page_directives
 from web_openness.probes.base import ProbeContext, mark_absences_inconclusive, observation
@@ -20,6 +21,16 @@ OPENAPI_JSON_TYPES = {
     "application/vnd.oai.openapi+json",
 }
 INTERFACE_MEDIA_TYPES = OPENAPI_JSON_TYPES | {"application/schema+json"}
+RESOURCE_RELS = {
+    "canonical",
+    "stylesheet",
+    "icon",
+    "preload",
+    "modulepreload",
+    "prefetch",
+    "preconnect",
+    "dns-prefetch",
+}
 INTERFACE_RELS = {
     "service-desc",
     "service-doc",
@@ -28,6 +39,7 @@ INTERFACE_RELS = {
     "agent-skills",
     "auth-md",
     "oauth-protected-resource",
+    "https://api.w.org/",  # WordPress publishes its REST root via this relation.
 }
 INTERFACE_PATHS = {
     "agent.openapi": ("openapi", "swagger"),
@@ -219,15 +231,23 @@ class MetadataHTMLParser(HTMLParser):
             return
         rels = {part.lower() for part in values.get("rel", "").split()}
         media_type = values.get("type", "").lower().split(";", maxsplit=1)[0].strip()
+        # Resource hints and a page's canonical URL are not tool advertisements.
+        explicit = bool(rels & INTERFACE_RELS) or media_type in INTERFACE_MEDIA_TYPES
+        if tag == "link" and not explicit and rels & RESOURCE_RELS:
+            return
         kinds = _interface_kinds(href, rels, media_type)
-        if not (kinds or rels & INTERFACE_RELS or media_type in INTERFACE_MEDIA_TYPES):
+        if not (kinds or explicit):
+            return
+        entry: tuple[dict[str, object], set[str]] = (
+            {"href": href, "rel": sorted(rels), "type": media_type or None, "tag": tag},
+            kinds,
+        )
+        if entry in self.interface_links:
             return
         if len(self.interface_links) >= MAX_DISCOVERED_LINKS or len(href) > MAX_TEXT_CHARS:
             self.interface_overflow = True
             return
-        self.interface_links.append(
-            ({"href": href, "rel": sorted(rels), "type": media_type or None, "tag": tag}, kinds)
-        )
+        self.interface_links.append(entry)
 
     def add_header_links(self, header: str, response_url: str) -> None:
         # HTTP links use the response URL, never an HTML <base>. Limit discovery
@@ -235,9 +255,14 @@ class MetadataHTMLParser(HTMLParser):
         if len(header) >= MAX_STORED_HEADER_CHARS:
             self.interface_overflow = True
             return
-        for href, params in _service_links(header):
-            if url := _http_url(response_url, href):
-                self._record_interface_link({**params, "href": url}, "header")
+        try:
+            for href, params in _service_links(header):
+                if url := _http_url(response_url, href):
+                    self._record_interface_link({**params, "href": url}, "header")
+                else:
+                    self.interface_overflow = True
+        except ValueError:
+            self.interface_overflow = True
 
 
 class MetadataProbe:
@@ -264,6 +289,7 @@ class MetadataProbe:
         )
         if isinstance(response, FetchResult):
             parser.add_header_links(response.headers.get("link", ""), base_url)
+        page_site = _site(base_url)
         if parser.base_href is not None:
             base_url = _http_url(base_url, parser.base_href) or base_url
         feeds = _absolute_urls(base_url, parser.feeds)
@@ -272,7 +298,7 @@ class MetadataProbe:
         manifest = _first_absolute_url(base_url, parser.manifest_urls)
         opensearch = _first_absolute_url(base_url, parser.opensearch_urls)
         interface_links, interface_kinds = _absolute_interface_links(
-            base_url, parser.interface_links
+            base_url, parser.interface_links, page_site
         )
         discovery_links = _classify_discovery_links(base_url, parser.page_links)
         candidates = interface_kinds.pop("agent.openapi")
@@ -408,7 +434,7 @@ class MetadataProbe:
                 (parser.interface_overflow and key.startswith("agent."))
                 or (parser.page_link_overflow and key in DISCOVERY_MARKERS)
             ):
-                issues[key] = "discovery limit reached; absence could not be established"
+                issues[key] = "incomplete discovery input; absence could not be established"
         for key, urls, resolved in (
             ("metadata.web_manifest_url", parser.manifest_urls, manifest),
             ("metadata.opensearch_url", parser.opensearch_urls, opensearch),
@@ -540,9 +566,17 @@ def _first_absolute_url(base_url: str, values: list[str]) -> str | None:
     return None
 
 
+def _site(url: str) -> str | None:
+    try:
+        return registrable_domain(urlsplit(url).hostname or "")
+    except ValueError:
+        return None
+
+
 def _absolute_interface_links(
     base_url: str,
     values: list[tuple[dict[str, object], set[str]]],
+    page_site: str | None,
 ) -> tuple[list[dict[str, object]], dict[str, list[str]]]:
     resolved: list[dict[str, object]] = []
     classified: dict[str, set[str]] = {
@@ -553,7 +587,9 @@ def _absolute_interface_links(
         if url is None:
             continue
         # The same target may have several relations or media types.
-        entry = {**value, "url": url}
+        target = _site(url)
+        same_site = target == page_site if target and page_site else None
+        entry = {**value, "url": url, "same_site": same_site}
         del entry["href"]
         if entry not in resolved:
             resolved.append(entry)
@@ -674,14 +710,17 @@ def _interface_kinds(href: str, rels: set[str], media_type: str) -> set[str]:
 def _service_links(header: str) -> Iterable[tuple[str, dict[str, str]]]:
     """RFC 8288 subset. Commas can occur inside targets and quoted parameters."""
     pos = 0
-    while target := _LINK_TARGET.match(header, pos):
+    while pos < len(header):
+        target = _LINK_TARGET.match(header, pos)
+        if not target:
+            raise ValueError("malformed Link target")
         pos = target.end()
         params: dict[str, str] = {}
         while param := _LINK_PARAM.match(header, pos):
             pos = param.end()
             params.setdefault(param[1].lower(), param[2] or param[3] or "")
         if pos < len(header) and header[pos] != ",":
-            return  # Do not guess where a malformed or unterminated link ends.
+            raise ValueError("malformed Link parameter")
         if "anchor" not in params and INTERFACE_RELS.intersection(
             params.get("rel", "").lower().split()
         ):
@@ -694,6 +733,12 @@ _LINK_PARAM = re.compile(r';\s*([\w.-]+)\s*(?:=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s;,
 
 
 def _named_path_component(part: str, name: str) -> bool:
+    if name in {"mcp", "model-context-protocol", "agent-card"}:
+        # The name alone or its descriptor is a clue; an article slug or
+        # an asset such as agent-card.svg is not.
+        return part in {name, name + ".json"} or (
+            name == "mcp" and part in {"mcp-server", "mcp-server-card.json"}
+        )
     return part == name or part.startswith((name + "-", name + "."))
 
 

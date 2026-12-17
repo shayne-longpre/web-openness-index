@@ -1,0 +1,281 @@
+{
+  "labels_sha256": "ad95d3b1365ea7f1dfc4f63fb28cf68f1425765fa856fea0b1fd206b440bb8e3",
+  "capture_code_sha256": null,
+  "mode": "combined_snapshots",
+  "counts": {
+    "mismatch": 1,
+    "match": 11,
+    "unavailable": 1
+  },
+  "signal_count": 4,
+  "case_count": 5,
+  "results": [
+    {
+      "case": "disconnect-paid",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The author requests a paid upgrade for the rest and labels this post for paying subscribers only.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "mismatch",
+      "snapshot_run_id": "75308fac-20a9-4f8d-8101-b2eaf20b58f6",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "disconnect-free",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The author explicitly made this roundup free for everyone, although it includes a paid offer.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "9bc3d5e2-7ae9-47f8-aa9b-d0aecdc796d7",
+      "capture_code_sha256": "046ae93f8df917d85cb8687b46691407d7f10a0b7f7cd316a92af442054ad058"
+    },
+    {
+      "case": "climate-rules",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "ai-input": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "search": [
+          "yes"
+        ],
+        "use": [
+          "reference"
+        ]
+      },
+      "value_path": [],
+      "evidence": "Two declarations: one includes a reuse preference and the other an input preference.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "search": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "use": [
+          "reference"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "f08b9d9f-e080-41d2-9fd4-df177d50b8d6",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "climate-rules",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "gptbot",
+        "claudebot"
+      ],
+      "value_path": [
+        "ai_training",
+        "disallowed"
+      ],
+      "evidence": "Both training names have explicit root exclusions.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "gptbot",
+        "claudebot"
+      ],
+      "result": "match",
+      "snapshot_run_id": "f08b9d9f-e080-41d2-9fd4-df177d50b8d6",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "climate-rules",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "meta": {
+          "robots": [
+            "follow",
+            "index",
+            "max-image-preview:large",
+            "max-snippet:-1",
+            "max-video-preview:-1"
+          ]
+        }
+      },
+      "value_path": [],
+      "evidence": "The robots meta element lists three preview limits and two indexing directives.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "meta": {
+          "robots": [
+            "follow",
+            "index",
+            "max-image-preview:large",
+            "max-snippet:-1",
+            "max-video-preview:-1"
+          ]
+        }
+      },
+      "result": "match",
+      "snapshot_run_id": "f08b9d9f-e080-41d2-9fd4-df177d50b8d6",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "ai-input": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "search": [
+          "yes"
+        ]
+      },
+      "value_path": [],
+      "evidence": "The same three uses appear in multiple blocks; preserve distinct values only.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "search": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "61593427-6f0d-46ad-ad13-d0b73926df44",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "meta": {
+          "robots": [
+            "follow",
+            "index",
+            "max-image-preview:large",
+            "max-snippet:-1"
+          ]
+        }
+      },
+      "value_path": [],
+      "evidence": "The page names two preview settings, not a video limit.",
+      "actual_outcome": "error",
+      "actual_value": null,
+      "result": "unavailable",
+      "snapshot_run_id": "61593427-6f0d-46ad-ad13-d0b73926df44",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "search",
+        "disallowed"
+      ],
+      "evidence": "The /data/ exception overrides a broader denial for named and default groups.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "61593427-6f0d-46ad-ad13-d0b73926df44",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_training",
+        "disallowed"
+      ],
+      "evidence": "The /data/ exception overrides a broader denial for named and default groups.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "61593427-6f0d-46ad-ad13-d0b73926df44",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_search",
+        "disallowed"
+      ],
+      "evidence": "The /data/ exception overrides a broader denial for named and default groups.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "61593427-6f0d-46ad-ad13-d0b73926df44",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "vike-docs",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "user_requested",
+        "disallowed"
+      ],
+      "evidence": "The /data/ exception overrides a broader denial for named and default groups.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "61593427-6f0d-46ad-ad13-d0b73926df44",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "rfc-robots",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Prediction for the public HTML edition: no indexing or preview controls. Verify against the response before scoring as a control.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "e107028e-6c54-40b6-a3ab-e6b0840949e7",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    },
+    {
+      "case": "rfc-robots",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "No use preference expected for the standards archive. Check the actual file before scoring.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "e107028e-6c54-40b6-a3ab-e6b0840949e7",
+      "capture_code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25"
+    }
+  ]
+}

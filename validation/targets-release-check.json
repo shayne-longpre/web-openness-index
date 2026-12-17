@@ -1,0 +1,37 @@
+[
+  {
+    "id": "tonywood-agent",
+    "url": "https://www.tonywood.org/for-agents/",
+    "stratum": "Agent links"
+  },
+  {
+    "id": "socionet-agent",
+    "url": "https://socionet.cz/en/for-ai-agents/",
+    "stratum": "Agent links"
+  },
+  {
+    "id": "disconnect-paid",
+    "url": "https://disconnect.blog/roundup-elon-musk-unmasked/",
+    "stratum": "Reporting"
+  },
+  {
+    "id": "climate-rules",
+    "url": "https://www.climateandcapitalmedia.com/ai-policy/",
+    "stratum": "Reporting"
+  },
+  {
+    "id": "vike-docs",
+    "url": "https://vike.io/data/api",
+    "stratum": "Technical reference"
+  },
+  {
+    "id": "rfc-robots",
+    "url": "https://www.rfc-editor.org/rfc/rfc9309.html",
+    "stratum": "Technical reference"
+  },
+  {
+    "id": "disconnect-free",
+    "url": "https://disconnect.blog/roundup-imploding-subs-and-a-billionaire/",
+    "stratum": "Paired control"
+  }
+]

@@ -21,6 +21,7 @@ from web_openness.validation import compare_labels
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "validation/results-2026-12-16-human-replay.json"
+FOLLOWUP = ROOT / "validation/results-2026-12-16-reader-followup.json"
 CAPTURES = ROOT / "data/validation"
 PANELS = {
     "2026-11-30-price-markers": ["publisher-payment", "purchase-holdout", "publisher-letterharbor"],
@@ -31,13 +32,16 @@ PANELS = {
     "ghost-editorial-pair": ["ghost-editorial-paid", "ghost-editorial-free"],
     "operator-evidence-followup": ["operator-followup-paid", "operator-followup-free"],
     "2026-11-29-work-subscription": ["work-subscription-2026-11-29"],
+    "release-check": ["release-check", "release-pair"],
 }
 
 
-def labels() -> bytes:
+def labels(*, original: bool = False) -> bytes:
     # Prefer the specific marker over the broad "detected" label for the same work.
     selected: dict[str, dict[str, Any]] = {}
     for name in PANELS:
+        if original and name == "release-check":
+            continue
         path = ROOT / f"validation/labels-{name}.json"
         for row in json.loads(path.read_text())["labels"]:
             if row["signal"] not in {"human.paywall_detected", "economic.subscription_required"}:
@@ -78,12 +82,17 @@ async def replay(directory: Path) -> dict[str, Any]:
                 " The same saved HTML links the short and canonical URLs. The primary article"
                 " declares isAccessibleForFree=false; price and enforcement were not tested."
             )
+        if row["case"] == "stratechery-paid-update":
+            row["evidence"] += (
+                " The same saved page links this post's category to the subscriber-only"
+                " section in a priced plan. This is a clue, not verified enforcement."
+            )
     return report
 
 
 def test_published_regression_panel_retains_disagreements() -> None:
     report = json.loads(REPORT.read_text())
-    assert report["labels_sha256"] == hashlib.sha256(labels()).hexdigest()
+    assert report["labels_sha256"] == hashlib.sha256(labels(original=True)).hexdigest()
     assert report["mode"] == "offline_http_replay" and report["live_requests"] == 0
     assert report["case_count"] == len(report["results"]) == 18
     record = next(r for r in report["results"] if r["case"] == "record-article")
@@ -92,14 +101,24 @@ def test_published_regression_panel_retains_disagreements() -> None:
         "stratechery-paid-update",
         "dailymotion-teaser",
     }
+    replayed = json.loads(FOLLOWUP.read_text())
+    assert replayed["labels_sha256"] == hashlib.sha256(labels()).hexdigest()
+    assert replayed["case_count"] == 20 and replayed["live_requests"] == 0
+    rows = {r["case"]: r for r in replayed["results"]}
+    assert rows["stratechery-paid-update"]["markers"] == ["text:paid-category-offer"]
+    assert rows["stratechery-free-article"]["actual_outcome"] == "no_evidence"
+    assert rows["disconnect-paid"]["markers"] == ["text:subscription-notice"]
+    assert rows["disconnect-free"]["actual_outcome"] == "no_evidence"
+    assert [k for k, row in rows.items() if row["result"] != "match"] == ["dailymotion-teaser"]
 
 
 @pytest.mark.skipif(
-    not (CAPTURES / "newspaper-pair/capture.json").exists(), reason="private source HTML required"
+    not all((CAPTURES / p / "capture.json").is_file() for paths in PANELS.values() for p in paths),
+    reason="private source HTML required",
 )
 async def test_full_publisher_responses(tmp_path: Path) -> None:
     current = await replay(tmp_path)
-    previous = json.loads(REPORT.read_text())
+    previous = json.loads(FOLLOWUP.read_text())
     for report in (current, previous):
         for row in report["results"]:
             del row["snapshot_run_id"]

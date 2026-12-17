@@ -10,6 +10,7 @@ import pytest
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
 from web_openness.probes import HomepageProbe, ResponseProbe, RobotsProbe
+from web_openness.probes.provider_signals import _cdn_hints
 
 # Minimal projections of the Nov 28 robots responses used in the Nov 29 review.
 # Only the fields needed to replay these three labels are retained. Cache-node
@@ -26,6 +27,44 @@ _PROVIDER_HEADERS = {
     "human-site": {"cf-cache-status": "REVALIDATED", "server": "cloudflare"},
     "kasada-site": {"server": "Vercel"},
 }
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "cache-1234abcd-internal",
+        "cache-pao-kpao123-PAO, marketing-site",
+        "cache-1234abcd-internal, cache-pao-kpao123-SJC",
+        "cache-1234abcd-internal, cache-pao-kpao123-PAO.spoof",
+    ],
+)
+def test_internal_and_malformed_cache_nodes_are_not_fastly(value: str) -> None:
+    assert _cdn_hints({"x-served-by": value, "via": "1.1 varnish", "cf-ray": " "}) == []
+
+
+@pytest.mark.parametrize("same", [True, False])
+async def test_challenges_keep_both_response_sources_and_do_not_choose_arbitrarily(
+    same: bool,
+) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, headers={"cf-mitigated": "challenge"}, text="User-agent: *")
+        if same:
+            return httpx.Response(403, headers={"cf-mitigated": "challenge"})
+        return httpx.Response(405, headers={"x-amzn-waf-action": "captcha"})
+
+    result = await Scanner(
+        ScanConfig(request_delay_seconds=0),
+        probes=(RobotsProbe(), HomepageProbe(), ResponseProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan("example.org")
+    finding = result.observations["infrastructure.challenge_response"]
+    assert finding.value == ({"provider": "cloudflare", "type": "challenge"} if same else None)
+    assert finding.outcome == ("observed" if same else "error")
+    assert {item.source_url for item in finding.evidence} == {
+        "https://example.org/",
+        "https://example.org/robots.txt",
+    }
 
 
 @pytest.mark.parametrize("case", _PROVIDER_HEADERS)

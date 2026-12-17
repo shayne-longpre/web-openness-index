@@ -98,6 +98,28 @@ async def test_contradictory_signals_are_not_resolved_as_permission() -> None:
     }
 
 
+async def test_usage_preferences_are_not_fetchers_or_site_wide_bans() -> None:
+    text = (
+        "User-agent: *\nAllow: /\n"
+        "User-agent: __usage_ai-training\nUser-agent: Google-Extended\n"
+        "Disallow: /articles/\nAllow: /articles/free/\n"
+    )
+    scanner = Scanner(
+        ScanConfig(page_mode=True, request_delay_seconds=0),
+        probes=(RobotsProbe(),),
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, text=text)),
+    )
+    for path, allowed in (("/articles/paid", False), ("/articles/free/test", True)):
+        obs = (await scanner.scan("https://example.org" + path)).observations
+        assert obs["crawler.declared_path_policies"].value["tokens"] == {
+            "*": True,
+            "__usage_ai-training": allowed,
+            "google-extended": allowed,
+        }
+        assert obs["crawler.purpose_policies"].value["ai_training"]["disallowed"] == []
+        assert obs["crawler.content_signals"].value == {}
+
+
 @pytest.mark.parametrize("truncated", [True, False])
 async def test_directives_preserve_distinct_headers_and_html_scopes(truncated: bool) -> None:
     def respond(request: httpx.Request) -> httpx.Response:
