@@ -179,16 +179,31 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             assert score.locator("span").inner_text() == f"{nready} of {total} Ready"
         assert counted == 114
         assert (
-            page.locator("#guide-total").inner_text() == "38% complete · 43 of 114 measures Ready"
+            page.locator("#guide-total").inner_text() == "44% complete · 50 of 114 measures Ready"
         )
-        assert page.locator("#release-total").inner_text() == "First release: 8 of 20 Ready"
+        assert page.locator("#release-total").inner_text() == "First release: 15 of 20 Ready"
         page.locator("#show-release").click()
         assert visible.count() == 20
         assert visible.first.get_attribute("data-key") == "human.paywall_detected"
         assert visible.locator(".v1").count() == 20
         assert sections.count() == jumps.count() == 4
+        assert sections.locator(".guide-score span").all_text_contents() == [
+            "3 of 6 Ready",
+            "6 of 7 Ready",
+            "5 of 6 Ready",
+            "1 of 1 Ready",
+        ]
         page.locator("#field-status").select_option("Ready")
-        assert visible.count() == 8
+        assert visible.count() == 15
+        page.locator("#remaining").click()
+        assert visible.count() == 5
+        assert set(visible.locator(".badge").all_text_contents()) == {"Limited"}
+        for question in visible.get_by_role("button").all():
+            detail = page.locator("#" + str(question.get_attribute("aria-controls")))
+            assert detail.locator("h4").count() == 0
+            question.click()
+            assert "Still to validate:" in detail.inner_text()
+            question.click()
         page.get_by_role("button", name="Clear filters").click()
         assert visible.count() == len(guide)
         panel_rows = page.locator("#purpose-examples tbody tr")
@@ -296,7 +311,7 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         item = visible.get_by_role("button")
         assert item.count() == 1
         panel = page.locator("#" + str(item.get_attribute("aria-controls")))
-        assert panel.locator("h4").count() == 0
+        assert panel.is_hidden()
         item.focus()
         page.keyboard.press("Enter")
         assert item.get_attribute("aria-expanded") == "true"

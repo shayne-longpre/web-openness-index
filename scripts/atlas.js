@@ -191,6 +191,14 @@
       labeled('Field:', el('code', field.key), 'source'));
     const comparison = field.live ? 'Matching real-site comparison recorded.' : 'A matching real-site comparison is not established in the registry.';
     box.append(el('p', [statusNotes[field.status], comparison].filter(Boolean).join(' '), 'footnote'));
+    const gaps = {
+      'human.paywall_detected': 'All 17 saved cases now match. We still need a new hard wall and a confirmed exhausted reading allowance at another publisher.',
+      'economic.subscription_required': 'Two of three work labels matched. Dailymotion returned no declaration. We need a second publisher’s complete subscription example.',
+      'infrastructure.bot_management_hints': 'The retailer listed Akamai but our visit returned a Cloudflare clue. A real Akamai cookie name is missing from our test set.',
+      'infrastructure.challenge_response': 'We need ordinary and challenged AWS responses from the same setup, plus a second confirmed Cloudflare challenge.',
+      'agent.tollbit_gateway': 'Two publishers use the expected address format, but neither saved DNS answer named TollBit. We need a verified delegation or alias.',
+    };
+    if (gaps[field.key]) box.append(labeled('Still to validate:', gaps[field.key]));
     if (field.key === 'crawler.page_directives') {
       box.append(el('p', 'Kasada: the original label missed a separate Googlebot preview instruction. The saved HTML confirmed the extra result. The disagreement is retained.'));
     }
@@ -198,7 +206,7 @@
       const cases = el('a', 'Compare the 12 saved sites'); cases.href = '#case-panel'; box.append(cases);
     }
     const examples = {
-      'agent.mcp': 'FlowData and The GTM Directory linked to MCP paths. A topic tag on Simon Willison’s blog did not count.',
+      'agent.mcp': 'Socionet linked to three same-site resources and one external example. The original label missed that example.',
       'agent.agent_card': 'An AI policy on content.piyushc.com linked to an agent card. We did not call the agent.',
       'agent.a2a': 'An advertised agent card is a discovery clue, not proof that two agents can communicate.',
       'agent.interface_links': 'Kasada advertised a catalog, sign-in guide and skills. Cloudflare advertised descriptions. None of these links establish permission.',
@@ -206,7 +214,7 @@
     };
     if (examples[field.key]) {
       const note = el('p', examples[field.key] + ' ');
-      note.append(externalLink(data.tests_url + 'test_machine_discovery.py', 'Replay the saved link examples'));
+      note.append(externalLink(data.tests_url + 'test_machine_followup.py', 'Replay the saved link examples'));
       box.append(note);
     }
     if (field.readings.some(r => r.outcome !== 'not_recorded')) {
@@ -250,7 +258,7 @@
     const query = byId('field-search'), access = byId('field-access'), status = byId('field-status'), importance = byId('field-importance');
     access.replaceChildren(option('', 'All access types'), ...Object.entries(data.access).map(([slug, name]) => option(slug, name)));
     status.replaceChildren(option('', 'All statuses'), ...Object.keys(statusNotes).map(name => option(name, name)));
-    importance.replaceChildren(option('', 'All importance levels'), ...Object.keys(data.importance).map(name => option(name, name)));
+    importance.replaceChildren(option('', 'All levels'), ...Object.keys(data.importance).map(name => option(name, name)));
     for (const [name, meaning] of Object.entries(data.importance)) {
       const item = el('span'); item.append(el('strong', name + ': '), meaning); byId('importance-key').append(item);
     }
@@ -258,12 +266,16 @@
     byId('guide-total').textContent = overall.label + ' · ' + overall.ready + ' of ' + overall.total + ' measures Ready';
     const shortlist = completion(data.fields.filter(f => f.first_release));
     byId('release-total').textContent = 'First release: ' + shortlist.ready + ' of ' + shortlist.total + ' Ready';
-    const release = byId('show-release');
-    release.setAttribute('aria-pressed', String(location.hash === '#first-release'));
-    release.addEventListener('click', () => {
-      release.setAttribute('aria-pressed', String(release.getAttribute('aria-pressed') !== 'true'));
-      render();
-    });
+    const release = byId('show-release'), remaining = byId('remaining');
+    remaining.textContent = 'Still to validate (' + (shortlist.total - shortlist.ready) + ')';
+    let mode = location.hash === '#remaining' ? remaining : location.hash === '#first-release' ? release : null;
+    for (const button of [release, remaining]) {
+      button.addEventListener('click', () => {
+        mode = mode === button ? null : button;
+        if (mode === remaining) status.value = '';
+        render();
+      });
+    }
     const sections = Object.entries(data.sections).map(([name, description]) => {
       const fields = data.fields.filter(f => f.section === name), score = completion(fields);
       const section = el('section', null, 'guide-section'), header = el('header', null, 'guide-section-head');
@@ -281,21 +293,26 @@
       for (const label of columns) { const th = el('th', label); th.scope = 'col'; titles.append(th); }
       head.append(titles); table.append(head, body); section.append(header, table); byId('field-list').append(section);
       const jump = el('a', name); jump.href = '#' + section.id; byId('guide-jumps').append(jump);
-      return {section, jump, entries: fields.map(f => guideRow(f, body))};
+      return {section, jump, scorebox, bar, score, subset: completion(fields.filter(f => f.first_release)),
+        entries: fields.map(f => guideRow(f, body))};
     });
     const clear = byId('clear-fields');
     clear.addEventListener('click', () => {
       query.value=''; access.value=''; status.value=''; importance.value='';
-      release.setAttribute('aria-pressed','false'); render(); query.focus();
+      mode = null; render(); query.focus();
     });
     function render() {
       const words = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
-      const releaseOnly = release.getAttribute('aria-pressed') === 'true';
+      for (const button of [release, remaining]) button.setAttribute('aria-pressed', String(mode === button));
       let found = 0;
-      for (const {section, jump, entries} of sections) {
+      for (const {section, jump, entries, scorebox, bar, score, subset} of sections) {
+        const current = mode ? subset : score;
+        scorebox.querySelector('strong').textContent = current.label;
+        scorebox.querySelector('span').textContent = current.ready + ' of ' + current.total + ' Ready';
+        bar.max = current.total || 1; bar.value = current.ready;
         let matches = 0;
         for (const {field, row, detail, toggle, words: haystack} of entries) {
-          const match = (!releaseOnly || field.first_release) &&
+          const match = (!mode || field.first_release) && (mode !== remaining || field.status !== 'Ready') &&
             (!access.value || field.access.includes(access.value)) && (!status.value || field.status === status.value) &&
             (!importance.value || field.importance === importance.value) && words.every(word => haystack.includes(word));
           row.hidden = !match; detail.hidden = !match || toggle.getAttribute('aria-expanded') !== 'true';
@@ -304,9 +321,10 @@
         section.hidden = jump.hidden = !matches; found += matches;
       }
       byId('field-count').textContent = found ? 'Showing ' + found + ' of ' + data.fields.length + ' fields.' : 'No fields match these filters.';
-      clear.hidden = !(releaseOnly || words.length || access.value || status.value || importance.value);
+      clear.hidden = !(mode || words.length || access.value || status.value || importance.value);
     }
     query.addEventListener('input', render);
+    status.addEventListener('change', () => { if (mode === remaining && status.value) mode = release; });
     for (const menu of [access, status, importance]) menu.addEventListener('change', render);
     render();
   }

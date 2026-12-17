@@ -270,7 +270,7 @@
         <thead><tr><th scope="col">Publisher’s source</th><th scope="col">Documented options</th><th scope="col">What they cover</th></tr></thead>
         <tbody id="documented-offers"></tbody>
       </table></div>
-      <p class="footnote matrix-note">The offer alone does not label every article. Stratechery’s own catalog identifies a paid Update and a free Article; the scanner missed the paid one. <a href="<!-- EVIDENCE_ROOT -->/docs/operator-evidence-followup.md">Compare the two works</a>.</p>
+      <p class="footnote matrix-note">The offer alone does not label every article. The scanner originally missed Stratechery’s paid Update. It now connects the post’s category to a priced offer and leaves the free Article unmarked. <a href="<!-- EVIDENCE_ROOT -->/docs/reader-followup.md">Compare the two works</a>.</p>
       <p class="takeaway"><b>One cent makes a difference.</b> One <a href="https://nano-unlock-next.vercel.app/posts/bread-on-a-workday">recipe</a> asks for a penny to unlock the rest. A <a href="https://nano-unlock-next.vercel.app/posts/one-cent-door">free article about penny pricing</a> does not. The collector now tells those pages apart.</p>
       <details class="footnote"><summary>Why a price, a subscription and a meter count differently</summary>
         <p>The original <a href="https://www.paperwall.app/demo">Paperwall</a> example was a miss; its saved response now tests positive for a single purchase. A Manchester Mill story instead showed a subscriber notice. <a href="https://demo.fingerprint.com/paywall/article/1">Fingerprint’s demo</a> announced a free allowance. We did not exhaust it, pay or sign in. These checks identify notices, not what happens at checkout.</p>
@@ -310,11 +310,11 @@
         <p><strong><!-- PRIORITY_COUNT --> priority measures are Ready.</strong> This earlier pilot focused on ten hard questions. The <a href="#evidence">first-release shortlist</a> covers a wider range of technical access signals.</p></div>
       <div class="table-scroll" role="region" aria-label="Six priority measures in focus" tabindex="0"><table>
         <thead><tr><th scope="col">Research question</th><th scope="col">What the evidence shows</th><th scope="col">Where the claim ends</th></tr></thead><tbody>
-        <tr><th scope="row">Must a reader pay?</th><td>A free account and a paid upgrade can appear on the same article. A monthly allowance tells us what the plan offers, not whether this reader has used it up.</td><td>We still need original article HTML that a publisher confirms shows an exhausted allowance and requires payment, alongside an open control.</td></tr>
+        <tr><th scope="row">Must a reader pay?</th><td>We now distinguish paid and free posts from Stratechery and Disconnect. All 17 saved paywall examples match on replay.</td><td>We still need a fresh hard wall and a second publisher’s confirmed exhausted article allowance, alongside open controls.</td></tr>
         <tr><th scope="row">Do the terms restrict AI use?</th><td><!-- AI_FINDING --></td><td>A rule can protect tagged artwork without banning training on every upload. A platform’s right to train on user uploads is not permission for visitors.</td></tr>
         <tr><th scope="row">Do the terms restrict scraping?</th><td><!-- SCRAPING_FINDING --></td><td>A publisher can permit normal indexing but restrict bulk collection. A missing rule is not permission.</td></tr>
         <tr><th scope="row">Does a browser get different text?</th><td><strong>Ready for this comparison.</strong> On Brianna McHorse’s essay, an explanatory passage disappeared from the article paragraphs while a nearby passage remained. Static articles stayed unchanged.</td><td>This compares one browser visit with one direct request. On Nicky Case’s essay, capped resources left two passages in place. It does not measure what every reader sees.</td></tr>
-        <tr><th scope="row">Does the work declare a subscription?</th><td>Two videos on one site declared opposite answers. A second publisher’s archived page explicitly named a plan. At Rawkode the saved start of a real video page said “false,” but the full page exceeded the scanner’s limit.</td><td>We still need a complete, current affirmative on a second publisher’s work. An incomplete response is unknown; a plan advertised elsewhere is a different fact.</td></tr>
+        <tr><th scope="row">Does the work declare a subscription?</th><td>Two videos on one site declared opposite answers. A Dailymotion page lacked the expected declaration. Missing text is not a “no.”</td><td>We still need a complete, current affirmative on a second publisher’s work. An incomplete response is unknown; a plan advertised elsewhere is a different fact.</td></tr>
         <tr><th scope="row">Was this request challenged?</th><td>AWS lets operators choose their own status code for a block. Even a “200 OK” does not prove a reader got the page.</td><td>We need two operator-labeled responses from one setup: a challenge and an ordinary visit, both with visible client headers.</td></tr>
         </tbody></table></div>
       <p class="footnote matrix-note"><a href="<!-- EVIDENCE_ROOT -->/docs/publisher-validation.md">Six decisions &amp; source records</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/article-prose-confirmation.md">Browser test</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/ghost-editorial-pair.md">Publisher and AWS evidence</a></p>
@@ -340,10 +340,11 @@
       <div class="guide-overview" id="first-release"><strong id="release-total"></strong><span>Readiness grades the measurement, not the website. Start with the 20 questions we propose for the first study.</span></div>
       <div class="release-tools">
         <button type="button" id="show-release" aria-pressed="false" aria-controls="field-list">First release only</button>
+        <button type="button" id="remaining" aria-pressed="false" aria-controls="field-list">Still to validate</button>
         <a href="<!-- EVIDENCE_ROOT -->/docs/mvp-review.md">Scope &amp; open questions</a>
         <a href="#case-panel">12 real-site examples</a>
       </div>
-      <p class="guide-note"><strong id="guide-total"></strong> across the full registry. Two duplicate fields are excluded. Section totals stay fixed as you filter.</p>
+      <p class="guide-note"><strong id="guide-total"></strong> across the full registry. Two duplicate fields are excluded. Section totals use the full set or the first-release shortlist, regardless of search.</p>
       <p class="guide-note"><strong>Ready</strong> = tested for the specific claim. <strong>Limited</strong> = a clue or known gaps. <strong>MVP</strong> = working code, early tests. <strong>Alias</strong> = duplicate.</p>
       <nav id="guide-jumps" aria-label="Jump to a signal section"></nav>
       <div class="controls search-filters" role="search" aria-label="Filter the field guide">
@@ -366,6 +367,10 @@
           </table>
         </div>
         <p class="guide-note"><a href="<!-- EVIDENCE_ROOT -->/validation/access-panel.json">Saved rules and dates</a> · <a href="<!-- EVIDENCE_ROOT -->/tests/test_access_panel.py">Repeat the tests</a> · <a href="#evidence">Back to filters</a></p>
+        <details class="guide-compare"><summary>What happened when we grouped 29 saved sites by popularity?</summary>
+          <p>We could read 24 sets of rules. All five unknowns came from the middle group. This checks how we count missing results. It does not measure the web as a whole.</p>
+          <p class="guide-note">Ranks 1–1,000: 12 of 12 readable · 1,001–10,000: 7 of 12 · 10,001–100,000: 5 of 5. <a href="<!-- EVIDENCE_ROOT -->/validation/ranked-rules-pilot.json">Inspect the sites and counts</a></p>
+        </details>
       </section>
       <details class="guide-compare"><summary>Compare two whole homepage scans</summary>
         <p>Two examples from November 28, 2026, not a web-wide sample. These are scanner outputs, not independent labels.</p>
