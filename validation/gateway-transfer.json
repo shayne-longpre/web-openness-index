@@ -1,0 +1,247 @@
+{
+  "source": "https://tollbit.com/demand/",
+  "prior_source": "https://tollbit.com/docs/",
+  "method": "System resolver, 2026-12-17 UTC. Independent NS, CNAME, A presence and TXT prefix review, before the scanner for the first six, after it for the last four. NXDOMAIN stops manual review. No addresses, TXT contents or gateway requests retained. The scanner requests TXT only on generic delegations or aliases. Site selection is not ground truth for DNS.",
+  "ns_sets": {
+    "edge": [
+      "ns1.edge.tollbit.com.",
+      "ns2.edge.tollbit.com.",
+      "ns3.edge.tollbit.com.",
+      "ns4.edge.tollbit.com."
+    ],
+    "amazon": [
+      "ns-13.awsdns-01.com.",
+      "ns-1370.awsdns-43.org.",
+      "ns-1965.awsdns-53.co.uk.",
+      "ns-627.awsdns-14.net."
+    ]
+  },
+  "cases": [
+    {
+      "domain": "newsweek.com",
+      "selection": "directory",
+      "manual_utc": "01:38:43",
+      "ns": "edge",
+      "address": true,
+      "alias": null,
+      "root_marker": true,
+      "expected_basis": "provider_named_dns",
+      "scan": {
+        "time": "2026-12-17T01:41:40.236977+00:00",
+        "http": 0,
+        "outcome": "observed",
+        "value": {
+          "hostname": "tollbit.newsweek.com",
+          "record_types": [
+            "A",
+            "NS"
+          ],
+          "canonical_name": null,
+          "nameservers": [
+            "ns1.edge.tollbit.com",
+            "ns2.edge.tollbit.com",
+            "ns3.edge.tollbit.com",
+            "ns4.edge.tollbit.com"
+          ],
+          "basis": "provider_named_dns",
+          "complete": true
+        }
+      }
+    },
+    {
+      "domain": "foodnetwork.com",
+      "selection": "directory",
+      "manual_utc": "01:38:44",
+      "ns": "nx",
+      "expected_basis": null,
+      "scan": {
+        "time": "2026-12-17T01:41:40.337902+00:00",
+        "http": 0,
+        "outcome": "no_evidence",
+        "value": null
+      }
+    },
+    {
+      "domain": "ted.com",
+      "selection": "directory",
+      "manual_utc": "01:38:44",
+      "ns": "amazon",
+      "address": true,
+      "alias": null,
+      "root_marker": true,
+      "expected_basis": "verification_txt",
+      "scan": {
+        "time": "2026-12-17T01:41:40.409538+00:00",
+        "http": 0,
+        "outcome": "observed",
+        "value": {
+          "hostname": "tollbit.ted.com",
+          "record_types": [
+            "A",
+            "NS"
+          ],
+          "canonical_name": null,
+          "nameservers": [
+            "ns-13.awsdns-01.com",
+            "ns-1370.awsdns-43.org",
+            "ns-1965.awsdns-53.co.uk",
+            "ns-627.awsdns-14.net"
+          ],
+          "basis": "verification_txt",
+          "verification_host": "ted.com",
+          "complete": true
+        }
+      }
+    },
+    {
+      "domain": "apnews.com",
+      "selection": "directory",
+      "manual_utc": "01:38:44",
+      "ns": "none",
+      "address": false,
+      "alias": null,
+      "root_marker": true,
+      "expected_basis": null,
+      "scan": {
+        "time": "2026-12-17T01:41:40.590431+00:00",
+        "http": 0,
+        "outcome": "no_evidence",
+        "value": null
+      }
+    },
+    {
+      "domain": "python.org",
+      "selection": "control",
+      "manual_utc": "01:38:44",
+      "ns": "nx",
+      "expected_basis": null,
+      "scan": {
+        "time": "2026-12-17T01:41:40.736532+00:00",
+        "http": 0,
+        "outcome": "no_evidence",
+        "value": null
+      }
+    },
+    {
+      "domain": "simonwillison.net",
+      "selection": "control",
+      "manual_utc": "01:38:44",
+      "ns": "nx",
+      "expected_basis": null,
+      "scan": {
+        "time": "2026-12-17T01:41:40.807812+00:00",
+        "http": 0,
+        "outcome": "no_evidence",
+        "value": null
+      }
+    },
+    {
+      "domain": "time.com",
+      "selection": "directory",
+      "manual_utc": "01:42:40",
+      "ns": "edge",
+      "address": true,
+      "alias": null,
+      "root_marker": true,
+      "expected_basis": "provider_named_dns",
+      "scan": {
+        "time": "2026-12-17T01:41:40.876300+00:00",
+        "http": 0,
+        "outcome": "observed",
+        "value": {
+          "hostname": "tollbit.time.com",
+          "record_types": [
+            "A",
+            "NS"
+          ],
+          "canonical_name": null,
+          "nameservers": [
+            "ns1.edge.tollbit.com",
+            "ns2.edge.tollbit.com",
+            "ns3.edge.tollbit.com",
+            "ns4.edge.tollbit.com"
+          ],
+          "basis": "provider_named_dns",
+          "complete": true
+        }
+      }
+    },
+    {
+      "domain": "g2.com",
+      "selection": "directory",
+      "manual_utc": "01:42:41",
+      "ns": "nx",
+      "expected_basis": null,
+      "scan": {
+        "time": "2026-12-17T01:41:40.961411+00:00",
+        "http": 0,
+        "outcome": "no_evidence",
+        "value": null
+      }
+    },
+    {
+      "domain": "invezz.com",
+      "selection": "directory",
+      "manual_utc": "01:42:41",
+      "ns": "amazon",
+      "address": true,
+      "alias": null,
+      "root_marker": true,
+      "expected_basis": "verification_txt",
+      "scan": {
+        "time": "2026-12-17T01:41:41.065147+00:00",
+        "http": 0,
+        "outcome": "observed",
+        "value": {
+          "hostname": "tollbit.invezz.com",
+          "record_types": [
+            "A",
+            "NS"
+          ],
+          "canonical_name": null,
+          "nameservers": [
+            "ns-13.awsdns-01.com",
+            "ns-1370.awsdns-43.org",
+            "ns-1965.awsdns-53.co.uk",
+            "ns-627.awsdns-14.net"
+          ],
+          "basis": "verification_txt",
+          "verification_host": "invezz.com",
+          "complete": true
+        }
+      }
+    },
+    {
+      "domain": "rollingstone.com",
+      "selection": "prior_example",
+      "manual_utc": "01:42:41",
+      "ns": "amazon",
+      "address": true,
+      "alias": null,
+      "root_marker": true,
+      "expected_basis": "verification_txt",
+      "scan": {
+        "time": "2026-12-17T01:41:41.395267+00:00",
+        "http": 0,
+        "outcome": "observed",
+        "value": {
+          "hostname": "tollbit.rollingstone.com",
+          "record_types": [
+            "A",
+            "NS"
+          ],
+          "canonical_name": null,
+          "nameservers": [
+            "ns-13.awsdns-01.com",
+            "ns-1370.awsdns-43.org",
+            "ns-1965.awsdns-53.co.uk",
+            "ns-627.awsdns-14.net"
+          ],
+          "basis": "verification_txt",
+          "verification_host": "rollingstone.com",
+          "complete": true
+        }
+      }
+    }
+  ]
+}

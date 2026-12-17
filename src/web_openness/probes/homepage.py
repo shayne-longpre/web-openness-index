@@ -1,5 +1,6 @@
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
+from web_openness.probes.provider_signals import challenge_actions
 from web_openness.probes.robots import policy_allows
 
 
@@ -16,6 +17,10 @@ class HomepageProbe:
         url = context.page_url
         result = await context.client.get(url)
         context.shared["homepage_response"] = result
+        # A challenge can have status 200 or 202. Preserve the response, not
+        # its interstitial as publisher HTML, and don't re-fetch it below.
+        challenged = challenge_actions(result) != []
+        context.shared["homepage_challenged"] = challenged
         evidence = [evidence_from_fetch(result)]
         if result.error is not None:
             context.errors.append(ProbeError(probe=self.name, message=result.error))
@@ -28,6 +33,7 @@ class HomepageProbe:
         if (
             status is not None
             and 200 <= status < 300
+            and not challenged
             and content_type in {"text/html", "application/xhtml+xml"}
         ):
             context.shared["homepage_html"] = result.text

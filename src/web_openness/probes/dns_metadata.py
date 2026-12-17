@@ -6,6 +6,7 @@ from typing import Protocol
 
 import dns.asyncresolver
 import dns.exception
+import dns.rdtypes.ANY.TXT
 import dns.resolver
 
 from web_openness.domains import registrable_domain
@@ -27,6 +28,7 @@ class DNSMetadataInspection:
     tollbit_canonical_name: str | None = None
     tollbit_nameservers: tuple[str, ...] = ()
     tollbit_record_types: tuple[str, ...] = ()
+    tollbit_verification_host: str | None = None
     errors: dict[str, str] = field(default_factory=dict)
 
 
@@ -77,11 +79,11 @@ class SystemDNSMetadataResolver:
             _store_error(errors, "canonical_name", chain_error)
         _store_error(errors, "nameservers", nameservers.error)
         _store_error(errors, "soa_primary", soa.error)
-        tollbit_errors = tuple(
+        tollbit_errors = [
             error
             for error in (tollbit_cname.error, tollbit_ns.error, tollbit_a.error)
             if error is not None
-        )
+        ]
         # A resolver may follow an alias on the address or NS lookup even when
         # the explicit CNAME lookup timed out. Retain the alias and the error.
         alias = _tollbit_alias(tollbit_cname, tollbit_ns, tollbit_a)
@@ -90,6 +92,17 @@ class SystemDNSMetadataResolver:
             nameservers=tollbit_ns,
             addresses=tollbit_a,
         )
+        verification_host = None
+        # A TXT marker alone can survive removal of a gateway. Only look for it
+        # to corroborate a generic NS delegation or alias, never an A record alone.
+        if record_types and not _tollbit_named(alias, tollbit_ns.values):
+            for name in (root_domain, f"_tollbit-validation.{root_domain}"):
+                marker = await _query(resolver, name, "TXT", timeout_seconds)
+                if marker.error:
+                    tollbit_errors.append(marker.error)
+                elif marker.values and not marker.canonical_name:
+                    verification_host = name
+                    break
         if tollbit_errors:
             errors["tollbit"] = "; ".join(tollbit_errors)[:MAX_DNS_ERROR_CHARS]
 
@@ -102,6 +115,7 @@ class SystemDNSMetadataResolver:
             tollbit_canonical_name=alias,
             tollbit_record_types=record_types,
             tollbit_nameservers=tollbit_ns.values,
+            tollbit_verification_host=verification_host,
             errors=errors,
         )
 
@@ -287,15 +301,26 @@ async def _query(
     except (dns.exception.DNSException, OSError) as exc:
         return _DNSLookup(error=_error_message(exc))
 
-    values = tuple(
-        sorted(
-            {
-                value
-                for record in answer
-                if (value := _record_value(str(record), record_type)) is not None
-            }
-        )[:MAX_DNS_NAMES]
-    )
+    values: tuple[str, ...]
+    if record_type == "TXT":
+        # DNS splits long TXT data into strings. Join only within one record,
+        # and never return a verification token or an unrelated TXT value.
+        matches = any(
+            isinstance(record, dns.rdtypes.ANY.TXT.TXT)
+            and re.fullmatch(rb"tollbit-domain-verification=[!-~]+", b"".join(record.strings))
+            for record in answer
+        )
+        values = ("tollbit-domain-verification",) if matches else ()
+    else:
+        values = tuple(
+            sorted(
+                {
+                    value
+                    for record in answer
+                    if (value := _record_value(str(record), record_type)) is not None
+                }
+            )[:MAX_DNS_NAMES]
+        )
     canonical_name = _dns_name(str(answer.canonical_name))
     if canonical_name == _dns_name(hostname):
         canonical_name = None
@@ -355,6 +380,10 @@ def _tollbit_alias(cname: _DNSLookup, nameservers: _DNSLookup, addresses: _DNSLo
     )
 
 
+def _tollbit_named(alias: str | None, nameservers: tuple[str, ...]) -> bool:
+    return any(_matches_provider(name, ("tollbit.com",)) for name in (*nameservers, alias or ""))
+
+
 def _tollbit_record_types(
     *,
     cname: _DNSLookup,
@@ -380,19 +409,27 @@ def _tollbit_observation(result: DNSMetadataInspection, evidence: list[Evidence]
         return _direct_observation(
             None, field="tollbit", result=result, method=method, evidence=evidence
         )
-    targets = (*result.tollbit_nameservers, result.tollbit_canonical_name or "")
-    named = any(_matches_provider(target, ("tollbit.com",)) for target in targets)
+    named = _tollbit_named(result.tollbit_canonical_name, result.tollbit_nameservers)
+    basis = "provider_named_dns" if named else "conventional_name_only"
+    if result.tollbit_verification_host:
+        basis = "verification_txt"
+    corroborated = basis != "conventional_name_only"
     return observation(
         {
             "hostname": result.tollbit_hostname,
             "record_types": list(result.tollbit_record_types),
             "canonical_name": result.tollbit_canonical_name,
             "nameservers": list(result.tollbit_nameservers),
-            "basis": "provider_named_dns" if named else "conventional_name_only",
+            "basis": basis,
+            **(
+                {"verification_host": result.tollbit_verification_host}
+                if result.tollbit_verification_host
+                else {}
+            ),
             "complete": "tollbit" not in result.errors,
         },
-        confidence=Confidence.LIKELY if named else Confidence.POSSIBLE,
-        score=0.8 if named else 0.4,
+        confidence=Confidence.LIKELY if corroborated else Confidence.POSSIBLE,
+        score=0.8 if corroborated else 0.4,
         method=method,
         evidence=evidence,
     )

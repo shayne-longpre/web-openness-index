@@ -1,0 +1,109 @@
+{
+  "scope": "Two GETs per target (rules, then page), all 200. No redirects, retries, credentials, browser or quota manipulation. SHA-256 covers the recorded page bytes only. HTML examples are short reconstructions, not the originals. Null = clipped and unavailable; [] = no supported markers.",
+  "prelabels": "targets-access-holdout.json",
+  "capture_code_sha256": "498100ba17fec79015f3510feb09ecfc4ce1f2f29d7429657d0ad93a5466ea86",
+  "cases": {
+    "africa-paid": {
+      "capture": "access-contrast",
+      "url": "https://www.billionaires.africa/2026/10/16/the-inside-story-two-fronts-how-patrice-motsepe-built-a-mining-fortune-and-a-football-presidency-and-the-week-both-came-under-pressure/",
+      "observed_at": "2026-12-17T01:40:43.349152+00:00",
+      "sha256": "783e96ccafc51f5f5dc4d57635d4efab0f804c7acbcaa0c1dfa5b5e84d5008ab",
+      "original": [
+        "text:subscription-notice"
+      ],
+      "expected": [
+        "text:subscription-notice"
+      ],
+      "review": "First element of the article content is the paid-subscribers-only gate, before any prose. The promotional block follows outside it.",
+      "html": "<article><div class=\"c-content\"><aside class=\"gh-post-upgrade-cta\"><div class=\"gh-post-upgrade-cta-content\"><h2>This post is for paying subscribers only</h2><a>Subscribe now</a></div></aside></div><section class=\"c-subscription-promo\">$25/mo</section></article>"
+    },
+    "africa-free": {
+      "capture": "access-contrast",
+      "url": "https://www.billionaires.africa/2026/10/16/south-african-billionaire-jannie-moutons-psg-grows-client-assets-to-35-7-billion/",
+      "observed_at": "2026-12-17T01:40:53.425950+00:00",
+      "sha256": "4f6a10aa2fd30b205434422e74b9c2b753c390c38e3d990cb8cbe1e06fa7bc4c",
+      "original": [],
+      "expected": [],
+      "review": "The same day's news story has paragraphs, no upgrade notice in the content.",
+      "html": "<article><div class=\"c-content\"><p>News story.</p></div><section class=\"c-subscription-promo\">$25/mo</section></article>"
+    },
+    "tangle-friday": {
+      "capture": "access-holdout",
+      "url": "https://www.readtangle.com/reflecting-on-18-months-of-fatherhood/",
+      "observed_at": "2026-12-17T01:37:18.211308+00:00",
+      "sha256": "42daac2eeeb283743fdf8b1ddcc1f32edc577fcd5ae94a9eece69fa6b6891339",
+      "original": [],
+      "expected": [
+        "text:membership-offer"
+      ],
+      "review": "The preview ends with a membership offer to unlock this story, including a cost comparison and a reading action. No exact price in the panel.",
+      "html": "<article><p>Preview.</p></article><div><h2>Keep reading for less than a cup of coffee.</h2><p>Become a member to unlock the rest of this story.</p><a href=\"/membership/\">Unlock this article</a></div>"
+    },
+    "tangle-monday": {
+      "capture": "access-holdout-pair",
+      "url": "https://www.readtangle.com/attacks-in-michigan-virginia-new-york-texas/",
+      "observed_at": "2026-12-17T01:37:41.302163+00:00",
+      "sha256": "7a5d269bbdd2321e0ba463f77ff3f8cae165df34030fb3e62fa0e2298e0e36a0",
+      "original": [],
+      "expected": [],
+      "review": "Ordinary article with subscription links; no instruction to unlock this story.",
+      "html": "<article><p>Full story.</p><a href=\"/membership/\">Become a member</a></article>"
+    },
+    "habitat-article": {
+      "capture": "access-habitat",
+      "url": "https://www.habitatmag.com/Archive2/442-April-2026/Breaking-Free-From-Sponsor-Control",
+      "observed_at": "2026-12-17T01:39:03.741323+00:00",
+      "sha256": "b8446b6bb150befe79006be4682e2e45f818e3ceb66f137bcaccb248f5a72838",
+      "original": [],
+      "expected": [
+        "text:meter-purchase-prompt"
+      ],
+      "review": "A limit panel instructs the reader to purchase access to this article. The page also contains a separate running-meter panel. No active reader state is known.",
+      "html": "<div><div><h3>The Meter is Running</h3><input type=\"button\" value=\"$1.95\"></div><div><h3>You've reached your free article limit for this month.</h3><p>To read this article and gain unlimited access to the archive, purchase an All-Access Pass.</p></div></div>"
+    },
+    "habitat-control": {
+      "capture": "access-contrast",
+      "url": "https://www.habitatmag.com/Publication-Content/Board-Operations",
+      "observed_at": "2026-12-17T01:40:59.077683+00:00",
+      "sha256": "47cc57a3be809511809d69d8f4eb494fb11a0f3568095a5dc1dee69e989495b4",
+      "original": [],
+      "expected": [],
+      "review": "Board Operations section has ordinary subscription links, no article-limit prompt.",
+      "html": "<nav><a href=\"/habmag/subscribe\">Subscribe</a></nav><p>Read more</p>"
+    },
+    "habitat-index": {
+      "capture": "access-habitat",
+      "url": "https://www.habitatmag.com/Archive2",
+      "observed_at": "2026-12-17T01:39:13.857630+00:00",
+      "sha256": "abde9b1829f270644c4554f14ec81cc8f1f0ce8f3e92774d65bd236eb6150d29",
+      "original": null,
+      "expected": null,
+      "review": "Archive index exceeded the recorded 500,000-byte limit. No claim about the missing content.",
+      "html": "<p>Archive index.</p>"
+    },
+    "aapc-meter": {
+      "capture": "access-holdout-pair",
+      "url": "https://www.aapc.com/codes/coding-newsletters/my-orthopedic-coding-alert/orthopedic-coding-dont-get-tripped-up-by-this-tendon-injection-180351-article",
+      "observed_at": "2026-12-17T01:37:46.835771+00:00",
+      "sha256": "f898a77d00eba8b3c857f7344ae6a99be949ecc25e19217e24d08991c2e7c7a6",
+      "original": [
+        "dom:paywall"
+      ],
+      "expected": [
+        "dom:paywall"
+      ],
+      "review": "The response contains a paywall element but no exhausted-allowance message. Contrary to the indexed prelabel, the answer appeared in the saved markup.",
+      "html": "<div class=\"paywall\"><p>Question.</p><p>Answer.</p></div>"
+    },
+    "aapc-index": {
+      "capture": "access-holdout-pair",
+      "url": "https://www.aapc.com/codes/coding-newsletters/my-primary-care-coding-alert",
+      "observed_at": "2026-12-17T01:37:56.984032+00:00",
+      "sha256": "f202d43257784e1614bfad273b04a3152f61e707754b6f4dfe63c5e952d230c4",
+      "original": [],
+      "expected": [],
+      "review": "Issue listing with preview links; no reader-directed gate.",
+      "html": "<h4>Issue</h4><p>Preview.</p><a>Read more</a>"
+    }
+  }
+}

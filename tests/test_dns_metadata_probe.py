@@ -22,6 +22,8 @@ from web_openness.probes.dns_metadata import (
     _tollbit_record_types,
 )
 
+GATEWAYS = json.loads((Path(__file__).parents[1] / "validation/gateway-transfer.json").read_text())
+
 
 class FakeDNSMetadataResolver:
     def __init__(
@@ -206,7 +208,40 @@ def test_provider_suffixes_keep_dns_and_hosting_roles_separate() -> None:
     assert _provider_hints("site.go-vip.net", HOSTING_PROVIDER_SUFFIXES) == ["wordpress_vip"]
 
 
-@pytest.mark.asyncio
+def replay_dns(
+    monkeypatch: pytest.MonkeyPatch, domain: str, records: dict[str, Any], txt: dict[str, list[str]]
+) -> list[tuple[str, str]]:
+    """Run the DNS parser on wire-format records, not preclassified provider objects."""
+    gateway = "tollbit." + domain
+    calls: list[tuple[str, str]] = []
+
+    async def resolve(
+        _resolver: object, hostname: str, kind: str, **kwargs: object
+    ) -> dns.resolver.Answer:
+        query = dns.message.make_query(hostname, kind)
+        reply = dns.message.make_response(query)
+        calls.append((hostname, kind))
+        values = []
+        if hostname == gateway:
+            if records.get("rcode") == "NXDOMAIN":
+                raise dns.resolver.NXDOMAIN()  # type: ignore[no-untyped-call]
+            values = records.get(kind, [])
+        elif kind == "TXT":
+            assert hostname in (domain, "_tollbit-validation." + domain)
+            values = txt.get(hostname, [])
+        else:
+            assert hostname == domain and kind in {"NS", "CNAME", "SOA"}
+        if values:
+            reply.answer.append(dns.rrset.from_text(hostname + ".", 60, "IN", kind, *values))
+        question = query.question[0]
+        answer = dns.message.from_wire(reply.to_wire())
+        assert isinstance(answer, dns.message.QueryMessage)
+        return dns.resolver.Answer(question.name, question.rdtype, question.rdclass, answer)
+
+    monkeypatch.setattr("dns.asyncresolver.Resolver.resolve", resolve)
+    return calls
+
+
 @pytest.mark.parametrize(
     "case",
     json.loads(
@@ -217,33 +252,13 @@ def test_provider_suffixes_keep_dns_and_hosting_roles_separate() -> None:
 async def test_captured_tollbit_answers(
     monkeypatch: pytest.MonkeyPatch, case: dict[str, Any]
 ) -> None:
-    """Replay observed RR data at the resolver boundary, not preclassified provider objects."""
     domain = case["domain"]
     gateway = "tollbit." + domain
-    calls = []
-
-    async def resolve(
-        _resolver: object, hostname: str, kind: str, **kwargs: object
-    ) -> dns.resolver.Answer:
-        query = dns.message.make_query(hostname, kind)
-        reply = dns.message.make_response(query)
-        if hostname == gateway:
-            calls.append(kind)
-            if case["rcode"] == "NXDOMAIN":
-                raise dns.resolver.NXDOMAIN()  # type: ignore[no-untyped-call]
-            if values := case[kind]:
-                reply.answer.append(dns.rrset.from_text(hostname + ".", 60, "IN", kind, *values))
-        else:
-            assert hostname == domain and kind in {"NS", "CNAME", "SOA"}
-        question = query.question[0]
-        answer = dns.message.from_wire(reply.to_wire())
-        assert isinstance(answer, dns.message.QueryMessage)
-        return dns.resolver.Answer(question.name, question.rdtype, question.rdclass, answer)
-
-    monkeypatch.setattr("dns.asyncresolver.Resolver.resolve", resolve)
+    # November's recorder did not request TXT. Replay only what it knew.
+    calls = replay_dns(monkeypatch, domain, case, {})
     context = _context(domain)
     result = (await DNSMetadataProbe().collect(context))["agent.tollbit_gateway"]
-    assert sorted(calls) == ["A", "CNAME", "NS"]
+    assert sorted(kind for host, kind in calls if host == gateway) == ["A", "CNAME", "NS"]
     assert not context.client.records and not context.errors
     if case["expected_basis"] is None:
         assert result.value is None and result.outcome == ObservationOutcome.NO_EVIDENCE
@@ -257,6 +272,74 @@ async def test_captured_tollbit_answers(
             "complete": True,
         }
         assert result.confidence == Confidence.POSSIBLE
+
+
+@pytest.mark.parametrize("case", GATEWAYS["cases"], ids=lambda case: case["domain"])
+async def test_real_gateway_variants(monkeypatch: pytest.MonkeyPatch, case: dict[str, Any]) -> None:
+    domain = case["domain"]
+    records = {
+        "rcode": "NXDOMAIN" if case["ns"] == "nx" else "NOERROR",
+        "NS": GATEWAYS["ns_sets"].get(case["ns"], []),
+        "A": ["192.0.2.1"] if case.get("address") else [],
+    }
+    txt = {domain: ['"tollbit-domain-verification=REDACTED"']} if case.get("root_marker") else {}
+    calls = replay_dns(monkeypatch, domain, records, txt)
+    context = _context(domain)
+    item = (await DNSMetadataProbe().collect(context))["agent.tollbit_gateway"]
+    assert not context.client.records and not context.errors and case["scan"]["http"] == 0
+    assert item.value == case["scan"]["value"] and item.outcome == case["scan"]["outcome"]
+    assert (item.value or {}).get("basis") == case["expected_basis"]
+    assert [host for host, kind in calls if kind == "TXT"] == (
+        [domain] if case["ns"] == "amazon" else []
+    )
+    assert "REDACTED" not in item.model_dump_json()
+
+
+@pytest.mark.parametrize(
+    "records,root,alternate,expected",
+    [
+        ({"A": ["192.0.2.1"]}, ['"tollbit-domain-verification=SECRET"'], [], None),
+        (
+            {"CNAME": ["edge.example.net."]},
+            ['"tollbit-domain-" "verification=SECRET"'],
+            [],
+            "verification_txt",
+        ),
+        (
+            {"NS": ["ns.example.net."]},
+            [],
+            ['"tollbit-domain-verification=SECRET"'],
+            "verification_txt",
+        ),
+        (
+            {"NS": ["ns.example.net."]},
+            ['"tollbit-domain-verification="', '"SECRET"'],
+            [],
+            "conventional_name_only",
+        ),
+        (
+            {"NS": ["ns.example.net."]},
+            ['"not-tollbit-domain-verification=SECRET"'],
+            [],
+            "conventional_name_only",
+        ),
+    ],
+)
+async def test_marker_requires_delegation_and_one_well_formed_record(
+    monkeypatch: pytest.MonkeyPatch,
+    records: dict[str, list[str]],
+    root: list[str],
+    alternate: list[str],
+    expected: str | None,
+) -> None:
+    txt = {"example.org": root, "_tollbit-validation.example.org": alternate}
+    calls = replay_dns(monkeypatch, "example.org", records, txt)
+    context = _context("example.org")
+    item = (await DNSMetadataProbe().collect(context))["agent.tollbit_gateway"]
+    assert not context.errors
+    assert (item.value or {}).get("basis") == expected
+    assert "SECRET" not in item.model_dump_json()
+    assert sum(kind == "TXT" for _, kind in calls) <= (2 if expected else 0)
 
 
 @pytest.mark.asyncio

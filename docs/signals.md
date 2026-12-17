@@ -4,7 +4,7 @@ This is the full 116-field registry, not 116 independent measures of openness. N
 
 **Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **116 code paths, 72 fields with matching live comparisons, 50 Ready**. [First-release scope and audit](mvp-review.md) · [Progress by access type](access-atlas.html#evidence) · [Validation history](validation.md).
+Current totals: **116 code paths, 72 fields with matching live comparisons, 55 Ready**. [First-release scope and audit](mvp-review.md) · [Progress by access type](access-atlas.html#evidence) · [Validation history](validation.md).
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
@@ -35,13 +35,13 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `infrastructure.cdn` | Context | Response markers suggesting a content-delivery provider. | Recognize four tested response-header families: Cloudflare, CloudFront, Akamai and Fastly. This does not establish a block. | Y | Y | Ready |
 | `infrastructure.edge_response_hints` | Context | Provider-specific response markers from edge services. | Extract recognized header names and bounded values. | Y | Y | Limited |
 | `infrastructure.waf` | Context | A response explicitly attributed to a firewall product. | Match the documented AWS WAF action/status pair; a Cloudflare challenge does not identify a product. | Y | N | Limited |
-| `infrastructure.challenge_response` | Humans | Whether the response explicitly indicates a challenge. | Match Cloudflare’s challenge header or an AWS WAF action/status pair on acquired responses. | Y | Y | Limited |
+| `infrastructure.challenge_response` | Humans | Whether the response explicitly indicates a challenge. | Match Cloudflare’s challenge header or an AWS WAF action/status pair on acquired responses. | Y | Y | Ready |
 | `infrastructure.cache_status` | Context | A reported cache hit, miss, or related status. | Parse cache-status headers, leaving generic X-Cache provider attribution unspecified. | Y | Y | Ready |
 | `infrastructure.edge_location_hints` | Context | Location codes exposed by an edge provider. | Extract recognized response identifiers without treating them as user geography. | Y | Y | Ready |
 | `infrastructure.http3_advertised` | Context | Whether the server advertises HTTP/3. | Check Alt-Svc for an HTTP/3 alternative; do not claim a successful HTTP/3 connection. | Y | Y | Ready |
 | `infrastructure.content_encoding` | Context | Compression reported for the homepage response. | Read Content-Encoding. | Y | Y | Ready |
 | `infrastructure.response_cookie_fingerprints` | Context | Known product clues in cookie names, not their values. | Match selected Set-Cookie names and discard cookie contents. | Y | Y | Limited |
-| `infrastructure.bot_management_hints` | Context | Product-specific clues associated with bot controls. | Match known headers/cookie names; a match does not establish the active rules. | Y | Y | Limited |
+| `infrastructure.bot_management_hints` | Context | Cookie names associated with bot controls. | Check responses for Cloudflare, DataDome, HUMAN and Akamai names; no rule or reason for a block is inferred. | Y | Y | Ready |
 | `infrastructure.load_balancer_hints` | Context | Clues associated with traffic-routing products. | Match selected load-balancer cookie/header signatures. | Y | Y | Limited |
 | `infrastructure.acceleration_hints` | Context | Clues associated with page-acceleration features. | Match a small set of response signatures. | Y | N | Limited |
 | `infrastructure.edge_provider` | Context | Providers suggested by DNS aliases. | Match observed CNAME suffixes against the local provider rules. | Y | Y | Limited |
@@ -77,7 +77,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `human.login_required` | Humans | Evidence that this request required a login. | Record a 401 or a redirect to a password login page with an explicit notice; optional sign-in alone does not count. | Y | Y | Ready |
 | `human.rate_limited` | Humans | Whether the homepage request chain encountered HTTP rate limiting. | Inspect 429 evidence from its redirects/retries, not every request in the scan. | Y | Y | Ready |
 | `human.geographic_restriction` | Humans | An HTTP 451 legal-restriction hint, not proven geographic blocking. | Record the response marker; geography requires comparable scans from different locations. | Y | N | Limited |
-| `human.paywall_detected` | Humans | Signs that a work costs money, not proof payment is enforced. | Look for a price to read, a subscriber notice, an exhausted allowance with a paid offer, paid-work metadata, or weaker markup hints. | Y | Y | Limited |
+| `human.paywall_detected` | Humans | Paywall clues in the returned page, not proof a reader must pay. | Look for a price to read, a subscriber notice, an article-limit purchase prompt, paid-work metadata, or weaker markup hints. | Y | Y | Ready |
 | `human.cookie_wall_detected` | Humans | Consent-related markup, often just a nonblocking banner. | Match known consent-management markers; blocking is not measured. | Y | N | Limited |
 | `human.captcha_detected` | Humans | CAPTCHA-related markup or resources. | Match known challenge widgets/resources without proving that access requires solving them. | Y | N | Limited |
 | `human.javascript_required` | Humans | A page statement asking the visitor to enable JavaScript. | Search bounded noscript text for explicit phrases, not functional dependence. | Y | N | Limited |
@@ -109,7 +109,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `agent.a2a` | Discovery | Links that look related to Agent-to-Agent interfaces. | Check A2A and current or legacy agent-card paths, not actual capabilities. | Y | N | Limited |
 | `agent.agent_card` | Discovery | Links that resemble agent description files. | Match candidate paths without checking the file or its capabilities. | Y | Y | Ready |
 | `agent.api_documentation` | Discovery | Candidate API or developer documentation links. | Check service-doc relations and selected API or developer paths. | Y | N | Limited |
-| `agent.tollbit_gateway` | Discovery | DNS evidence of a possible conventional TollBit gateway. | Distinguish provider-named DNS from a generic alias or delegation; never infer payment enforcement. | Y | Y | Limited |
+| `agent.tollbit_gateway` | Discovery | DNS evidence of a possible conventional TollBit gateway. | Check for an alias or delegation, then distinguish TollBit names, a verification record or generic DNS alone. | Y | Y | Ready |
 | `legal.policy_links` | Policy | Candidate terms, privacy, or other policy links. | Extract strongly named links from homepage HTML. | Y | N | MVP |
 | `legal.license_links` | Policy | Candidate links to licensing information. | Extract homepage links whose URL suggests licensing information. | Y | Y | MVP |
 | `legal.license` | Policy | Explicit license declarations in homepage metadata. | Read HTML license relationships outside figures and metadata of an identifiable primary work; abstain on ambiguity. | Y | Y | Ready |
@@ -117,7 +117,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `legal.ai_restrictions` | Policy | Whether the examined text restricts visitors’ use of the publisher’s material for AI. | Look for a restriction tied to AI use of the material; a rule for staff using AI to write is not a rule for readers. | Y | Y | Limited |
 | `economic.pricing_links` | Cost | Candidate pricing-page links. | Extract strongly named pricing links from homepage HTML. | Y | N | MVP |
 | `economic.registration_links` | Cost | Candidate registration or sign-up links. | Extract strongly named registration links without assuming registration is required. | Y | N | MVP |
-| `economic.subscription_required` | Cost | Subscription declarations in homepage structured data. | Read requiresSubscription on the selected work; conflicting, ambiguous, or incomplete declarations are not a confirmed requirement. | Y | Y | Limited |
+| `economic.subscription_required` | Cost | Whether the selected work explicitly declares a subscription requirement. | Read requiresSubscription on the selected work; conflicting, ambiguous, or incomplete declarations are not a confirmed requirement. | Y | Y | Ready |
 | `economic.registration_required` | Cost | Text that appears to require registration. | Match explicit phrases in bounded selected text, not actual access behavior. | Y | Y | Limited |
 | `economic.metering` | Cost | Text describing usage limits or metered access. | Match a small English phrase set on selected pages. | Y | Y | Limited |
 | `economic.api_pricing` | Cost | Text suggesting an API price or paid tier. | Match phrases on a selected pricing/API page without deriving complete costs. | Y | N | Limited |

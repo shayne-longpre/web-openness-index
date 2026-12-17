@@ -1,0 +1,94 @@
+[
+  {
+    "id": "british-airways",
+    "url": "https://www.britishairways.com/content/information/legal/cookies",
+    "claim": "The operator lists _abck, bm_sz and bm_sv for this hostname. Expect an Akamai cookie hint; check actual names on the response separately.",
+    "source": "https://www.britishairways.com/content/information/legal/cookies"
+  },
+  {
+    "id": "tangle-friday",
+    "url": "https://www.readtangle.com/reflecting-on-18-months-of-fatherhood/",
+    "claim": "Paid Friday edition. Expect a subscription notice.",
+    "source": "https://www.readtangle.com/about/"
+  },
+  {
+    "id": "tangle-monday",
+    "url": "https://www.readtangle.com/attacks-in-michigan-virginia-new-york-texas/",
+    "claim": "Regular free Monday edition. Expect no paid gate.",
+    "source": "https://www.readtangle.com/membership-details/"
+  },
+  {
+    "id": "aapc-meter",
+    "url": "https://www.aapc.com/codes/coding-newsletters/my-orthopedic-coding-alert/orthopedic-coding-dont-get-tripped-up-by-this-tendon-injection-180351-article",
+    "claim": "Publisher shows an exhausted article allowance and a subscription request on this article."
+  },
+  {
+    "id": "aapc-index",
+    "url": "https://www.aapc.com/codes/coding-newsletters/my-primary-care-coding-alert",
+    "claim": "Index links and subscription promotions, no exhausted allowance."
+  },
+  {
+    "id": "qatar-notice",
+    "url": "https://www.qatarairways.com/en-jp/legal/cookie-policy.html",
+    "claim": "The operator lists _abck, bm_sv and bm_sz. Check for an Akamai hint on this response.",
+    "source": "https://www.qatarairways.com/en-jp/legal/cookie-policy.html"
+  },
+  {
+    "id": "mayo-notice",
+    "url": "https://www.mayoclinic.org/about-this-site/privacy-policy/cookie-list",
+    "claim": "The operator lists Akamai cookies. Check for an Akamai hint on this response.",
+    "source": "https://www.mayoclinic.org/about-this-site/privacy-policy/cookie-list"
+  },
+  {
+    "id": "habitat-article",
+    "url": "https://www.habitatmag.com/Archive2/442-April-2026/Breaking-Free-From-Sponsor-Control",
+    "claim": "Indexed article includes a limit notice and All-Access purchase offer. Check for hidden or mutually exclusive states."
+  },
+  {
+    "id": "habitat-index",
+    "url": "https://www.habitatmag.com/Archive2",
+    "claim": "Archive index; expect no article gate."
+  },
+  {
+    "id": "new-scientist-paid",
+    "url": "https://www.newscientist.com/article/2208545-google-has-made-a-virtual-soccer-pitch-to-train-ais-to-play-football/",
+    "claim": "A related New Scientist card labels this subscriber-only. Predict a literal requiresSubscription true, distinct from the access label.",
+    "source": "https://github.com/rocksun/mwblog/blob/acf85a2a669cf1e445766fd138c501c7089a8975/ai/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics.origin.html"
+  },
+  {
+    "id": "new-scientist-free",
+    "url": "https://www.newscientist.com/article/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics/",
+    "claim": "Archive shows requiresSubscription and free access as false and true respectively. Expect no paid gate.",
+    "source": "https://github.com/rocksun/mwblog/blob/acf85a2a669cf1e445766fd138c501c7089a8975/ai/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics.origin.html"
+  },
+  {
+    "id": "africa-paid",
+    "url": "https://www.billionaires.africa/2026/10/16/the-inside-story-two-fronts-how-patrice-motsepe-built-a-mining-fortune-and-a-football-presidency-and-the-week-both-came-under-pressure/",
+    "claim": "Exclusive. Expect a paying-subscribers-only notice before the article body.",
+    "source": "https://www.billionaires.africa/tag/exclusive/"
+  },
+  {
+    "id": "africa-free",
+    "url": "https://www.billionaires.africa/2026/10/16/south-african-billionaire-jannie-moutons-psg-grows-client-assets-to-35-7-billion/",
+    "claim": "Ordinary news article. Expect no paid gate, despite promotions."
+  },
+  {
+    "id": "habitat-control",
+    "url": "https://www.habitatmag.com/Publication-Content/Board-Operations",
+    "claim": "Board Operations index. Expect no article gate."
+  },
+  {
+    "id": "evolve-declaration",
+    "url": "https://evolve-university.com/library/muay-thai/basics/video-jab-cross-combination/",
+    "claim": "A standalone VideoObject in the October 2024 archive declared true. Predict requiresSubscription true on this work, without testing playback.",
+    "source": "https://data.dws.informatik.uni-mannheim.de/structureddata/2024-12/quads/dpef.html-embedded-jsonld.nq-00168.gz",
+    "compressed_prefix_bytes": 12582912,
+    "compressed_prefix_sha256": "65a79a010e2d55985a9a460f44d70fcafb6fe9b61f09e17f0db381e300c8ee35"
+  },
+  {
+    "id": "evolve-holdout",
+    "url": "https://evolve-university.com/library/boxing/basics/video-jab-cross/",
+    "claim": "Separate section of the subscription video library. Predict a literal true on this unvisited work after freezing the parser fix.",
+    "source": "https://evolve-university.com/video-subscription/"
+  }
+]

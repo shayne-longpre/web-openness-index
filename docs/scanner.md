@@ -20,7 +20,9 @@ is in [`deploy/scanner-site`](../deploy/scanner-site/README.md).
 
 - resolves the submitted hostname, collects bounded public CNAME/NS/SOA metadata, and performs a
   TLS handshake when applicable;
-- checks A/CNAME/NS records for the conventional `tollbit.<domain>` name without requesting it;
+- checks A/CNAME/NS records for the conventional `tollbit.<domain>` name without visiting it;
+  only for a generic alias or delegation, checks for a verification marker on the domain
+  and, if needed, `_tollbit-validation`. No TXT values are saved;
 - fetches `robots.txt` and checks the applicable policy before direct HTTP attempts, including redirects;
 - fetches at most one sitemap, the homepage, and `llms.txt` when policy permits;
 - limits requests, redirects, elapsed time, and response bytes;

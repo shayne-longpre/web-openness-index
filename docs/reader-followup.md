@@ -9,7 +9,9 @@
 
 The [original Stratechery comparison](../validation/results-operator-evidence-followup-live.json) and [new Disconnect comparison](../validation/results-2026-12-16-release-check.json) preserve both misses. The fixes use page structure, not publisher domains, specific titles, prices or catalog lookups. The category match is a **possible** restriction. A paid plan alone, a related story’s gate, a hidden heading, or an unrelated category does not qualify.
 
-## What the tests support
+## Earlier testing limits
+
+The [new paywall](paywall-transfer.md) and [subscription](subscription-transfer.md) checks supersede the following decisions.
 
 [Replay of 20 complete responses](../validation/results-2026-12-16-reader-followup.json): **17/17 paywall labels, 2/3 subscription labels**. These are known inputs, not a new accuracy estimate. The two new Disconnect pages were selected and [labeled](../validation/labels-release-check.json) before capture, then used to repair the detector. The replay made no requests. [Portable controls](../tests/test_page_signals_probe.py) exercise the boundaries; [full replay](../tests/test_publisher_replay.py) checks the original body hashes where private inputs are available.
 

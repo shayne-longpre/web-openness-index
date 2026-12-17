@@ -1,0 +1,45 @@
+{
+  "reviewed": "2026-12-16",
+  "method": "Project only published client response fields. Labels refer to the operator's own configuration or incident report, not to the detector. The ordinary control checks AWS only.",
+  "cases": [
+    {
+      "case": "classmethod-challenge",
+      "source": "https://dev.classmethod.jp/articles/aws-waf-what-is-challenge-action/",
+      "date": "2023-06-07",
+      "basis": "The author applied a Challenge rule to index.html and printed the client response to a GET.",
+      "status": 202,
+      "headers": {"x-amzn-waf-action": "challenge"},
+      "label": {"provider": "aws_waf", "type": "challenge"}
+    },
+    {
+      "case": "classmethod-ordinary",
+      "source": "https://devio2023-media.developers.io/wp-content/uploads/2023/06/waf-challenge-access-200-response-header.png",
+      "figure_sha256": "9fbf4444e4f78b7c53c339fdea2579799268073d6e25e95babf4a3944a292293",
+      "date": "2023-06-07",
+      "basis": "Same deployment and path, browser follow-up displaying the intended content. The visible sorted interval brackets x-amzn-waf-action; absence is inferred for that field only.",
+      "adjacent_response_names": ["x-amz-server-side-encryption", "X-Cache"],
+      "status": 200,
+      "headers": {"x-cache": "Miss from cloudfront"},
+      "scope": "aws_waf_only",
+      "label": null
+    },
+    {
+      "case": "gitlab-incident",
+      "source": "https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/21683",
+      "date": "2026-04-01",
+      "basis": "GitLab reproduced its sign-in failure, reported the response header, identified the Cloudflare managed challenge and restored access by correcting its rule.",
+      "status": 403,
+      "headers": {"cf-mitigated": "challenge"},
+      "label": {"provider": "cloudflare", "type": "challenge"}
+    },
+    {
+      "case": "nexaforge-test-zone",
+      "source": "https://igprod.net/cloudflare-403-forbidden",
+      "date": "2026-12-03",
+      "basis": "The test-zone operator distinguished a Cloudflare Managed Challenge from an origin refusal and an edge block, all 403. The terminal figure shows the challenge marker.",
+      "status": 403,
+      "headers": {"cf-mitigated": "challenge"},
+      "label": {"provider": "cloudflare", "type": "challenge"}
+    }
+  ]
+}

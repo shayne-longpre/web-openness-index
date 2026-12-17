@@ -21,6 +21,7 @@ from web_openness.bots import (
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome, ProbeError
 from web_openness.probes.access_rules import access_rules
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
+from web_openness.probes.provider_signals import challenge_actions
 
 if TYPE_CHECKING:
     from protego._ruleset import _RuleSet
@@ -187,6 +188,15 @@ class RobotsProbe:
             message = "robots.txt was truncated at the response-size limit"
             context.errors.append(ProbeError(probe=self.name, message=message))
             return _unavailable_robots(message, evidence=evidence, status=status)
+
+        if challenge_actions(result) != []:
+            context.shared["robots_allows_followup"] = False
+            return _unavailable_robots(
+                "robots.txt returned a challenge or an ambiguous challenge header",
+                evidence=evidence,
+                status=status,
+                outcome=ObservationOutcome.NO_EVIDENCE,
+            )
 
         missing = status in {404, 410}
         if status != 200 and not missing:
@@ -373,6 +383,8 @@ def _unavailable_robots(
 
 
 def policy_allows(context: ProbeContext, url: str) -> bool:
+    if context.shared.get("homepage_challenged"):
+        return False
     try:
         source, target = httpx.URL(context.origin), httpx.URL(url)
     except httpx.InvalidURL:

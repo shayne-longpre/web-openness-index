@@ -1,6 +1,6 @@
 # Who gets access? Ten-signal pilot
 
-**43 of 113 fields are Ready; 66 have matching real-site comparisons. Five of the ten priorities are Ready within the scopes below.** The [latest evidence and five remaining decisions](publisher-validation.md) distinguish repaired examples from fresh tests. A failed fetch is not evidence that a work is free, closed, or unlicensed.
+**At the time of this pilot, 43 of 113 fields are Ready; 66 have matching real-site comparisons. Five of the ten priorities are Ready within the scopes below.** The [current decisions](publisher-validation.md) distinguish repaired examples from fresh tests. A failed fetch is not evidence that a work is free, closed, or unlicensed.
 
 | Field | What is Ready |
 | --- | --- |

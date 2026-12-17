@@ -1,15 +1,15 @@
 # Six priority signals: what passed, what remains?
 
-**Five of the ten priority signals are Ready:** named bot purposes, explicit login gates, declared licenses, linked JSON API descriptions and the bounded browser comparison. The other five still lack evidence or miss labeled cases. This is a test of the collector, not a survey of how many websites are open.
+**Eight of the ten original priorities are Ready for specific observations.** The two exceptions are interpreting terms about scraping and AI use. The [first-release set](mvp-review.md) tracks technical signals separately.
 
-| Question | What now works | What would finish the check? |
+| Question | What now works | What remains unknown? |
 | --- | --- | --- |
-| Must a reader pay? | On [Jank’s paid and free stories](ghost-editorial-pair.md), the original reader matched 1/2; the repaired reader matched 2/2 on the same saved HTML. | [Stratechery’s paid story](operator-evidence-followup.md) still resembles an open story with a subscription ad. The exhausted-meter wording is documented, but not confirmed on current article HTML. |
+| Does the page show paywall clues? | **Ready.** [Four new publisher comparisons](paywall-transfer.md) cover a hard wall, a preview, a purchase prompt and ambiguous markup. | We did not measure individual balances or payment enforcement. |
 | Do the terms restrict AI use? | In the [30-publisher release test](policy-release.md), the experimental reader matched **5/13 restrictions** and **16/16 controls** where both readers agreed. | It still misses explicit visitor restrictions. The disputed Cleveland Clinic result is not a confirmed success. |
 | Do the terms restrict scraping? | Production matched **8/17 restrictions**, and **10/10 controls** where both readers agreed. | Conditions were lost at sites including Currys and Scryfall. A matched rule and a matched passage are not interchangeable. |
 | Does the browser get different article text? | **Ready, scoped.** In [McHorse’s essay](article-prose-confirmation.md), the predicted explanation left the article paragraphs and a neighboring passage stayed. Other articles supply unchanged controls. | The verdict describes only the two captures. [Nicky Case’s essay](article-prose-pilot.md) did not collapse as predicted when a script dependency was blocked. Unknown is not unchanged. |
-| Does the work declare a subscription? | One live publisher declared both true and false. An intact archived page from another publisher named a subscription object. Another Rawkode recording really contains false in the saved prefix, but the full document exceeded the cap. [Current vs. archived checks](readiness-subscription.md) | A complete affirmative on a second current publisher. A pricing page answers a different question. |
-| Was this response challenged? | Published AWS action responses and a live Cloudflare pair support specific markers. A new [operator on/off comparison](ghost-editorial-pair.md) validates software insertion, not a challenge. | Inspectable, ordinary client headers from the same deployment as a CAPTCHA or Challenge. The [published 200](provider-coverage.md#aws-captcha-one-published-response-not-a-complete-pair) collapses its header panel. |
+| Does the work declare a subscription? | **Ready.** [Two publishers have now returned an explicit yes](subscription-transfer.md). New Scientist’s free and paid pages both omitted the property. | A subscription can be free. The claim applies to the received page only. |
+| Was this response challenged? | **Ready.** [Published AWS and Cloudflare examples](challenge-controls.md) complement the scanner’s live pair. | One ordinary AWS response was only partly visible. A specific rule or product configuration is not established. |
 
 **Publisher documentation:** a pricing or membership page can establish which tiers are paid. A publisher index can also assign a specific article to a tier. Neither is evidence that a particular visitor hit a meter. [Look up a documented offer](site-catalog.md) · [Operator evidence requests](operator-evidence-request.md).
 

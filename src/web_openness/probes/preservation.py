@@ -75,6 +75,12 @@ class PreservationProbe:
         if not isinstance(homepage, FetchResult):
             return _unavailable_cache("homepage response was unavailable")
         baseline_evidence = [evidence_from_fetch(homepage, note="initial homepage response")]
+        if context.shared.get("homepage_challenged"):
+            return _unavailable_cache(
+                "skipped after an explicit HTTP challenge",
+                evidence=baseline_evidence,
+                outcome=ObservationOutcome.SKIPPED,
+            )
         if homepage.error is not None:
             return _unavailable_cache("homepage fetch failed", evidence=baseline_evidence)
         if homepage.status_code is None or not 200 <= homepage.status_code < 300:

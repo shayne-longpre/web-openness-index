@@ -56,6 +56,11 @@ class BrowserProbe:
                 outcome=ObservationOutcome.SKIPPED,
             )
 
+        if context.shared.get("homepage_challenged"):
+            return _unavailable_browser(
+                "skipped after an explicit HTTP challenge",
+                outcome=ObservationOutcome.SKIPPED,
+            )
         target_url = context.page_url
         worker = context.shared.get("browser_worker")
         if worker is None:
