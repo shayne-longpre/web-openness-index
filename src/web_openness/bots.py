@@ -35,14 +35,21 @@ def operator_purpose(token: str) -> dict[str, object] | None:
     return {"kind": kind, "uses": uses, "source": _PURPOSES["sources"][operator]}
 
 
-AI_AGENTS = frozenset(
-    token
-    for token, category in CATALOG.tokens.items()
-    if category.startswith("ai_") or category == "policy_token"
-) | frozenset(
-    token
-    for token, bot in DIRECTORY_TOKENS.items()
-    if set(bot.categories) & {"AI_CRAWLER", "AI_ASSISTANT", "AI_SEARCH", "TRAINING"}
+_POLICY_TOKENS = frozenset(
+    token for token, (_, kind, _) in _PURPOSES["tokens"].items() if kind == "policy_only"
+)
+AI_AGENTS = (
+    _POLICY_TOKENS
+    | frozenset(
+        token
+        for token, category in CATALOG.tokens.items()
+        if category.startswith("ai_") or category == "policy_token"
+    )
+    | frozenset(
+        token
+        for token, bot in DIRECTORY_TOKENS.items()
+        if set(bot.categories) & {"AI_CRAWLER", "AI_ASSISTANT", "AI_SEARCH", "TRAINING"}
+    )
 )
 
 
@@ -51,6 +58,8 @@ def category(token: str) -> str:
     token = token.lower()
     if token == "*":
         return "wildcard"
+    if token in _POLICY_TOKENS:
+        return "policy_token"
     if token in CATALOG.tokens:
         return CATALOG.tokens[token]
     if bot := DIRECTORY_TOKENS.get(token):

@@ -97,6 +97,35 @@ async def test_reviewed_provider_markers_against_saved_labels(case: str) -> None
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("path", ["/", "/robots.txt"])
+async def test_cookie_from_redirect_survives_failed_destination(path: str) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        assert "cookie" not in request.headers
+        if request.url.path == path:
+            return httpx.Response(
+                302, headers={"Location": "/destination", "Set-Cookie": "_abck=PRIVATE"}
+            )
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        raise httpx.ReadError("connection closed", request=request)
+
+    result = await Scanner(
+        ScanConfig(request_delay_seconds=0, transient_retry_limit=0, politeness_db_path=None),
+        probes=(RobotsProbe(), HomepageProbe(), ResponseProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan("example.org")
+    hints = result.observations["infrastructure.bot_management_hints"]
+    assert hints.value == ["akamai"]
+    assert [(e.source_url, e.http_status) for e in hints.evidence] == [
+        ("https://example.org" + path, 302)
+    ]
+    assert "PRIVATE" not in result.model_dump_json()
+    if path == "/robots.txt":
+        assert result.observations["infrastructure.cdn"].value is None
+        assert result.observations["infrastructure.challenge_response"].outcome != "no_evidence"
+
+
+@pytest.mark.asyncio
 async def test_header_challenge_survives_an_interrupted_body() -> None:
     class Interrupted(httpx.AsyncByteStream):
         async def __aiter__(self) -> AsyncIterator[bytes]:

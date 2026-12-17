@@ -58,6 +58,7 @@
     {
       "source": "dec16-panel-rules/calendar-path",
       "url": "https://calendar.google.com/calendar/",
+      "root_denied": [],
       "status": 200,
       "captured_utc": "2026-12-17T00:39:59.115776+00:00",
       "original_sha256": "58c711dc6ae00ad0a6a82199bf0256d6ab9ed0bce140e53f2b8aaa33d09de926",
@@ -112,6 +113,7 @@
     {
       "source": "2026-11-28/simon",
       "url": "https://simonwillison.net/search/",
+      "root_denied": [],
       "status": 200,
       "captured_utc": "2026-11-28T19:06:22.130415+00:00",
       "original_sha256": "a8a0f94587ad3d4c347205481ddce94396d86102af84c29f3d2ca52becc5b9b3",
@@ -176,6 +178,7 @@
     {
       "source": "2026-11-28/mdn",
       "url": "https://developer.mozilla.org/en-US/files/demo",
+      "root_denied": [],
       "status": 200,
       "captured_utc": "2026-11-28T19:06:42.659935+00:00",
       "original_sha256": "8f2712e11105e549aa4fa1ea4de6a9fd5292ee805d773d669ca98a9e0e54273a",

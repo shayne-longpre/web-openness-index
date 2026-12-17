@@ -6,14 +6,14 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from atlas_sections import FIRST_RELEASE, IMPORTANCE, SECTIONS, field_placements
+from atlas_sections import FIRST_RELEASE, IMPORTANCE, QUESTIONS, SECTIONS, field_placements
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 LATEST_POLICY = "policy-release"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "98be09c0143a9b0819d0cae9b370ee4a04f57583"
+EDITION = "71c675fa9e4cc639ca77cc669fbed7951f96c7f8"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -171,6 +171,24 @@ def atlas(revision: str):
                             "path": "",
                         }
                     )
+    gateways = read(VALIDATION / "gateway-transfer.json")["cases"]
+    for case in gateways:
+        scan = case["scan"]
+        basis = (scan["value"] or {}).get("basis")
+        if scan["outcome"] not in {"observed", "no_evidence"} or basis != case["expected_basis"]:
+            raise ValueError(f"Review gateway comparison: {case['domain']}")
+        samples["agent.tollbit_gateway"].append(
+            {
+                "case": case["domain"],
+                "outcome": scan["outcome"],
+                "value": basis or "",
+                "evidence": "Compared with a separate DNS lookup. No gateway request.",
+                "mode": "dns_comparison",
+                "report": base + "gateway-transfer.json",
+                "result": "match",
+                "path": "basis",
+            }
+        )
     examples = read(VALIDATION / "atlas-homepages.json")
     original_fields = guide["fields"].keys() - {
         "crawler.purpose_policies",
@@ -317,7 +335,11 @@ def atlas(revision: str):
         sections=SECTIONS,
         importance=IMPORTANCE,
         fields=fields,
+        questions=QUESTIONS,
         panel=read(VALIDATION / "access-panel.json"),
+        pages=read(VALIDATION / "page-pairs.json")["pages"],
+        ranked=read(VALIDATION / "ranked-rules-pilot.json")["rows"],
+        gateways=[{"domain": c["domain"], "basis": c["expected_basis"]} for c in gateways],
         docs_url=GITHUB + quote(revision, safe="/") + "/docs/",
         tests_url=GITHUB + quote(revision, safe="/") + "/tests/",
         bots=bots,
@@ -389,6 +411,7 @@ def render(revision: str):
     cases = latest["cases"]
     return (
         source.replace("<!-- POLICY_SCORECARD -->", policy_scorecard())
+        .replace("<!-- ATLAS_CSS -->", (ROOT / "scripts/atlas.css").read_text())
         .replace("<!-- SCRAPING_FINDING -->", policy_finding(cases, "scraping"))
         .replace("<!-- AI_FINDING -->", policy_finding(cases, "ai"))
         .replace("<!-- EVIDENCE_ROOT -->", GITHUB + quote(revision, safe="/"))

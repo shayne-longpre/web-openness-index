@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 MAX_LICENSE_VALUES = 50
 MAX_VALUE_CHARS = 4_096
-SUBSCRIPTION_BOOLEAN_IRIS = {
+SCHEMA_BOOLEAN_IRIS = {
     f"{scheme}://schema.org/{name}": value
     for scheme in ("https", "http")
     for name, value in (("False", False), ("True", True))
@@ -19,6 +19,7 @@ SUBSCRIPTION_BOOLEAN_IRIS = {
 class StructuredFindings:
     licenses: set[str] = field(default_factory=set)
     accessible_for_free: list[bool] = field(default_factory=list)
+    free_unrecognized: bool = False
     requires_subscription: list[bool] = field(default_factory=list)
     subscription_unrecognized: bool = False
     ambiguous: bool = False
@@ -256,8 +257,15 @@ def _record_declarations(
     findings: StructuredFindings, work: dict[str, object], plans: set[str]
 ) -> None:
     _record_licenses(findings, work.get("license"))
-    if (free := _schema_bool(work.get("isAccessibleForFree"))) is not None:
-        findings.accessible_for_free.append(free)
+    if "isAccessibleForFree" in work:
+        free = work["isAccessibleForFree"]
+        if free == []:
+            findings.free_unrecognized = True
+        for item in free if isinstance(free, list) else [free]:
+            if (parsed := _schema_bool(item)) is None:
+                findings.free_unrecognized = True
+            else:
+                findings.accessible_for_free.append(parsed)
     if "requiresSubscription" in work:
         sub = work["requiresSubscription"]
         if sub == []:
@@ -274,20 +282,10 @@ def _record_declarations(
                 )
             ):
                 findings.requires_subscription.append(True)
-            elif (parsed := _subscription_bool(value)) is not None:
+            elif (parsed := _schema_bool(value)) is not None:
                 findings.requires_subscription.append(parsed)
             else:
                 findings.subscription_unrecognized = True
-
-
-def _subscription_bool(value: object) -> bool | None:
-    # Some publishers used the named schema.org Boolean rather than a JSON boolean.
-    if isinstance(value, dict) and set(value) == {"@id"}:
-        value = value["@id"]
-        return SUBSCRIPTION_BOOLEAN_IRIS.get(value) if isinstance(value, str) else None
-    if isinstance(value, str) and value in SUBSCRIPTION_BOOLEAN_IRIS:
-        return SUBSCRIPTION_BOOLEAN_IRIS[value]
-    return _schema_bool(value)
 
 
 def _record_licenses(findings: StructuredFindings, value: object) -> None:
@@ -309,9 +307,14 @@ def _record_licenses(findings: StructuredFindings, value: object) -> None:
 
 
 def _schema_bool(value: object) -> bool | None:
+    if isinstance(value, dict) and set(value) == {"@id"}:
+        ref = value["@id"]
+        return SCHEMA_BOOLEAN_IRIS.get(ref) if isinstance(ref, str) else None
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
+        if value in SCHEMA_BOOLEAN_IRIS:
+            return SCHEMA_BOOLEAN_IRIS[value]
         normalized = value.strip().lower()
         if normalized == "true":
             return True

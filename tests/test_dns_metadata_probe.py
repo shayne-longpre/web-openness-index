@@ -174,6 +174,31 @@ def test_tollbit_a_only_record_is_not_reported_as_a_gateway() -> None:
     ) == ("A", "NS")
 
 
+@pytest.mark.parametrize(
+    "first, final",
+    [
+        ("publisher.example.net", "edge.tollbit.com"),
+        ("edge.tollbit.com", "cdn.example.net"),
+    ],
+)
+async def test_tollbit_name_at_either_end_of_an_alias_chain(
+    monkeypatch: pytest.MonkeyPatch, first: str, final: str
+) -> None:
+    async def query(_resolver: object, name: str, kind: str, _timeout: float) -> _DNSLookup:
+        assert kind != "TXT"  # A provider name already corroborates the alias.
+        if name == "tollbit.example.org":
+            if kind == "CNAME":
+                return _DNSLookup((first,))
+            if kind == "A":
+                return _DNSLookup(("192.0.2.1",), canonical_name=final)
+        return _DNSLookup()
+
+    monkeypatch.setattr("web_openness.probes.dns_metadata._query", query)
+    item = (await DNSMetadataProbe().collect(_context()))["agent.tollbit_gateway"]
+    assert item.value["basis"] == "provider_named_dns"
+    assert item.value["canonical_name"] == "edge.tollbit.com"
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("first_hop", [None, "alias.example.net"])
 async def test_first_alias_is_not_lost_or_invented_when_a_lookup_fails(

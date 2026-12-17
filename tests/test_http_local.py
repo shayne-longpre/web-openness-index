@@ -95,6 +95,35 @@ def scanner(*, max_redirects: int = 5, max_response_bytes: int = 500_000) -> Sca
     )
 
 
+@pytest.mark.parametrize("status", [200, 402])
+async def test_usage_and_price_headers_are_evidence_not_access_decisions(
+    site: tuple[str, dict[str, Reply], list[str]], status: int
+) -> None:
+    origin, replies, requests = site
+    replies["/page"] = (
+        status,
+        {
+            "Content-Usage": "train-ai=n",
+            "TDM-Reservation": "1",
+            "Crawler-Price": "0.01",
+            "Payment-Required": "opaque-challenge",
+            "Set-Cookie": "account=private",
+        },
+        b"",
+    )
+    obs = (await scanner().scan(origin + "/page")).observations
+    assert requests == ["/robots.txt", "/page"]
+    headers = obs["infrastructure.response_headers"].value
+    assert headers["content-usage"] == "train-ai=n"
+    assert headers["tdm-reservation"] == "1"
+    assert headers["crawler-price"] == "0.01"
+    assert "payment-required" not in headers and "set-cookie" not in headers
+    assert obs["crawler.content_signals"].value == {}
+    assert obs["human.http_access_disposition"].value == (
+        "reachable" if status == 200 else "payment_required"
+    )
+
+
 @pytest.mark.asyncio
 async def test_directives_keep_header_lines_and_html_audiences_separate(
     site: tuple[str, dict[str, Reply], list[str]],

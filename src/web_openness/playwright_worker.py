@@ -127,7 +127,7 @@ class PlaywrightBrowserWorker:
     ) -> BrowserRender:
         try:
             from playwright.async_api import Error as PlaywrightError
-            from playwright.async_api import Route, async_playwright
+            from playwright.async_api import Response, Route, async_playwright
         except ImportError as exc:  # pragma: no cover
             raise BrowserPolicyError(
                 "browser collection requires the 'browser' optional dependency"
@@ -186,6 +186,11 @@ class PlaywrightBrowserWorker:
             session.on("Network.dataReceived", record_transfer)
             session.on("Network.loadingFinished", reconcile_transfer)
 
+            async def authorize(url: str, method: str, top_level: bool) -> None:
+                if method not in {"GET", "HEAD"}:
+                    raise BrowserPolicyError("non-read browser request")
+                await request_gate.authorize(url, top_level_navigation=top_level)
+
             async def route_request(route: Route) -> None:
                 nonlocal blocked_requests
                 request = route.request
@@ -195,7 +200,7 @@ class PlaywrightBrowserWorker:
                         top_level = request.frame == page.main_frame
                 try:
                     try:
-                        await request_gate.authorize(request.url, top_level_navigation=top_level)
+                        await authorize(request.url, request.method, top_level)
                     except (BrowserPolicyError, URLSafetyError):
                         blocked_requests += 1
                         await route.abort("blockedbyclient")
@@ -210,6 +215,33 @@ class PlaywrightBrowserWorker:
 
             await context.route("**/*", route_request)
 
+            # Playwright calls route_request only for the first hop. Pause each
+            # Chromium redirect before it goes on the wire, including asset hops.
+            async def check_redirect(event: dict[str, Any]) -> None:
+                nonlocal blocked_requests
+                request = {"requestId": event["requestId"]}
+                try:
+                    if "redirectedRequestId" in event:
+                        try:
+                            await authorize(
+                                event["request"]["url"],
+                                event["request"]["method"],
+                                event["resourceType"] == "Document",
+                            )
+                        except (BrowserPolicyError, URLSafetyError):
+                            blocked_requests += 1
+                            await session.send(
+                                "Fetch.failRequest", {**request, "errorReason": "BlockedByClient"}
+                            )
+                            return
+                    await session.send("Fetch.continueRequest", request)
+                except PlaywrightError as exc:
+                    if not _closed_target(exc):
+                        stop(BrowserPolicyError(f"browser redirect check failed: {exc}"))
+
+            session.on("Fetch.requestPaused", check_redirect)
+            await session.send("Fetch.enable")
+
             async def finish_routes() -> None:
                 try:
                     if close_task is not None:
@@ -220,8 +252,17 @@ class PlaywrightBrowserWorker:
                     raise transfer_error
 
             cleanup.push_async_callback(finish_routes)
+            # A script or meta refresh may replace goto's document while we settle.
+            document: Response | None = None
+
+            def remember_document(response: Response) -> None:
+                nonlocal document
+                if response.request.is_navigation_request() and response.frame == page.main_frame:
+                    document = response
+
+            page.on("response", remember_document)
             try:
-                response = await page.goto(target_url, wait_until="domcontentloaded")
+                await page.goto(target_url, wait_until="domcontentloaded")
                 if self.settle_milliseconds:
                     await page.wait_for_timeout(self.settle_milliseconds)
                 if transfer_error is not None:
@@ -240,7 +281,9 @@ class PlaywrightBrowserWorker:
                     raise transfer_error
                 return BrowserRender(
                     final_url=final_url,
-                    status_code=response.status if response is not None else None,
+                    status_code=document.status
+                    if document and document.url.partition("#")[0] == final_url.partition("#")[0]
+                    else None,
                     title=title,
                     document_chars=document_chars,
                     visible_text_chars=visible_text_chars,

@@ -61,6 +61,7 @@ def test_unknown_is_not_a_different_or_unchanged_article() -> None:
         replace(direct, headers={"content-type": "text/plain; name=html"}),
         replace(direct, headers={"content-type": "application/nothtml"}),
         replace(direct, body=b"<article></article>"),
+        replace(direct, body=b"<meta charset=windows-1252><article><p>Caf\xe9</p></article>"),
         replace(direct, final_url="https://example.org/different-work"),
         replace(
             direct,

@@ -223,7 +223,14 @@
     if (field.readings.some(r => r.outcome !== 'not_recorded')) {
       box.append(el('h4', 'Two homepage readings · Nov 28'), el('p',field.readings.map(r => r.site + ': ' + reading(r)).join(' · ')));
     }
-    if (field.samples.length || !latestChecks[field.key]) box.append(el('h4', 'Case evidence'), sampleList(field));
+    if (field.samples.length) {
+      const matches = field.samples.filter(s=>s.result==='match').length;
+      const misses = field.samples.filter(s=>s.result==='mismatch').length;
+      const other = field.samples.length - matches - misses;
+      box.append(el('h4','Case evidence'),
+        el('p', matches+' matched · '+misses+' disagreed · '+other+' unavailable or not comparable. Includes repeat tests, not independent sites.','meta'),
+        sampleList(field));
+    } else if (!latestChecks[field.key]) box.append(sampleList(field));
     return box;
   }
   const columns = ['Subcategory', 'Importance', 'Openness question', 'Possible answers', 'Status'];
@@ -265,21 +272,12 @@
     for (const [name, meaning] of Object.entries(data.importance)) {
       const item = el('span'); item.append(el('strong', name + ': '), meaning); byId('importance-key').append(item);
     }
-    const overall = completion(data.fields);
-    byId('guide-total').textContent = overall.label + ' · ' + overall.ready + ' of ' + overall.total + ' measures Ready';
     const shortlist = completion(data.fields.filter(f => f.first_release));
     byId('release-total').textContent = 'First release: ' + shortlist.ready + ' of ' + shortlist.total + ' Ready';
-    const release = byId('show-release'), remaining = byId('remaining');
+    const remaining = byId('remaining');
     const pending = shortlist.total - shortlist.ready;
     remaining.textContent = pending ? 'Still to validate (' + pending + ')' : 'Latest checks (' + Object.keys(latestChecks).length + ')';
-    let mode = ['#remaining', '#latest-checks'].includes(location.hash) ? remaining : location.hash === '#first-release' ? release : null;
-    for (const button of [release, remaining]) {
-      button.addEventListener('click', () => {
-        mode = mode === button ? null : button;
-        if (mode === remaining) status.value = '';
-        render();
-      });
-    }
+    let scope = new Set(data.fields);
     const sections = Object.entries(data.sections).map(([name, description]) => {
       const fields = data.fields.filter(f => f.section === name), score = completion(fields);
       const section = el('section', null, 'guide-section'), header = el('header', null, 'guide-section-head');
@@ -297,26 +295,27 @@
       for (const label of columns) { const th = el('th', label); th.scope = 'col'; titles.append(th); }
       head.append(titles); table.append(head, body); section.append(header, table); byId('field-list').append(section);
       const jump = el('a', name); jump.href = '#' + section.id; byId('guide-jumps').append(jump);
-      return {section, jump, scorebox, bar, score, subset: completion(fields.filter(f => f.first_release)),
+      return {section, jump, scorebox, bar,
         entries: fields.map(f => guideRow(f, body))};
     });
     const clear = byId('clear-fields');
     clear.addEventListener('click', () => {
       query.value=''; access.value=''; status.value=''; importance.value='';
-      mode = null; render(); query.focus();
+      render(); query.focus();
     });
     function render() {
       const words = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
-      for (const button of [release, remaining]) button.setAttribute('aria-pressed', String(mode === button));
+      const total = completion([...scope]);
+      byId('guide-total').textContent=total.label+' · '+total.ready+' of '+total.total+' measures Ready';
       let found = 0;
-      for (const {section, jump, entries, scorebox, bar, score, subset} of sections) {
-        const current = mode ? subset : score;
+      for (const {section, jump, entries, scorebox, bar} of sections) {
+        const current = completion(entries.map(e => e.field).filter(f => scope.has(f)));
         scorebox.querySelector('strong').textContent = current.label;
         scorebox.querySelector('span').textContent = current.ready + ' of ' + current.total + ' Ready';
         bar.max = current.total || 1; bar.value = current.ready;
         let matches = 0;
         for (const {field, row, detail, toggle, words: haystack} of entries) {
-          const match = (!mode || field.first_release) && (mode !== remaining || (pending ? field.status !== 'Ready' : field.key in latestChecks)) &&
+          const match = scope.has(field) &&
             (!access.value || field.access.includes(access.value)) && (!status.value || field.status === status.value) &&
             (!importance.value || field.importance === importance.value) && words.every(word => haystack.includes(word));
           row.hidden = !match; detail.hidden = !match || toggle.getAttribute('aria-expanded') !== 'true';
@@ -324,23 +323,34 @@
         }
         section.hidden = jump.hidden = !matches; found += matches;
       }
-      byId('field-count').textContent = found ? 'Showing ' + found + ' of ' + data.fields.length + ' fields.' : 'No fields match these filters.';
-      clear.hidden = !(mode || words.length || access.value || status.value || importance.value);
+      byId('field-count').textContent = found ? 'Showing ' + found + ' of ' + scope.size + ' fields.' : 'No fields match these filters.';
+      clear.hidden = !(words.length || access.value || status.value || importance.value);
     }
     query.addEventListener('input', render);
-    status.addEventListener('change', () => { if (mode === remaining && status.value) mode = release; });
     for (const menu of [access, status, importance]) menu.addEventListener('change', render);
-    render();
+    return view => {
+      query.value=''; access.value=''; status.value=''; importance.value='';
+      scope = new Set(data.fields.filter(field => {
+        if (view === 'checks') return field.first_release;
+        if (view !== 'latest-checks') return true;
+        return field.first_release && (pending ? field.status !== 'Ready' : field.key in latestChecks);
+      }));
+      render();
+    };
   }
   function renderPanel() {
     const {search, ai_training, ai_search, user_requested} = data.panel.purposes;
     const groups = [search, ai_training, ai_search, user_requested];
     const headings = byId('purpose-examples').tHead.rows[0].cells;
-    for (const [i, group] of groups.entries()) {
+    byId('purpose-examples').tBodies[0].replaceChildren();
+    if (!byId('panel-names').querySelector('p')) for (const [i, group] of groups.entries()) {
       const item = el('p'); item.append(el('strong', headings[i + 1].textContent + ': '), group.join(', '));
       byId('panel-names').append(item);
     }
-    for (const record of data.panel.cases) {
+    for (const source of data.panel.cases) {
+      const root = byId('which-path').value === 'root' && 'root_denied' in source;
+      const record = root ? {...source, denied:source.root_denied, url:new URL('/',source.url).href,
+        why:'No names excluded at the homepage. The selected path has different rules.'} : source;
       const tr = el('tr'), site = el('th', record.url.replace(/^https?:\/\//, ''));
       site.scope = 'row'; tr.append(site);
       for (const [i, names] of groups.entries()) {
@@ -357,6 +367,210 @@
       tr.append(el('td', record.why)); byId('purpose-examples').tBodies[0].append(tr);
     }
   }
+  const audience = {search:'Search', ai_training:'AI training', ai_search:'AI search', user_requested:'On request'};
+  const panels = Object.entries(data.panel.purposes);
+  const validation = file => data.examples_url.replace('atlas-homepages.json', file);
+  const host = url => new URL(url).hostname.replace(/^www\./, '');
+  const keyOf = page => page.source.split('/').at(-1);
+  const targets = new Map(data.pages.map(p => [keyOf(p), p]));
+  const prettyDate = date => new Date(date).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'America/Los_Angeles'});
+  const pages = {
+    'gtm-directory-policy':['The GTM Directory','AI policy','Two training crawlers are excluded. The same page advertises an MCP link for agents.'],
+    'new-scientist-paid':['New Scientist','Subscriber article','This story is marked as not free. Both New Scientist stories have the same rules for all ten crawlers.'],
+    'new-scientist-free':['New Scientist','Companion article','No paid marker appeared here. The site still excludes all eight AI-related names in this panel.'],
+    'disconnect-paid':['Disconnect','Subscriber roundup','The publisher asks readers to subscribe. None of the ten crawler names is excluded by the rules.'],
+    'disconnect-free':['Disconnect','Companion roundup'],
+    'kasada-html':['Kasada','Homepage','No crawler here is excluded at the homepage, yet a separate preference says no to AI training.'],
+    'socionet-agent':['Socionet','Agent guide','The page lists tools as well as a feed. One of the four MCP links is an example on another domain.'],
+    'course-challenge':['ScrapingCourse','Challenge demo','Even with no crawler exclusions, our request received a Cloudflare challenge, not the article.'],
+    'course-index':['ScrapingCourse','Demo homepage'], 'tonywood-agent':['Tony Wood','Agent guide'],
+    'climate-rules':['Climate & Capital','AI policy'], 'scope-html-grant':['content.piyushc.com','AI policy'],
+    'africa-free':['Billionaires.Africa','Companion story'], 'africa-paid':['Billionaires.Africa','Subscriber story'],
+    'tangle-friday':['Tangle','Friday essay'], 'tangle-monday':['Tangle','Monday edition'],
+    'evolve-declaration':['Evolve University','First lesson'], 'evolve-holdout':['Evolve University','Second lesson'],
+    'aapc-meter':['AAPC','Article'], 'aapc-index':['AAPC','Issue index'],
+    'http-auth':['HTTPBin','Sign-in test'], 'http-payment':['HTTPBin','Payment test'],
+    'fixture-429-go':['HTTPBingo','Rate limit test'], 'rfc-robots':['RFC Editor','Crawler standard'],
+    'research-compute-policy':['Harvard','Computing policy'], 'simon':['Simon Willison','Homepage'],
+    'ask-earth':['Ask the Earth','Developers'], 'vike':['Vike','API docs'], 'flow-data':['FlowData','API docs'],
+    'example-html':['Example.org','Homepage'],
+  };
+  const featured = ['gtm-directory-policy','new-scientist-paid','new-scientist-free','disconnect-paid','kasada-html','socionet-agent','course-challenge'];
+  const titleOf = p => pages[keyOf(p)] || [host(p.url), new URL(p.url).pathname];
+  function reader(p) {
+    if (p.challenge) return 'Challenge';
+    if (p.login) return 'Sign-in';
+    if (p.status === 429) return 'Rate limit';
+    if (p.status === 402) return 'Payment';
+    if (p.status !== 200 || p.pay === null) return 'Unknown';
+    if (p.subscription) return 'Subscription';
+    return p.pay.length ? 'Paywall clue' : 'None seen';
+  }
+  function keysLine(name, text) {
+    const row = el('div', null, 'keyline');
+    row.append(el('span', name), el('strong', text));
+    return row;
+  }
+  function showPage(p) {
+    const side = byId('page-detail'), [title, label, note] = titleOf(p);
+    const observed = p.pay?.length ? p.pay.join(', ') : p.subscription ? 'requiresSubscription: true' : null;
+    side.replaceChildren(el('span', label, 'kicker'), el('h3', title));
+    if (note) side.append(el('p', note, 'insight'));
+    side.append(keysLine('Page response', 'HTTP ' + p.status), keysLine('Reader clue', reader(p)),
+      keysLine('Names excluded', p.denied.length + ' of 10'),
+      keysLine('Same-site machine links', p.links ?? 'Unknown'), keysLine('Feeds', p.feeds ?? 'Unknown'));
+    const detail = el('details');
+    detail.append(el('summary','Inspect this record'), el('p', p.url), el('p', 'Page: ' + p.at + ' · Rules: ' + p.rules_at));
+    if (observed) detail.append(labeled('Marker:', observed));
+    if (p.challenge) detail.append(labeled('Challenge:', p.challenge.provider));
+    for (const [id, names] of panels) {
+      const denied = names.filter(n => p.denied.includes(n));
+      detail.append(labeled(audience[id] + ' exclusions:', denied.join(', ') || 'None'));
+    }
+    if (p.rules_status === 404) detail.append(el('p','No rules file (404). This is not permission to reuse content.'));
+    for (const [key, values] of Object.entries(p.preferences)) detail.append(labeled(key + ':', values.join(', ')));
+    detail.append(el('p', 'MCP links: ' + (p.mcp ?? 'Unknown') + ' · Agent cards: ' + (p.cards ?? 'Unknown') + '. These two counts include external examples.'),
+      externalLink(validation('page-pairs.json'), 'Saved results and hashes'));
+    side.append(detail, el('div', prettyDate(p.at) + ' · Pacific time', 'source'));
+  }
+  function renderPages() {
+    const mode = byId('page-cohort').value;
+    const pairs = data.pages.filter(p => !/^(http|course-|fixture-)/.test(keyOf(p)) &&
+      data.pages.filter(q => host(q.url) === host(p.url)).length > 1);
+    const subset = {
+      featured:featured.map(k => targets.get(k)), all:data.pages, pairs,
+      restricted:data.pages.filter(p => p.denied.length), links:data.pages.filter(p => p.links),
+      controls:data.pages.filter(p => /^(http|course-|fixture-)/.test(keyOf(p))),
+    }[mode];
+    byId('pages-total').textContent = subset.length + ' of ' + data.pages.length + ' pages · Full set: 22 hosts. Select a row for evidence.';
+    const table = el('table',null,'page-table'), header = table.createTHead().insertRow();
+    for (const name of ['Page','Reader',...Object.values(audience),'Machine links']) {
+      const th = el('th',name); th.scope = 'col'; header.append(th);
+    }
+    const body = table.createTBody();
+    for (const p of subset) {
+      const row = body.insertRow(), [title,label] = titleOf(p), open=el('button',title);
+      open.append(el('span', label)); open.setAttribute('aria-pressed','false');
+      const th = el('th'); th.scope='row'; th.append(open); row.append(th);
+      row.dataset.case = keyOf(p);
+      row.insertCell().append(el('span',reader(p),reader(p)==='None seen' ? 'quiet' : 'notice'));
+      for (const [id,names] of panels) {
+        const td = row.insertCell(), group = el('div', null, 'marks');
+        td.dataset.purpose=audience[id];
+        group.setAttribute('role','img');
+        const denied = names.filter(n => p.denied.includes(n));
+        group.title = audience[id]+': '+(denied.length ? denied.join(', ') + ' excluded' : 'none excluded');
+        group.setAttribute('aria-label',group.title);
+        names.forEach(name => group.append(el('i',null,'tile'+(denied.includes(name)?' deny':''))));
+        td.append(group);
+      }
+      row.insertCell().append(p.links === null ? 'Unknown' : String(p.links));
+      row.addEventListener('click', () => {
+        for (const tr of body.rows) {
+          tr.classList.toggle('active',tr===row);
+          tr.querySelector('button').setAttribute('aria-pressed',String(tr===row));
+        }
+        showPage(p);
+        if (innerWidth < 960 && row.isConnected) byId('page-detail').scrollIntoView({block:'nearest'});
+      });
+    }
+    body.rows[0].click();
+    byId('page-grid').replaceChildren(table);
+  }
+  function renderRanked() {
+    const band = +byId('rank-band').value;
+    const rows = data.ranked.filter(r => !band || band === (r.rank <= 1000 ? 1 : r.rank <= 10000 ? 2 : 3));
+    const known = rows.filter(r => r.excluded);
+    const chart = byId('rank-chart'), labels = el('div'), totals = el('div'), cols = el('div', null, 'rank-columns');
+    for (const [key] of panels) {
+      labels.append(el('span', audience[key]));
+      totals.append(el('strong',known.filter(r => r.excluded[key] > 0).length+' / '+known.length));
+    }
+    function select(button,r) {
+      for (const col of cols.children) col.setAttribute('aria-pressed',String(col===button));
+      const side = byId('rank-detail');
+      side.replaceChildren(el('span','Rank '+r.rank.toLocaleString('en-US')+' · '+r.date_utc+' UTC','kicker'),
+        el('h3',r.host.replace(/^www\./,'')),el('p',r.excluded ? 'Names excluded at the homepage' : 'We couldn’t determine the rules. All four answers are unknown.'));
+      for (const [key,names] of panels) side.append(keysLine(audience[key],r.excluded ? r.excluded[key]+' of '+names.length : 'Unknown'));
+      side.append(el('p','Rules file: HTTP '+r.status+([404,410].includes(r.status)?' · No file, not an explicit grant.':''),'source'));
+    }
+    for (const r of rows) {
+      const col = el('button');
+      col.title = r.host; col.setAttribute('aria-label','Inspect '+r.host);
+      for (const [key,names] of panels) {
+        const n = r.excluded?.[key];
+        col.append(el('i', null, 'tile '+(n == null?'unknown':n===0?'':n===names.length?'deny':'some')));
+      }
+      col.addEventListener('click',()=>select(col,r)); cols.append(col);
+    }
+    const chosen = rows.findIndex(r => r.excluded?.ai_training);
+    cols.children[Math.max(chosen,0)].click();
+    chart.replaceChildren(labels,cols,totals);
+    byId('rank-summary').textContent = known.length+' of '+rows.length+' sites gave a usable answer. '+(rows.length-known.length)+' unknown.';
+  }
+  function machineChart() {
+    const rows = data.fields.find(f => f.key === 'agent.interface_links').samples.filter(s=>s.report.endsWith('12-16-machine-followup.json'));
+    const sample = rows.map(r=>targets.get(r.case.slice('machine-'.length)));
+    for (const [key,title,note] of [
+      ['links','Machine links','Any same-site candidate, including ordinary API documentation.'],
+      ['mcp','MCP links','Links to a tool protocol, including third-party examples.'],
+      ['cards','Agent cards','Links to descriptions of an agent and its capabilities.'],
+    ]) {
+      const group = el('details'), bar=el('summary'), line=el('span',null,'unitline');
+      const present = sample.filter(p=>p[key]>0);
+      for (const p of sample) line.append(el('i',null,p[key]?'on':''));
+      bar.append(el('b',title),line,el('strong',present.length+' of '+sample.length));
+      group.append(bar,el('p',note+' Found on: '+present.map(p=>host(p.url)).join(', ')+'.'));
+      byId('machine-chart').append(group);
+    }
+    for (const [key,title] of [['provider_named_dns','Names TollBit'],['verification_txt','Separate verification'],[null,'No supporting record']]) {
+      const cases=data.gateways.filter(g=>g.basis===key);
+      const article=el('article'); article.append(el('h4',title+' · '+cases.length), el('p', cases.map(g=>g.domain).join(', ')));
+      byId('gateways').append(article);
+    }
+  }
+  function renderQuestions() {
+    data.questions.forEach(question => {
+      const fields = question.fields.map(k => data.fields.find(f => f.key === k));
+      const score = completion(fields);
+      const group = el('details', null, 'question'), title = el('summary');
+      title.append(el('span', question.topic, 'topic'), el('strong', question.title),
+        el('span', score.ready + ' / ' + score.total + ' Ready', 'readiness'));
+      group.append(title, el('p', question.limit));
+      for (const field of fields) {
+        const item=el('details'), brief=el('summary');
+        const name=el('b',field.label);
+        name.append(el('small',field.samples.length+' recorded comparisons','trial-count'));
+        brief.append(name,el('span',field.answers),badge(field.status,statusColors[field.status]));
+        item.append(brief);
+        item.addEventListener('toggle',()=>{if(item.open && item.children.length===1)item.append(fieldDetails(field));});
+        group.append(item);
+      }
+      byId('questions').append(group);
+    });
+  }
+  function navigate() {
+    const hash = location.hash.slice(1);
+    const registry = hash.startsWith('guide-') || ['evidence','first-release','checks','latest-checks','remaining'].includes(hash);
+    const methods = ['progress','methods','notes','history','reuse','providers','policy-scores'].includes(hash);
+    byId('indicators').hidden=!registry;
+    byId('progress').hidden=!methods;
+    byId('findings').hidden=registry||methods;
+    const lens = ['machines','lead','rules'].includes(hash)?hash:hash==='case-panel'?'rules':'compare';
+    const target = registry?'first-release':methods?'progress':'compare';
+    const current = registry ? (hash.startsWith('guide-')?'evidence':hash==='remaining'?'latest-checks':hash) : lens;
+    for (const link of document.querySelectorAll('.mast nav a, .lenses a')) {
+      const selected=link.hash==='#'+(link.closest('.mast')?target:current);
+      if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+    }
+    for (const section of document.querySelectorAll('.lens')) section.hidden=section.id!==lens;
+    byId('first-release').hidden=current!=='first-release';
+    byId('evidence').hidden=current==='first-release';
+    if (registry && (!hash.startsWith('guide-') || byId('evidence').dataset.view === undefined)) setMode(current);
+    if (registry) byId('evidence').dataset.view = current;
+    if (hash==='case-panel'||hash.startsWith('guide-')) byId(hash)?.scrollIntoView();
+    else window.scrollTo(0,0);
+  }
   renderPeople();
   const tierNames = {free: 'Free option', paid: 'Paid subscription', no_subscription_required: 'No subscription required'};
   for (const offer of Object.values(data.offers)) {
@@ -368,9 +582,16 @@
   setupRules();
   renderCases('api-cases', data.apis, ['Description retrieved', 'No verified description']);
   renderCases('provider-cases', data.providers, ['Marker observed', 'Claim not established']);
-  setupFields();
+  const setMode = setupFields();
+  renderPages(); renderRanked(); renderQuestions(); machineChart();
+  byId('page-cohort').onchange=renderPages;
+  byId('rank-band').onchange=renderRanked;
+  byId('which-path').onchange=renderPanel;
+  window.addEventListener('hashchange',navigate);
+  window.addEventListener('load',()=>requestAnimationFrame(navigate),{once:true});
+  navigate();
   renderPanel();
-  const featured = ['human.homepage_status','metadata.feeds','crawler.homepage_policy_allowed',
+  const homeFields = ['human.homepage_status','metadata.feeds','crawler.homepage_policy_allowed',
     'metadata.llms_txt_status','preservation.archive_coverage'].map(key => data.fields.find(f => f.key === key));
-  byId('comparison-table').append(pairTable(featured), externalLink(data.examples_url,'Dated snapshot readings'));
+  byId('comparison-table').append(pairTable(homeFields), externalLink(data.examples_url,'Dated snapshot readings'));
 })();

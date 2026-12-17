@@ -2,7 +2,28 @@
 
 **16 December 2026 · 20 of 20 first-release measures are Ready for a pilot.** A page can be readable, ask AI trainers to stay away and advertise a tool to agents, all at once. Report these separately. Do not average them into a ranking.
 
-[First release](access-atlas.html#first-release) · [Five new checks](#five-new-checks) · [Full table](signals.md) · [How a field earns Ready](validation.md)
+[Compare pages](access-atlas.html) · [Eight questions](access-atlas.html#first-release) · [Twenty checks](access-atlas.html#checks) · [How a field earns Ready](validation.md)
+
+## The most useful comparison
+
+Keep the URL, visit and unit of evidence together. We [replayed 30 pages from 22 hosts](../validation/page-pairs.json), each with the rules file from that visit. No new requests. Four non-200 pages are test controls, not publisher refusals. This is a test set, not a survey.
+
+- **The GTM Directory** excluded both training names on its AI policy page but linked to an MCP resource. Finding a link does not tell us whether a tool works.
+- **New Scientist** excluded the same eight names on two articles. Only one declared that it was not free. Neither used the separate subscription flag.
+- **Kasada** excluded none of the ten names at its homepage while asking that content not be used for training. Fetching and reuse are different decisions.
+
+The [replay](../scripts/replay_page_pairs.py) requires a unique matching URL and verifies the retained bodies. We count same-site machine links, including API documentation, separately from feeds. MCP and agent-card counts include examples on other sites. No page content, cookies or payment credentials are published. [Tests](../tests/test_page_pairs.py) cross-check the 14 pages in the separate link trial and replay original responses when present.
+
+## What is missing?
+
+The 20 checks are enough for a first descriptive pilot. Group them into eight questions; keep delivery and cookie names as context. Before adding another provider or scoring a site, close these gaps:
+
+1. **Which part of the site?** Pair each homepage with a work chosen before collection. At Calendar, MDN and Simon Willison’s site, [saved rules](../validation/access-panel.json) excluded no panel names at the root but nine or ten at another path. Compare paths without visiting excluded pages. Report missing works and refusals.
+2. **What could a reader finish?** Compare logged-out article text with publisher-labeled full and preview versions. Include languages beyond English, consent prompts, scripts and meters. Record “unknown” when a notice alone cannot settle it. Do not spend a quota.
+3. **What use, at what price?** Keep declarations apart from enforcement. [Consent in Crisis](https://arxiv.org/abs/2407.14933) documents disagreement between access policies. We now retain three response headers in the existing diagnostics: [Content-Usage](https://www.ietf.org/archive/id/draft-ietf-aipref-attach-05.html) (draft), [TDM-Reservation](https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/) and [Crawler-Price](https://developers.cloudflare.com/changelog/product/ai-crawl-control/). These are bounded strings, tested locally, not legal judgments or validated prices. Older captures did not record them. Next check response, page and site-wide scopes against one another.
+4. **Can software actually use it?** Distinguish a link, a valid public description, sign-in, payment and a successful read. [Browser tools](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp) can also appear in a user's session without an API link. Test only on controlled sites with read-only tasks. [A controlled assistant study](https://arxiv.org/abs/2607.14447) illustrates why server logs, rather than visible answers, are needed to establish visits.
+
+For a trend, repeat a preselected sample by rank and sector. Freeze the ten names, parser version, path and collection conditions, and reprocess both dates with the same rules. Show attrition and unknowns alongside changes. Do not count a newly supported header as a change by a publisher.
 
 ## What to report
 

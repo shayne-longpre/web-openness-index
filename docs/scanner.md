@@ -33,8 +33,9 @@ is in [`deploy/scanner-site`](../deploy/scanner-site/README.md).
 Direct HTTP redirects are refused when the destination's robots permission is unknown; one
 origin's policy does not authorize another origin. Robots retrieval is the bootstrap exception,
 but still checks the cease list and destination safety. Browser requests also require known
-same-origin permission; denied assets can make rendering incomplete. Keep browser collection
-opt-in and small. See the [latest checks and limits](validation-2026-11-28.md).
+same-origin permission. The optional Chromium worker checks page and asset redirects and
+blocks methods other than GET and HEAD. A blocked resource may change the rendered text.
+Keep the worker isolated; browser interception is not a network sandbox. See the [latest checks and limits](validation-2026-11-28.md).
 
 The checked-in smoke set is diagnostic and is not a research sample or ranking. Exact behavior and
 limits can change as detectors are validated; each released dataset must identify the collector and

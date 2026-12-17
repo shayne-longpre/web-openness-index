@@ -164,6 +164,29 @@ async def test_no_positive_from_empty_or_foreign_values(value: object) -> None:
     assert result.outcome == "error" and result.value is None
 
 
+@pytest.mark.parametrize(
+    "declaration,expected",
+    [
+        (["False", False], "observed"),
+        ({"@id": "https://schema.org/False"}, "observed"),
+        (["true", {"@id": "http://schema.org/True"}], "no_evidence"),
+        ([False, True], "error"),
+        ([False, "not sure"], "error"),
+        ({"@id": "https://other.example/False"}, "error"),
+        ([], "error"),
+    ],
+)
+async def test_free_access_is_independent_of_a_subscription(
+    declaration: object, expected: str
+) -> None:
+    html = script(
+        {"@type": "Article", "isAccessibleForFree": declaration, "requiresSubscription": False}
+    )
+    result = await scan(PAGE, html)
+    assert result["human.paywall_detected"].outcome == expected
+    assert result[FIELD].value is False
+
+
 @pytest.mark.parametrize("first,second", [("false", "true"), ("true", "false")])
 async def test_duplicate_keys_are_not_last_value_wins(first: str, second: str) -> None:
     raw = (
