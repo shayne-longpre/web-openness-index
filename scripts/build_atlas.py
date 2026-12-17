@@ -9,9 +9,9 @@ from urllib.parse import quote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
-LATEST_POLICY = "december-list-holdout"
+LATEST_POLICY = "permission-first-holdout"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "11bc3fbff712f735140d65aed19edd2211214816"
+EDITION = "a8a803d6be5bdf1c34e185714a5444548765c244"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -103,6 +103,7 @@ def atlas(revision: str):
                     "transfer-reserve",
                     "december-transfer",
                     "december-list",
+                    "permission-first",
                 }:
                     split = "Previously unseen"
                 else:
@@ -321,7 +322,8 @@ def policy_scorecard():
             "transfer-reserve",
         ),
         ("After repair 6 (same reader)", "2026-12-01-december-transfer", "december-transfer"),
-        ("After repair 7 (separate reader)", LATEST_POLICY, "december-list"),
+        ("After repair 7 (separate reader)", "december-list-holdout", "december-list"),
+        ("After repair 8 (permission-first)", LATEST_POLICY, "permission-first"),
     ):
         filename = f"results-{name}.json"
         scores = read(VALIDATION / filename)["summary"][split]

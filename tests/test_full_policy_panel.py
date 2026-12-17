@@ -30,9 +30,11 @@ def test_frozen_panel_integrity_and_source_separation() -> None:
     assert report["summary"]["holdout"]["ai"]["span_supported_matches"] == 5
 
 
-def test_blinded_forms_contain_no_predictions_or_preselected_spans() -> None:
-    form = replay.blank_review_form()
-    assert len(form["cases"]) == 12
+@pytest.mark.parametrize("name,count", [("full-policy-panel", 12), ("permission-first-panel", 9)])
+def test_blinded_forms_contain_no_predictions_or_preselected_spans(name: str, count: int) -> None:
+    form = replay.blank_review_form(ROOT / "validation" / f"{name}.json")
+    assert form.get("archive") or form["dataset"].startswith("https://")
+    assert len(form["cases"]) == count
     for case in form["cases"]:
         assert set(case) == {"member", "sha256", "document_scope", "fields"}
         assert all(row["spans"] == [] and row["meaning"] is None for row in case["fields"].values())

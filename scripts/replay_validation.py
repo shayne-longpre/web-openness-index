@@ -39,8 +39,16 @@ async def replay(
     *,
     discovery_only: bool = False,
     response_only: bool = False,
+    policy_page_only: bool = False,
 ) -> None:
     expected = json.loads(labels.read_text())["labels"]
+    if sum((response_only, discovery_only, policy_page_only)) > 1:
+        raise ValueError("choose one replay scope")
+    if policy_page_only and any(
+        row["signal"] not in {"legal.ai_restrictions", "legal.scraping_restrictions"}
+        for row in expected
+    ):
+        raise ValueError("selected policy page replay requires policy labels")
     selected = {row["case"] for row in expected}
     sources = [
         case
@@ -55,6 +63,8 @@ async def replay(
         "mode": (
             "offline_response_replay"
             if response_only
+            else "offline_selected_policy_page"
+            if policy_page_only
             else "offline_discovery_replay"
             if discovery_only
             else "offline_http_replay"
@@ -69,6 +79,8 @@ async def replay(
             "when the original capture omitted it."
         )
         if response_only
+        else "Only the selected policy document was assessed; links were not followed."
+        if policy_page_only
         else None,
     }
     for case in sources:
@@ -92,6 +104,13 @@ async def replay(
                 row["requested_url"] for row in rows if row["requested_url"] == case["target"]
             )
             probes.extend((HomepageProbe(), ResponseProbe()))
+        elif policy_page_only:
+            # Measure only the permitted document; never turn partial site discovery
+            # into a site-wide negative. The regular scan keeps its own result.
+            urls.update(
+                row["requested_url"] for row in rows if row["requested_url"] == case["target"]
+            )
+            probes.extend((HomepageProbe(), PolicySignalsProbe(follow_links=False)))
         else:
             urls.add(case["target"])
             probes.extend(
@@ -182,6 +201,11 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
+        "--policy-page-only",
+        action="store_true",
+        help="compare the selected document alone, not any linked terms",
+    )
+    modes.add_argument(
         "--discovery-only",
         action="store_true",
         help="replay robots and captured sitemap responses only",
@@ -201,6 +225,7 @@ def main() -> None:
             args.output,
             discovery_only=args.discovery_only,
             response_only=args.response_only,
+            policy_page_only=args.policy_page_only,
         )
     )
 

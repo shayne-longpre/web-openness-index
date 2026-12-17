@@ -80,12 +80,13 @@ def test_fresh_panel_keys_and_source_are_bound_to_the_report() -> None:
 @pytest.mark.skipif(
     not os.environ.get("WOI_POLICY_ARCHIVE"), reason="needs the pinned public archive"
 )
+@pytest.mark.parametrize("panel_name", ["december-list-panel.json", "permission-first-panel.json"])
 async def test_supplemental_indexing_grant_is_not_scored_as_a_prohibition(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, panel_name: str
 ) -> None:
     monkeypatch.syspath_prepend(str(DATA.parent / "scripts"))
     read = importlib.import_module("replay_full_policy").read_policy
-    panel = json.loads((DATA / "december-list-panel.json").read_bytes())
+    panel = json.loads((DATA / panel_name).read_bytes())
     grant = panel["supplemental_grant"]
     case = next(c for c in panel["cases"] if c["id"] == grant["case"])
     with ZipFile(os.environ["WOI_POLICY_ARCHIVE"]) as bundle:

@@ -1,0 +1,354 @@
+{
+  "mode": "offline_complete_archive_text_through_linked_policy_probe",
+  "live_requests": 0,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "labels_sha256": "29d808130a04fe71173bf0131eb5f7ae4e0a40f1196885f0790307af9c2dc7c4",
+  "implementation_sha256": {
+    "policy_signals.py": "bf3fd976738836014b2c73d2f592ebc888dade1e2ede64d0a765ddb36d97442e",
+    "policy_clauses.py": "e050b390eccd4fa304f0d3eef9f4fdabbaf145ac267ca53ccccb2bf6c0ef9276"
+  },
+  "same_as_frozen_implementation": true,
+  "summary": {
+    "permission-first": {
+      "scraping": {
+        "docs": 9,
+        "scored": 7,
+        "whole_document_matches": 5,
+        "span_supported_matches": 5,
+        "outcomes": {
+          "correct_abstention": 2,
+          "restriction_missed": 2,
+          "span_supported_positive": 3,
+          "unscored": 2
+        }
+      },
+      "ai": {
+        "docs": 9,
+        "scored": 8,
+        "whole_document_matches": 5,
+        "span_supported_matches": 5,
+        "outcomes": {
+          "correct_abstention": 3,
+          "restriction_missed": 3,
+          "span_supported_positive": 2,
+          "unscored": 1
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "celebritynetworth.com",
+      "split": "permission-first",
+      "body_bytes": 7557,
+      "body_lines": 40,
+      "fields": {
+        "scraping": {
+          "expected": "incomparable",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true,
+              "witness": "80484ddacf76d667616a55e8c950b6093f391d927c07dccc95dac6f310944918"
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "5067e6b7874f2e4708552f7f42f6f603c4f4a41ca4af0286435f1cea5804d195"
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "5eb1ec2dcc0e2dc788ac0fd23d66b0ccea5f8cac3cdf6a5a9119a436fdad29c7"
+            }
+          ],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "3fe9e4fa9d6af38231366bc2bb3c9da0abe86c9e80155114746b3b2e919e4980"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "3fe9e4fa9d6af38231366bc2bb3c9da0abe86c9e80155114746b3b2e919e4980"
+          ]
+        }
+      }
+    },
+    {
+      "id": "artfight.net",
+      "split": "permission-first",
+      "body_bytes": 15625,
+      "body_lines": 111,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "miacademy.co",
+      "split": "permission-first",
+      "body_bytes": 17117,
+      "body_lines": 154,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false,
+              "witness": "9755aff3f38da901cd0a3f0c9aedfcfa9d64f4b8378fcad1860d3f1bcfb3a375"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "9755aff3f38da901cd0a3f0c9aedfcfa9d64f4b8378fcad1860d3f1bcfb3a375"
+          ]
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "olympics.com",
+      "split": "permission-first",
+      "body_bytes": 17631,
+      "body_lines": 126,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "apartmenttherapy.com",
+      "split": "permission-first",
+      "body_bytes": 39293,
+      "body_lines": 223,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "aarp.org",
+      "split": "permission-first",
+      "body_bytes": 25486,
+      "body_lines": 96,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "466d7df8d553f2f906193eb548305adc6003a61f59ddcf157c515b352a09eae1"
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "8102c6907458fc173c7bd914a364cbdb26b10a2cfe12457cd0eee46d87f21049"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "8102c6907458fc173c7bd914a364cbdb26b10a2cfe12457cd0eee46d87f21049"
+          ]
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "466d7df8d553f2f906193eb548305adc6003a61f59ddcf157c515b352a09eae1"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "466d7df8d553f2f906193eb548305adc6003a61f59ddcf157c515b352a09eae1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "minnstate.edu",
+      "split": "permission-first",
+      "body_bytes": 5059,
+      "body_lines": 34,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "illinois.edu",
+      "split": "permission-first",
+      "body_bytes": 7729,
+      "body_lines": 32,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "ksl.com",
+      "split": "permission-first",
+      "body_bytes": 5433,
+      "body_lines": 86,
+      "fields": {
+        "scraping": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        },
+        "ai": {
+          "expected": "incomparable",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": null,
+          "span_supported_match": null,
+          "supported_rules": [],
+          "result": "unscored"
+        }
+      }
+    }
+  ]
+}

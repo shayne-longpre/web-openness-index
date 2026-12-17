@@ -61,6 +61,12 @@ _PERMISSION = re.compile(
     r"\s*[:.]?",
     re.I,
 )
+_PERMISSION_HEADING = re.compile(
+    r"(?:\((?:[a-z]|\d+)\)\s*)?not (?:permitted|allowed|authori[sz]ed) without "
+    r"(?:our |a |an )?(?:(?:prior|express|explicit|written) ){0,3}"
+    r"(?:consent|permission|approval|licen[cs]e)\s*[:.]?",
+    re.I,
+)
 _PROHIBITION = re.compile(
     r"(?:(?:without|except with) [^:.;]{0,70}(?:permission|approval|consent),\s*)?"
     rf"(?:{_READER_SUBJECT} (?:agree (?:that you )?)?"
@@ -172,6 +178,7 @@ _RESTRICTION = re.compile(
     r"|\b(?:you|users?|visitors?)\s+may\s+only\s+(?:use|access)\b"
     r"|\b(?:do\s+not|don['\u2019]t)\s+use\b"
     r"|\bdoes\s+not\s+allow\s+(?:the\s+)?use\s+of\b"
+    r"|\bdo not permit (?:the )?use of\b"
     r"|\buse\s+no\s+(?:manual\s+or\s+)?automated\s+(?:means|software|devices?|tools?)\b"
     r"|\b(?:permitted|personal|non[- ]commercial)\s+use\b[^.;:]{0,80}"
     r"\bdoes\s+not\s+include\b"
@@ -289,7 +296,7 @@ _HARMFUL_AUTOMATED_COLLECTION = re.compile(
 def _governor(text: str) -> str:
     if _LANGUAGE_SCOPE.search(text) or text.startswith(('"', "\u201c", "\u2018")):
         return ""
-    if _PERMISSION.fullmatch(text):
+    if _PERMISSION.fullmatch(text) or _PERMISSION_HEADING.fullmatch(text):
         return "permission"
     if _PASSIVE_CONTENT_GOVERNOR.fullmatch(text):
         scope = "qualified_restriction" if _QUALIFIER.search(text) else "prohibition"
@@ -493,9 +500,16 @@ def _inline_list(
     if not first or first.start() > 360:
         return
     lead, tail = sentence[: first.start()], sentence[first.end() :]
-    if not _INLINE_LIST_LEAD.fullmatch(lead) or _LANGUAGE_SCOPE.search(lead):
+    permission_heading = _PERMISSION_HEADING.fullmatch(lead)
+    if not (permission_heading or _INLINE_LIST_LEAD.fullmatch(lead)) or _LANGUAGE_SCOPE.search(
+        lead
+    ):
         return
-    scope = "qualified_restriction" if _LOCAL_QUALIFIER.search(lead) else "prohibition"
+    scope = (
+        "qualified_restriction"
+        if permission_heading or _LOCAL_QUALIFIER.search(lead)
+        else "prohibition"
+    )
     parts = _ENUM_ITEM.split(tail, maxsplit=32)
     sequence = next((s for s in _ENUMERATIONS if len(parts) > 1 and s[0] == parts[1].lower()), ())
     for expected, marker, item in zip(sequence, parts[1::2], parts[2::2], strict=False):
@@ -506,7 +520,13 @@ def _inline_list(
         item = body.strip()
         found: set[tuple[str, str]] = set()
         _add_governed_item(found, item, scope)
-        _record(rules, found, f"{lead}\n({marker}) {item}", witnesses)
+        # The permission heading and its first item are a contiguous original passage.
+        # Later items need the separate governing heading as well as their own text.
+        passage = f"{lead}\n({marker}) {item}"
+        if permission_heading and expected == sequence[0]:
+            clause, sep, _ = sentence.partition(";")
+            passage = clause + sep
+        _record(rules, found, passage, witnesses)
         if boundary:
             break
 
@@ -542,6 +562,23 @@ def _add_line_rules(
             qualifier_context=context,
             material_context=material_context,
         )
+        # A following definition of the prohibited use inherits its condition, not a
+        # general license to carry a negation into the next sentence or paragraph.
+        if (
+            re.match(
+                r"^this includes (?:the )?(?:training|development|fine[- ]tuning)\b",
+                following,
+                re.I,
+            )
+            and _AI_ACTIVITY.search(following)
+            and not (
+                _LANGUAGE_SCOPE.search(following)
+                or _LOCAL_QUALIFIER.search(following)
+                or _NON_PUBLISHER_REFERENT.search(following)
+            )
+        ):
+            inherited = {("ai", scope) for field, scope in found if field == "scraping"}
+            _record(rules, inherited, f"{clause}\n{following}", witnesses)
         _record(
             rules, found, "\n".join(filter(None, (clause, context, material_context))), witnesses
         )
@@ -603,7 +640,7 @@ def _add_governed_item(rules: set[tuple[str, str]], text: str, governing: str) -
         scope = "qualified_restriction"
     if (
         not _ITEM.search(operative)
-        or (not inherited_content and not _CONTENT.search(text))
+        or (not inherited_content and not _CONTENT.search(operative))
         or _ABSTAIN.search(operative)
         or _LANGUAGE_SCOPE.search(text)
     ):

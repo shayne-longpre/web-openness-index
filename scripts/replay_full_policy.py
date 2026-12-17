@@ -247,7 +247,7 @@ def blank_review_form(labels: Path = LABELS) -> dict[str, Any]:
             "and whether this is the intended policy. Check version before outside references. "
             "Do not consult model outputs, the benchmark key or the other reviewer's sheet."
         ),
-        "archive": panel["source"]["archive"],
+        **{key: panel["source"][key] for key in ("archive", "dataset") if key in panel["source"]},
         "archive_sha256": panel["source"]["archive_sha256"],
         "reviewer": None,
         "reviewed_at": None,

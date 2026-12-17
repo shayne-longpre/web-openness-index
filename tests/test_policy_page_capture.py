@@ -49,6 +49,17 @@ async def test_policy_page_profile_does_not_follow_other_terms(
     snapshot = json.loads(Path(case["snapshot"]).read_text())["observations"]
     assert paths == ["/robots.txt", "/article-policy/"]
     assert snapshot["legal.scraping_restrictions"]["outcome"] == "skipped"
+    if profile == "policy_page":
+        replay = importlib.import_module("replay_validation")
+        labels = tmp_path / "labels.json"
+        labels.write_text('{"labels":[{"case":"one","signal":"legal.scraping_restrictions"}]}')
+        out = tmp_path / "selected"
+        await replay.replay([dest / "capture.json"], labels, out, policy_page_only=True)
+        result = json.loads((out / "capture.json").read_text())
+        assert result["mode"] == "offline_selected_policy_page" and result["live_requests"] == 0
+        observation = json.loads(Path(result["cases"][0]["snapshot"]).read_text())["observations"]
+        assert observation["legal.scraping_restrictions"]["outcome"] == "no_evidence"
+        assert paths == ["/robots.txt", "/article-policy/"]
 
 
 def test_published_html_comparisons_keep_skips_and_replays_distinct() -> None:
@@ -94,3 +105,29 @@ def test_final_live_confirmation_does_not_credit_an_unfetched_restriction() -> N
                 not capture["complete"] and capture["requests"] == 1 and capture["status"] is None
             )
             assert row["actual_outcome"] == "skipped" and row["result"] == "unavailable"
+
+
+def test_permission_first_reports_distinguish_a_missed_clause_from_robots_denial() -> None:
+    data = Path(__file__).resolve().parents[1] / "validation"
+    receipts = {
+        r["case"]: r
+        for r in json.loads((data / "receipts-permission-first-live.json").read_bytes())
+    }
+    known = json.loads((data / "results-permission-first-known-witnesses.json").read_bytes())
+    assert len(known["results"]) == 4
+    for row in known["results"]:
+        witness = row["policy_witness"]
+        assert witness["qualified"] and (
+            witness.get("sentence_sha256") or witness.get("passage_sha256")
+        )
+        assert row["policy_witness_matched"] and row["result"] == "match"
+    selected = json.loads((data / "results-permission-first-selected.json").read_bytes())
+    live = json.loads((data / "results-permission-first-live.json").read_bytes())
+    assert selected["mode"] == "offline_selected_policy_page" and live["mode"] == "live_capture"
+    labels = (data / "labels-permission-first-html.json").read_bytes()
+    assert live["labels_sha256"] == selected["labels_sha256"] == hashlib.sha256(labels).hexdigest()
+    for row in selected["results"]:
+        fetched = receipts[row["case"]]["complete"]
+        assert receipts[row["case"]]["requests"] == (2 if fetched else 1)
+        assert row["result"] == ("mismatch" if fetched else "unavailable")
+        assert row["actual_outcome"] == ("no_evidence" if fetched else "skipped")

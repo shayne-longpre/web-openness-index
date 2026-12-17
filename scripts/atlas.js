@@ -157,6 +157,7 @@
   const methods = {
     live_capture: 'Live visit', combined_snapshots: 'Combined records',
     offline_http_replay: 'Saved page replay', offline_response_replay: 'Saved header replay',
+    offline_selected_policy_page: 'Saved selected page only; linked terms not assessed',
     offline_discovery_replay: 'Saved discovery replay', offline_metadata_recheck: 'Saved metadata check',
     offline_complete_archive_text_through_linked_policy_probe: 'Full archived policy text; not a live visit',
   };
