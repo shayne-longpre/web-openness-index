@@ -265,7 +265,7 @@
       "answers": "Recognized product/name markers / none; never cookie values"
     },
     "infrastructure.bot_management_hints": {
-      "label": "Are there clues of bot-control software?",
+      "label": "Did the site set a cookie associated with bot controls?",
       "access": [
         "crawler",
         "ai-search",
@@ -645,14 +645,14 @@
       "answers": "451 seen / not seen; geographic blocking is unproven"
     },
     "human.paywall_detected": {
-      "label": "Is there evidence that a reader must pay for this work?",
+      "label": "Does this page show signs of a paywall?",
       "access": [
         "human",
         "agent",
         "user-requested"
       ],
       "kind": "Hint",
-      "answers": "Single purchase / subscriber notice / exhausted allowance with paid offer / paid-work declaration / weaker hints / none seen"
+      "answers": "Price to read / subscriber notice / limit or membership offer / paid-work label / software clue / none seen"
     },
     "human.cookie_wall_detected": {
       "label": "Are there signs of a cookie-consent interface?",
@@ -954,12 +954,12 @@
       "answers": "Candidate API/developer URLs / none"
     },
     "agent.tollbit_gateway": {
-      "label": "Is there a sign of a TollBit gateway for paid machine access?",
+      "label": "Do the site’s address records point to a TollBit gateway?",
       "access": [
         "agent"
       ],
       "kind": "Hint",
-      "answers": "TollBit-named DNS / conventional hostname only / no clue / lookup failed; payment not tested"
+      "answers": "TollBit-named servers or alias / verification plus gateway records / conventional name only / no clue / lookup failed"
     },
     "legal.policy_links": {
       "label": "Where might the site's usage rules be?",
@@ -1040,7 +1040,7 @@
       "answers": "Candidate login/sign-up links / none; not proof it is required"
     },
     "economic.subscription_required": {
-      "label": "Does the publisher label this work as subscription-only?",
+      "label": "Does the page’s structured data say a subscription is required?",
       "access": [
         "human",
         "agent",

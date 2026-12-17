@@ -62,7 +62,11 @@ async def replay(rank, record):
         return httpx.Response(
             record["status"],
             content=body,
-            headers={"content-type": record["headers"].get("content-type", "")},
+            headers={
+                name: value
+                for name, value in record["headers"].items()
+                if name in {"content-type", "cf-mitigated", "x-amzn-waf-action"}
+            },
         )
 
     result = await Scanner(

@@ -46,7 +46,7 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
     assert policies["linkedin-rules"]["values"]["oai-searchbot"] is True
     assert all(s["report"].startswith("https://") for f in data["fields"] for s in f["samples"])
     fields = {row["key"]: row for row in data["fields"]}
-    assert "5 of 10 priority measures are Ready" in PAGE.read_text()
+    assert "8 of 10 priority measures are Ready" in PAGE.read_text()
     assert fields["crawler.browser_http_difference"]["status"] == "Ready"
     assert any(
         s["case"] == "edpuzzle.com"
@@ -179,30 +179,32 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             assert score.locator("span").inner_text() == f"{nready} of {total} Ready"
         assert counted == 114
         assert (
-            page.locator("#guide-total").inner_text() == "44% complete · 50 of 114 measures Ready"
+            page.locator("#guide-total").inner_text() == "48% complete · 55 of 114 measures Ready"
         )
-        assert page.locator("#release-total").inner_text() == "First release: 15 of 20 Ready"
+        assert page.locator("#release-total").inner_text() == "First release: 20 of 20 Ready"
         page.locator("#show-release").click()
         assert visible.count() == 20
         assert visible.first.get_attribute("data-key") == "human.paywall_detected"
         assert visible.locator(".v1").count() == 20
         assert sections.count() == jumps.count() == 4
         assert sections.locator(".guide-score span").all_text_contents() == [
-            "3 of 6 Ready",
-            "6 of 7 Ready",
-            "5 of 6 Ready",
+            "6 of 6 Ready",
+            "7 of 7 Ready",
+            "6 of 6 Ready",
             "1 of 1 Ready",
         ]
         page.locator("#field-status").select_option("Ready")
-        assert visible.count() == 15
-        page.locator("#remaining").click()
+        assert visible.count() == 20
+        page.get_by_role("button", name="Latest checks (5)").click()
         assert visible.count() == 5
-        assert set(visible.locator(".badge").all_text_contents()) == {"Limited"}
+        assert set(visible.locator(".badge").all_text_contents()) == {"Ready"}
         for question in visible.get_by_role("button").all():
             detail = page.locator("#" + str(question.get_attribute("aria-controls")))
             assert detail.locator("h4").count() == 0
             question.click()
-            assert "Still to validate:" in detail.inner_text()
+            assert "Latest check:" in detail.inner_text()
+            evidence = detail.get_by_role("link", name="See examples and limits")
+            assert "/docs/" in str(evidence.get_attribute("href"))
             question.click()
         page.get_by_role("button", name="Clear filters").click()
         assert visible.count() == len(guide)

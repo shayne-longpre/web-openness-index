@@ -1,0 +1,16 @@
+# Does this page contain evidence of a paywall?
+
+**Ready for specific clues in the returned HTML.** A paid notice, a price to read, and installed paywall software are different findings. None proves what a visitor saw, that they exhausted a free allowance, or that another visitor would have to pay. No clue does not mean free.
+
+## Four new publishers · 16 December 2026
+
+| Comparison | What the page actually returned |
+| --- | --- |
+| [Billionaires.Africa exclusive](https://www.billionaires.africa/2026/10/16/the-inside-story-two-fronts-how-patrice-motsepe-built-a-mining-fortune-and-a-football-presidency-and-the-week-both-came-under-pressure/) vs. [same-day news](https://www.billionaires.africa/2026/10/16/south-african-billionaire-jannie-moutons-psg-grows-client-assets-to-35-7-billion/) | A paid-subscribers-only notice **before any article paragraph** vs. ordinary prose. Both matched on the first check. This is a hard wall in this response. |
+| [Tangle Friday](https://www.readtangle.com/reflecting-on-18-months-of-fatherhood/) vs. [Monday](https://www.readtangle.com/attacks-in-michigan-virginia-new-york-texas/) | The [publisher’s schedule](https://www.readtangle.com/about/) separates paid and free issues. We missed Friday’s preview. We now check for a membership instruction, an action to unlock this work and a price or cost comparison in one small panel. Monday remains negative. |
+| [Habitat archive article](https://www.habitatmag.com/Archive2/442-April-2026/Breaking-Free-From-Sponsor-Control) vs. [news section](https://www.habitatmag.com/Publication-Content/Board-Operations) | We missed a limit-reached message paired with an instruction to buy access to this article. The same HTML also includes a running-meter view. We now flag the **purchase prompt** only, without borrowing prices from that other view. The news section was negative; a separate archive index was too large to judge. |
+| [AAPC article](https://www.aapc.com/codes/coding-newsletters/my-orthopedic-coding-alert/orthopedic-coding-dont-get-tripped-up-by-this-tendon-injection-180351-article) vs. [issue index](https://www.aapc.com/codes/coding-newsletters/my-primary-care-coding-alert) | The indexed page suggested an exhausted allowance. Our copy contained a paywall element **and the answer**, but no limit notice. Keep this disagreement. The index had no such marker. |
+
+Of [nine predictions](../validation/targets-access-holdout.json) for these four publishers, five matched initially, two were detector misses, one differed from the indexed source and one was unavailable. After repair, all eight complete responses matched the [reviewed HTML labels](../validation/paywall-transfer.json). These are regression cases, not a fresh accuracy estimate. The two new prompts carry **possible** confidence; neither is the [stronger priced meter notice](exhausted-meter.md).
+
+**Repeat offline:** `uv run pytest -q tests/test_paywall_transfer.py tests/test_publisher_replay.py tests/test_exhausted_meter.py`. The tests use small public reconstructions and, when present, the original hash-checked responses. They also vary wording, prices, hidden panels, free alternatives and contradictory text. The original nine checks used 18 anonymous GETs including rules, with no account, cookies sent, retries, redirects or clicks.

@@ -1,0 +1,102 @@
+{
+  "reviewed": "2026-12-16",
+  "scope": "Names only, not product deployment or why a request succeeded. First four: relevant Set-Cookie names transcribed from published HTTP response traces on three sites. Last three: all names in our independent robots-only responses. The hoped-for article-page comparisons on those sites were unavailable; no article was fetched. Neither a policy disclosure nor AKA_A2 is a supported bot cookie.",
+  "prelabels": "targets-access-holdout.json",
+  "cases": [
+    {
+      "id": "zara",
+      "domain": "zara.com",
+      "status": 200,
+      "names": [
+        "_abck",
+        "ak_bmsc",
+        "bm_sz"
+      ],
+      "source": "https://github.com/orgs/micropython/discussions/10946",
+      "expected": [
+        "akamai"
+      ]
+    },
+    {
+      "id": "mr-porter-ok",
+      "domain": "mrporter.com",
+      "status": 200,
+      "names": [
+        "ak_bmsc",
+        "bm_sz",
+        "_abck"
+      ],
+      "source": "https://stackoverflow.com/questions/60556310/running-curl-locally-returns-200-running-on-heroku-results-in-403",
+      "expected": [
+        "akamai"
+      ]
+    },
+    {
+      "id": "mr-porter-denied",
+      "domain": "mrporter.com",
+      "status": 403,
+      "names": [
+        "bm_sz",
+        "_abck"
+      ],
+      "source": "https://stackoverflow.com/questions/60556310/running-curl-locally-returns-200-running-on-heroku-results-in-403",
+      "expected": [
+        "akamai"
+      ]
+    },
+    {
+      "id": "bdo-redirect",
+      "domain": "bdo.com.ph",
+      "status": 302,
+      "names": [
+        "_abck",
+        "ak_bmsc",
+        "bm_sz"
+      ],
+      "source": "https://bugzilla.mozilla.org/show_bug.cgi?id=1796100",
+      "expected": [
+        "akamai"
+      ]
+    },
+    {
+      "id": "british-airways",
+      "domain": "www.britishairways.com",
+      "status": 200,
+      "names": [
+        "AKA_A2"
+      ],
+      "source": "https://www.britishairways.com/robots.txt",
+      "observed_at": "2026-12-17T01:37:12.931608+00:00",
+      "sha256": "393c22f112c3a4719576effdbada3afcd9926fc3454cec39b3d2c61e5c1112a0",
+      "capture": "access-holdout",
+      "expected": []
+    },
+    {
+      "id": "qatar-notice",
+      "domain": "www.qatarairways.com",
+      "status": 403,
+      "names": [
+        "AKA_A2"
+      ],
+      "source": "https://www.qatarairways.com/robots.txt",
+      "observed_at": "2026-12-17T01:38:11.924123+00:00",
+      "sha256": "eead3dcfd49bcc6092c178f57edd0143c33da12a2a57b33a856d17474d44a5ac",
+      "capture": "access-cookie-holdout",
+      "expected": []
+    },
+    {
+      "id": "mayo-notice",
+      "domain": "www.mayoclinic.org",
+      "status": 403,
+      "names": [
+        "AKA_A2",
+        "MAYO_CLINIC_USER_GEO"
+      ],
+      "source": "https://www.mayoclinic.org/robots.txt",
+      "observed_at": "2026-12-17T01:38:12.141771+00:00",
+      "sha256": "83dda836b60cc6509d35a3bba379015c4183e17931ac6741f35cd061c8607a20",
+      "capture": "access-cookie-holdout",
+      "expected": []
+    }
+  ]
+}

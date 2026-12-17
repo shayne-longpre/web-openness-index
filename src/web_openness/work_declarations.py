@@ -1,6 +1,7 @@
 """Read declarations on the primary work, not every object in its JSON-LD graph."""
 
 import json
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
@@ -44,9 +45,76 @@ WORK_TYPES = {
 def _has_type(types: object, allowed: set[str]) -> bool:
     return any(
         isinstance(t, str)
-        and t.removeprefix("https://schema.org/").removeprefix("http://schema.org/") in allowed
+        and (
+            t.removeprefix("https://schema.org/") in allowed
+            or t.removeprefix("http://schema.org/") in allowed
+        )
         for t in (types if isinstance(types, list) else [types])
     )
+
+
+def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    # The default JSON decoder silently keeps the last of two contradictory fields.
+    node = dict(pairs)
+    if len(node) != len(pairs):
+        raise ValueError("duplicate JSON-LD key")
+    return node
+
+
+_PROSE = re.compile(r'(?<!\\)("(?:description|articleBody|text)"\s*:\s*")((?:[^"\\]|\\.)*)"')
+
+
+def _document(raw: str) -> object:
+    try:
+        return json.loads(raw, object_pairs_hook=_unique_keys)
+    except json.JSONDecodeError as error:
+        if not error.msg.startswith("Invalid control character"):
+            raise
+
+    # Some publishers paste multiline prose into a JSON string. Only escape
+    # those breaks: strict=False would also repair broken IDs and declarations.
+    def escape(match: re.Match[str]) -> str:
+        prose = match[2].replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+        return match[1] + prose + '"'
+
+    return json.loads(_PROSE.sub(escape, raw), object_pairs_hook=_unique_keys)
+
+
+def _schema_context(node: dict[str, object]) -> bool:
+    # Never resolve remote contexts. Keep accepting bare publisher fragments;
+    # an explicit vocabulary must not redefine the terms we read.
+    if "@context" not in node:
+        return True
+    context = node["@context"]
+    if isinstance(context, dict) and set(context) == {"@vocab"}:
+        context = context["@vocab"]
+    return isinstance(context, str) and context.removesuffix("/") in {
+        "http://schema.org",
+        "https://schema.org",
+    }
+
+
+def _page_match(node: dict[str, object], page_urls: set[str]) -> bool | None:
+    """True for an explicit primary link, False for a candidate, None for another page."""
+    if not _schema_context(node):
+        return None
+    if "url" in node and (not isinstance(node["url"], str) or node["url"] not in page_urls):
+        return None
+    page = node.get("mainEntityOfPage")
+    refs = (page.get("@id"), page.get("url")) if isinstance(page, dict) else (page,)
+    names = {ref.partition("#")[0] for ref in refs if isinstance(ref, str)}
+    if names - {"", *page_urls}:
+        return None
+    identifier = node.get("@id")
+    if (
+        not node.get("url")
+        and not names
+        and isinstance(identifier, str)
+        and identifier.startswith(("http://", "https://"))
+        and identifier.partition("#")[0] not in page_urls
+    ):
+        return None
+    return bool(names & page_urls)
 
 
 def _page_urls(nodes: list[dict[str, object]], page_url: str) -> set[str]:
@@ -69,56 +137,88 @@ def _page_urls(nodes: list[dict[str, object]], page_url: str) -> set[str]:
     return urls if len(urls) <= 2 else {page_url}
 
 
+def _matching_media(
+    works: list[dict[str, object]], nodes: list[dict[str, object]], page_url: str
+) -> list[dict[str, object]]:
+    """Two separate scripts can describe a page and the single recording it names."""
+    if len(works) != 2:
+        return works
+    page, media = sorted(works, key=lambda n: n.get("@type") != "WebPage")
+    if (
+        page.get("@type") != "WebPage"
+        or page.get("url") != page_url
+        or {"requiresSubscription", "isAccessibleForFree", "license", "mainEntity"} & page.keys()
+        or not _has_type(media.get("@type"), {"VideoObject", "AudioObject"})
+    ):
+        return works
+    name, title = media.get("name"), page.get("name")
+    if not isinstance(name, str) or not name.strip() or not isinstance(title, str):
+        return works
+    origin = urlsplit(page_url)._replace(path="", query="", fragment="").geturl()
+    sites = {
+        site
+        for node in nodes
+        if node.get("@type") == "WebSite"
+        and node.get("url") in (origin, origin + "/")
+        and isinstance(site := node.get("name"), str)
+        and site.strip()
+    }
+    titles = {name}
+    if len(sites) == 1:
+        site = sites.pop()
+        titles.update(name + sep + site for sep in (" - ", " | ", " \u2013 ", " \u2014 "))
+    return [media] if title in titles else works
+
+
 def work_declarations(documents: list[str], page_url: str) -> StructuredFindings:
     findings = StructuredFindings()
     nodes = []
     for document in documents:
         try:
-            payload = json.loads(document)
+            payload = _document(document)
         except (ValueError, RecursionError):
             findings.ambiguous = True
             continue
         for node in payload if isinstance(payload, list) else [payload]:
-            if isinstance(node, dict):
+            if isinstance(node, dict) and _schema_context(node):
                 nodes.append(node)
                 if isinstance(graph := node.get("@graph"), list):
-                    nodes.extend(n for n in graph if isinstance(n, dict))
+                    nodes.extend(n for n in graph if isinstance(n, dict) and _schema_context(n))
     page_urls = _page_urls(nodes, page_url)
+    ids = Counter(n["@id"] for n in nodes if isinstance(n.get("@id"), str))
+    unique = {n["@id"]: n for n in nodes if isinstance(n.get("@id"), str) and ids[n["@id"]] == 1}
     works = []
     primary = []
     for node in nodes:
         if not _has_type(node.get("@type"), WORK_TYPES):
             continue
-        if isinstance(node.get("url"), str) and node["url"] not in page_urls:
-            continue
-        page = node.get("mainEntityOfPage")
-        if isinstance(page, dict):
-            page = page.get("@id")
-        if isinstance(page, str) and page.partition("#")[0] not in {"", *page_urls}:
-            continue
-        identifier = node.get("@id")
-        if (
-            not node.get("url")
-            and not page
-            and isinstance(identifier, str)
-            and identifier.startswith(("http://", "https://"))
-            and identifier.partition("#")[0] not in page_urls
-        ):
+        page_match = _page_match(node, page_urls)
+        if page_match is None:
             continue
         works.append(node)
         if isinstance(entity := node.get("mainEntity"), dict):
-            if "@type" in entity:
+            if "@type" not in entity and isinstance(ref := entity.get("@id"), str):
+                entity = unique.get(ref)
+            if not entity or _page_match(entity, page_urls) is None:
+                findings.ambiguous = True
+            else:
                 primary.append(entity)
-            elif isinstance(ref := entity.get("@id"), str):
-                matched = [n for n in nodes if n.get("@id") == ref]
-                primary.extend(matched)
-                findings.ambiguous |= len(matched) != 1
-        if isinstance(page, str) and page.partition("#")[0] in page_urls:
+        if page_match:
             primary.append(node)
-    candidates = primary or works
+    candidates = primary or _matching_media(works, nodes, page_url)
     if not candidates:
         return findings
     work = candidates[0]
+    if (
+        not primary
+        and len(works) == 1
+        and not work.get("url")
+        and _has_type(work.get("@type"), {"AudioObject", "VideoObject"})
+        and any(node.get("@type") == "WebPage" for node in nodes)
+    ):
+        # A wrapper for a different URL cannot identify an unlinked recording.
+        findings.ambiguous = True
+        return findings
     if not _has_type(work.get("@type"), WORK_TYPES):
         findings.ambiguous = True
         return findings
@@ -142,15 +242,10 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
         return findings
     # A plan can be a separate node in the page graph. Resolve only unique local
     # references, never a similar plan name, unrelated Offer, or an external URL.
-    ids = Counter(n["@id"] for n in nodes if isinstance(n.get("@id"), str))
     plans = {
         ref
-        for n in nodes
-        if isinstance(ref := n.get("@id"), str)
-        and ref.startswith("#")
-        and len(ref) > 1
-        and ids[ref] == 1
-        and _has_type(n.get("@type"), {"MediaSubscription"})
+        for ref, n in unique.items()
+        if ref.startswith("#") and len(ref) > 1 and _has_type(n.get("@type"), {"MediaSubscription"})
     }
     for candidate in candidates:
         _record_declarations(findings, candidate, plans)
@@ -165,8 +260,12 @@ def _record_declarations(
         findings.accessible_for_free.append(free)
     if "requiresSubscription" in work:
         sub = work["requiresSubscription"]
+        if sub == []:
+            findings.subscription_unrecognized = True
         for value in sub if isinstance(sub, list) else [sub]:
-            if isinstance(value, dict) and (
+            if isinstance(value, dict) and not _schema_context(value):
+                findings.subscription_unrecognized = True
+            elif isinstance(value, dict) and (
                 _has_type(value.get("@type"), {"MediaSubscription"})
                 or (
                     set(value) == {"@id"}

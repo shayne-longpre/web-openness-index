@@ -1,0 +1,199 @@
+{
+  "scope": "A subscription declaration belongs to one HTML response, not an entire URL or domain. The archived works retain three distinct encodings of false. Excerpts below are selected JSON-LD keys only; hashes are for complete HTML. No content, media, cookies or credentials are redistributed.",
+  "archive_method": "Before using scripts/replay_archived_work.py, read the relevant work node from each pinned GitHub fixture. Each replay used the complete original file and a simulated rules response, no publisher requests. Source dates and publisher authenticity of third-party copies are not independently verified.",
+  "archive_code_sha256": "1e5d58d4105b1849c9334a3cfaba0c8042cfc9ea0d9286d6feb2322032f625fc",
+  "archives": [
+    {
+      "source": "https://github.com/rocksun/mwblog/blob/acf85a2a669cf1e445766fd138c501c7089a8975/ai/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics.origin.html",
+      "url": "https://www.newscientist.com/article/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics/",
+      "sha256": "0ef35723434a15f55ddf1fe47e71fb31049c539bad5b5ee939ca5824cdf6cc28",
+      "bytes": 345515,
+      "work": {
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        "url": "https://www.newscientist.com/article/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics/",
+        "isAccessibleForFree": true,
+        "requiresSubscription": false,
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "url": "https://www.newscientist.com/article/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics/"
+        }
+      },
+      "expected": false,
+      "outcome": "observed",
+      "value": false
+    },
+    {
+      "source": "https://github.com/project-polymorph/webpage_archive/blob/a47b3adf0047f40e85c9ce7a7f74280697976a55/new_all_results/20250210_res/downloads/www_%E6%9E%81%E5%93%81%E4%BC%AA%E5%A8%98(2016)_%E7%94%B5%E5%BD%B1_PART_0102__%E5%BD%B1%E7%89%87Dailymotion.html",
+      "url": "https://www.dailymotion.com/video/x5esbex",
+      "sha256": "234937de530972894f02bdceeae85ba409ed64305d79869ae9240b2103d230e7",
+      "bytes": 65099,
+      "work": {
+        "@context": "http://schema.org",
+        "@type": "VideoObject",
+        "url": "https://www.dailymotion.com/video/x5esbex",
+        "requiresSubscription": "http://schema.org/False"
+      },
+      "expected": false,
+      "outcome": "observed",
+      "value": false
+    },
+    {
+      "source": "https://github.com/lilevurak/url2category/blob/7fb8e4082840c6b7ab44d04deae06910e6b4e645/htmls/Pursue%20Career/6c0874b7054b4b6ba6f831dcbe96f4e5.html",
+      "url": "https://www.linkedin.com/learning/creating-an-effective-resume-2011/discovering-your-dream-job",
+      "sha256": "304418746ec7c5114e1b86ef9aa0c6bc14ae033c55f92591a14c8c7f85b825e4",
+      "bytes": 75742,
+      "work": {
+        "@context": "http://schema.org/",
+        "@type": "VideoObject",
+        "requiresSubscription": "false"
+      },
+      "expected": false,
+      "outcome": "observed",
+      "value": false
+    }
+  ],
+  "live_method": "Two new complete pages; two GETs per case (rules, then article), five-second delay, no retries, redirects or browser. The earlier New Scientist archive labels the subscriber story in a related card and declares its own article free. The current articlePaywall field is a publisher cross-check, not an input to either probe. Neither current page contains requiresSubscription. A prior expectation of true for the subscriber story was wrong.",
+  "prelabels": "targets-access-holdout.json",
+  "discovery": {
+    "source": "https://webdatacommons.org/structureddata/2024-12/stats/how_to_get_the_data.html",
+    "scope": "Lead discovery only: October 2024 JSON-LD, not current access. First 12 MiB of each compressed shard, ignoring the trailing page group. Multiple records on one work are not independent sites.",
+    "fragments": [
+      {
+        "url": "https://data.dws.informatik.uni-mannheim.de/structureddata/2024-12/quads/dpef.html-embedded-jsonld.nq-00029.gz",
+        "sha256": "acc3a424a7313868ec33d43a5e0a978fbace2e1617aecc568a897cd1ccb87236",
+        "page_groups": 13643,
+        "rejected": "Credence Research declared true on a DataDownload linked as a distribution. RTBF specified a plan on an ActionAccessSpecification. Neither was a declaration on the work."
+      },
+      {
+        "url": "https://data.dws.informatik.uni-mannheim.de/structureddata/2024-12/quads/dpef.html-embedded-jsonld.nq-00168.gz",
+        "sha256": "65a79a010e2d55985a9a460f44d70fcafb6fe9b61f09e17f0db381e300c8ee35",
+        "page_groups": 13294,
+        "source_page": "https://evolve-university.com/library/muay-thai/basics/video-jab-cross-combination/",
+        "publisher": "https://evolve-university.com/video-subscription/",
+        "type": "VideoObject",
+        "requiresSubscription": true,
+        "rdf_type": "http://www.w3.org/2001/XMLSchema#boolean",
+        "prelabel": "The only affirmative was on a video with no inbound relationship in the extracted graph. Predict an explicit true on this library work, not a claim about enforcement or cost."
+      }
+    ]
+  },
+  "capture_code_sha256": "498100ba17fec79015f3510feb09ecfc4ce1f2f29d7429657d0ad93a5466ea86",
+  "video_method": "Two complete library responses, each with a separate rules check and no redirects, retries, browser, login or media. The initial archive lead was missed. A different video was chosen from the subscription library after the repair, before checking its HTML. Each has a unique WebPage matching the video name plus the site name, with one unescaped linefeed in the separate VideoObject description. Projections omit the original description; tests restore one linefeed in neutral prose.",
+  "videos": [
+    {
+      "case": "evolve-declaration",
+      "capture": "access-declaration-transfer",
+      "url": "https://evolve-university.com/library/muay-thai/basics/video-jab-cross-combination/",
+      "sha256": "25678355fc4eab3313be51472ed47c2047412d746f671330b5ca2c9993e8145e",
+      "bytes": 122177,
+      "observed_at": "2026-12-17T01:47:37.621159+00:00",
+      "run_id": "8aa5deaf-9268-4501-8e56-ab14e598f9d1",
+      "capture_code_sha256": "301c7c45a713d237f5f2db3b6382a4b8d230f07a24cf93c11c217848a4260496",
+      "original_outcome": "error",
+      "original_value": null,
+      "expected": true,
+      "scripts": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "url": "https://evolve-university.com/",
+              "name": "Evolve University",
+              "@id": "https://evolve-university.com/#/schema/WebSite"
+            },
+            {
+              "@type": "WebPage",
+              "url": "https://evolve-university.com/library/muay-thai/basics/video-jab-cross-combination/",
+              "name": "Jab Cross Combination - Evolve University",
+              "@id": "https://evolve-university.com/library/muay-thai/basics/video-jab-cross-combination/"
+            }
+          ]
+        },
+        {
+          "@type": "VideoObject",
+          "@context": "http://schema.org",
+          "name": "Jab Cross Combination",
+          "requiresSubscription": true
+        }
+      ],
+      "replay_outcome": "observed",
+      "replay_value": true,
+      "description_raw_linefeeds": 1
+    },
+    {
+      "case": "evolve-holdout",
+      "capture": "access-declaration-holdout",
+      "url": "https://evolve-university.com/library/boxing/basics/video-jab-cross/",
+      "sha256": "ac94d410ef543b84b285f795f38a60d8a88b0b968f307a884842247d2f8ef4a3",
+      "bytes": 63330,
+      "observed_at": "2026-12-17T01:49:39.884679+00:00",
+      "run_id": "0ac08d39-7813-4b94-b9e4-b0cd897af64a",
+      "capture_code_sha256": "4f0145f70a1517d33b55ef770aa01dfeed3286c4c48b71d299dcf88b40eeed15",
+      "original_outcome": "observed",
+      "original_value": true,
+      "expected": true,
+      "scripts": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "url": "https://evolve-university.com/",
+              "name": "Evolve University",
+              "@id": "https://evolve-university.com/#/schema/WebSite"
+            },
+            {
+              "@type": "WebPage",
+              "url": "https://evolve-university.com/library/boxing/basics/video-jab-cross/",
+              "name": "Jab Cross - Evolve University",
+              "@id": "https://evolve-university.com/library/boxing/basics/video-jab-cross/"
+            }
+          ]
+        },
+        {
+          "@type": "VideoObject",
+          "@context": "http://schema.org",
+          "name": "Jab Cross",
+          "requiresSubscription": true
+        }
+      ],
+      "replay_outcome": "observed",
+      "replay_value": true,
+      "description_raw_linefeeds": 1
+    }
+  ],
+  "live": [
+    {
+      "case": "new-scientist-paid",
+      "capture": "access-declaration",
+      "url": "https://www.newscientist.com/article/2208545-google-has-made-a-virtual-soccer-pitch-to-train-ais-to-play-football/",
+      "sha256": "d7e4d4824694856ae55795dcb08d623c3ac355d563a12110f0ee46c59016f215",
+      "bytes": 194473,
+      "observed_at": "2026-12-17T01:39:24.085385+00:00",
+      "run_id": "133fba0c-da49-4e87-9520-5e5a1923144f",
+      "articlePaywall": "subscriber",
+      "isAccessibleForFree": false,
+      "requiresSubscription": "absent",
+      "subscription_outcome": "no_evidence",
+      "paywall_markers": [
+        "jsonld:isAccessibleForFree=false"
+      ]
+    },
+    {
+      "case": "new-scientist-free",
+      "capture": "access-contrast",
+      "url": "https://www.newscientist.com/article/2422562-deepmind-and-liverpool-fc-develop-ai-to-advise-on-football-tactics/",
+      "sha256": "2fb428c15443a645bdb9aa44e89fbb558bb3116325f1d2dfb984d99cbf587bad",
+      "bytes": 200320,
+      "observed_at": "2026-12-17T01:40:37.063539+00:00",
+      "run_id": "67f7c970-ada9-497e-a62b-6a6a8544047b",
+      "articlePaywall": "everyone",
+      "isAccessibleForFree": true,
+      "requiresSubscription": "absent",
+      "subscription_outcome": "no_evidence",
+      "paywall_markers": []
+    }
+  ]
+}

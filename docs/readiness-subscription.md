@@ -1,6 +1,8 @@
 # Does this work declare a subscription requirement?
 
-**Testing.** The scanner read both yes and no on one live publisher, and a named subscription plan on a second publisher’s archived page. It reads what an identifiable work declares in its JSON-LD, not whether a person could play it or what it costs. A subscription can be free. [Schema.org definition](https://schema.org/requiresSubscription)
+**Ready for explicit structured declarations on the selected work.** [Evolve University and New Scientist](subscription-transfer.md) complete the earlier checks below. We read a declaration, not the price or the result of playback. [Schema.org definition](https://schema.org/requiresSubscription)
+
+## Earlier evidence
 
 **December 5: price, declaration and access are different facts.** [Mediaset’s own FAQ](https://ayuda.mediasetinfinity.es/hc/es/articles/34304334755985--Qu%C3%A9-es-Mediaset-Infinity) confirms a free basic service and paid plans. Its [Spanish plan page](https://www.mediasetinfinity.es/infinity-plus) lists Infinity+ from €5.99/month. That answers the site-level question without testing playback. We did not scan a Mediaset work: its published terms prohibit automated extraction.
 

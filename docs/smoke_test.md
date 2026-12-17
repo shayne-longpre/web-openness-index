@@ -68,7 +68,9 @@ retry, both attempts remain evidence and rate limiting is still reported.
 
 Public DNS metadata uses six concurrent bounded lookups per domain: homepage CNAME, registrable
 domain NS and SOA, and A/CNAME/NS for `tollbit.<domain>`. An A-only TollBit candidate is ignored
-because it cannot be distinguished reliably from wildcard hosting. These lookups do not consume
+because it cannot be distinguished reliably from wildcard hosting. Only a generic delegation or
+site alias prompts up to two extra TXT queries for [verification](provider-followup.md). No TXT
+values are saved. These lookups do not consume
 the HTTP budget.
 
 Pacing state is persisted in `data/politeness.sqlite3` by registrable domain, so sibling hosts and

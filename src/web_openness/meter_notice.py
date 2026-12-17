@@ -1,4 +1,4 @@
-"""A free-article allowance has run out AND this same notice offers paid access."""
+"""Read access notices in bounded HTML panels, without inferring a visitor's entitlement."""
 
 import re
 from dataclasses import dataclass
@@ -9,6 +9,12 @@ UNKNOWN_BRANCH = "\ufffc"  # An AMP entitlement branch is unknown text, not the 
 _PERIOD = r"(?:(?:daily|weekly|monthly|annual) )?"
 _WORK = r"(?:article|story|post)"
 _WORKS = r"(?:articles|stories|posts)"
+_SUBSCRIPTION = re.compile(
+    r"(?:this is a preview of subscription content"
+    r"(?:, (?:(?:log|sign) in (?:via (?:an|your) institution )?)?to check access)?"
+    rf"|subscribe(?: today)? to (?:continue reading(?: this {_WORK})?|read the full {_WORK}))[.!]?",
+    re.I,
+)
 _NOTICE = re.compile(
     rf"you(?:['\u2019]ve| have) reached your (?:{_PERIOD}(?:free )?{_WORK} limit|"
     rf"limit of (?:\d+ )?free {_PERIOD}{_WORKS})(?: (?:for )?this (?:week|month|year))?[.!]?"
@@ -18,6 +24,25 @@ _NOTICE = re.compile(
 _OFFER = re.compile(
     r"(?:subscribe(?: now| for unlimited (?:digital )?access)?|"
     r"go unlimited|join us|get digital only|start (?:a|your) subscription)[.!]?",
+    re.I,
+)
+# An instruction to purchase access to this work is evidence even when the price
+# is in a different panel. Do not borrow that price or infer a reader's balance.
+_PURCHASE_ACCESS = re.compile(
+    rf"to (?:read|unlock) this {_WORK}"
+    r"(?: and (?:gain|get) (?:unlimited |full )?access to [^.!?;]{1,160})?, "
+    r"(?:purchase|buy) (?:a|an) (?:all[- ]access pass|day pass|subscription|membership)[.!]?",
+    re.I,
+)
+_MEMBERSHIP = re.compile(
+    rf"(?:become a member|subscribe) to (?:unlock|read) the rest of this {_WORK}"
+    r"(?: and (?:our|the|all) [\w -]{1,90})?[.!]?",
+    re.I,
+)
+_UNLOCK = re.compile(rf"(?:unlock|read) this {_WORK}[.!]?", re.I)
+_COST = re.compile(
+    r"(?:keep|continue) reading for less than (?:a |the price of a )"
+    r"(?!(?:second|minute|day|week|month|year)\b)[\w -]{1,40}[.!]?",
     re.I,
 )
 _AMOUNT = r"[€£$](?:[1-9]\d{0,4}(?:\.\d{1,2})?|0\.(?:0[1-9]|[1-9]\d?))"
@@ -60,7 +85,9 @@ _REMAINING = re.compile(
 _ALTERNATIVE = re.compile(
     r"(?:register|sign up|create (?:a |your )?(?:free |guest )?account|registration)"
     r"(?:\s+\w+){0,6}\s+(?:free|continue reading|keep reading|more articles)\b"
-    r"|\b(?:register for free|free registration|free account|(?:[1-9]\d*|one|two|three)"
+    r"|\b(?:(?:register|subscribe|read) for free"
+    r"|free (?:registration|account|membership|subscription)"
+    r"|no payment (?:is )?required|(?:[1-9]\d*|one|two|three)"
     r" free (?:articles?|stories|posts?) (?:left|remaining))\b",
     re.I,
 )
@@ -138,6 +165,10 @@ class _Node:
     exhausted: bool = False
     paid: bool = False
     offer: bool = False
+    purchase_access: bool = False
+    membership: bool = False
+    unlock: bool = False
+    cost: bool = False
     alternative: bool = False
     blocks: int = 0
     ghost_part: str = ""
@@ -154,6 +185,8 @@ class MeterNotice:
     def __init__(self) -> None:
         self.stack: list[_Node] = []
         self._matched = False
+        self.subscription_notice = False
+        self.promotion_markers: set[str] = set()
         self._remaining = False
         self._chars = 0
         self.disabled = False
@@ -276,25 +309,43 @@ class MeterNotice:
                     break
         elif item.ghost_part in _POST_PARTS and item.ghost_heading:
             self._ghost_heading = item.ghost_heading
-        if tag in _PANELS:
-            self._matched |= (
-                item.exhausted
-                and item.paid
-                and item.offer
-                and not item.alternative
-                and item.blocks <= 32
-                and self._chars - item.start_chars <= 3000
-            )
+        if (
+            tag in _PANELS
+            and not item.alternative
+            and item.blocks <= 32
+            and self._chars - item.start_chars <= 3000
+        ):
+            self._matched |= item.exhausted and item.paid and item.offer
+            if item.exhausted and item.purchase_access:
+                self.promotion_markers.add("text:meter-purchase-prompt")
+            if item.membership and item.unlock and (item.cost or item.paid):
+                self.promotion_markers.add("text:membership-offer")
         if tag not in _BLOCKS:
             return
         text = " ".join(item.block.split())
-        self._remaining |= len(item.block) <= 256 and _REMAINING.fullmatch(text) is not None
-        is_notice = len(item.block) <= 256 and _NOTICE.fullmatch(text) is not None
-        is_paid = (
-            len(item.block) <= 256
-            and (_PRICE.fullmatch(text) or _BILLING.fullmatch(text)) is not None
-        )
-        has_offer = len(item.block) <= 256 and _OFFER.fullmatch(text) is not None
+        complete = len(item.block) <= 256
+        # A link inside “Do not <a>subscribe to continue reading</a>” is not a
+        # standalone CTA. Keep the link's text in its containing paragraph.
+        containing_block = None
+        if tag == "a":
+            for ancestor in reversed(self.stack):
+                if ancestor.tag in _PANELS or ancestor.tag in _BOUNDARIES:
+                    break
+                if ancestor.tag in _BLOCKS:
+                    containing_block = ancestor
+                    break
+        if containing_block:
+            containing_block.block += item.block[: 257 - len(containing_block.block)]
+        elif complete:
+            self.subscription_notice |= _SUBSCRIPTION.fullmatch(text) is not None
+        self._remaining |= complete and _REMAINING.fullmatch(text) is not None
+        is_notice = complete and _NOTICE.fullmatch(text) is not None
+        is_paid = complete and (_PRICE.fullmatch(text) or _BILLING.fullmatch(text)) is not None
+        has_offer = complete and _OFFER.fullmatch(text) is not None
+        purchase = complete and _PURCHASE_ACCESS.fullmatch(text) is not None
+        membership = complete and _MEMBERSHIP.fullmatch(text) is not None
+        unlock = complete and tag in {"a", "button"} and _UNLOCK.fullmatch(text) is not None
+        cost = complete and _COST.fullmatch(text) is not None
         alternative = _ALTERNATIVE.search(text) is not None
         nearest = True
         for panel in reversed(self.stack):
@@ -303,6 +354,10 @@ class MeterNotice:
                 panel.exhausted |= is_notice and nearest
                 panel.paid |= is_paid
                 panel.offer |= has_offer
+                panel.purchase_access |= purchase and nearest
+                panel.membership |= membership and nearest
+                panel.unlock |= unlock and nearest
+                panel.cost |= cost and nearest
                 panel.alternative |= alternative
                 nearest = False
             if panel.tag in _BOUNDARIES:

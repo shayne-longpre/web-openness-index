@@ -7,7 +7,7 @@ case-sensitive. Header names have already been normalized by SiteClient.
 import re
 from collections.abc import Iterable
 
-from web_openness.client import FetchResult
+from web_openness.client import MAX_COOKIE_NAMES, MAX_STORED_HEADER_CHARS, FetchResult
 from web_openness.models import Confidence, Observation
 from web_openness.probes.base import evidence_from_fetch, observation
 
@@ -37,12 +37,24 @@ def _cdn_hints(headers: dict[str, str]) -> list[str]:
     return sorted(hints)
 
 
-def _challenge_responses(headers: dict[str, str], status: int) -> list[dict[str, str]]:
+def _action_value(raw: str) -> str | None:
+    # HTTPX joins repeated fields. Only accept complete, agreeing values.
+    if len(raw) >= MAX_STORED_HEADER_CHARS:
+        return None
+    values = {part.strip(" \t").lower() for part in raw.split(",")}
+    return values.pop() if len(values) == 1 else None
+
+
+def challenge_actions(result: FetchResult) -> list[dict[str, str]] | None:
+    """An empty list means no marker. None means conflicting or cut-off fields."""
     found = []
-    if headers.get("cf-mitigated", "").strip().lower() == "challenge":
+    cf = _action_value(result.headers.get("cf-mitigated", ""))
+    action = _action_value(result.headers.get("x-amzn-waf-action", ""))
+    if cf is None or action is None:
+        return None
+    if cf == "challenge":
         found.append({"provider": "cloudflare", "type": "challenge"})
-    action = headers.get("x-amzn-waf-action", "").strip().lower()
-    if (action, status) in {("challenge", 202), ("captcha", 405)}:
+    if action and (action, result.status_code) in {("challenge", 202), ("captcha", 405)}:
         found.append({"provider": "aws_waf", "type": action})
     return found
 
@@ -122,19 +134,25 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
     checked = []
     challenges = []
     challenge_sources = []
+    uncertain_action = False
+    cookie_limit = False
     for result in responses:
         # A body read can fail after the headers arrived. Keep their markers;
         # a failure before a response supplies no such evidence.
-        if result.status_code is None or (result.error and not result.headers):
+        if result.status_code is None or (
+            result.error and not result.headers and not result.cookie_names
+        ):
             continue
+        cookie_limit |= len(result.cookie_names) >= MAX_COOKIE_NAMES
         source = evidence_from_fetch(
             result,
             note="final headers; cookie names may come from any redirect or retry in this fetch",
         )
-        actions = _challenge_responses(result.headers, result.status_code)
-        checked.append((_markers(result, actions), source))
-        if actions:
-            challenges.extend(actions)
+        actions = challenge_actions(result)
+        checked.append((_markers(result, actions or []), source))
+        if actions != []:
+            uncertain_action |= actions is None
+            challenges.extend(actions or [])
             challenge_sources.append(source)
     if not checked:
         return {}
@@ -143,6 +161,16 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
     values = {}
     for key in checked[0][0]:
         items = set.union(*(markers[key] for markers, _ in checked))
+        # The bounded name list can conceal a later marker, including on redirects.
+        if key in weaker and cookie_limit and not items:
+            values[f"infrastructure.{key}"] = observation(
+                None,
+                confidence=Confidence.UNKNOWN,
+                score=0.0,
+                method="cookie-name limit reached; absence is inconclusive",
+                evidence=evidence,
+            )
+            continue
         values[f"infrastructure.{key}"] = observation(
             sorted(items),
             confidence=(
@@ -151,11 +179,14 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
                 else Confidence.NO_EVIDENCE
             ),
             score=(0.6 if key in weaker else 0.8) if items else 0.0,
-            method="passive markers across acquired robots and page responses",
+            method="passive markers across acquired robots and page responses"
+            + ("; cookie-name limit reached" if key in weaker and cookie_limit else ""),
             evidence=[source for markers, source in checked if markers[key]] or evidence,
         )
     values["infrastructure.cdn_hints"] = values["infrastructure.cdn"]
-    if not challenges:
+    if uncertain_action:
+        confidence, method = Confidence.UNKNOWN, "conflicting or incomplete challenge header"
+    elif not challenges:
         confidence, method = Confidence.NO_EVIDENCE, "no supported challenge header"
     elif all(action == challenges[0] for action in challenges):
         confidence, method = Confidence.LIKELY, "recognized challenge header; not site-wide policy"

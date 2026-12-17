@@ -7,10 +7,11 @@ from pathlib import Path
 import httpx
 import pytest
 
+from web_openness.client import SiteClient
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
 from web_openness.probes import HomepageProbe, ResponseProbe, RobotsProbe
-from web_openness.probes.provider_signals import _cdn_hints
+from web_openness.probes.provider_signals import _cdn_hints, provider_observations
 
 # Minimal projections of the Nov 28 robots responses used in the Nov 29 review.
 # Only the fields needed to replay these three labels are retained. Cache-node
@@ -53,12 +54,14 @@ async def test_challenges_keep_both_response_sources_and_do_not_choose_arbitrari
             return httpx.Response(403, headers={"cf-mitigated": "challenge"})
         return httpx.Response(405, headers={"x-amzn-waf-action": "captcha"})
 
-    result = await Scanner(
-        ScanConfig(request_delay_seconds=0),
-        probes=(RobotsProbe(), HomepageProbe(), ResponseProbe()),
-        transport=httpx.MockTransport(respond),
-    ).scan("example.org")
-    finding = result.observations["infrastructure.challenge_response"]
+    # Two previously acquired responses: a new scan stops at challenged robots.
+    async with SiteClient(
+        ScanConfig(request_delay_seconds=0), transport=httpx.MockTransport(respond)
+    ) as client:
+        responses = [
+            await client.get("https://example.org" + path) for path in ("/robots.txt", "/")
+        ]
+    finding = provider_observations(responses)["infrastructure.challenge_response"]
     assert finding.value == ({"provider": "cloudflare", "type": "challenge"} if same else None)
     assert finding.outcome == ("observed" if same else "error")
     assert {item.source_url for item in finding.evidence} == {

@@ -9,15 +9,17 @@ from typing import Any
 import httpx
 import pytest
 
+from web_openness.client import MAX_COOKIE_NAMES
 from web_openness.config import ScanConfig
 from web_openness.pipeline import Scanner
-from web_openness.probes import ResponseProbe, RobotsProbe
+from web_openness.probes import HomepageProbe, ResponseProbe, RobotsProbe
 from web_openness.probes.dns_metadata import DNSMetadataProbe, _DNSLookup
 
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = ROOT / "validation/labels-2026-12-16-provider-followup.json"
 RESULTS = ROOT / "validation/results-2026-12-16-provider-followup.json"
 CASES = json.loads(LABELS.read_text())["cases"]
+COOKIES = json.loads((ROOT / "validation/cookie-transfer.json").read_text())["cases"]
 
 
 async def replay(
@@ -81,6 +83,60 @@ async def test_saved_provider_markers(case: dict[str, Any]) -> None:
         assert case["headers"].keys() <= raw["headers"].keys()
         assert set(case["cookies"]) <= set(raw["cookie_names"])
         assert actual == await replay(case, raw["headers"], raw["cookie_names"])
+
+
+@pytest.mark.parametrize("case", COOKIES, ids=lambda row: row["id"])
+async def test_cookie_names_in_response_traces(case: dict[str, Any]) -> None:
+    # Published excerpts exercise the page path. The three local controls were
+    # rules responses; do not invent a homepage visit for any of them.
+    is_rules = "capture" in case
+    if is_rules:
+        path = ROOT / "data/validation" / case["capture"] / f"{case['id']}-inputs.json"
+        if path.exists():
+            (raw,) = json.loads(path.read_text())
+            assert (raw["requested_url"], raw["sha256"]) == (case["source"], case["sha256"])
+            assert (raw["status"], raw["cookie_names"]) == (case["status"], case["names"])
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        assert "cookie" not in request.headers
+        if not is_rules and request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        assert request.url.path == ("/robots.txt" if is_rules else "/")
+        headers = [("Set-Cookie", f"{name}=test-only; Secure") for name in case["names"]]
+        return httpx.Response(case["status"], headers=headers)
+
+    probes = (RobotsProbe(),) if is_rules else (RobotsProbe(), HomepageProbe())
+    result = await Scanner(
+        ScanConfig(request_delay_seconds=0, politeness_db_path=None, max_redirects=0),
+        probes=(*probes, ResponseProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan(case["domain"])
+    assert not result.errors and result.request_count == (1 if is_rules else 2)
+    finding = result.observations["infrastructure.bot_management_hints"]
+    assert finding.value == case["expected"]
+    assert finding.outcome == ("observed" if case["expected"] else "no_evidence")
+    assert [e.http_status for e in finding.evidence] == [case["status"]]
+    assert "test-only" not in result.model_dump_json()
+    assert result.observations["infrastructure.challenge_response"].value is None
+
+
+@pytest.mark.parametrize("first", [True, False])
+async def test_cookie_cap_never_turns_an_omitted_name_into_an_absence(first: bool) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        names = [f"session{i}" for i in range(MAX_COOKIE_NAMES)]
+        names.insert(0 if first else len(names), "_abck")
+        return httpx.Response(200, headers=[("Set-Cookie", f"{n}=x") for n in names])
+
+    result = await Scanner(
+        ScanConfig(politeness_db_path=None),
+        probes=(RobotsProbe(), ResponseProbe()),
+        transport=httpx.MockTransport(respond),
+    ).scan("example.org")
+    item = result.observations["infrastructure.bot_management_hints"]
+    assert item.value == (["akamai"] if first else None)
+    assert item.outcome == ("observed" if first else "error")
+    assert "limit" in item.method
+    assert result.observations["infrastructure.cdn"].outcome == "no_evidence"
 
 
 async def comparison() -> dict[str, Any]:

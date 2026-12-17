@@ -184,6 +184,13 @@
     }
     return list;
   }
+  const latestChecks = {
+    'human.paywall_detected': ['paywall-transfer.md', 'Billionaires.Africa showed a paid notice before the article. Tangle and Habitat exposed two misses, now fixed on replay. AAPC returned different text than expected. One long index was inconclusive.'],
+    'economic.subscription_required': ['subscription-transfer.md', 'Evolve University’s first lesson was missed; a different lesson passed on the first visit after repair. Both New Scientist articles omitted the declaration, even the paid one.'],
+    'infrastructure.bot_management_hints': ['provider-followup.md#cookie-names-not-cookie-policies', 'The same Akamai names appeared in published examples of both success and refusal. We replayed four responses. Three new visits stopped at the rules file; none set a supported bot cookie.'],
+    'infrastructure.challenge_response': ['challenge-controls.md', 'A challenge can come back as “200 OK.” We checked our live Cloudflare pair against independent reports and replayed published AWS responses. The ordinary AWS screenshot is partial.'],
+    'agent.tollbit_gateway': ['provider-followup.md#a-domain-check-is-not-a-purchase', 'Newsweek and TIME named TollBit. Three other sites had a delegation and a verification record. Three directory examples showed no gateway evidence. We did not test payment.'],
+  };
   function fieldDetails(field) {
     const box = el('div', null, 'field-content');
     box.append(labeled('What it measures:', field.what), labeled('How it is measured:', field.how),
@@ -191,14 +198,10 @@
       labeled('Field:', el('code', field.key), 'source'));
     const comparison = field.live ? 'Matching real-site comparison recorded.' : 'A matching real-site comparison is not established in the registry.';
     box.append(el('p', [statusNotes[field.status], comparison].filter(Boolean).join(' '), 'footnote'));
-    const gaps = {
-      'human.paywall_detected': 'All 17 saved cases now match. We still need a new hard wall and a confirmed exhausted reading allowance at another publisher.',
-      'economic.subscription_required': 'Two of three work labels matched. Dailymotion returned no declaration. We need a second publisher’s complete subscription example.',
-      'infrastructure.bot_management_hints': 'The retailer listed Akamai but our visit returned a Cloudflare clue. A real Akamai cookie name is missing from our test set.',
-      'infrastructure.challenge_response': 'We need ordinary and challenged AWS responses from the same setup, plus a second confirmed Cloudflare challenge.',
-      'agent.tollbit_gateway': 'Two publishers use the expected address format, but neither saved DNS answer named TollBit. We need a verified delegation or alias.',
-    };
-    if (gaps[field.key]) box.append(labeled('Still to validate:', gaps[field.key]));
+    if (latestChecks[field.key]) {
+      const [report, finding] = latestChecks[field.key];
+      box.append(labeled('Latest check:', finding), externalLink(data.docs_url + report, 'See examples and limits'));
+    }
     if (field.key === 'crawler.page_directives') {
       box.append(el('p', 'Kasada: the original label missed a separate Googlebot preview instruction. The saved HTML confirmed the extra result. The disagreement is retained.'));
     }
@@ -220,7 +223,7 @@
     if (field.readings.some(r => r.outcome !== 'not_recorded')) {
       box.append(el('h4', 'Two homepage readings · Nov 28'), el('p',field.readings.map(r => r.site + ': ' + reading(r)).join(' · ')));
     }
-    box.append(el('h4', 'Case evidence'), sampleList(field));
+    if (field.samples.length || !latestChecks[field.key]) box.append(el('h4', 'Case evidence'), sampleList(field));
     return box;
   }
   const columns = ['Subcategory', 'Importance', 'Openness question', 'Possible answers', 'Status'];
@@ -246,7 +249,7 @@
     });
     body.append(row, detail);
     const words = normalize([field.key, field.label, field.group, field.kind, field.what, field.how, field.answers,
-      field.section, field.subcategory, field.importance, ...field.access, ...field.access.map(accessName), field.status,
+      field.section, field.subcategory, field.importance, ...field.access, ...field.access.map(accessName), field.status, latestChecks[field.key]?.[1],
       ...field.samples.flatMap(s => [s.case, s.value, s.evidence, s.outcome])].join(' '));
     return {field, row, detail, toggle, words};
   }
@@ -267,8 +270,9 @@
     const shortlist = completion(data.fields.filter(f => f.first_release));
     byId('release-total').textContent = 'First release: ' + shortlist.ready + ' of ' + shortlist.total + ' Ready';
     const release = byId('show-release'), remaining = byId('remaining');
-    remaining.textContent = 'Still to validate (' + (shortlist.total - shortlist.ready) + ')';
-    let mode = location.hash === '#remaining' ? remaining : location.hash === '#first-release' ? release : null;
+    const pending = shortlist.total - shortlist.ready;
+    remaining.textContent = pending ? 'Still to validate (' + pending + ')' : 'Latest checks (' + Object.keys(latestChecks).length + ')';
+    let mode = ['#remaining', '#latest-checks'].includes(location.hash) ? remaining : location.hash === '#first-release' ? release : null;
     for (const button of [release, remaining]) {
       button.addEventListener('click', () => {
         mode = mode === button ? null : button;
@@ -312,7 +316,7 @@
         bar.max = current.total || 1; bar.value = current.ready;
         let matches = 0;
         for (const {field, row, detail, toggle, words: haystack} of entries) {
-          const match = (!mode || field.first_release) && (mode !== remaining || field.status !== 'Ready') &&
+          const match = (!mode || field.first_release) && (mode !== remaining || (pending ? field.status !== 'Ready' : field.key in latestChecks)) &&
             (!access.value || field.access.includes(access.value)) && (!status.value || field.status === status.value) &&
             (!importance.value || field.importance === importance.value) && words.every(word => haystack.includes(word));
           row.hidden = !match; detail.hidden = !match || toggle.getAttribute('aria-expanded') !== 'true';

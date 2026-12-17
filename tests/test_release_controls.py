@@ -115,3 +115,26 @@ async def test_ranked_pilot_keeps_denials_in_the_denominator(
     pilot = importlib.import_module("replay_ranked_rules")
     if pilot.LIST.is_file() and (pilot.CAPTURES / "release-check/capture.json").is_file():
         assert await pilot.pilot() == report
+
+
+async def test_ranked_replay_does_not_count_a_challenge_as_open(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    pilot = importlib.import_module("replay_ranked_rules")
+    url = "https://example.org/robots.txt"
+    text = "User-agent: *\nAllow: /"
+    record = {
+        "requested_url": url,
+        "final_url": url,
+        "observed_at": "2026-12-16T00:00:00Z",
+        "error": None,
+        "truncated": False,
+        "status": 200,
+        "headers": {"content-type": "text/plain", "cf-mitigated": "challenge"},
+        "text": text,
+        "sha256": hashlib.sha256(text.encode()).hexdigest(),
+    }
+    assert (await pilot.replay(1, record))["excluded"] is None
+    record["headers"] = {"content-type": "text/plain"}
+    assert set((await pilot.replay(1, record))["excluded"].values()) == {0}

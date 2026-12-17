@@ -70,11 +70,6 @@ JAVASCRIPT_REQUIRED = re.compile(
     r"\brequires javascript\b",
     re.IGNORECASE,
 )
-PAID_NOTICE = re.compile(
-    r"^(?:this is a preview of subscription content|subscribe to "
-    r"(?:continue reading|read the full (?:article|story)))\b",
-    re.I,
-)
 LOGIN_NOTICE = re.compile(
     r"^(?:you must |please )?(?:log ?in|sign in) to "
     r"(?:view the secure area|read (?:this|the full) article|continue reading)\b",
@@ -98,6 +93,7 @@ class PageSignalsHTMLParser(HTMLParser):
         self._json_ld_parts: list[str] = []
         self._json_ld_chars = 0
         self._in_json_ld = False
+        self._json_ld_overflow = False
         self._noscript_depth = 0
         self._noscript_parts: list[str] = []
         self._noscript_chars = 0
@@ -114,6 +110,10 @@ class PageSignalsHTMLParser(HTMLParser):
         self._cta_heading = False
         self._heading_text = ""
         self._ignore_text = False
+
+    @property
+    def json_ld_incomplete(self) -> bool:
+        return self._in_json_ld or self._json_ld_overflow
 
     @property
     def noscript_text(self) -> str:
@@ -220,12 +220,12 @@ class PageSignalsHTMLParser(HTMLParser):
             text = " ".join(data[:512].split())
             if self.meter_notice.accepts_notice:
                 self.login_notice |= bool(LOGIN_NOTICE.match(text))
-                self.paid_notice |= bool(PAID_NOTICE.match(text))
                 self.purchase_notice.text(data)
                 if self._cta_heading:
                     self._heading_text += data[: 513 - len(self._heading_text)]
         if self._in_json_ld:
             chunk = data[: MAX_JSON_LD_CHARS - self._json_ld_chars]
+            self._json_ld_overflow |= len(chunk) < len(data)
             if chunk:
                 self._json_ld_parts.append(chunk)
                 self._json_ld_chars += len(chunk)
@@ -281,7 +281,7 @@ class PageSignalsProbe:
 
         parser = PageSignalsHTMLParser()
         parser.feed(html)
-        parser.paid_notice |= bool(
+        parser.paid_notice |= parser.meter_notice.subscription_notice or bool(
             PAID_GATE_HEADING.fullmatch(parser.meter_notice.selected_ghost_heading)
         )
         response = context.shared.get("homepage_response")
@@ -304,8 +304,12 @@ class PageSignalsProbe:
             paywall_markers.add("text:single-purchase-notice")
         if parser.meter_notice.found:
             paywall_markers.add(EXHAUSTED_METER_MARKER)
-        incomplete = structured.ambiguous or (
-            isinstance(response, FetchResult) and response.truncated
+        if not parser.meter_notice.disabled:
+            paywall_markers.update(parser.meter_notice.promotion_markers)
+        incomplete = (
+            structured.ambiguous
+            or parser.json_ld_incomplete
+            or (isinstance(response, FetchResult) and response.truncated)
         )
         if not incomplete and set(structured.accessible_for_free) == {False}:
             paywall_markers.add("jsonld:isAccessibleForFree=false")

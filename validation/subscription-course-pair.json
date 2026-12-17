@@ -1,0 +1,49 @@
+{
+  "reviewed": "2026-12-16",
+  "source_commit_date": "2025-12-23",
+  "capture_date": null,
+  "mode": "archived_html_replay",
+  "publisher_requests": 0,
+  "scope": "Two lessons in one LinkedIn Learning course. Each archived document has a single VideoObject whose contentUrl matches the canonical page. Labels were read from the declaration before scanner replay. Neither payment nor today's access was checked.",
+  "extraction": "For the notebook, join cells[3].outputs[0].data['text/plain'] and encode as UTF-8. For both, keep bytes from the initial doctype through </html> inclusive. Only the listed properties are redistributed. These are saved documents, not raw HTTP captures.",
+  "cases": [
+    {
+      "case": "data-parsing",
+      "source": "https://github.com/drjlevi6/Data-Scientist/blob/9fd39434e7b808ddec66621d030291af9d4c28eb/transcript_scraper/extras/scraper_2.ipynb",
+      "format": "notebook",
+      "source_sha256": "149590cd236ac1dc0e07fa028e62055056dc2c91b93b8092f30d31754b415e74",
+      "html_sha256": "a52d4bd4d725c1a2c89810dd137c7a9384a35f9d7e9700554264bd80678256ad",
+      "html_bytes": 129332,
+      "work": {
+        "@context": "http://schema.org/",
+        "@type": "VideoObject",
+        "name": "Data parsing - Python for Data Science Essential Training Part 1",
+        "requiresSubscription": true,
+        "isAccessibleForFree": false,
+        "contentUrl": "https://www.linkedin.com/learning/python-for-data-science-essential-training-part-1/data-parsing"
+      },
+      "expected": true,
+      "outcome": "observed",
+      "value": true
+    },
+    {
+      "case": "navigablestring-objects",
+      "source": "https://github.com/drjlevi6/Data-Scientist/blob/9fd39434e7b808ddec66621d030291af9d4c28eb/transcript_scraper/extras/webpage_scraped.html",
+      "format": "html",
+      "source_sha256": "6c9fa1b5d5e15817a409fd371d88a295308f8229f4a60e144595d1836bc333e6",
+      "html_sha256": "bb28edfe021248161f6b9032a073f9bbfeb4fc154a0e7ab9d97b86a765a5c5b2",
+      "html_bytes": 143589,
+      "work": {
+        "@context": "http://schema.org/",
+        "@type": "VideoObject",
+        "name": "NavigableString objects - Python for Data Science Essential Training Part 1",
+        "requiresSubscription": false,
+        "isAccessibleForFree": true,
+        "contentUrl": "https://www.linkedin.com/learning/python-for-data-science-essential-training-part-1/navigablestring-objects"
+      },
+      "expected": false,
+      "outcome": "observed",
+      "value": false
+    }
+  ]
+}

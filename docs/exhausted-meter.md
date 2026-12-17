@@ -32,4 +32,4 @@ uv run pytest -q tests/test_exhausted_meter.py
 uv run python scripts/replay_validation.py data/validation/exhausted-meter-notice/capture.json data/validation/exhausted-meter-control/capture.json --labels validation/labels-2026-11-30-exhausted-meter.json --output data/validation/fresh-meter-replay
 ```
 
-**Keep the paywall field in Testing.** A landing page labeled as exhausted is not an independently observed counter transition or a payment-required hard wall. A second independently labeled current implementation and an inspectable, independently confirmed hard-wall response would test transfer. None requires running down a reader’s allowance.
+**Decision at the time (superseded by the [new article comparisons](paywall-transfer.md)).** A landing page labeled as exhausted is not an independently observed counter transition or a payment-required hard wall. A second independently labeled current implementation and an inspectable, independently confirmed hard-wall response would test transfer. None requires running down a reader’s allowance.
