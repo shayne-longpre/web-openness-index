@@ -13,7 +13,7 @@ VALIDATION = ROOT / "validation"
 GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
 LATEST_POLICY = "policy-release"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "e20237d4133ae1bb133db5527042a8d28b67af9b"
+EDITION = "98be09c0143a9b0819d0cae9b370ee4a04f57583"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -318,6 +318,7 @@ def atlas(revision: str):
         importance=IMPORTANCE,
         fields=fields,
         panel=read(VALIDATION / "access-panel.json"),
+        docs_url=GITHUB + quote(revision, safe="/") + "/docs/",
         tests_url=GITHUB + quote(revision, safe="/") + "/tests/",
         bots=bots,
         apis=apis,
