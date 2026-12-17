@@ -3,6 +3,8 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import pytest
+
 from web_openness.analysis import export_analysis
 from web_openness.models import Confidence, DomainSnapshot, Observation, ObservationOutcome
 from web_openness.signals import SIGNAL_KEYS
@@ -134,3 +136,13 @@ def test_changes_do_not_compare_different_pages_on_one_domain(tmp_path: Path) ->
     exported = export_analysis(tmp_path / "snapshots", tmp_path / "analysis")
     with exported.changes_path.open() as handle:
         assert list(csv.DictReader(handle)) == []
+
+
+def test_export_does_not_double_count_copied_snapshots_or_fall_back_to_all(tmp_path: Path) -> None:
+    snap = _snapshot("example.org", "same-run", datetime.now(UTC), True)
+    write_snapshot(snap, tmp_path / "a")
+    write_snapshot(snap, tmp_path / "b")
+    with pytest.raises(ValueError, match="duplicate snapshot"):
+        export_analysis(tmp_path, tmp_path / "out")
+    with pytest.raises(ValueError, match="cannot be blank"):
+        export_analysis(tmp_path, tmp_path / "out", state_path=tmp_path / "db", batch_run_id="")

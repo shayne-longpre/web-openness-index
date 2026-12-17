@@ -1,10 +1,10 @@
 # Signal table
 
-This is the full 113-field registry, not 113 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.
+This is the full 116-field registry, not 116 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.
 
 **Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **113 code paths, 66 fields with matching live comparisons, 43 Ready**. These are separate counts. The [readable progress page](web-openness-review.html) shows each field's question, possible answers, relevant access types, and progress. It calls scoped Ready fields **Complete**; this does not mean universal coverage. See the [ten-signal pilot](readiness-priority.md), [AI policy and HTTP access results, plus the top ten gaps](readiness-access-evidence.md), [crawler rules](readiness-rules.md), [feeds and HTTP refusals](readiness-access.md), [page declarations and DNS](readiness-html-dns.md), [seven response fields](readiness-responses.md), [earlier ten](readiness-discovery.md) and [first four](readiness-core.md).
+Current totals: **116 code paths, 72 fields with matching live comparisons, 50 Ready**. [First-release scope and audit](mvp-review.md) · [Progress by access type](access-atlas.html#evidence) · [Validation history](validation.md).
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
@@ -32,7 +32,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `infrastructure.security_headers` | Context | Security-related browser instructions sent by the site. | Extract selected headers; their presence is not an openness measure. | Y | Y | Ready |
 | `infrastructure.cache_headers` | Context | Selected instructions and status fields related to caching. | Extract Age, Cache-Control, CF-Cache-Status, and X-Cache from the homepage. | Y | Y | Ready |
 | `infrastructure.cdn_hints` | Context | A compatibility copy of the CDN result. | Reuse `infrastructure.cdn`; do not count it twice. | Y | N | Alias |
-| `infrastructure.cdn` | Context | Response markers suggesting a content-delivery provider. | Match a small set of named header signatures; misses remain possible. | Y | Y | Limited |
+| `infrastructure.cdn` | Context | Response markers suggesting a content-delivery provider. | Recognize four tested response-header families: Cloudflare, CloudFront, Akamai and Fastly. This does not establish a block. | Y | Y | Ready |
 | `infrastructure.edge_response_hints` | Context | Provider-specific response markers from edge services. | Extract recognized header names and bounded values. | Y | Y | Limited |
 | `infrastructure.waf` | Context | A response explicitly attributed to a firewall product. | Match the documented AWS WAF action/status pair; a Cloudflare challenge does not identify a product. | Y | N | Limited |
 | `infrastructure.challenge_response` | Humans | Whether the response explicitly indicates a challenge. | Match Cloudflare’s challenge header or an AWS WAF action/status pair on acquired responses. | Y | Y | Limited |
@@ -48,6 +48,9 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `infrastructure.edge_service_hints` | Context | Narrow DNS clues about particular edge services. | Match known service-specific DNS patterns. | Y | N | Limited |
 | `infrastructure.dns_provider` | Context | The likely operator of the observed nameservers. | Match NS names against provider suffixes. | Y | Y | Limited |
 | `infrastructure.hosting_provider` | Context | Hosting platforms suggested by DNS names. | Match known hosting-domain suffixes, not the site's actual origin infrastructure. | Y | N | Limited |
+| `crawler.purpose_policies` | Crawlers | Which of ten bots do the rules exclude from this URL? | Evaluate the selected path for web search, AI training, AI search and user-requested names; list allowed and disallowed names per group, including wildcard defaults. | Y | Y | Ready |
+| `crawler.content_signals` | Policy | Which search, AI input, training or reuse preferences does the site publish? | Record distinct Content-Signal values in robots.txt, keeping conflicting values; do not infer a site-wide rule or assign them to specific bots. | Y | Y | Ready |
+| `crawler.page_directives` | Crawlers | Does this HTML response state indexing or preview rules? | Keep recognized robots meta and X-Robots-Tag instructions by audience on complete HTML, including literal NoAI tags. Do not infer compliance. | Y | Y | Ready |
 | `crawler.robots_exists` | Crawlers | Whether the checked robots URL appears to supply a robots file. | Recognize a complete text policy (including empty); distinguish a 404/410 from a refusal or fallback. | Y | Y | Ready |
 | `crawler.robots_status` | Diagnostic | The status returned when fetching crawler rules. | Record the robots response's HTTP status. | Y | Y | Ready |
 | `crawler.user_agents` | Crawlers | All user-agent tokens declared in the robots file. | Parse User-agent directives independently of the AI shortlist. | Y | Y | Ready |
@@ -98,14 +101,14 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `metadata.generator` | Context | Software named in the page's generator metadata. | Read the first nonempty generator meta value. | Y | Y | Ready |
 | `metadata.web_manifest_url` | Discovery | A linked web-app manifest. | Extract the manifest link without checking installability. | Y | Y | Ready |
 | `metadata.opensearch_url` | Discovery | A linked machine-readable search description. | Extract an OpenSearch description link without exercising search. | Y | Y | Ready |
-| `agent.interface_links` | Discovery | The combined set of candidate machine-interface links. | Classify selected homepage links by URL patterns. | Y | N | Limited |
+| `agent.interface_links` | Discovery | The combined set of candidate machine-interface links. | Check HTML and HTTP Link headers for service relations, API catalogs, agent skills and sign-in guides, without calling tools. | Y | Y | Ready |
 | `agent.openapi` | Discovery | A linked description recognized as OpenAPI JSON. | Check one permitted advertised description within budget; no API operations or remote references. | Y | Y | Ready |
 | `agent.graphql` | Discovery | Links that look related to GraphQL. | Match candidate URLs, which may lead to documentation rather than an endpoint. | Y | N | Limited |
-| `agent.oauth_metadata` | Discovery | Links resembling OAuth or OpenID discovery metadata. | Match linked discovery paths without authenticating or verifying them. | Y | N | Limited |
-| `agent.mcp` | Discovery | Links that look related to Model Context Protocol. | Match candidate URLs without establishing an operating MCP service. | Y | N | Limited |
-| `agent.a2a` | Discovery | Links that look related to Agent-to-Agent interfaces. | Match candidate URLs; results may overlap agent-card links. | Y | N | Limited |
-| `agent.agent_card` | Discovery | Links that resemble agent description files. | Match candidate paths without checking the file or its capabilities. | Y | N | Limited |
-| `agent.api_documentation` | Discovery | Candidate API or developer documentation links. | Match selected API/developer path names in homepage links. | Y | N | Limited |
+| `agent.oauth_metadata` | Discovery | Links resembling OAuth or OpenID discovery metadata. | Match discovery links, including OAuth protected-resource metadata; never authenticate. | Y | N | Limited |
+| `agent.mcp` | Discovery | Links that look related to Model Context Protocol. | Match MCP hosts, paths and descriptors. External examples also count as links, not tools provided by the site. | Y | Y | Ready |
+| `agent.a2a` | Discovery | Links that look related to Agent-to-Agent interfaces. | Check A2A and current or legacy agent-card paths, not actual capabilities. | Y | N | Limited |
+| `agent.agent_card` | Discovery | Links that resemble agent description files. | Match candidate paths without checking the file or its capabilities. | Y | Y | Ready |
+| `agent.api_documentation` | Discovery | Candidate API or developer documentation links. | Check service-doc relations and selected API or developer paths. | Y | N | Limited |
 | `agent.tollbit_gateway` | Discovery | DNS evidence of a possible conventional TollBit gateway. | Distinguish provider-named DNS from a generic alias or delegation; never infer payment enforcement. | Y | Y | Limited |
 | `legal.policy_links` | Policy | Candidate terms, privacy, or other policy links. | Extract strongly named links from homepage HTML. | Y | N | MVP |
 | `legal.license_links` | Policy | Candidate links to licensing information. | Extract homepage links whose URL suggests licensing information. | Y | Y | MVP |

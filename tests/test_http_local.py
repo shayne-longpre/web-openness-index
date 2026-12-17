@@ -96,6 +96,36 @@ def scanner(*, max_redirects: int = 5, max_response_bytes: int = 500_000) -> Sca
 
 
 @pytest.mark.asyncio
+async def test_directives_keep_header_lines_and_html_audiences_separate(
+    site: tuple[str, dict[str, Reply], list[str]],
+) -> None:
+    origin, replies, requests = site
+    # Different capitalization keeps two independent field lines in the fixture dict.
+    replies["/article"] = (
+        200,
+        {
+            "Content-Type": "text/html",
+            "X-Robots-Tag": (
+                "googlebot: noindex, unavailable_after: Wed, 03 Dec 2031 12:00:00 GMT, nofollow"
+            ),
+            "x-robots-tag": "nosnippet, max-image-preview: none",
+        },
+        b'<meta name="robots" content="index, follow">'
+        b'<meta name="robots" content="noai, noimageai">'
+        b'<meta name="bingbot" content="a discussion of noindex, nosnippet">',
+    )
+    result = await scanner().scan(origin + "/article")
+    assert requests == ["/robots.txt", "/article"]
+    assert result.observations["crawler.page_directives"].value == {
+        "header": {
+            "googlebot": ["nofollow", "noindex"],
+            "robots": ["max-image-preview:none", "nosnippet"],
+        },
+        "meta": {"robots": ["follow", "index", "noai", "noimageai"], "bingbot": ["nosnippet"]},
+    }
+
+
+@pytest.mark.asyncio
 async def test_four_html_declarations_survive_transport_but_never_fetch_the_target(
     site: tuple[str, dict[str, Reply], list[str]],
 ) -> None:

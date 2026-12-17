@@ -4,11 +4,11 @@ We study how websites allow, restrict, and describe access to their public conte
 
 [Open the Access Atlas](docs/access-atlas.html) · [Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Six priority signals: latest evidence](docs/publisher-validation.md)
 
-Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The [progress page](docs/web-openness-review.html) tracks the evidence for each field. Rebuild the atlas with `python3 scripts/build_atlas.py`.
+Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The [signal progress table](docs/access-atlas.html#evidence) groups fields by access question, shows how many are Ready, and opens to the evidence for each. For the proposed 20-field first release, see the [MVP audit](docs/mvp-review.md). The [validation handbook](docs/web-openness-review.html) has the full test reports. Rebuild the atlas with `python3 scripts/build_atlas.py`.
 
 ## What works today
 
-The Python collector has code paths for 113 fields, a resumable batch runner, and CSV/JSON exports. These are **not 113 validated measures of openness**: some are diagnostics, hints, or duplicates. **66 fields have matching live comparisons; 43 are Ready within defined scopes** ([latest validation](docs/readiness-priority.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+The Python collector has code paths for 116 fields, a resumable batch runner, and CSV/JSON exports. These are **not 116 validated measures of openness**: some are diagnostics, hints, or duplicates. **72 fields have matching live comparisons; 50 are Ready within defined scopes** ([first-release audit](docs/mvp-review.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
 
 Choose sites from the [ranked site catalog](docs/site-catalog.md): 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.
 
@@ -51,7 +51,7 @@ Browser rendering, archive lookup, and cache revalidation are optional. See [liv
 | Document | Purpose |
 | --- | --- |
 | [Start here](docs/START_HERE.md) | Goal, current limits, next tasks |
-| [Signals](docs/signals.md) | All 113 fields, plain-language definitions, maturity |
+| [Signals](docs/signals.md) | All 116 fields, plain-language definitions, maturity |
 | [Validation](docs/validation.md) | How a signal earns a live-checked/Ready label |
 | [Architecture](docs/architecture.md) | Where code belongs |
 | [Contributing](CONTRIBUTING.md) | Setup, checks, pull requests |

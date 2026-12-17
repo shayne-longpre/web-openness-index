@@ -53,6 +53,7 @@ async def recheck(capture_path: Path, output: Path) -> None:
             status_code=source["status"],
             http_version=None,
             headers=source["headers"],
+            robots_tags=tuple(source.get("robots_tags", [])),
             body=source["text"].encode(),
             truncated=source["truncated"],
             error=None,
@@ -72,7 +73,10 @@ async def recheck(capture_path: Path, output: Path) -> None:
                 "robots_allows_followup": True,
             },
         )
-        snapshot.observations.update(await MetadataProbe().collect(context))
+        checks = await MetadataProbe().collect(context)
+        if "robots_tags" not in source:
+            checks.pop("crawler.page_directives", None)
+        snapshot.observations.update(checks)
         case["source_snapshot_run_id"] = snapshot.run_id
         snapshot.run_id = str(uuid4())
         snapshot.collector_version = f"{__version__}-offline-metadata-recheck"

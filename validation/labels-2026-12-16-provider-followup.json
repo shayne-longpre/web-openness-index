@@ -1,0 +1,260 @@
+{
+  "scope": "Each row labels the saved /robots.txt response, not the whole site. Status, selected header names and cookie names only. Request IDs redacted; cache node numbers replaced. UTC date for dec16-panel captures: 2026-12-17.",
+  "review": "2026-12-16; manual inspection of recorded headers and cookie names, not an independent deployment determination. Known regression cases, not a fresh benchmark.",
+  "cases": [
+    {
+      "source": "2026-11-28-supplement/nature",
+      "host": "www.nature.com",
+      "status": 200,
+      "headers": {
+        "via": "1.1 google, 1.1 varnish",
+        "x-served-by": "cache-abcdef01-internal, cache-pao-kpao123-PAO, cache-pao-kpao456-PAO"
+      },
+      "cookies": [],
+      "cdn": [
+        "fastly"
+      ],
+      "bot_management_hints": [],
+      "evidence": "Outer Fastly-shaped cache and Varnish after an internal node. Missed before this fix."
+    },
+    {
+      "source": "2026-11-29-priority/springer-open",
+      "host": "link.springer.com",
+      "status": 200,
+      "headers": {
+        "via": "1.1 google, 1.1 varnish",
+        "x-served-by": "cache-0123abcd-internal, cache-pao-kpao123-PAO, cache-pao-kpao456-PAO"
+      },
+      "cookies": [],
+      "cdn": [
+        "fastly"
+      ],
+      "bot_management_hints": [],
+      "evidence": "Internal node before the recognisable Fastly edge; previously missed."
+    },
+    {
+      "source": "2026-11-29-rules/lastfm-rules",
+      "host": "www.last.fm",
+      "status": 200,
+      "headers": {
+        "via": "1.1 varnish",
+        "x-served-by": "cache-pao-kpao123-PAO"
+      },
+      "cookies": [],
+      "cdn": [
+        "fastly"
+      ],
+      "bot_management_hints": [],
+      "evidence": "A single Fastly-shaped cache node and a Varnish hop."
+    },
+    {
+      "source": "2026-11-29-rules/reddit-rules",
+      "host": "www.reddit.com",
+      "status": 200,
+      "headers": {
+        "via": "1.1 varnish"
+      },
+      "cookies": [],
+      "cdn": [],
+      "bot_management_hints": [],
+      "evidence": "Varnish alone does not identify a provider."
+    },
+    {
+      "source": "2026-11-29-rules-named/linkedin-rules",
+      "host": "www.linkedin.com",
+      "status": 200,
+      "headers": {
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "redacted"
+      },
+      "cookies": [
+        "__cf_bm"
+      ],
+      "cdn": [
+        "cloudflare"
+      ],
+      "bot_management_hints": [
+        "cloudflare"
+      ],
+      "evidence": "Cloudflare delivery and a separate bot cookie."
+    },
+    {
+      "source": "2026-11-28-providers/akamai-site",
+      "host": "www.akamai.com",
+      "status": 403,
+      "headers": {
+        "akamai-grn": "redacted"
+      },
+      "cookies": [],
+      "cdn": [
+        "akamai"
+      ],
+      "bot_management_hints": [],
+      "evidence": "Akamai-GRN. Status 403 does not identify a bot product."
+    },
+    {
+      "source": "policy-holdout-nov30/mcdonalds-terms",
+      "host": "www.mcdonalds.com",
+      "status": 403,
+      "headers": {
+        "akamai-grn": "redacted"
+      },
+      "cookies": [],
+      "cdn": [
+        "akamai"
+      ],
+      "bot_management_hints": [],
+      "evidence": "Akamai-GRN on a second 403 without a bot cookie."
+    },
+    {
+      "source": "2026-11-28-providers/datadome-site",
+      "host": "datadome.co",
+      "status": 403,
+      "headers": {
+        "x-amz-cf-id": "redacted"
+      },
+      "cookies": [
+        "datadome"
+      ],
+      "cdn": [
+        "amazon_cloudfront"
+      ],
+      "bot_management_hints": [
+        "datadome"
+      ],
+      "evidence": "CloudFront request ID, but a separate DataDome cookie."
+    },
+    {
+      "source": "2026-11-28-providers/human-site",
+      "host": "www.humansecurity.com",
+      "status": 200,
+      "headers": {
+        "cf-cache-status": "REVALIDATED",
+        "cf-ray": "redacted"
+      },
+      "cookies": [
+        "_pxhd"
+      ],
+      "cdn": [
+        "cloudflare"
+      ],
+      "bot_management_hints": [
+        "human"
+      ],
+      "evidence": "Cloudflare headers; HUMAN cookie name."
+    },
+    {
+      "source": "exhausted-meter-control/northern-miner-contact",
+      "host": "www.northernminer.com",
+      "status": 200,
+      "headers": {
+        "x-amz-cf-id": "redacted"
+      },
+      "cookies": [],
+      "cdn": [
+        "amazon_cloudfront"
+      ],
+      "bot_management_hints": [],
+      "evidence": "CloudFront ID without a supported bot cookie."
+    },
+    {
+      "source": "dec16-panel-pages/kasada-html",
+      "host": "www.kasada.io",
+      "status": 200,
+      "headers": {
+        "server": "Vercel"
+      },
+      "cookies": [],
+      "cdn": [],
+      "bot_management_hints": [],
+      "evidence": "Vercel alone identifies none of the four delivery or bot markers."
+    },
+    {
+      "source": "publisher-controls/fingerprint-meter",
+      "host": "demo.fingerprint.com",
+      "status": 404,
+      "headers": {
+        "cf-ray": "redacted",
+        "cf-cache-status": "BYPASS",
+        "x-amz-cf-id": "redacted"
+      },
+      "cookies": [
+        "__cf_bm"
+      ],
+      "cdn": [
+        "amazon_cloudfront",
+        "cloudflare"
+      ],
+      "bot_management_hints": [
+        "cloudflare"
+      ],
+      "evidence": "Both CloudFront and Cloudflare headers on the same 404; Cloudflare bot cookie."
+    },
+    {
+      "source": "publisher-controls/plos-research",
+      "host": "journals.plos.org",
+      "status": 200,
+      "headers": {
+        "via": "1.1 google"
+      },
+      "cookies": [],
+      "cdn": [],
+      "bot_management_hints": [],
+      "evidence": "A proxy hop without a supported delivery or bot marker."
+    },
+    {
+      "source": "newspaper-pair/record-article",
+      "host": "thedailyrecord.com",
+      "status": 200,
+      "headers": {
+        "cf-ray": "redacted",
+        "cf-cache-status": "HIT"
+      },
+      "cookies": [
+        "__cf_bm"
+      ],
+      "cdn": [
+        "cloudflare"
+      ],
+      "bot_management_hints": [
+        "cloudflare"
+      ],
+      "evidence": "Cloudflare delivery header and bot cookie."
+    },
+    {
+      "source": "dec16-panel-rules/daring-search",
+      "host": "daringfireball.net",
+      "status": 200,
+      "headers": {
+        "cf-ray": "redacted",
+        "cf-cache-status": "HIT"
+      },
+      "cookies": [],
+      "cdn": [
+        "cloudflare"
+      ],
+      "bot_management_hints": [],
+      "evidence": "Cloudflare headers but no supported bot cookie."
+    },
+    {
+      "source": "2026-11-28-providers/cloudflare-site",
+      "host": "www.cloudflare.com",
+      "status": 200,
+      "headers": {
+        "cf-ray": "redacted",
+        "cf-cache-status": "HIT",
+        "x-served-by": "marketing-site"
+      },
+      "cookies": [
+        "__cf_bm"
+      ],
+      "cdn": [
+        "cloudflare"
+      ],
+      "bot_management_hints": [
+        "cloudflare"
+      ],
+      "evidence": "Cloudflare headers and bot cookie; a marketing label is not a Fastly marker."
+    }
+  ]
+}

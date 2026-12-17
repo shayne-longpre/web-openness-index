@@ -1,0 +1,16 @@
+{
+  "scope":"Manual inspection of the actual saved HTTP bodies, independent of the production parser. Post-capture diagnostics, not extra live checks. No media or alternative representations fetched.",
+  "observations":[
+    {"case":"dailymotion-teaser","source":"work-subscription-receipts.json","run":"fe44782a-23f1-41e3-abc1-ca951a998849","url":"https://www.dailymotion.com/video/xb53wii","sha256":"1b90d40a16af8a4406d5d66698b63c0aa497bdf0b8e7c33bb88ebbc40f9bb2cd","body_bytes":157334,"complete":true,"self_canonical":true,"title":"Dailymotion","json_ld_scripts":0,"property_tokens":0,"capture_verdict":"No declaration in these bytes. The earlier URL-level label (false) and mismatch remain unchanged. Cause of representation difference unknown."},
+    {"case":"rawkode-iroh","source":"receipts-dec5-work-control.json","run":"c5c43ab7-bf79-40bd-a7ed-2a063d3034a1","url":"https://rawkode.academy/watch/hands-on-introduction-to-iroh","sha256":"5a3b2b3f27497dae8f3a7e26190e802412de664de42fe77037fddd57763de8e0","body_bytes":500000,"complete":false,"self_canonical":true,"title":"Hands-on Introduction to Iroh | Rawkode Live","complete_json_ld_scripts_in_prefix":4,"prefix_types":["WebPage","WebSite","VideoObject","BreadcrumbList"],"named_work":"Hands-on Introduction to Iroh","prefix_work_value":false,"capture_verdict":"The declared false is present in the saved prefix. Later declarations or conflicts cannot be excluded. The actual scanner verdict is unavailable, not a live match."}
+  ],
+  "discovery":{
+    "source":"https://data.dws.informatik.uni-mannheim.de/structureddata/2024-12/quads/dpef.html-embedded-jsonld.nq-00007.gz",
+    "compressed_range":[0,4194303],
+    "compressed_sha256":"7d917cf66609451e317d2577346cf018c33ece3a5d767719d39ca846d28d7d2d",
+    "complete_source_pages":4275,
+    "explicit_affirmatives":0,
+    "negative_values":{"https://schema.org/False":1},
+    "note":"Read a single 4 MiB prefix of a previously unused WDC shard; discarded the final incomplete page group. This is candidate discovery, not a prevalence sample. The Movie and CreativeWork class indexes in the 2023 WDC table corpus did not list this property in their column statistics."
+  }
+}

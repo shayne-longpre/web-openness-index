@@ -9,6 +9,13 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
+  ['mvp-review', 'First release: what to measure and what still needs checking', 'docs/mvp-review.md'],
+  ['technical-release', 'Seven technical measures: evidence and limits', 'docs/readiness-technical.md'],
+  ['reader-followup', 'Paid and free articles: two repaired misses', 'docs/reader-followup.md'],
+  ['machine-followup', 'What agent links actually show', 'docs/machine-followup.md'],
+  ['provider-followup', 'Which delivery markers matched?', 'docs/provider-followup.md'],
+  ['release-test', 'Release test: 30 publishers, two independent readings', 'docs/policy-release.md'],
+  ['evidence-requests', 'What an operator can share', 'docs/operator-evidence-request.md'],
   ['unseen-transfer', 'Does the policy reader transfer to new publishers?', 'docs/policy-transfer.md'],
   ['december-operator', 'A newsroom’s paid and free stories; the AWS control', 'docs/ghost-editorial-pair.md'],
   ['new-policy-test', 'Policy repairs tested on unseen publishers', 'docs/fresh-policy-benchmark.md'],
@@ -146,6 +153,9 @@ const stats = `<div class="stats">
 const accessDefinitions = {
   human: 'A person reading or using a page.',
   crawler: 'Software collecting or indexing pages.',
+  'web-search': 'Collecting pages for a conventional search engine.',
+  'user-requested': 'Fetching a specific page at a person’s request.',
+  'browser-agent': 'Software reading through a browser, without clicking or signing in.',
   'ai-search': 'Retrieving pages to answer a current question.',
   'ai-training': 'Collecting material to train or update models.',
   agent: 'Software using pages, tools or APIs to perform a task.',

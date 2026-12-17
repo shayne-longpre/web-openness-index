@@ -285,6 +285,29 @@ def test_deferred_job_is_persisted_until_not_before(tmp_path: Path) -> None:
         store.connection.commit()
         store.prepare_resume(run_id, "resume-owner")
         assert [due.job_id for due in store.pending_jobs(run_id)] == [job.job_id]
+        assert store.claim(run_id, store.pending_jobs(run_id)[0], "resume-owner")
+        store.fail(run_id, "resume-owner", job.job_id, TimeoutError("second attempt failed"))
+        row = store.connection.execute(
+            "SELECT snapshot_path, request_count FROM jobs WHERE job_id = ?", (job.job_id,)
+        ).fetchone()
+        assert tuple(row) == (None, snapshot.request_count)
+        assert path.is_file()  # The previous partial snapshot remains immutable.
+
+
+@pytest.mark.parametrize("legacy", [True, False])
+async def test_resume_cannot_replace_an_article_with_a_homepage(
+    tmp_path: Path, legacy: bool
+) -> None:
+    with RunStore(tmp_path / "state.db") as store:
+        run_id = store.create_run(["https://news.example.org/a?q=1"], page_mode=True)
+        if legacy:
+            store.connection.execute("UPDATE runs SET page_mode = NULL")
+        with pytest.raises(ValueError, match="--page"):
+            await execute_run(
+                store, run_id, config=ScanConfig(), snapshot_root=tmp_path, resume=True
+            )
+        assert store.pending_jobs(run_id)[0].attempts == 0
+        store.check_page_mode(run_id, True)
 
 
 @pytest.mark.asyncio

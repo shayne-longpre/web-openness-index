@@ -1,0 +1,326 @@
+{
+  "labels_sha256": "5460a719463321779ba5ccdf1e5ba23c7d983dcd1c0693776ebcbe3dcf778d72",
+  "capture_code_sha256": null,
+  "mode": "combined_snapshots",
+  "counts": {
+    "match": 14,
+    "mismatch": 1
+  },
+  "signal_count": 3,
+  "case_count": 6,
+  "results": [
+    {
+      "case": "cf-preferences",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "search": [
+          "yes"
+        ],
+        "ai-train": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "value_path": [],
+      "evidence": "The operator lists three affirmative uses, separately from Allow lines.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "ai-train": [
+          "yes"
+        ],
+        "search": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "679f1d6e-be96-42f0-a6f1-2ab45c50e7ef",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "cf-preferences",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "user_requested",
+        "disallowed"
+      ],
+      "evidence": "No user-requested name is denied at the root.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "679f1d6e-be96-42f0-a6f1-2ab45c50e7ef",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "daring-search",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "perplexitybot"
+      ],
+      "value_path": [
+        "ai_search",
+        "disallowed"
+      ],
+      "evidence": "A single root denial names PerplexityBot.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "perplexitybot"
+      ],
+      "result": "match",
+      "snapshot_run_id": "775e2d12-0b68-4ff3-aad0-c80697b6ca27",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "daring-search",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "No Content-Signal field in the file.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "775e2d12-0b68-4ff3-aad0-c80697b6ca27",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "sewing-training",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "gptbot",
+        "claudebot"
+      ],
+      "value_path": [
+        "ai_training",
+        "disallowed"
+      ],
+      "evidence": "Both training names in one group with a root denial.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "gptbot",
+        "claudebot"
+      ],
+      "result": "match",
+      "snapshot_run_id": "fafda218-bdab-4680-a583-ff730b42faf0",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "sewing-training",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_search",
+        "disallowed"
+      ],
+      "evidence": "The wildcard has an empty exclusion; search names occur in comments only.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "fafda218-bdab-4680-a583-ff730b42faf0",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "sewing-training",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "googlebot",
+        "bingbot"
+      ],
+      "value_path": [
+        "search",
+        "allowed"
+      ],
+      "evidence": "The general search names use the wildcard.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "googlebot",
+        "bingbot"
+      ],
+      "result": "match",
+      "snapshot_run_id": "fafda218-bdab-4680-a583-ff730b42faf0",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "calendar-path",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "chatgpt-user",
+        "claude-user",
+        "perplexity-user"
+      ],
+      "value_path": [
+        "user_requested",
+        "disallowed"
+      ],
+      "evidence": "The Allow /$ exception does not cover /calendar/.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "chatgpt-user",
+        "claude-user",
+        "perplexity-user"
+      ],
+      "result": "match",
+      "snapshot_run_id": "1d7b9bd2-a40e-4845-989a-80fdf6386e2a",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "calendar-path",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "googlebot",
+        "bingbot"
+      ],
+      "value_path": [
+        "search",
+        "disallowed"
+      ],
+      "evidence": "Wildcard denial applies beyond the root.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "googlebot",
+        "bingbot"
+      ],
+      "result": "match",
+      "snapshot_run_id": "1d7b9bd2-a40e-4845-989a-80fdf6386e2a",
+      "capture_code_sha256": "d1786d98236b41c9b2a3bef87df5394aa329adc4724af512984c528bd2e4f636"
+    },
+    {
+      "case": "kasada-html",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "search": [
+          "yes"
+        ],
+        "ai-train": [
+          "no"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "value_path": [],
+      "evidence": "One published training refusal; yes for search and AI input.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "ai-train": [
+          "no"
+        ],
+        "search": [
+          "yes"
+        ],
+        "ai-input": [
+          "yes"
+        ]
+      },
+      "result": "match",
+      "snapshot_run_id": "4e2fcc4b-a9a2-4943-915d-189bfccb4e31",
+      "capture_code_sha256": "8cfc3412b146bbff54f381fdf85c12a4fe5318f26f666e43296497ad52a6d8c6"
+    },
+    {
+      "case": "kasada-html",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_training",
+        "disallowed"
+      ],
+      "evidence": "Wildcard permits fetching / regardless of the training preference.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "4e2fcc4b-a9a2-4943-915d-189bfccb4e31",
+      "capture_code_sha256": "8cfc3412b146bbff54f381fdf85c12a4fe5318f26f666e43296497ad52a6d8c6"
+    },
+    {
+      "case": "kasada-html",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "observed",
+      "expected_value": {
+        "meta": {
+          "robots": [
+            "follow",
+            "index"
+          ]
+        }
+      },
+      "value_path": [],
+      "evidence": "The HTML meta tag requests indexing and link following.",
+      "actual_outcome": "observed",
+      "actual_value": {
+        "meta": {
+          "robots": [
+            "follow",
+            "index"
+          ],
+          "googlebot": [
+            "follow",
+            "index",
+            "max-image-preview:large",
+            "max-snippet:-1",
+            "max-video-preview:-1"
+          ]
+        }
+      },
+      "result": "mismatch",
+      "snapshot_run_id": "4e2fcc4b-a9a2-4943-915d-189bfccb4e31",
+      "capture_code_sha256": "8cfc3412b146bbff54f381fdf85c12a4fe5318f26f666e43296497ad52a6d8c6"
+    },
+    {
+      "case": "example-html",
+      "signal": "crawler.purpose_policies",
+      "expected_outcome": "observed",
+      "expected_value": [],
+      "value_path": [
+        "ai_search",
+        "disallowed"
+      ],
+      "evidence": "A missing robots file imposes no exclusions.",
+      "actual_outcome": "observed",
+      "actual_value": [],
+      "result": "match",
+      "snapshot_run_id": "89257d62-63b4-4514-bac2-b827c21fa306",
+      "capture_code_sha256": "8cfc3412b146bbff54f381fdf85c12a4fe5318f26f666e43296497ad52a6d8c6"
+    },
+    {
+      "case": "example-html",
+      "signal": "crawler.content_signals",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "No Content-Signal expected when the file is missing.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "89257d62-63b4-4514-bac2-b827c21fa306",
+      "capture_code_sha256": "8cfc3412b146bbff54f381fdf85c12a4fe5318f26f666e43296497ad52a6d8c6"
+    },
+    {
+      "case": "example-html",
+      "signal": "crawler.page_directives",
+      "expected_outcome": "no_evidence",
+      "expected_value": {},
+      "value_path": [],
+      "evidence": "Static example with no published indexing or preview directives expected.",
+      "actual_outcome": "no_evidence",
+      "actual_value": {},
+      "result": "match",
+      "snapshot_run_id": "89257d62-63b4-4514-bac2-b827c21fa306",
+      "capture_code_sha256": "8cfc3412b146bbff54f381fdf85c12a4fe5318f26f666e43296497ad52a6d8c6"
+    }
+  ]
+}

@@ -35,11 +35,23 @@ def export_analysis(
 
     if (state_path is None) != (batch_run_id is None):
         raise ValueError("state_path and batch_run_id must be supplied together")
+    if batch_run_id is not None and not batch_run_id.strip():
+        raise ValueError("batch_run_id cannot be blank")
     jobs = batch_jobs(state_path, batch_run_id) if state_path and batch_run_id else []
+    if state_path is not None and not jobs:
+        raise ValueError("selected batch has no jobs")
     snapshots = _load_snapshots(snapshot_root)
-    by_run = {Path(job["snapshot_path"]).stem: job for job in jobs if job["snapshot_path"]}
+    by_run = {}
+    for job in jobs:
+        if job["snapshot_path"]:
+            key_id = Path(job["snapshot_path"]).stem
+            if key_id in by_run:
+                raise ValueError(f"multiple jobs refer to snapshot {key_id}")
+            by_run[key_id] = job
     if jobs:
         snapshots = [snapshot for snapshot in snapshots if snapshot.run_id in by_run]
+    if len({s.run_id for s in snapshots}) != len(snapshots):
+        raise ValueError("duplicate snapshot run_id in export population")
     if not snapshots and not jobs:
         raise ValueError(f"no valid snapshot JSON files found under {snapshot_root}")
     output_root.mkdir(parents=True, exist_ok=True)

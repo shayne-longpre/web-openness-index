@@ -81,6 +81,8 @@ class FetchResult:
     attempts: tuple[RequestRecord, ...] = ()
     cookie_names: tuple[str, ...] = ()
     deferred_until: datetime | None = None
+    # Multiple X-Robots-Tag lines can have different scopes; never comma-join them.
+    robots_tags: tuple[str, ...] = ()
 
     @property
     def text(self) -> str:
@@ -304,8 +306,11 @@ class SiteClient:
         next_url: str | None = None
         transient = False
         retry_after_seconds: float | None = None
+        robots_tags: tuple[str, ...] = ()
 
         try:
+            # Keep the anonymous measurement stateless across redirects, retries and probes.
+            self._client.cookies.clear()
             async with self._client.stream(
                 "GET",
                 attempt_url,
@@ -325,6 +330,10 @@ class SiteClient:
                     if key.lower() in STORED_HEADERS
                 }
                 cookie_names = _extract_cookie_names(response.headers.get_list("set-cookie"))
+                robots_tags = tuple(
+                    v[:MAX_STORED_HEADER_CHARS]
+                    for v in response.headers.get_list("x-robots-tag")[:32]
+                )
                 async for chunk in response.aiter_bytes():
                     remaining = self.config.max_response_bytes - len(body)
                     if remaining <= 0:
@@ -367,6 +376,7 @@ class SiteClient:
                 evidence=record,
                 attempts=(record,),
                 cookie_names=cookie_names,
+                robots_tags=robots_tags,
             ),
             next_url=next_url,
             transient=transient,

@@ -1,0 +1,540 @@
+{
+  "mode": "offline_discovery_replay",
+  "scope": "Unique link destinations on complete saved pages. Original Socionet MCP label missed the external example; raw HTML confirmed it. Never a service test.",
+  "labels_sha256": "820aec577787a7f1584bba8d984f24b52c67c1dede56e11726d772909d3bf3cd",
+  "capture_code_sha256": "a90fcde989932b07f7dd054581d552d79d066692e8c87f099daaf20c117f3202",
+  "live_requests": 0,
+  "case_count": 14,
+  "counts": {
+    "match": 42
+  },
+  "results": [
+    {
+      "case": "machine-tonywood-agent",
+      "signal": "agent.mcp",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://www.tonywood.org/.well-known/mcp.json"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "The public map links to an MCP descriptor and separate canonical and mirror agent cards.",
+      "result": "match"
+    },
+    {
+      "case": "machine-tonywood-agent",
+      "signal": "agent.agent_card",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://agent.tonywood.org/.well-known/agent-card.json",
+        "https://www.tonywood.org/.well-known/agent-card.json"
+      ],
+      "value_path": [],
+      "same_site_count": 2,
+      "external_examples": [],
+      "evidence": "The public map links to an MCP descriptor and separate canonical and mirror agent cards.",
+      "result": "match"
+    },
+    {
+      "case": "machine-tonywood-agent",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://agent.tonywood.org/.well-known/agent-card.json",
+        "https://agent.tonywood.org/a2a",
+        "https://www.tonywood.org/.well-known/agent-card.json",
+        "https://www.tonywood.org/.well-known/mcp.json"
+      ],
+      "value_path": [],
+      "same_site_count": 4,
+      "external_examples": [],
+      "evidence": "The public map links to an MCP descriptor and separate canonical and mirror agent cards.",
+      "result": "match"
+    },
+    {
+      "case": "machine-socionet-agent",
+      "signal": "agent.mcp",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://builtwith.com/.well-known/mcp.json",
+        "https://socionet.cz/.well-known/mcp.json",
+        "https://socionet.cz/.well-known/mcp/server-card.json",
+        "https://socionet.cz/mcp/server-card"
+      ],
+      "value_path": [],
+      "same_site_count": 3,
+      "external_examples": [
+        "https://builtwith.com/.well-known/mcp.json"
+      ],
+      "evidence": "Three first-party MCP links. The page also links to a fourth on BuiltWith, explicitly labeled as an example. It is not Socionet's own service.",
+      "result": "match",
+      "original_expected": [
+        "https://socionet.cz/.well-known/mcp.json",
+        "https://socionet.cz/.well-known/mcp/server-card.json",
+        "https://socionet.cz/mcp/server-card"
+      ],
+      "original_result": "mismatch"
+    },
+    {
+      "case": "machine-socionet-agent",
+      "signal": "agent.agent_card",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://socionet.cz/.well-known/agent-card.json"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "Three first-party MCP links. The page also links to a fourth on BuiltWith, explicitly labeled as an example. It is not Socionet's own service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-socionet-agent",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://builtwith.com/.well-known/mcp.json",
+        "https://socionet.cz/.well-known/agent-card.json",
+        "https://socionet.cz/.well-known/api-catalog",
+        "https://socionet.cz/.well-known/mcp.json",
+        "https://socionet.cz/.well-known/mcp/server-card.json",
+        "https://socionet.cz/en/for-ai-agents/",
+        "https://socionet.cz/mcp/server-card",
+        "https://socionet.cz/openapi.json",
+        "https://socionet.cz/pro-ai-agenty/"
+      ],
+      "value_path": [],
+      "same_site_count": 8,
+      "external_examples": [
+        "https://builtwith.com/.well-known/mcp.json"
+      ],
+      "evidence": "Three first-party MCP links. The page also links to a fourth on BuiltWith, explicitly labeled as an example. It is not Socionet's own service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-kasada-html",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "Five discovery relations in a response header, but no MCP or agent-card link.",
+      "result": "match"
+    },
+    {
+      "case": "machine-kasada-html",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "Five discovery relations in a response header, but no MCP or agent-card link.",
+      "result": "match"
+    },
+    {
+      "case": "machine-kasada-html",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://www.kasada.io/.well-known/agent-skills/index.json",
+        "https://www.kasada.io/.well-known/api-catalog",
+        "https://www.kasada.io/.well-known/oauth-protected-resource",
+        "https://www.kasada.io/auth.md",
+        "https://www.kasada.io/docs/api"
+      ],
+      "value_path": [],
+      "same_site_count": 5,
+      "external_examples": [],
+      "evidence": "Five discovery relations in a response header, but no MCP or agent-card link.",
+      "result": "match"
+    },
+    {
+      "case": "machine-example-html",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "This page has an icon and a script but no machine interface links.",
+      "result": "match"
+    },
+    {
+      "case": "machine-example-html",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "This page has an icon and a script but no machine interface links.",
+      "result": "match"
+    },
+    {
+      "case": "machine-example-html",
+      "signal": "agent.interface_links",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "This page has an icon and a script but no machine interface links.",
+      "result": "match"
+    },
+    {
+      "case": "machine-scope-html-grant",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The policy points to an agent card, not a Model Context Protocol service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-scope-html-grant",
+      "signal": "agent.agent_card",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://content.piyushc.com/.well-known/agent-card.json"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "The policy points to an agent card, not a Model Context Protocol service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-scope-html-grant",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://content.piyushc.com/.well-known/agent-card.json"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "The policy points to an agent card, not a Model Context Protocol service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-gtm-directory-policy",
+      "signal": "agent.mcp",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://thegtmdirectory.com/mcp"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "A button links to /mcp. The header's license link is not a service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-gtm-directory-policy",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "A button links to /mcp. The header's license link is not a service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-gtm-directory-policy",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://thegtmdirectory.com/mcp"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "A button links to /mcp. The header's license link is not a service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-flow-data",
+      "signal": "agent.mcp",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://flowdata.one/en/mcp"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "Four links to the same localized MCP page represent one destination.",
+      "result": "match"
+    },
+    {
+      "case": "machine-flow-data",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "Four links to the same localized MCP page represent one destination.",
+      "result": "match"
+    },
+    {
+      "case": "machine-flow-data",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://flowdata.one/en/mcp"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "Four links to the same localized MCP page represent one destination.",
+      "result": "match"
+    },
+    {
+      "case": "machine-simon",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The topic archive and blog posts discuss MCP but do not advertise a service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-simon",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The topic archive and blog posts discuss MCP but do not advertise a service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-simon",
+      "signal": "agent.interface_links",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The topic archive and blog posts discuss MCP but do not advertise a service.",
+      "result": "match"
+    },
+    {
+      "case": "machine-vike",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "A service description and documentation link are published. In-page MCP fragments do not count.",
+      "result": "match"
+    },
+    {
+      "case": "machine-vike",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "A service description and documentation link are published. In-page MCP fragments do not count.",
+      "result": "match"
+    },
+    {
+      "case": "machine-vike",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://vike.io/data/api",
+        "https://vike.io/data/openapi.json"
+      ],
+      "value_path": [],
+      "same_site_count": 2,
+      "external_examples": [],
+      "evidence": "A service description and documentation link are published. In-page MCP fragments do not count.",
+      "result": "match"
+    },
+    {
+      "case": "machine-ask-earth",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The site references a developer section and a relative OpenAPI file, not MCP or an agent card.",
+      "result": "match"
+    },
+    {
+      "case": "machine-ask-earth",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The site references a developer section and a relative OpenAPI file, not MCP or an agent card.",
+      "result": "match"
+    },
+    {
+      "case": "machine-ask-earth",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://asktheearth.fortitude-omnis.group/developers/",
+        "https://asktheearth.fortitude-omnis.group/developers/openapi.json"
+      ],
+      "value_path": [],
+      "same_site_count": 2,
+      "external_examples": [],
+      "evidence": "The site references a developer section and a relative OpenAPI file, not MCP or an agent card.",
+      "result": "match"
+    },
+    {
+      "case": "machine-research-compute-policy",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The HTML and Link header point to the same WordPress REST root.",
+      "result": "match"
+    },
+    {
+      "case": "machine-research-compute-policy",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The HTML and Link header point to the same WordPress REST root.",
+      "result": "match"
+    },
+    {
+      "case": "machine-research-compute-policy",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://docs.rc.fas.harvard.edu/wp-json/"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "The HTML and Link header point to the same WordPress REST root.",
+      "result": "match"
+    },
+    {
+      "case": "machine-climate-rules",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The WordPress relation identifies the API root; the alternative JSON version of this page does not.",
+      "result": "match"
+    },
+    {
+      "case": "machine-climate-rules",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The WordPress relation identifies the API root; the alternative JSON version of this page does not.",
+      "result": "match"
+    },
+    {
+      "case": "machine-climate-rules",
+      "signal": "agent.interface_links",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "https://www.climateandcapitalmedia.com/wp-json/"
+      ],
+      "value_path": [],
+      "same_site_count": 1,
+      "external_examples": [],
+      "evidence": "The WordPress relation identifies the API root; the alternative JSON version of this page does not.",
+      "result": "match"
+    },
+    {
+      "case": "machine-rfc-robots",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The canonical response link and anchors about user agents are not tool declarations.",
+      "result": "match"
+    },
+    {
+      "case": "machine-rfc-robots",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The canonical response link and anchors about user agents are not tool declarations.",
+      "result": "match"
+    },
+    {
+      "case": "machine-rfc-robots",
+      "signal": "agent.interface_links",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "The canonical response link and anchors about user agents are not tool declarations.",
+      "result": "match"
+    },
+    {
+      "case": "machine-disconnect-paid",
+      "signal": "agent.mcp",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "No candidate machine links in this article's returned HTML or headers.",
+      "result": "match"
+    },
+    {
+      "case": "machine-disconnect-paid",
+      "signal": "agent.agent_card",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "No candidate machine links in this article's returned HTML or headers.",
+      "result": "match"
+    },
+    {
+      "case": "machine-disconnect-paid",
+      "signal": "agent.interface_links",
+      "actual_outcome": "no_evidence",
+      "actual_value": [],
+      "value_path": [],
+      "same_site_count": 0,
+      "external_examples": [],
+      "evidence": "No candidate machine links in this article's returned HTML or headers.",
+      "result": "match"
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "labels_sha256": "fa5102a1c2af1918f539b5abc180a3b183961df9f587cb94511706f61a4145f7",
+  "capture_code_sha256": "a90fcde989932b07f7dd054581d552d79d066692e8c87f099daaf20c117f3202",
+  "mode": "offline_http_replay",
+  "counts": {
+    "match": 19,
+    "mismatch": 1
+  },
+  "signal_count": 2,
+  "case_count": 20,
+  "results": [
+    {
+      "case": "paperwall-demo",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "text:single-purchase-notice"
+      ],
+      "value_path": [
+        "markers"
+      ],
+      "evidence": "The operator charges a penny for this work, not a recurring subscription.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "text:single-purchase-notice"
+      ],
+      "result": "match",
+      "snapshot_run_id": "2a00f73b-9758-4df5-9f30-f5ac489ef066",
+      "markers": [
+        "text:single-purchase-notice"
+      ]
+    },
+    {
+      "case": "nano-bread",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "text:single-purchase-notice"
+      ],
+      "value_path": [
+        "markers"
+      ],
+      "evidence": "A separate implementation publishes a price on this recipe; its button is in the article.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "text:single-purchase-notice"
+      ],
+      "result": "match",
+      "snapshot_run_id": "10c8d09d-60cf-40a7-a7b9-019aaad71128",
+      "markers": [
+        "text:single-purchase-notice"
+      ]
+    },
+    {
+      "case": "nano-prices",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The independently priced template sets no price on this article about charging readers.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "2cae2c20-2809-4215-82b8-ac3ecac124cf"
+    },
+    {
+      "case": "letterharbor-free",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The free checklist links to other paid resources. It does not itself require payment.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "27933847-3560-4626-9cf2-3f4b56802e0d"
+    },
+    {
+      "case": "mill-archive",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "text:subscription-notice"
+      ],
+      "value_path": [
+        "markers"
+      ],
+      "evidence": "The publisher reserves the story for paying members, not a one-off purchase.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "text:subscription-notice"
+      ],
+      "result": "match",
+      "snapshot_run_id": "6c67ba32-4e94-48c8-8cae-d1d2fe4de446",
+      "markers": [
+        "text:subscription-notice"
+      ]
+    },
+    {
+      "case": "letterharbor-member",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Index labels this members-only, with free registration. An account gate is not a price.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "761c89c2-8d32-46ea-89c9-62403f4459ba"
+    },
+    {
+      "case": "letterharbor-paid",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "Index labels the template paid. The selected work stops at its paid-subscriber notice.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "83fbe665-51e5-4207-96a7-246f2163c436",
+      "markers": [
+        "text:subscription-notice"
+      ]
+    },
+    {
+      "case": "northern-miner-limit",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": [
+        "text:exhausted-meter-paid-offer"
+      ],
+      "value_path": [
+        "markers"
+      ],
+      "evidence": "Publisher-labeled Free Article Limit Reached page: reader-directed limit notice, invitation to subscribe for unlimited access, trial notice that the card will be charged, all in one offer panel.",
+      "actual_outcome": "observed",
+      "actual_value": [
+        "text:exhausted-meter-paid-offer"
+      ],
+      "result": "match",
+      "snapshot_run_id": "c75734ad-e89b-42ff-a6c8-37a3027f7891",
+      "markers": [
+        "text:exhausted-meter-paid-offer"
+      ]
+    },
+    {
+      "case": "northern-miner-contact",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "Publisher's public contact directory. Subscription-support and sign-in references are not a paid article notice.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "221ded1e-b3c3-4175-8240-268192b65f21"
+    },
+    {
+      "case": "bookseller-limit-faq",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The publisher's help answer describes an article-limit message in a reader's question. This is not a message telling the FAQ reader that their allowance is exhausted.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "825ae607-aef4-4d83-8164-1777a7c3b2ab"
+    },
+    {
+      "case": "record-article",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The interviewee identifies paid access for this exact Daily Record article. The same saved HTML links the short and canonical URLs. The primary article declares isAccessibleForFree=false; price and enforcement were not tested.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "2305b1bb-d87a-4533-a66f-6c863ce96afd",
+      "markers": [
+        "jsonld:isAccessibleForFree=false"
+      ]
+    },
+    {
+      "case": "jank-racing",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The publisher's November 30 index labels this specific racing-game feature's continuation as reserved for paying subscribers. The site separately identifies paid, free-member and public articles. Expected: its public preview presents a paid notice, not proof of a completed payment.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "126c4a14-c014-4175-8603-78adae335c52",
+      "markers": [
+        "text:subscription-notice"
+      ]
+    },
+    {
+      "case": "jank-free-games",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "In his November 28 newsletter editor Jon Hicks explicitly describes this named November 23 list as published free to read. Its subject matter is not the evidence that reading is free.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "1dddaa4e-e04d-4bc9-90b0-d636b7a52015"
+    },
+    {
+      "case": "stratechery-paid-update",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The operator lists the November 23 issue under Stratechery Plus Updates, which it describes as subscriber-only and prices. Its public listing ties this specific title to that tier. The same saved page links this post's category to the subscriber-only section in a priced plan. This is a clue, not verified enforcement.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "64bbadca-f6e1-4e72-b52a-5798f523444e",
+      "markers": [
+        "text:paid-category-offer"
+      ]
+    },
+    {
+      "case": "stratechery-free-article",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The operator lists the November 24 work in Articles, and distinguishes free Weekly Articles from subscriber-only Updates. A subscription advertisement or paid podcast does not make the written work paid.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "a7422279-d5f9-443b-9769-acc7cd40a059"
+    },
+    {
+      "case": "niconico-film",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [],
+      "evidence": "The self-referencing VideoObject for the Yu-Gi-Oh! film declares literal true; the other two nodes are WebSite and BreadcrumbList.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "386f86e3-9305-4841-8717-0c9052134723"
+    },
+    {
+      "case": "niconico-episode",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "The self-referencing VideoObject for episode 1 of Haven't You Heard? I'm Sakamoto declares literal false; the other two nodes are WebSite and BreadcrumbList.",
+      "actual_outcome": "observed",
+      "actual_value": false,
+      "result": "match",
+      "snapshot_run_id": "d4f1fb8b-9926-4647-a074-14de9dd55f8d"
+    },
+    {
+      "case": "dailymotion-teaser",
+      "signal": "economic.subscription_required",
+      "expected_outcome": "observed",
+      "expected_value": false,
+      "value_path": [],
+      "evidence": "Dailymotion's own DayOne official teaser page has a top-level VideoObject with the matching work URL and literal false.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "mismatch",
+      "snapshot_run_id": "1b485d31-884b-490c-9ba3-f6b1b0f13dce"
+    },
+    {
+      "case": "disconnect-paid",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "observed",
+      "expected_value": true,
+      "value_path": [
+        "detected"
+      ],
+      "evidence": "The author requests a paid upgrade for the rest and labels this post for paying subscribers only.",
+      "actual_outcome": "observed",
+      "actual_value": true,
+      "result": "match",
+      "snapshot_run_id": "f1b9437c-289d-417b-b0de-4c252c5838bd",
+      "markers": [
+        "text:subscription-notice"
+      ]
+    },
+    {
+      "case": "disconnect-free",
+      "signal": "human.paywall_detected",
+      "expected_outcome": "no_evidence",
+      "expected_value": null,
+      "value_path": [],
+      "evidence": "The author explicitly made this roundup free for everyone, although it includes a paid offer.",
+      "actual_outcome": "no_evidence",
+      "actual_value": null,
+      "result": "match",
+      "snapshot_run_id": "2b95364f-b3dd-4950-b0a7-e60f0d482e97"
+    }
+  ],
+  "live_requests": 0,
+  "source_labels": [
+    "2026-11-30-price-markers",
+    "2026-11-30-publisher",
+    "2026-11-30-exhausted-meter",
+    "2026-11-30-meter-faq",
+    "2026-11-30-newspaper-pair",
+    "ghost-editorial-pair",
+    "operator-evidence-followup",
+    "2026-11-29-work-subscription",
+    "release-check"
+  ],
+  "scope": "Known complete responses only. These replays do not measure current access."
+}

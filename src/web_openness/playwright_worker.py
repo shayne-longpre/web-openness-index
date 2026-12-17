@@ -19,7 +19,8 @@ MARKER_SELECTORS: dict[str, tuple[str, ...]] = {
         'form[action*="sign-in" i]',
     ),
     "paywall": (
-        '[id*="paywall" i]',
+        '[id="paywall" i]',
+        '[id^="paywall-" i]',
         '[class~="paywall" i]',
         '[data-testid*="paywall" i]',
         "#tp-modal",
@@ -45,10 +46,10 @@ MARKER_SELECTORS: dict[str, tuple[str, ...]] = {
 _VISIBLE_MARKERS_SCRIPT = """
 selectors => {
   const visible = element => {
-    const style = window.getComputedStyle(element);
+    // The element's own computed opacity can be 1 inside a transparent parent.
+    if (!element.checkVisibility({opacityProperty: true, visibilityProperty: true})) return false;
     const rect = element.getBoundingClientRect();
-    return style.display !== "none" && style.visibility !== "hidden" &&
-      style.opacity !== "0" && rect.width > 0 && rect.height > 0;
+    return rect.width > 0 && rect.height > 0;
   };
 
   const result = {};

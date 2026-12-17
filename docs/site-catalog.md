@@ -2,6 +2,8 @@
 
 Use the **site catalog** to choose a sample. Use the **scanner** to measure access on a particular URL, on a particular date. Popularity, corpus presence and website purpose are different things; none establishes that a site is open.
 
+**Is the subscription paid?** Look up the publisher’s own documentation first: `uv run python scripts/publisher_offers.py https://stratechery.com/`. The [reviewed offers](../validation/publisher-offers.json) list the named product or content, free/paid options, first-party source and review date. A separate `work` value is populated only for an exact URL independently tied to a tier in a publisher catalog. Missing entries mean unknown. These are reference annotations, not an automated classifier. Pass `--publisher-offers` to the offline `join` command to include them alongside, never instead of, a snapshot’s original signals; the review and observation dates may differ.
+
 | Question | What we have | What it does not tell us |
 | --- | --- | --- |
 | Which sites are popular? | 100,000 usable entries from [Tranco PY4VJ](https://tranco-list.eu/list/PY4VJ). Lower rank comes first. Two wildcard placeholders are excluded without renumbering the rest. | Visits, a complete website census, or whether a ranked host serves readable pages. |

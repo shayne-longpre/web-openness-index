@@ -1,6 +1,6 @@
 import asyncio
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -10,7 +10,8 @@ from uuid import uuid4
 
 from web_openness.config import ScanConfig
 from web_openness.models import DomainSnapshot, Observation, ObservationOutcome
-from web_openness.pipeline import Scanner
+from web_openness.pipeline import Scanner, normalize_target
+from web_openness.politeness import politeness_key
 from web_openness.signals import SIGNAL_KEYS
 from web_openness.storage import write_snapshot
 
@@ -113,16 +114,22 @@ async def collect_smoke_run(
             scanner.require_target_allowed(target)
     scan_target = scan or scanner.scan
     semaphore = asyncio.Semaphore(concurrency)
+    site_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
     started_at = datetime.now(UTC)
 
     async def collect_one(target: str) -> DomainResult:
-        async with semaphore:
-            try:
+        try:
+            site = politeness_key(normalize_target(target)[1])
+        except ValueError:
+            site = target  # Let the scanner report invalid input as usual.
+        try:
+            # Wait outside the global limit so siblings cannot starve unrelated sites.
+            async with site_locks[site], semaphore:
                 snapshot = await scan_target(target)
                 snapshot_path = write_snapshot(snapshot, snapshot_root)
-            except Exception as exc:  # Preserve failures in the diagnostic report.
-                return _failed_domain(target, exc)
-            return _domain_result(target, snapshot, snapshot_path)
+        except Exception as exc:  # Preserve failures in the diagnostic report.
+            return _failed_domain(target, exc)
+        return _domain_result(target, snapshot, snapshot_path)
 
     domains = tuple(await asyncio.gather(*(collect_one(target) for target in normalized_targets)))
     return SmokeRun(

@@ -275,15 +275,15 @@ def parse_retry_after(value: str | None, *, now: datetime | None = None) -> floa
     candidate = value.strip()
     if not candidate:
         return None
+    current = now or datetime.now(UTC)
+    # Keep huge server delays deferred, but representable in the persisted queue.
+    limit = (datetime(9999, 1, 1, tzinfo=UTC) - current).total_seconds()
+    if candidate.isascii() and candidate.isdigit():
+        return min(limit, float(candidate))
     try:
-        seconds = int(candidate)
-    except ValueError:
-        try:
-            retry_at = parsedate_to_datetime(candidate)
-        except (TypeError, ValueError, OverflowError):
-            return None
-        if retry_at.tzinfo is None:
-            retry_at = retry_at.replace(tzinfo=UTC)
-        current = now or datetime.now(UTC)
-        return max(0.0, (retry_at - current).total_seconds())
-    return float(seconds) if seconds >= 0 else None
+        retry_at = parsedate_to_datetime(candidate)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if retry_at.tzinfo is None:
+        retry_at = retry_at.replace(tzinfo=UTC)
+    return max(0.0, min(limit, (retry_at - current).total_seconds()))

@@ -1,5 +1,6 @@
 import re
 from dataclasses import dataclass, field
+from math import isfinite
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -91,6 +92,15 @@ class ScanConfig:
             raise ValueError("user_agent must not be empty")
         if any(ord(character) < 32 or ord(character) == 127 for character in self.user_agent):
             raise ValueError("user_agent must not contain control characters")
+        for name in (
+            "request_delay_seconds",
+            "timeout_seconds",
+            "domain_timeout_seconds",
+            "max_politeness_wait_seconds",
+            "circuit_cooldown_seconds",
+        ):
+            if not isfinite(getattr(self, name)):
+                raise ValueError(f"{name} must be finite")
         if self.request_budget < 1:
             raise ValueError("request_budget must be at least 1")
         if self.request_delay_seconds < 0:

@@ -136,7 +136,8 @@ class RunStore:
                     started_at TEXT,
                     completed_at TEXT,
                     owner_id TEXT,
-                    lease_expires_at TEXT
+                    lease_expires_at TEXT,
+                    page_mode INTEGER
                 );
 
                 CREATE TABLE IF NOT EXISTS jobs (
@@ -173,6 +174,7 @@ class RunStore:
             )
             self._ensure_column("runs", "owner_id", "TEXT")
             self._ensure_column("runs", "lease_expires_at", "TEXT")
+            self._ensure_column("runs", "page_mode", "INTEGER")
             self._ensure_column("jobs", "not_before", "TEXT")
 
     def _ensure_column(self, table: str, column: str, definition: str) -> None:
@@ -203,8 +205,8 @@ class RunStore:
         created_at = _now()
         with self.connection:
             self.connection.execute(
-                "INSERT INTO runs(run_id, status, created_at) VALUES (?, ?, ?)",
-                (run_id, RunStatus.PENDING.value, created_at),
+                "INSERT INTO runs(run_id, status, created_at, page_mode) VALUES (?, ?, ?, ?)",
+                (run_id, RunStatus.PENDING.value, created_at, page_mode),
             )
             self.connection.executemany(
                 """
@@ -218,6 +220,20 @@ class RunStore:
                 ),
             )
         return run_id
+
+    def check_page_mode(self, run_id: str, page_mode: bool) -> None:
+        """A resumed page run must never silently replace each article with its homepage."""
+        saved = self._require_run(run_id)["page_mode"]
+        if saved is None:
+            # Older runs stored full page URLs or bare origins, but not the CLI switch.
+            target = self.connection.execute(
+                "SELECT target FROM jobs WHERE run_id = ? LIMIT 1", (run_id,)
+            ).fetchone()
+            if target is None:
+                raise ValueError("batch has no targets")
+            saved = target[0] != normalize_target(target[0])[1]
+        if bool(saved) != page_mode:
+            raise ValueError("batch target mode differs: use the same --page setting as creation")
 
     def acquire_lease(
         self,
@@ -361,7 +377,8 @@ class RunStore:
             cursor = self.connection.execute(
                 """
                 UPDATE jobs
-                SET status = ?, attempts = attempts + 1, started_at = ?, error = NULL
+                SET status = ?, attempts = attempts + 1, started_at = ?, error = NULL,
+                    snapshot_path = NULL
                 WHERE job_id = ? AND run_id = ?
                   AND status = ?
                   AND EXISTS (
@@ -653,6 +670,7 @@ async def execute_run(
         raise ValueError("concurrency must be at least 1")
     if lease_seconds <= 0:
         raise ValueError("lease_seconds must be positive")
+    store.check_page_mode(run_id, config.page_mode)
     scanner = Scanner(config)
     if scan is None:
         scan_target: OutcomeCallable = scanner.scan_outcome

@@ -1,0 +1,42 @@
+{
+  "instructions": "Read the full archived policy. Before viewing either prior reading, enter your judgment, operative lines and the scope of any exception. Leave unresolved if the evidence does not decide. Return to the project only by agreement.",
+  "source": {
+    "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+    "dataset": "https://huggingface.co/datasets/josephimperial/ScrapeBench/tree/3f605d1a50f273173eb6206ecbec9417d784c644",
+    "archive": "https://huggingface.co/datasets/josephimperial/ScrapeBench/resolve/3f605d1a50f273173eb6206ecbec9417d784c644/data/tos.zip"
+  },
+  "cases": [
+    {
+      "member": "tos/dayforcehcm.com.txt",
+      "sha256": "2ef5e053548587593f164259c8c2c2481c21de05310de79606db6587eb443742",
+      "field": "scraping",
+      "meaning": null,
+      "lines": [],
+      "exception": null
+    },
+    {
+      "member": "tos/behindthename.com.txt",
+      "sha256": "e0d0baa273e52ab9f64294a2d4d08a52ba5ce851c3d716ff09ef161667119e15",
+      "field": "scraping",
+      "meaning": null,
+      "lines": [],
+      "exception": null
+    },
+    {
+      "member": "tos/clevelandclinic.org.txt",
+      "sha256": "b809921f8404ae230cc9364476b599ae33655c20f06b2c4ae1a0a6045b00f742",
+      "field": "ai",
+      "meaning": null,
+      "lines": [],
+      "exception": null
+    },
+    {
+      "member": "tos/municipalonlinepayments.com.txt",
+      "sha256": "6ee8727d0bb4f8ca522b6c8374f3b92452ecc2a3bffa80be8a2ee869ac9baa8d",
+      "field": "scraping",
+      "meaning": null,
+      "lines": [],
+      "exception": null
+    }
+  ]
+}

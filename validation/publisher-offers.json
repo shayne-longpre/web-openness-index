@@ -1,0 +1,61 @@
+{
+  "www.jank.cool": {
+    "name": "Jank",
+    "reviewed": "2026-12-05",
+    "source": "https://www.jank.cool/editorial-policy/",
+    "tiers": ["free", "paid"],
+    "scope": "Some articles and podcasts are public; others require a free or paid membership.",
+    "works": {
+      "https://www.jank.cool/the-best-racing-games-on-pc/": {
+        "tier": "paid", "series": "Paid feature", "source": "https://www.jank.cool/", "labeled": "2026-11-30"
+      },
+      "https://www.jank.cool/the-100-best-free-games-on-pc-really/": {
+        "tier": "free", "series": "Public article", "source": "https://www.jank.cool/jank-mail-free-range/", "labeled": "2026-11-30"
+      }
+    }
+  },
+  "stratechery.com": {
+    "name": "Stratechery",
+    "reviewed": "2026-12-05",
+    "source": "https://stratechery.com/stratechery-plus/",
+    "tiers": ["free", "paid"],
+    "scope": "Weekly Articles are available with a free account. Updates and Interviews are included in paid Plus.",
+    "works": {
+      "https://stratechery.com/2026/amazon-earnings-the-chip-question-about-agents/": {
+        "tier": "paid", "series": "Update", "source": "https://stratechery.com/2026/", "labeled": "2026-11-30"
+      },
+      "https://stratechery.com/2026/the-individual-exception/": {
+        "tier": "free", "series": "Weekly Article", "source": "https://stratechery.com/category/articles/", "labeled": "2026-11-30"
+      }
+    }
+  },
+  "synoptikon.com": {
+    "name": "Synoptikon",
+    "reviewed": "2026-12-05",
+    "source": "https://synoptikon.com/reader-access/?modal=login",
+    "tiers": ["free"],
+    "scope": "A free newsletter subscription unlocks the reading pass. Public articles do not need the pass."
+  },
+  "www.sbs.com.au": {
+    "name": "SBS On Demand",
+    "path_prefix": "/ondemand",
+    "reviewed": "2026-12-05",
+    "source": "https://help.sbs.com.au/hc/en-au/articles/5698114022543-How-do-I-create-and-verify-my-SBS-On-Demand-account",
+    "tiers": ["free"],
+    "scope": "A free account is required to watch On Demand programs. This does not describe SBS News."
+  },
+  "www.mediasetinfinity.es": {
+    "name": "Mediaset Infinity (Spain)",
+    "reviewed": "2026-12-05",
+    "source": "https://ayuda.mediasetinfinity.es/hc/es/articles/34304334755985--Qu%C3%A9-es-Mediaset-Infinity",
+    "tiers": ["free", "paid"],
+    "scope": "Basic streaming access is free. Infinity+ and other paid plans add selected content and features."
+  },
+  "www.propublica.org": {
+    "name": "ProPublica",
+    "reviewed": "2026-12-05",
+    "source": "https://www.propublica.org/propublicans",
+    "tiers": ["no_subscription_required"],
+    "scope": "The newsroom says its journalism is free to read. Donations support it; they do not buy access."
+  }
+}

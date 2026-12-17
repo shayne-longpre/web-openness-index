@@ -134,6 +134,13 @@ async def replay(
             responses[row["requested_url"]] = (row, body)
         if set(responses) != urls:
             raise ValueError(f"case is missing a required response: {case['id']}")
+        if any(
+            label["case"] == case["id"] and label["signal"] == "crawler.page_directives"
+            for label in expected
+        ) and (
+            case["target"] not in responses or "robots_tags" not in responses[case["target"]][0]
+        ):
+            raise ValueError("original page capture did not record X-Robots-Tag headers")
 
         def respond(
             request: httpx.Request, responses: dict[str, Any] = responses
@@ -145,7 +152,14 @@ async def replay(
                 for k, v in row["headers"].items()
                 if k not in {"content-encoding", "content-length"}
             }
-            response = httpx.Response(row["status"], headers=headers, content=body)
+            response = httpx.Response(
+                row["status"],
+                headers=[
+                    *headers.items(),
+                    *(("x-robots-tag", v) for v in row.get("robots_tags", [])),
+                ],
+                content=body,
+            )
             if response_only:
                 # HTTPX has already cached decoded content; restore declarations without
                 # asking it to decompress this reconstructed body a second time.

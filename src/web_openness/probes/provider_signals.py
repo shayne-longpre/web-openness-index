@@ -20,14 +20,17 @@ def _fastly_cache_node(value: str) -> bool:
 
 def _cdn_hints(headers: dict[str, str]) -> list[str]:
     hints = set()
-    if headers.get("cf-ray") or headers.get("cf-cache-status"):
+    if headers.get("cf-ray", "").strip() or headers.get("cf-cache-status", "").strip():
         hints.add("cloudflare")
-    if headers.get("x-amz-cf-id"):
+    if headers.get("x-amz-cf-id", "").strip():
         hints.add("amazon_cloudfront")
-    if headers.get("x-akamai-transformed") or headers.get("akamai-grn"):
+    if headers.get("x-akamai-transformed", "").strip() or headers.get("akamai-grn", "").strip():
         hints.add("akamai")
-    if headers.get("fastly-debug-digest") or (
-        all(_fastly_cache_node(node) for node in headers.get("x-served-by", "").split(","))
+    nodes = headers.get("x-served-by", "").split(",")
+    # An upstream cache can prepend its own node (Nature and Springer).
+    # Require the outermost node to match; an interior token alone is insufficient.
+    if headers.get("fastly-debug-digest", "").strip() or (
+        _fastly_cache_node(nodes[-1])
         and any(hop.strip().lower() == "1.1 varnish" for hop in headers.get("via", "").split(","))
     ):
         hints.add("fastly")
@@ -115,11 +118,14 @@ def _markers(result: FetchResult, challenges: list[dict[str, str]]) -> dict[str,
 
 
 def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observation]:
-    """Use acquired responses only. First challenge wins (caller supplies page first)."""
+    """Use acquired responses only. Preserve disagreement across responses."""
     checked = []
-    challenge_reading = None
+    challenges = []
+    challenge_sources = []
     for result in responses:
-        if result.error is not None or result.status_code is None:
+        # A body read can fail after the headers arrived. Keep their markers;
+        # a failure before a response supplies no such evidence.
+        if result.status_code is None or (result.error and not result.headers):
             continue
         source = evidence_from_fetch(
             result,
@@ -127,19 +133,9 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
         )
         actions = _challenge_responses(result.headers, result.status_code)
         checked.append((_markers(result, actions), source))
-        if actions and challenge_reading is None:
-            distinct = len(actions) == 1
-            challenge_reading = observation(
-                actions[0] if distinct else None,
-                confidence=Confidence.LIKELY if distinct else Confidence.UNKNOWN,
-                score=0.8 if distinct else 0.0,
-                method=(
-                    "recognized challenge header on this response; not a site-wide policy"
-                    if distinct
-                    else "multiple recognized challenge headers; no single provider attribution"
-                ),
-                evidence=[source],
-            )
+        if actions:
+            challenges.extend(actions)
+            challenge_sources.append(source)
     if not checked:
         return {}
     evidence = [source for _, source in checked]
@@ -159,11 +155,17 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
             evidence=[source for markers, source in checked if markers[key]] or evidence,
         )
     values["infrastructure.cdn_hints"] = values["infrastructure.cdn"]
-    values["infrastructure.challenge_response"] = challenge_reading or observation(
-        None,
-        confidence=Confidence.NO_EVIDENCE,
-        score=0.0,
-        method="no supported challenge header on acquired responses",
-        evidence=evidence,
+    if not challenges:
+        confidence, method = Confidence.NO_EVIDENCE, "no supported challenge header"
+    elif all(action == challenges[0] for action in challenges):
+        confidence, method = Confidence.LIKELY, "recognized challenge header; not site-wide policy"
+    else:
+        confidence, method = Confidence.UNKNOWN, "conflicting challenge headers; no single action"
+    values["infrastructure.challenge_response"] = observation(
+        challenges[0] if confidence == Confidence.LIKELY else None,
+        confidence=confidence,
+        score=0.8 if confidence == Confidence.LIKELY else 0.0,
+        method=method,
+        evidence=challenge_sources or evidence,
     )
     return values

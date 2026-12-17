@@ -132,7 +132,7 @@
     Alias: 'A compatibility copy of another field; do not count it twice.',
   };
   const statusColors = {Ready:'ready',Limited:'limited',MVP:'neutral',Alias:'neutral'};
-  const outcomeNames = {observed:'Observed', no_evidence:'No supported evidence', skipped:'Skipped', error:'Collection error', inconclusive:'Inconclusive'};
+  const outcomeNames = {observed:'Observed', no_evidence:'No supported evidence', skipped:'Skipped', error:'Collection error', inconclusive:'Inconclusive', not_recorded:'Not recorded in this scan'};
   function reading(r) {
     if (r.outcome !== 'observed') return outcomeNames[r.outcome] || r.outcome;
     if (r.value === true || r.value === false) return r.value ? 'Yes' : 'No';
@@ -158,13 +158,15 @@
     live_capture: 'Live visit', combined_snapshots: 'Combined records',
     offline_http_replay: 'Saved page replay', offline_response_replay: 'Saved header replay',
     offline_selected_policy_page: 'Saved selected page only; linked terms not assessed',
+    offline_archive_policy_reader_trial: 'Offline release trial; experimental for AI, not a live result',
     offline_discovery_replay: 'Saved discovery replay', offline_metadata_recheck: 'Saved metadata check',
     offline_complete_archive_text_through_linked_policy_probe: 'Full archived policy text; not a live visit',
   };
   function sampleList(field) {
     if (!field.samples.length) return el('p', 'No case-level comparison is displayed here for this field. That does not imply the feature is absent on a site.', 'footnote');
-    const list = el('ul');
-    for (const sample of field.samples) {
+    const list = el('ul', null, 'case-records');
+    list.tabIndex = 0; list.setAttribute('aria-label', 'Recorded comparisons');
+    for (const sample of [...field.samples].reverse()) {
       const li = el('li');
       li.append(el('strong', caseName(sample.case) + ': '), outcomeNames[sample.outcome] || caseName(sample.outcome));
       if (sample.value !== undefined && sample.value !== null && sample.value !== '') li.append(' · ', el('code', sample.value));
@@ -183,61 +185,187 @@
     return list;
   }
   function fieldDetails(field) {
-    const box = el('details'), summary = el('summary'), key = el('code', field.key);
-    box.dataset.key = field.key;
-    summary.append(field.label, ' ', badge(field.status, statusColors[field.status] || 'neutral'));
-    box.append(summary, labeled('What it measures:', field.what), labeled('How it is measured:', field.how));
-    box.append(labeled('Possible answers:', field.answers),
+    const box = el('div', null, 'field-content');
+    box.append(labeled('What it measures:', field.what), labeled('How it is measured:', field.how),
       labeled('Applies to:', field.access.map(accessName).join(', ')),
-      labeled('Field:', key, 'source'));
+      labeled('Field:', el('code', field.key), 'source'));
     const comparison = field.live ? 'Matching real-site comparison recorded.' : 'A matching real-site comparison is not established in the registry.';
     box.append(el('p', [statusNotes[field.status], comparison].filter(Boolean).join(' '), 'footnote'));
-    box.append(el('h4', 'Two homepage readings · Nov 28'), el('p',field.readings.map(r => r.site + ': ' + reading(r)).join(' · ')));
+    const gaps = {
+      'human.paywall_detected': 'All 17 saved cases now match. We still need a new hard wall and a confirmed exhausted reading allowance at another publisher.',
+      'economic.subscription_required': 'Two of three work labels matched. Dailymotion returned no declaration. We need a second publisher’s complete subscription example.',
+      'infrastructure.bot_management_hints': 'The retailer listed Akamai but our visit returned a Cloudflare clue. A real Akamai cookie name is missing from our test set.',
+      'infrastructure.challenge_response': 'We need ordinary and challenged AWS responses from the same setup, plus a second confirmed Cloudflare challenge.',
+      'agent.tollbit_gateway': 'Two publishers use the expected address format, but neither saved DNS answer named TollBit. We need a verified delegation or alias.',
+    };
+    if (gaps[field.key]) box.append(labeled('Still to validate:', gaps[field.key]));
+    if (field.key === 'crawler.page_directives') {
+      box.append(el('p', 'Kasada: the original label missed a separate Googlebot preview instruction. The saved HTML confirmed the extra result. The disagreement is retained.'));
+    }
+    if (['crawler.purpose_policies', 'crawler.content_signals'].includes(field.key)) {
+      const cases = el('a', 'Compare the 12 saved sites'); cases.href = '#case-panel'; box.append(cases);
+    }
+    const examples = {
+      'agent.mcp': 'Socionet linked to three same-site resources and one external example. The original label missed that example.',
+      'agent.agent_card': 'An AI policy on content.piyushc.com linked to an agent card. We did not call the agent.',
+      'agent.a2a': 'An advertised agent card is a discovery clue, not proof that two agents can communicate.',
+      'agent.interface_links': 'Kasada advertised a catalog, sign-in guide and skills. Cloudflare advertised descriptions. None of these links establish permission.',
+      'agent.oauth_metadata': 'A Kasada response pointed to sign-in metadata. No sign-in was attempted.',
+    };
+    if (examples[field.key]) {
+      const note = el('p', examples[field.key] + ' ');
+      note.append(externalLink(data.tests_url + 'test_machine_followup.py', 'Replay the saved link examples'));
+      box.append(note);
+    }
+    if (field.readings.some(r => r.outcome !== 'not_recorded')) {
+      box.append(el('h4', 'Two homepage readings · Nov 28'), el('p',field.readings.map(r => r.site + ': ' + reading(r)).join(' · ')));
+    }
     box.append(el('h4', 'Case evidence'), sampleList(field));
     return box;
   }
+  const columns = ['Subcategory', 'Importance', 'Openness question', 'Possible answers', 'Status'];
+  function guideRow(field, body) {
+    const row = el('tr', null, 'signal-row'), detail = el('tr', null, 'signal-detail');
+    row.dataset.key = field.key;
+    const panel = el('td'), toggle = el('button', field.label, 'disclose');
+    detail.id = 'detail-' + field.key.replaceAll('.', '-'); detail.hidden = true;
+    panel.colSpan = columns.length; detail.append(panel);
+    toggle.type = 'button'; toggle.setAttribute('aria-controls', detail.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => {
+      const opening = detail.hidden;
+      if (opening && !panel.firstChild) panel.append(fieldDetails(field));
+      toggle.setAttribute('aria-expanded', String(opening)); detail.hidden = !opening;
+    });
+    const weight = el('span', field.importance, 'weight'); weight.title = data.importance[field.importance];
+    if (field.first_release) weight.append(el('span', 'First release', 'v1'));
+    const values = [field.subcategory, weight, toggle, field.answers, badge(field.status, statusColors[field.status])];
+    values.forEach((value, i) => {
+      const cell = el(i === 2 ? 'th' : 'td'); if (i === 2) cell.scope = 'row';
+      cell.dataset.label = columns[i]; cell.append(value); row.append(cell);
+    });
+    body.append(row, detail);
+    const words = normalize([field.key, field.label, field.group, field.kind, field.what, field.how, field.answers,
+      field.section, field.subcategory, field.importance, ...field.access, ...field.access.map(accessName), field.status,
+      ...field.samples.flatMap(s => [s.case, s.value, s.evidence, s.outcome])].join(' '));
+    return {field, row, detail, toggle, words};
+  }
+  function completion(fields) {
+    const total = fields.filter(f => f.status !== 'Alias').length, ready = fields.filter(f => f.status === 'Ready').length;
+    return {total, ready, label: total ? Math.round(100 * ready / total) + '% complete' : 'Not scored'};
+  }
   function setupFields() {
-    const query = byId('field-search'), access = byId('field-access'), status = byId('field-status');
+    const query = byId('field-search'), access = byId('field-access'), status = byId('field-status'), importance = byId('field-importance');
     access.replaceChildren(option('', 'All access types'), ...Object.entries(data.access).map(([slug, name]) => option(slug, name)));
     status.replaceChildren(option('', 'All statuses'), ...Object.keys(statusNotes).map(name => option(name, name)));
-    const index = data.fields.map(field => ({
-      field, node:fieldDetails(field),
-      words:normalize([field.key, field.label, field.group, field.kind, field.what, field.how, field.answers,
-        ...field.access, ...field.access.map(accessName), field.status,
-        ...field.samples.flatMap(s => [s.case, s.value, s.evidence, s.outcome])].join(' ')),
-    }));
-    // Lead with questions a reader can investigate; retain registry order for the rest.
-    const featured = ['human.paywall_detected', 'human.login_required', 'economic.registration_required', 'crawler.ai_homepage_policies', 'agent.openapi', 'infrastructure.challenge_response'];
-    const rank = key => featured.includes(key) ? featured.indexOf(key) : featured.length;
-    index.sort((a, b) => rank(a.field.key) - rank(b.field.key));
-    const list = byId('field-list'), count = byId('field-count');
-    list.replaceChildren(...index.map(x => x.node));
-    const empty = el('p', null, 'footnote');
-    empty.append('No fields match. ');
-    const clear = el('button', 'Clear filters'); clear.type = 'button';
-    clear.addEventListener('click', () => { query.value=''; access.value=''; status.value=''; render(); query.focus(); });
-    empty.append(clear); list.append(empty);
+    importance.replaceChildren(option('', 'All levels'), ...Object.keys(data.importance).map(name => option(name, name)));
+    for (const [name, meaning] of Object.entries(data.importance)) {
+      const item = el('span'); item.append(el('strong', name + ': '), meaning); byId('importance-key').append(item);
+    }
+    const overall = completion(data.fields);
+    byId('guide-total').textContent = overall.label + ' · ' + overall.ready + ' of ' + overall.total + ' measures Ready';
+    const shortlist = completion(data.fields.filter(f => f.first_release));
+    byId('release-total').textContent = 'First release: ' + shortlist.ready + ' of ' + shortlist.total + ' Ready';
+    const release = byId('show-release'), remaining = byId('remaining');
+    remaining.textContent = 'Still to validate (' + (shortlist.total - shortlist.ready) + ')';
+    let mode = location.hash === '#remaining' ? remaining : location.hash === '#first-release' ? release : null;
+    for (const button of [release, remaining]) {
+      button.addEventListener('click', () => {
+        mode = mode === button ? null : button;
+        if (mode === remaining) status.value = '';
+        render();
+      });
+    }
+    const sections = Object.entries(data.sections).map(([name, description]) => {
+      const fields = data.fields.filter(f => f.section === name), score = completion(fields);
+      const section = el('section', null, 'guide-section'), header = el('header', null, 'guide-section-head');
+      section.id = 'guide-' + name.toLowerCase().replace(/[^a-z]+/g, '-');
+      const title = el('h3', name); title.id = section.id + '-title';
+      section.setAttribute('aria-labelledby', title.id);
+      const intro = el('div'); intro.append(title, el('p', description));
+      const back = el('a', 'Filters'); back.href = '#evidence';
+      const scorebox = el('div', null, 'guide-score'), bar = el('progress');
+      bar.max = score.total || 1; bar.value = score.ready; bar.setAttribute('aria-hidden', 'true');
+      scorebox.append(el('strong', score.label), el('span', score.ready + ' of ' + score.total + ' Ready'), bar, back);
+      header.append(intro, scorebox);
+      const table = el('table', null, 'guide-table'), head = el('thead'), titles = el('tr'), body = el('tbody');
+      table.setAttribute('aria-labelledby', title.id);
+      for (const label of columns) { const th = el('th', label); th.scope = 'col'; titles.append(th); }
+      head.append(titles); table.append(head, body); section.append(header, table); byId('field-list').append(section);
+      const jump = el('a', name); jump.href = '#' + section.id; byId('guide-jumps').append(jump);
+      return {section, jump, scorebox, bar, score, subset: completion(fields.filter(f => f.first_release)),
+        entries: fields.map(f => guideRow(f, body))};
+    });
+    const clear = byId('clear-fields');
+    clear.addEventListener('click', () => {
+      query.value=''; access.value=''; status.value=''; importance.value='';
+      mode = null; render(); query.focus();
+    });
     function render() {
       const words = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
+      for (const button of [release, remaining]) button.setAttribute('aria-pressed', String(mode === button));
       let found = 0;
-      for (const entry of index) {
-        const match = (!access.value || entry.field.access.includes(access.value)) &&
-          (!status.value || entry.field.status === status.value) && words.every(word => entry.words.includes(word));
-        entry.node.hidden = !match;
-        if (match) found++;
+      for (const {section, jump, entries, scorebox, bar, score, subset} of sections) {
+        const current = mode ? subset : score;
+        scorebox.querySelector('strong').textContent = current.label;
+        scorebox.querySelector('span').textContent = current.ready + ' of ' + current.total + ' Ready';
+        bar.max = current.total || 1; bar.value = current.ready;
+        let matches = 0;
+        for (const {field, row, detail, toggle, words: haystack} of entries) {
+          const match = (!mode || field.first_release) && (mode !== remaining || field.status !== 'Ready') &&
+            (!access.value || field.access.includes(access.value)) && (!status.value || field.status === status.value) &&
+            (!importance.value || field.importance === importance.value) && words.every(word => haystack.includes(word));
+          row.hidden = !match; detail.hidden = !match || toggle.getAttribute('aria-expanded') !== 'true';
+          if (match) matches++;
+        }
+        section.hidden = jump.hidden = !matches; found += matches;
       }
-      count.textContent = 'Showing ' + found + ' of ' + index.length + ' fields. Select a field for its definition and evidence.';
-      empty.hidden = Boolean(found);
+      byId('field-count').textContent = found ? 'Showing ' + found + ' of ' + data.fields.length + ' fields.' : 'No fields match these filters.';
+      clear.hidden = !(mode || words.length || access.value || status.value || importance.value);
     }
     query.addEventListener('input', render);
-    access.addEventListener('change', render); status.addEventListener('change', render);
+    status.addEventListener('change', () => { if (mode === remaining && status.value) mode = release; });
+    for (const menu of [access, status, importance]) menu.addEventListener('change', render);
     render();
   }
+  function renderPanel() {
+    const {search, ai_training, ai_search, user_requested} = data.panel.purposes;
+    const groups = [search, ai_training, ai_search, user_requested];
+    const headings = byId('purpose-examples').tHead.rows[0].cells;
+    for (const [i, group] of groups.entries()) {
+      const item = el('p'); item.append(el('strong', headings[i + 1].textContent + ': '), group.join(', '));
+      byId('panel-names').append(item);
+    }
+    for (const record of data.panel.cases) {
+      const tr = el('tr'), site = el('th', record.url.replace(/^https?:\/\//, ''));
+      site.scope = 'row'; tr.append(site);
+      for (const [i, names] of groups.entries()) {
+        const blocked = record.denied === 'all' ? names : names.filter(t => record.denied?.includes(t));
+        const cell = el('td', record.denied === null ? 'Unknown' : blocked.length + ' of ' + names.length);
+        cell.dataset.purpose = headings[i + 1].textContent;
+        if (record.denied !== null) {
+          cell.className = 'tally';
+          cell.style.setProperty('--excluded', 100 * blocked.length / names.length + '%');
+        }
+        cell.title = record.denied === null ? 'No readable policy' : 'Excluded: ' + (blocked.join(', ') || 'none');
+        tr.append(cell);
+      }
+      tr.append(el('td', record.why)); byId('purpose-examples').tBodies[0].append(tr);
+    }
+  }
   renderPeople();
+  const tierNames = {free: 'Free option', paid: 'Paid subscription', no_subscription_required: 'No subscription required'};
+  for (const offer of Object.values(data.offers)) {
+    const row = el('tr'), publisher = el('th'); publisher.scope = 'row';
+    publisher.append(externalLink(offer.source, offer.name));
+    row.append(publisher, el('td', offer.tiers.map(t => tierNames[t]).join(' · ')), el('td', offer.scope));
+    byId('documented-offers').append(row);
+  }
   setupRules();
   renderCases('api-cases', data.apis, ['Description retrieved', 'No verified description']);
   renderCases('provider-cases', data.providers, ['Marker observed', 'Claim not established']);
   setupFields();
+  renderPanel();
   const featured = ['human.homepage_status','metadata.feeds','crawler.homepage_policy_allowed',
     'metadata.llms_txt_status','preservation.archive_coverage'].map(key => data.fields.find(f => f.key === key));
   byId('comparison-table').append(pairTable(featured), externalLink(data.examples_url,'Dated snapshot readings'));

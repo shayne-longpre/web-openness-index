@@ -11,6 +11,26 @@ from web_openness.config import ScanConfig
 from web_openness.safety import URLSafetyError, validate_public_url
 
 
+async def test_anonymous_fetch_does_not_send_a_cookie_from_a_previous_response() -> None:
+    seen = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("cookie"))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"location": "/", "set-cookie": "id=private; Path=/"}
+            )
+        return httpx.Response(200, headers={"set-cookie": "session=another; Path=/"})
+
+    async with SiteClient(
+        ScanConfig(request_delay_seconds=0), transport=httpx.MockTransport(respond)
+    ) as client:
+        result = await client.get("https://example.org/start")
+        assert result.cookie_names == ("id", "session")
+        await client.get("https://example.org/next")
+    assert seen == [None, None, None]
+
+
 @pytest.mark.parametrize(
     "url",
     [

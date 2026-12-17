@@ -107,6 +107,27 @@ async def test_smoke_run_is_bounded_and_writes_individual_snapshots(tmp_path: Pa
 
 
 @pytest.mark.asyncio
+async def test_smoke_serializes_siblings_without_occupying_other_slots(tmp_path: Path) -> None:
+    active: set[str] = set()
+    overlaps = []
+
+    async def scan(target: str) -> DomainSnapshot:
+        active.add(target)
+        overlaps.append(active.copy())
+        await asyncio.sleep(0)
+        active.remove(target)
+        return _snapshot(target)
+
+    sites = ["www.example.org", "news.example.org", "example.net"]
+    await collect_smoke_run(
+        sites, config=ScanConfig(), snapshot_root=tmp_path, concurrency=2, scan=scan
+    )
+    assert {sites[0], sites[2]} in overlaps
+    assert all(not set(sites[:2]) <= group for group in overlaps)
+    assert len(overlaps) == 3
+
+
+@pytest.mark.asyncio
 async def test_smoke_run_preserves_top_level_failure(tmp_path: Path) -> None:
     async def scan(_target: str) -> DomainSnapshot:
         raise ValueError("bad target")

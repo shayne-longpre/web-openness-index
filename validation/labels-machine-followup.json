@@ -1,0 +1,113 @@
+{
+  "scope": "Named HTTP(S) link discovery in returned HTML or Link headers, not service operation. Paths below must occur as targets, not just as words in prose.",
+  "reviewed": "2026-12-16",
+  "labeler": "Separate inspection of publisher HTML and response headers, not a human adjudication. Tony Wood and Socionet MCP and agent_card lists were written before capture. Services and extra_mcp were checked against the full source before the replay; the other cases use saved responses.",
+  "cases": [
+    {
+      "case": "tonywood-agent",
+      "page": "https://www.tonywood.org/for-agents/",
+      "mcp": ["/.well-known/mcp.json"],
+      "agent_card": ["/.well-known/agent-card.json", "https://agent.tonywood.org/.well-known/agent-card.json"],
+      "services": ["https://agent.tonywood.org/a2a"],
+      "why": "The public map links to an MCP descriptor and separate canonical and mirror agent cards."
+    },
+    {
+      "case": "socionet-agent",
+      "page": "https://socionet.cz/en/for-ai-agents/",
+      "mcp": ["/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/mcp.json"],
+      "extra_mcp": ["https://builtwith.com/.well-known/mcp.json"],
+      "agent_card": ["/.well-known/agent-card.json"],
+      "services": ["/.well-known/api-catalog", "/openapi.json", "/en/for-ai-agents/", "/pro-ai-agenty/"],
+      "why": "Three first-party MCP links. The page also links to a fourth on BuiltWith, explicitly labeled as an example. It is not Socionet's own service."
+    },
+    {
+      "case": "kasada-html",
+      "page": "https://www.kasada.io/",
+      "mcp": [],
+      "agent_card": [],
+      "services": ["/auth.md", "/.well-known/agent-skills/index.json", "/.well-known/api-catalog", "/.well-known/oauth-protected-resource", "/docs/api"],
+      "why": "Five discovery relations in a response header, but no MCP or agent-card link."
+    },
+    {
+      "case": "example-html",
+      "page": "https://example.org/",
+      "mcp": [],
+      "agent_card": [],
+      "why": "This page has an icon and a script but no machine interface links."
+    },
+    {
+      "case": "scope-html-grant",
+      "page": "https://content.piyushc.com/ai-policy",
+      "mcp": [],
+      "agent_card": ["/.well-known/agent-card.json"],
+      "why": "The policy points to an agent card, not a Model Context Protocol service."
+    },
+    {
+      "case": "gtm-directory-policy",
+      "page": "https://thegtmdirectory.com/ai-policy",
+      "mcp": ["/mcp"],
+      "agent_card": [],
+      "why": "A button links to /mcp. The header's license link is not a service."
+    },
+    {
+      "case": "flow-data",
+      "page": "https://flowdata.one/en/help/flowdata-start/flowdata-api-documentation-and-openapi",
+      "mcp": ["/en/mcp"],
+      "agent_card": [],
+      "why": "Four links to the same localized MCP page represent one destination."
+    },
+    {
+      "case": "simon",
+      "page": "https://simonwillison.net/",
+      "mcp": [],
+      "agent_card": [],
+      "why": "The topic archive and blog posts discuss MCP but do not advertise a service."
+    },
+    {
+      "case": "vike",
+      "page": "https://vike.io/data/api",
+      "mcp": [],
+      "agent_card": [],
+      "services": ["/data/openapi.json", "/data/api"],
+      "why": "A service description and documentation link are published. In-page MCP fragments do not count."
+    },
+    {
+      "case": "ask-earth",
+      "page": "https://asktheearth.fortitude-omnis.group/developers/",
+      "mcp": [],
+      "agent_card": [],
+      "services": ["/developers/", "/developers/openapi.json"],
+      "why": "The site references a developer section and a relative OpenAPI file, not MCP or an agent card."
+    },
+    {
+      "case": "research-compute-policy",
+      "page": "https://docs.rc.fas.harvard.edu/kb/web-scraping-policy/",
+      "mcp": [],
+      "agent_card": [],
+      "services": ["/wp-json/"],
+      "why": "The HTML and Link header point to the same WordPress REST root."
+    },
+    {
+      "case": "climate-rules",
+      "page": "https://www.climateandcapitalmedia.com/ai-policy/",
+      "mcp": [],
+      "agent_card": [],
+      "services": ["/wp-json/"],
+      "why": "The WordPress relation identifies the API root; the alternative JSON version of this page does not."
+    },
+    {
+      "case": "rfc-robots",
+      "page": "https://www.rfc-editor.org/rfc/rfc9309.html",
+      "mcp": [],
+      "agent_card": [],
+      "why": "The canonical response link and anchors about user agents are not tool declarations."
+    },
+    {
+      "case": "disconnect-paid",
+      "page": "https://disconnect.blog/roundup-elon-musk-unmasked/",
+      "mcp": [],
+      "agent_card": [],
+      "why": "No candidate machine links in this article's returned HTML or headers."
+    }
+  ]
+}

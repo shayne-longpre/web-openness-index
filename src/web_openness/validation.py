@@ -6,8 +6,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from web_openness.pipeline import page_target
 from web_openness.schema import load_domain_snapshot_json
 from web_openness.signals import SIGNAL_KEYS
 
@@ -53,7 +54,7 @@ class Label(BaseModel):
     signal: str
     expected_outcome: Literal["observed", "no_evidence", "skipped", "error"]
     expected_value: Any
-    value_path: list[str | int] = []
+    value_path: list[str | StrictInt] = Field(default_factory=list)
     evidence: str
     policy_witness: PolicyWitness | None = None
 
@@ -79,10 +80,9 @@ def compare_labels(
     if not labels:
         raise ValueError("validation requires at least one label")
     capture = json.loads(capture_path.read_text())
-    cases = {case["id"]: case for case in capture["cases"]}
-    revisions = {name: capture.get("code_sha256") for name in cases}
-    for path in others:
-        other = json.loads(path.read_bytes())
+    cases: dict[str, Any] = {}
+    revisions = {}
+    for other in (capture, *(json.loads(path.read_bytes()) for path in others)):
         for case in other["cases"]:
             if case["id"] in cases:
                 raise ValueError(f"ambiguous capture case: {case['id']}")
@@ -93,6 +93,10 @@ def compare_labels(
         for name, case in cases.items()
         if case.get("snapshot")
     }
+    for name, recorded in snapshots.items():
+        target = cases[name].get("target")
+        if target and page_target(target) != page_target(recorded.target_url or recorded.origin):
+            raise ValueError(f"capture target does not match snapshot: {name}")
     results = []
     seen = set()
     for label in labels:
@@ -112,12 +116,16 @@ def compare_labels(
         witness_match = witness.matches(value) if witness is not None else None
         path_present = True
         for component in label.value_path:
-            try:
-                value = value[component]
-            except (KeyError, IndexError, TypeError):
+            valid = (
+                isinstance(value, dict) and component in value
+                if isinstance(component, str)
+                else isinstance(value, list) and 0 <= component < len(value)
+            )
+            if not valid:
                 path_present = False
                 value = None
                 break
+            value = value[component]
         if outcome in {"skipped", "error", "not_recorded"} and outcome != label.expected_outcome:
             status = "unavailable"
         else:

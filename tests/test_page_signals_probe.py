@@ -289,18 +289,82 @@ async def test_subscription_scope_and_ambiguity(payload: str, expected: str) -> 
     assert values["economic.subscription_required"].outcome.value == expected
 
 
+@pytest.mark.parametrize(
+    ("alias", "headline", "second_free", "expected"),
+    [
+        ("https://www.example.org/?p=20", "Same work", None, "observed"),
+        ("https://www.example.org/?p=20", "Same work", True, "error"),
+        ("https://www.example.org/?p=20", "Different work", None, "no_evidence"),
+        ("https://other.example.org/?p=20", "Same work", None, "no_evidence"),
+        ("https://[invalid/", "Same work", None, "no_evidence"),
+    ],
+)
+async def test_canonical_and_short_url_must_describe_one_article(
+    alias: str, headline: str, second_free: bool | None, expected: str
+) -> None:
+    # Structural reduction of the Daily Record capture: separate article descriptions
+    # on the same page, only one of which reports the free-access flag.
+    page = "https://www.example.org/article"
+    article = {"@type": "NewsArticle", "mainEntityOfPage": {"@id": page}}
+    graph = [
+        {"@type": "WebPage", "@id": page, "url": alias},
+        {**article, "headline": "Same work", "url": alias, "isAccessibleForFree": False},
+    ]
+    analytics: dict[str, object] = {**article, "headline": headline, "url": page}
+    if second_free is not None:
+        analytics["isAccessibleForFree"] = second_free
+    scripts = [
+        f'<script type="application/ld+json">{json.dumps(doc)}</script>'
+        for doc in ({"@graph": graph}, analytics)
+    ]
+    for html in ("".join(scripts), "".join(reversed(scripts))):
+        result = await PageSignalsProbe().collect(_context(html))
+        paid = result["human.paywall_detected"]
+        assert paid.outcome.value == expected
+        if expected == "observed":
+            assert paid.value["markers"] == ["jsonld:isAccessibleForFree=false"]
+        assert result["economic.subscription_required"].value is None
+
+
+async def test_incomplete_graph_does_not_establish_a_paid_work() -> None:
+    html = (
+        '<script type="application/ld+json">'
+        '{"@type":"NewsArticle","isAccessibleForFree":false}</script>'
+    )
+    result = await PageSignalsProbe().collect(_context(html, truncated=True))
+    assert result["human.paywall_detected"].outcome == ObservationOutcome.ERROR
+    result = await PageSignalsProbe().collect(
+        _context('<aside class="paywall"></aside>' + html, truncated=True)
+    )
+    assert result["human.paywall_detected"].value["markers"] == ["dom:paywall"]
+
+
 _GHOST_HEADING = '<h4 class="gh-cta-title">This post is for paying subscribers only</h4>'
 _GHOST_GATE = '<section class="gh-cta">' + _GHOST_HEADING + "</section>"
 _GHOST_ARTICLE = (
     '<article class="single-post"><div class="gh-content">' + _GHOST_GATE + "</div></article>"
 )
 _GHOST_POST = '<body class="post-template"><main>' + _GHOST_ARTICLE + "</main></body>"
+_MEMBERS_GATE = '<div class="members-cta"><h2>This post is for paying subscribers only</h2></div>'
+_MEMBERS_POST = (
+    '<body class="post-template"><main><article class="post-section"><div class="post-content">'
+    + _MEMBERS_GATE
+    + '</div></article><article class="item">Related reading</article></main></body>'
+)
 
 
 @pytest.mark.parametrize(
     ("html", "detected"),
     [
         (_GHOST_POST, True),
+        (_MEMBERS_POST, True),
+        (_MEMBERS_POST.replace("paying subscribers", "subscribers"), False),
+        (_MEMBERS_POST.replace("post-section", "item"), False),
+        (_MEMBERS_POST.replace("post-content", "post-sidebar"), False),
+        (_MEMBERS_POST.replace("members-cta", "members-cta-teaser"), False),
+        (_MEMBERS_POST.replace(_MEMBERS_GATE, "<aside>" + _MEMBERS_GATE + "</aside>"), False),
+        (_MEMBERS_POST.replace("<h2>", "<h2 hidden>"), False),
+        (_MEMBERS_POST.replace("</article>", "", 1), False),
         (_GHOST_POST.replace("paying", "<b>paying</b>"), True),
         (_GHOST_POST.replace("</main>", "<article>Related story</article></main>"), True),
         (_GHOST_POST.replace("paying subscribers only", "subscribers only (it's free!)"), False),
@@ -394,6 +458,29 @@ async def test_mixed_subscription_values_do_not_invalidate_a_license(
     assert values["legal.license"].value == ["CC0"]
 
 
+@pytest.mark.parametrize(
+    "reference,plan_types,expected",
+    [
+        ("#plan", [["Thing", "https://schema.org/MediaSubscription"]], "observed"),
+        ("#plan", ["MediaSubscription", "Offer"], "error"),
+        ("#plan", ["Offer"], "error"),
+        ("#other", ["MediaSubscription"], "error"),
+        ("https://other.example/plan", ["MediaSubscription"], "error"),
+    ],
+)
+async def test_only_resolve_unambiguous_local_work_plan_references(
+    reference: str, plan_types: list[object], expected: str
+) -> None:
+    graph = [
+        {"@type": "VideoObject", "requiresSubscription": {"@id": reference}},
+        *({"@type": kind, "@id": "#plan"} for kind in plan_types),
+    ]
+    html = f'<script type="application/ld+json">{json.dumps({"@graph": graph})}</script>'
+    result = (await PageSignalsProbe().collect(_context(html)))["economic.subscription_required"]
+    assert result.outcome == expected
+    assert result.value is (True if expected == "observed" else None)
+
+
 async def test_subscription_notice_is_distinct_from_optional_subscription_link() -> None:
     result = await PageSignalsProbe().collect(
         _context(
@@ -405,6 +492,51 @@ async def test_subscription_notice_is_distinct_from_optional_subscription_link()
         _context("<p>This is a preview of subscription content.</p>")
     )
     assert result["human.paywall_detected"].value["markers"] == ["text:subscription-notice"]
+
+
+_CATEGORY_PAGE = """
+<body class="single-post category-features"><main>
+<div class="wp-block-post-content"><p>Preview.</p>
+<div class="passport-marketing-page">
+<div class="wp-block-passport-logged-out-view">
+<p><strong>Subscribe to The Journal for full access.</strong></p>
+<p><strong>£8</strong> / month <em>or</em> <strong>£80</strong> / year</p>
+</div>
+<p>With The Journal you get access to the subscriber-only
+<a href="https://www.example.org/category/features/">Features</a> and a podcast.</p>
+</div></div></main></body>
+"""
+
+
+async def test_priced_plan_must_name_the_selected_posts_category() -> None:
+    values = await PageSignalsProbe().collect(_context(_CATEGORY_PAGE))
+    result = values["human.paywall_detected"]
+    assert result.value["markers"] == ["text:paid-category-offer"]
+    assert result.confidence == Confidence.POSSIBLE
+    assert values["economic.subscription_required"].outcome == "no_evidence"
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        _CATEGORY_PAGE.replace("single-post", "archive"),
+        _CATEGORY_PAGE.replace("category-features", "category-free"),
+        _CATEGORY_PAGE.replace("wp-block-post-content", "sidebar"),
+        _CATEGORY_PAGE.replace("www.example.org", "other.example.org"),
+        _CATEGORY_PAGE.replace("/features/", "/features/?plan=other"),
+        _CATEGORY_PAGE.replace("With The Journal", "With Another Plan"),
+        _CATEGORY_PAGE.replace("subscriber-only", "free"),
+        _CATEGORY_PAGE.replace("£8", "£0"),
+        _CATEGORY_PAGE.replace("<p>With", "<p hidden>With"),
+        _CATEGORY_PAGE.replace("<p>With", "<p>Register for free</p><p>With"),
+        _CATEGORY_PAGE.replace("</div></div></main>", "</div></main>"),
+        _CATEGORY_PAGE + '<script type="application/ld+json">'
+        '{"@type":"Article","isAccessibleForFree":true}</script>',
+    ],
+)
+async def test_promotion_or_conflicting_offer_is_not_a_paid_category(page: str) -> None:
+    fields = await PageSignalsProbe().collect(_context(page))
+    assert fields["human.paywall_detected"].outcome == "no_evidence"
 
 
 async def test_zenodo_uses_a_full_schema_iri_not_a_short_type_name() -> None:

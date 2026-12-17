@@ -1,0 +1,1077 @@
+{
+  "mode": "offline_archive_policy_reader_trial",
+  "reader": "ai-fallback",
+  "baseline_matches_manifest": true,
+  "trial_sha256": {
+    "scripts/policy_passages.py": "82a43b692bc3ad04df96cb7018d55c7246148f041b66c7ff20b8b79358d359bc",
+    "scripts/replay_full_policy.py": "d6c265b7a7a197949370d9867fbc388660df25a518a50a49ef45017bb03e21c0"
+  },
+  "live_requests": 0,
+  "archive_sha256": "5dc91095b9531bdfb352fb896622b48b9d28e4661f0a9ce0a3df306639c9a6ab",
+  "labels_sha256": "3720b6d5c155afbfd6289801b12e3436c459db5ef0646ce932c36fdc1b07aa50",
+  "implementation_sha256": {
+    "policy_signals.py": "bf3fd976738836014b2c73d2f592ebc888dade1e2ede64d0a765ddb36d97442e",
+    "policy_clauses.py": "e050b390eccd4fa304f0d3eef9f4fdabbaf145ac267ca53ccccb2bf6c0ef9276"
+  },
+  "same_as_frozen_implementation": null,
+  "summary": {
+    "release": {
+      "scraping": {
+        "docs": 30,
+        "scored": 30,
+        "whole_document_matches": 22,
+        "span_supported_matches": 21,
+        "outcomes": {
+          "correct_abstention": 13,
+          "document_positive_only": 1,
+          "qualification_missed": 4,
+          "restriction_missed": 4,
+          "span_supported_positive": 8
+        }
+      },
+      "ai": {
+        "docs": 30,
+        "scored": 30,
+        "whole_document_matches": 21,
+        "span_supported_matches": 21,
+        "outcomes": {
+          "correct_abstention": 16,
+          "false_positive": 1,
+          "qualification_missed": 1,
+          "restriction_missed": 7,
+          "span_supported_positive": 5
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "currys.co.uk",
+      "split": "release",
+      "body_bytes": 13195,
+      "body_lines": 102,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false,
+              "witness": "d5da63fe91589411fc8622d300b93aeb105e8a4b4af39a9fa379c28289639d36"
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "03bd2836acd4c5bccff300d30d054b3840dbc2a68f62a08b1d2afefcf2225ad4"
+            }
+          ],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "qualification_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": null
+            },
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "68bbf83f3006615f2f6e0a1670b1abf259f33a716ee825bf934bba2433d64d5e"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "68bbf83f3006615f2f6e0a1670b1abf259f33a716ee825bf934bba2433d64d5e"
+          ]
+        }
+      }
+    },
+    {
+      "id": "edgepipeline.com",
+      "split": "release",
+      "body_bytes": 15549,
+      "body_lines": 108,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "quora.com",
+      "split": "release",
+      "body_bytes": 54366,
+      "body_lines": 233,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_tools_prohibited",
+              "qualified": false,
+              "witness": "a4dc3087e2fa234255f05bafa7b8be6ba09af9e6ba6df1dbfc9b4782a941efb5"
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "a4dc3087e2fa234255f05bafa7b8be6ba09af9e6ba6df1dbfc9b4782a941efb5"
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "a4dc3087e2fa234255f05bafa7b8be6ba09af9e6ba6df1dbfc9b4782a941efb5"
+            },
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "a4dc3087e2fa234255f05bafa7b8be6ba09af9e6ba6df1dbfc9b4782a941efb5"
+          ]
+        }
+      }
+    },
+    {
+      "id": "snapchat.com",
+      "split": "release",
+      "body_bytes": 51789,
+      "body_lines": 287,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "scryfall.com",
+      "split": "release",
+      "body_bytes": 13082,
+      "body_lines": 296,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false,
+              "witness": "ffa64d1222e2fa8267c230d315a91162e39b9236f5b2960eabd72ea1c3362f36"
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "eca1cc0eeabd3bdfeb3de9cdda8a4b5938d53b3525664f0323596cdc35023a6a"
+            }
+          ],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "qualification_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "dayforcehcm.com",
+      "split": "release",
+      "body_bytes": 12915,
+      "body_lines": 96,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "different_actor",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "ctabustracker.com",
+      "split": "release",
+      "body_bytes": 3210,
+      "body_lines": 24,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "behindthename.com",
+      "split": "release",
+      "body_bytes": 3847,
+      "body_lines": 23,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "asahi.com",
+      "split": "release",
+      "body_bytes": 13643,
+      "body_lines": 65,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "qualification_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "sportingnews.com",
+      "split": "release",
+      "body_bytes": 23822,
+      "body_lines": 151,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "uefa.com",
+      "split": "release",
+      "body_bytes": 25553,
+      "body_lines": 175,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false,
+              "witness": "4ad55304d1b778ef57f7f7d3e58961fa6f3dc601c27765cf45a29571c923cd86"
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "4ad55304d1b778ef57f7f7d3e58961fa6f3dc601c27765cf45a29571c923cd86"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited",
+            "scraping_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "4ad55304d1b778ef57f7f7d3e58961fa6f3dc601c27765cf45a29571c923cd86"
+          ]
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "4ad55304d1b778ef57f7f7d3e58961fa6f3dc601c27765cf45a29571c923cd86"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "4ad55304d1b778ef57f7f7d3e58961fa6f3dc601c27765cf45a29571c923cd86"
+          ]
+        }
+      }
+    },
+    {
+      "id": "france24.com",
+      "split": "release",
+      "body_bytes": 23765,
+      "body_lines": 245,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "downshiftology.com",
+      "split": "release",
+      "body_bytes": 13128,
+      "body_lines": 68,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "3fe9e4fa9d6af38231366bc2bb3c9da0abe86c9e80155114746b3b2e919e4980"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "3fe9e4fa9d6af38231366bc2bb3c9da0abe86c9e80155114746b3b2e919e4980"
+          ]
+        }
+      }
+    },
+    {
+      "id": "netflix.com",
+      "split": "release",
+      "body_bytes": 15961,
+      "body_lines": 73,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "qualified",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "subscriptions.teachtci.com",
+      "split": "release",
+      "body_bytes": 23573,
+      "body_lines": 123,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "608a4fbc85bc533e725eb67af3f6b2cc19ec2589781d651f6e31fe4071516d2b"
+            }
+          ],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "qualification_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "buffalowildwings.com",
+      "split": "release",
+      "body_bytes": 49953,
+      "body_lines": 218,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": true,
+              "witness": "12eaffbd4cf3ca411af33fe4e760f4e32f2a0ea6a736d04f59e02ea83438d5ab"
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": "12eaffbd4cf3ca411af33fe4e760f4e32f2a0ea6a736d04f59e02ea83438d5ab"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "automated_access_prohibited"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "12eaffbd4cf3ca411af33fe4e760f4e32f2a0ea6a736d04f59e02ea83438d5ab"
+          ]
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "bdff7be1bcc9aa1f42ef1d6f64c7d424eb03adb37adb774ef3c44c246f24a7b0"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "ai_prohibition_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "bdff7be1bcc9aa1f42ef1d6f64c7d424eb03adb37adb774ef3c44c246f24a7b0"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nextdoor.com",
+      "split": "release",
+      "body_bytes": 52358,
+      "body_lines": 181,
+      "fields": {
+        "scraping": {
+          "expected": "restriction",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibited",
+              "qualified": false,
+              "witness": "763f889b057d6336641e5e1b0010f67454cd23bf44275c7682456e2973dada92"
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "763f889b057d6336641e5e1b0010f67454cd23bf44275c7682456e2973dada92"
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_prohibited"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": [
+            "763f889b057d6336641e5e1b0010f67454cd23bf44275c7682456e2973dada92"
+          ]
+        },
+        "ai": {
+          "expected": "restriction",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "restriction_missed",
+          "shared_witnesses": []
+        }
+      }
+    },
+    {
+      "id": "tureng.com",
+      "split": "release",
+      "body_bytes": 5256,
+      "body_lines": 36,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "automated_access_prohibited",
+              "qualified": false,
+              "witness": "fa4d20980d8ad53e4d8ffd6921ac4187146d621b1ef9d6b3d7d8a7f4e75db12e"
+            },
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "fa4d20980d8ad53e4d8ffd6921ac4187146d621b1ef9d6b3d7d8a7f4e75db12e"
+            }
+          ],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "qualification_missed",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "clevelandclinic.org",
+      "split": "release",
+      "body_bytes": 11414,
+      "body_lines": 94,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [
+            "scraping_qualified_restriction_in_adjacent_block"
+          ],
+          "result": "span_supported_positive",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "ai_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": false,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "false_positive"
+        }
+      }
+    },
+    {
+      "id": "fanfiction.net",
+      "split": "release",
+      "body_bytes": 24166,
+      "body_lines": 138,
+      "fields": {
+        "scraping": {
+          "expected": "qualified",
+          "outcome": "observed",
+          "rules": [
+            {
+              "id": "scraping_prohibition_in_adjacent_block",
+              "qualified": false,
+              "witness": "5f40cd621ea37f3a1e15852a05d54bdffd9d6753b65526c16fff0857987edc27"
+            },
+            {
+              "id": "scraping_qualified_restriction_in_adjacent_block",
+              "qualified": true,
+              "witness": null
+            }
+          ],
+          "whole_document_match": true,
+          "span_supported_match": false,
+          "supported_rules": [],
+          "result": "document_positive_only",
+          "shared_witnesses": []
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "spacebattles.com",
+      "split": "release",
+      "body_bytes": 2326,
+      "body_lines": 51,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "dragcave.net",
+      "split": "release",
+      "body_bytes": 3551,
+      "body_lines": 53,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "geediting.com",
+      "split": "release",
+      "body_bytes": 3828,
+      "body_lines": 76,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "marksandspencer.com",
+      "split": "release",
+      "body_bytes": 3233,
+      "body_lines": 26,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "s3waas.gov.in",
+      "split": "release",
+      "body_bytes": 4170,
+      "body_lines": 23,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "byu.edu",
+      "split": "release",
+      "body_bytes": 7475,
+      "body_lines": 49,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "cloudconvert.com",
+      "split": "release",
+      "body_bytes": 7569,
+      "body_lines": 117,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "maptons.com",
+      "split": "release",
+      "body_bytes": 3491,
+      "body_lines": 38,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "municipalonlinepayments.com",
+      "split": "release",
+      "body_bytes": 4038,
+      "body_lines": 81,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    },
+    {
+      "id": "poki.com",
+      "split": "release",
+      "body_bytes": 3914,
+      "body_lines": 31,
+      "fields": {
+        "scraping": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        },
+        "ai": {
+          "expected": "no_explicit",
+          "outcome": "no_evidence",
+          "rules": [],
+          "whole_document_match": true,
+          "span_supported_match": true,
+          "supported_rules": [],
+          "result": "correct_abstention"
+        }
+      }
+    }
+  ]
+}

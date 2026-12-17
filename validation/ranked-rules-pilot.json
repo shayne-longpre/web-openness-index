@@ -1,0 +1,406 @@
+{
+  "scope": "All retained robots captures matching Tranco PY4VJ top 100k, ignoring one www. for joining only. First capture per rank, rules evaluated at / on that host. Selected for earlier tests; not a population estimate.",
+  "cutoff_utc": "2026-12-17T01:15:00+00:00",
+  "live_requests": 0,
+  "bands": [
+    {
+      "ranks": [
+        1,
+        1000
+      ],
+      "attempted": 12,
+      "comparable": 12,
+      "unavailable": 0,
+      "any_excluded": {
+        "search": 1,
+        "ai_training": 4,
+        "ai_search": 4,
+        "user_requested": 4
+      }
+    },
+    {
+      "ranks": [
+        1001,
+        10000
+      ],
+      "attempted": 12,
+      "comparable": 7,
+      "unavailable": 5,
+      "any_excluded": {
+        "search": 0,
+        "ai_training": 1,
+        "ai_search": 1,
+        "user_requested": 0
+      }
+    },
+    {
+      "ranks": [
+        10001,
+        100000
+      ],
+      "attempted": 5,
+      "comparable": 5,
+      "unavailable": 0,
+      "any_excluded": {
+        "search": 0,
+        "ai_training": 1,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    }
+  ],
+  "rows": [
+    {
+      "rank": 2,
+      "host": "www.cloudflare.com",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "c6e360cc6e931ea35c33ae917ff9e2194eb55f79f68e949ec54bcd4533324d98",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 16,
+      "host": "www.linkedin.com",
+      "date_utc": "2026-11-29",
+      "status": 200,
+      "sha256": "41a92e66e4936730649a2fdb7776e556fe46d27aa1fae4ddfbe7764566081b45",
+      "excluded": {
+        "search": 0,
+        "ai_training": 2,
+        "ai_search": 1,
+        "user_requested": 3
+      }
+    },
+    {
+      "rank": 98,
+      "host": "www.f5.com",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "eca371645a1484bc5d7dfc8e150f188b7e70d7754e6c00c1770de364f38e1401",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 112,
+      "host": "www.reddit.com",
+      "date_utc": "2026-11-29",
+      "status": 200,
+      "sha256": "41aea42110242175c7b4247f222fa95ac6caee62044af686b684785832781857",
+      "excluded": {
+        "search": 2,
+        "ai_training": 2,
+        "ai_search": 3,
+        "user_requested": 3
+      }
+    },
+    {
+      "rank": 191,
+      "host": "www.theguardian.com",
+      "date_utc": "2026-11-30",
+      "status": 200,
+      "sha256": "3387cd8d393a0c257e687ce63fcf30558ada1eb1fc167bfc51cb216e29005db2",
+      "excluded": {
+        "search": 0,
+        "ai_training": 1,
+        "ai_search": 2,
+        "user_requested": 1
+      }
+    },
+    {
+      "rank": 289,
+      "host": "www.nature.com",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "542ab5d887e3f7171534cae96934bf64b7a1ad4226be398169aa9ca006da4521",
+      "excluded": {
+        "search": 0,
+        "ai_training": 2,
+        "ai_search": 1,
+        "user_requested": 1
+      }
+    },
+    {
+      "rank": 351,
+      "host": "www.gnu.org",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "0e4faeb5a566b55bee4e90a4737ddbb926989b9133635e8257bb8e692d9b16fd",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 444,
+      "host": "www.dailymotion.com",
+      "date_utc": "2026-11-30",
+      "status": 200,
+      "sha256": "979cbac212374658d3951dbdb1170ce8d1bcdd919ad78286381752ca44f96125",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 511,
+      "host": "www.indiatimes.com",
+      "date_utc": "2026-11-30",
+      "status": 200,
+      "sha256": "dc89a35e3bb0df22607d65f0cf33fe3e106128f0caa33aa571da554b908f6f25",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 669,
+      "host": "www.rfc-editor.org",
+      "date_utc": "2026-12-17",
+      "status": 200,
+      "sha256": "df052cf390448ea2916ce4d3b5f6e42880cd246ea2bf1d5efce5596b1b2e3827",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 727,
+      "host": "www.python.org",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "18cb4cd525df8528491845e76f3af26c29c6795d02ea8133974d3b341a2ddd9f",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 728,
+      "host": "www.craigslist.org",
+      "date_utc": "2026-11-30",
+      "status": 200,
+      "sha256": "923514445a04f17d75b2da13787635edd6a0432fc08958fabdb9412eea797ed9",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 1019,
+      "host": "datadome.co",
+      "date_utc": "2026-11-28",
+      "status": 403,
+      "sha256": "8e3ef1b7419105f2b03b28830989dd6a0afcaf0f32f0546e5834c181316a2d2f",
+      "excluded": null
+    },
+    {
+      "rank": 1820,
+      "host": "www.akamai.com",
+      "date_utc": "2026-11-28",
+      "status": 403,
+      "sha256": "8beea11a8d5ea765d861bcd3d2268fd7198d69112a3b1090c04f250683fd45bc",
+      "excluded": null
+    },
+    {
+      "rank": 1854,
+      "host": "www.w3schools.com",
+      "date_utc": "2026-11-30",
+      "status": 403,
+      "sha256": "3aa9af0ec607106ad92092c3dd6d9584324ab8bbe1609f192baa6511422826d1",
+      "excluded": null
+    },
+    {
+      "rank": 2179,
+      "host": "example.org",
+      "date_utc": "2026-11-28",
+      "status": 404,
+      "sha256": "25ddf2c883e0d1958ea971d279a7e4f0fd446724ee3db7db19dadabd4a62e484",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 2390,
+      "host": "www.gutenberg.org",
+      "date_utc": "2026-11-30",
+      "status": 503,
+      "sha256": "28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9",
+      "excluded": null
+    },
+    {
+      "rank": 2427,
+      "host": "www.last.fm",
+      "date_utc": "2026-11-29",
+      "status": 200,
+      "sha256": "45ff27781a3982bd6080bc3cb3eebefe8fae0e4b643425ee76c421ebb3efd333",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 3151,
+      "host": "www.nicovideo.jp",
+      "date_utc": "2026-11-30",
+      "status": 200,
+      "sha256": "7e812546c9a10cda5d8d57776cb8bb2074f19a41b197ea3b035ce80393f667a2",
+      "excluded": {
+        "search": 0,
+        "ai_training": 1,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 3407,
+      "host": "zenodo.org",
+      "date_utc": "2026-11-30",
+      "status": 200,
+      "sha256": "56e9fc51dcc0170c0cea188ef1f8d8906e1123f5a061a68d17d3067b781b04da",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 3417,
+      "host": "www.mcdonalds.com",
+      "date_utc": "2026-11-30",
+      "status": 403,
+      "sha256": "4b473b3c9d1f5aed3b4bd8d94e70c0f2290de6310aaa373160a2a3b438497bfe",
+      "excluded": null
+    },
+    {
+      "rank": 5567,
+      "host": "www.sitemaps.org",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "19edcf7d91eacae4843aa8537e1dcd7bb9ebbc14c4c0fc869cfdcbe11703dd2d",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 5884,
+      "host": "httpbin.org",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "be76b8ab3a1d8db80cafb0c7a768af6c7b6b4ac28ffef3bf6d641c7ed4cec05a",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 8294,
+      "host": "daringfireball.net",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "8ba6c3dbbe216314707ded568acc08b93a2ffbcccac6360c1dc908e9641a359f",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 1,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 13024,
+      "host": "www.imperva.com",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "aa024a6d765196fe4f2c677a6e1bf91fb94ada8e0332a6ba81053aa9dd2b69fd",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 14390,
+      "host": "simonwillison.net",
+      "date_utc": "2026-11-28",
+      "status": 200,
+      "sha256": "a8a0f94587ad3d4c347205481ddce94396d86102af84c29f3d2ca52becc5b9b3",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 34562,
+      "host": "stratechery.com",
+      "date_utc": "2026-12-01",
+      "status": 200,
+      "sha256": "21916ec48494684b5e01b35743e2f499495a90f6dac641d6c0341831c92adee5",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 39659,
+      "host": "www.thebookseller.com",
+      "date_utc": "2026-12-01",
+      "status": 200,
+      "sha256": "0624ac9b5de30a3037e783f29dd2129a0536f5db578b1d1cfea86a5b340247a3",
+      "excluded": {
+        "search": 0,
+        "ai_training": 0,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    },
+    {
+      "rank": 89006,
+      "host": "thedailyrecord.com",
+      "date_utc": "2026-11-30",
+      "status": 200,
+      "sha256": "9270c70b0fbc197240bb23eb8fb75792be6b01170c5829da31f24d46c76cce0c",
+      "excluded": {
+        "search": 0,
+        "ai_training": 2,
+        "ai_search": 0,
+        "user_requested": 0
+      }
+    }
+  ]
+}

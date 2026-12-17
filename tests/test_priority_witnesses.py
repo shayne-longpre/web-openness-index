@@ -33,8 +33,9 @@ def test_new_panel_requires_matching_qualification_in_both_passage_and_document(
 @pytest.mark.skipif(
     not os.environ.get("WOI_POLICY_ARCHIVE"), reason="needs the pinned public archive"
 )
+@pytest.mark.parametrize("variant", ["baseline", "ai-fallback"])
 async def test_disclosed_policy_repairs_on_original_documents_and_passages(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, variant: str
 ) -> None:
     root = Path(__file__).resolve().parents[1]
     monkeypatch.syspath_prepend(str(root / "scripts"))
@@ -57,7 +58,9 @@ async def test_disclosed_policy_repairs_on_original_documents_and_passages(
             body = z.read(f"tos/{domain}.txt")
             assert hashlib.sha256(body).hexdigest() == case["sha256"]
             span = "\n".join(body.decode().splitlines()[first - 1 : last]).encode()
-            full, focused = [(await reader(case["url"], data))[field] for data in (body, span)]
+            full, focused = [
+                (await reader(case["url"], data, reader=variant))[field] for data in (body, span)
+            ]
             witnesses = [
                 {r["id"] for r in obs["rules"] if r["qualified"] is qualified}
                 for obs in (full, focused)

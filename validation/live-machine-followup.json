@@ -1,0 +1,88 @@
+{
+  "tonywood-agent": {
+    "target": "https://www.tonywood.org/for-agents/",
+    "run_id": "15cb4ed9-a333-4319-a27e-e6a0e8979a36",
+    "code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25",
+    "mcp": [
+      "https://www.tonywood.org/.well-known/mcp.json"
+    ],
+    "agent_card": [
+      "https://agent.tonywood.org/.well-known/agent-card.json",
+      "https://www.tonywood.org/.well-known/agent-card.json"
+    ],
+    "interface_links": [
+      "https://agent.tonywood.org/.well-known/agent-card.json",
+      "https://agent.tonywood.org/a2a",
+      "https://www.tonywood.org/.well-known/agent-card.json",
+      "https://www.tonywood.org/.well-known/mcp.json"
+    ]
+  },
+  "socionet-agent": {
+    "target": "https://socionet.cz/en/for-ai-agents/",
+    "run_id": "db4c2237-5ebe-4ef4-a216-5828664163fd",
+    "code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25",
+    "mcp": [
+      "https://builtwith.com/.well-known/mcp.json",
+      "https://socionet.cz/.well-known/mcp.json",
+      "https://socionet.cz/.well-known/mcp/server-card.json",
+      "https://socionet.cz/mcp/server-card"
+    ],
+    "agent_card": [
+      "https://socionet.cz/.well-known/agent-card.json"
+    ],
+    "interface_links": [
+      "https://builtwith.com/.well-known/mcp.json",
+      "https://socionet.cz/.well-known/agent-card.json",
+      "https://socionet.cz/.well-known/api-catalog",
+      "https://socionet.cz/.well-known/mcp.json",
+      "https://socionet.cz/.well-known/mcp/server-card.json",
+      "https://socionet.cz/en/for-ai-agents/",
+      "https://socionet.cz/mcp/server-card",
+      "https://socionet.cz/openapi.json",
+      "https://socionet.cz/pro-ai-agenty/"
+    ]
+  },
+  "disconnect-paid": {
+    "target": "https://disconnect.blog/roundup-elon-musk-unmasked/",
+    "run_id": "75308fac-20a9-4f8d-8101-b2eaf20b58f6",
+    "code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25",
+    "mcp": [],
+    "agent_card": [],
+    "interface_links": []
+  },
+  "climate-rules": {
+    "target": "https://www.climateandcapitalmedia.com/ai-policy/",
+    "run_id": "f08b9d9f-e080-41d2-9fd4-df177d50b8d6",
+    "code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25",
+    "mcp": [],
+    "agent_card": [],
+    "interface_links": []
+  },
+  "rfc-robots": {
+    "target": "https://www.rfc-editor.org/rfc/rfc9309.html",
+    "run_id": "e107028e-6c54-40b6-a3ab-e6b0840949e7",
+    "code_sha256": "7c9b3c1fb3fe7419ce5e5932fc63802808025f7b946ea8768245c54c8e518f25",
+    "mcp": [],
+    "agent_card": [],
+    "interface_links": []
+  },
+  "kasada-html": {
+    "target": "https://www.kasada.io/",
+    "run_id": "4e2fcc4b-a9a2-4943-915d-189bfccb4e31",
+    "code_sha256": "8cfc3412b146bbff54f381fdf85c12a4fe5318f26f666e43296497ad52a6d8c6",
+    "mcp": [],
+    "agent_card": [],
+    "interface_links": [
+      "https://www.kasada.io/.well-known/api-catalog",
+      "https://www.kasada.io/docs/api"
+    ]
+  },
+  "example-html": {
+    "target": "https://example.org/",
+    "run_id": "89257d62-63b4-4514-bac2-b827c21fa306",
+    "code_sha256": "8cfc3412b146bbff54f381fdf85c12a4fe5318f26f666e43296497ad52a6d8c6",
+    "mcp": [],
+    "agent_card": [],
+    "interface_links": []
+  }
+}

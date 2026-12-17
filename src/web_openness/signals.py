@@ -35,6 +35,7 @@ PROBE_SIGNALS: dict[str, tuple[str, ...]] = {
     ),
     "openapi": ("agent.openapi",),
     "homepage_metadata": (
+        "crawler.page_directives",
         "metadata.json_ld",
         "metadata.json_ld_types",
         "metadata.open_graph",
@@ -118,6 +119,8 @@ PROBE_SIGNALS: dict[str, tuple[str, ...]] = {
         "preservation.cache_header_hints",
     ),
     "robots": (
+        "crawler.purpose_policies",
+        "crawler.content_signals",
         "crawler.robots_exists",
         "crawler.robots_status",
         "crawler.user_agents",
