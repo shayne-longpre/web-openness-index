@@ -4,7 +4,9 @@ We study how websites allow, restrict, and describe access to their public conte
 
 [Open the Access Atlas](docs/access-atlas.html) · [Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Six priority signals: latest evidence](docs/publisher-validation.md)
 
-Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The [signal progress table](docs/access-atlas.html#evidence) groups fields by access question, shows how many are Ready, and opens to the evidence for each. All 20 first-release measures are Ready for a pilot. See the [MVP audit](docs/mvp-review.md). The [validation handbook](docs/web-openness-review.html) has the full test reports. Rebuild the atlas with `python3 scripts/build_atlas.py`.
+Download the atlas HTML and open it offline. [Compare 30 selected pages](docs/access-atlas.html#compare) from 22 hosts: what the reader receives, which crawlers the rules exclude, and which machine links the page advertises. These are test cases, not a sample of the web.
+
+[Eight questions](docs/access-atlas.html#first-release) organize the [20 pilot-ready checks](docs/access-atlas.html#checks). Open a check for its definition, comparisons and misses. The [full registry](docs/access-atlas.html#evidence) includes diagnostics. See the [audit and next priorities](docs/mvp-review.md) and [validation handbook](docs/web-openness-review.html). Rebuild with `python3 scripts/build_atlas.py`.
 
 ## What works today
 

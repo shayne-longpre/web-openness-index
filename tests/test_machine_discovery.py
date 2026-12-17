@@ -50,7 +50,13 @@ async def test_complete_openapi_panel_matches_reviewed_websites(name: str) -> No
     assert observed.value == row["expected_value"]
 
 
-async def _scan(html: str, *, link: str = "", spec: str | None = None) -> dict[str, Observation]:
+async def _scan(
+    html: str,
+    *,
+    link: str = "",
+    spec: str | None = None,
+    spec_response: httpx.Response | None = None,
+) -> dict[str, Observation]:
     calls = []
 
     def respond(request: httpx.Request) -> httpx.Response:
@@ -60,6 +66,8 @@ async def _scan(html: str, *, link: str = "", spec: str | None = None) -> dict[s
         if request.url.path == "/":
             return httpx.Response(200, html=html, headers={"Link": link})
         assert request.url.path == spec
+        if spec_response is not None:
+            return spec_response
         return httpx.Response(
             200,
             json={
@@ -205,6 +213,40 @@ async def test_header_descriptions_respect_origin_and_robots_rules() -> None:
     assert items["agent.openapi"].outcome == ObservationOutcome.SKIPPED
 
 
+async def test_description_permission_uses_the_path_sent_over_http() -> None:
+    items = await _scan('<a href="https://example.org/v1/../private/openapi.json">Spec</a>')
+    assert items["agent.openapi"].outcome == ObservationOutcome.SKIPPED
+
+
+@pytest.mark.parametrize("marker", ["challenge", "none, challenge"])
+async def test_challenged_description_is_not_a_missing_api(marker: str) -> None:
+    items = await _scan(
+        '<a href="/openapi.json">Spec</a>',
+        spec="/openapi.json",
+        spec_response=httpx.Response(200, html="Verify", headers={"cf-mitigated": marker}),
+    )
+    assert items["agent.openapi"].outcome == ObservationOutcome.ERROR
+    assert items["agent.openapi"].value is None
+
+
+async def test_explicit_spec_type_does_not_require_a_conventional_filename() -> None:
+    items = await _scan(
+        '<link rel="preload" href="/not-discovery" type="application/openapi+json">'
+        '<a type="application/vnd.oai.openapi+json" href="/public/schema">Download</a>',
+        spec="/public/schema",
+    )
+    assert items["agent.openapi"].value == ["https://example.org/public/schema"]
+
+
+async def test_yaml_description_with_mixed_case_extension_is_not_a_json_negative() -> None:
+    items = await _scan(
+        '<a href="/OpenAPI.Yaml">Specification</a>',
+        spec="/OpenAPI.Yaml",
+        spec_response=httpx.Response(200, text="---\ninfo: {title: Demo}"),
+    )
+    assert items["agent.openapi"].outcome == ObservationOutcome.ERROR
+
+
 async def test_limits_do_not_fabricate_a_target_or_prove_absence() -> None:
     items = await _scan(
         '<a href="/graphql">API</a><a href="/openapi.json?' + ("a" * 4500) + '">Spec</a>'
@@ -240,8 +282,20 @@ async def test_assets_and_article_slugs_are_not_machine_interface_declarations()
         '<link rel="canonical" href="/mcp"><link rel="preload" href="/agent-card.json">'
         '<link rel="stylesheet" href="/mcp/app.css"><a href="/mcp-launch-news">Article</a>'
         '<a href="/img/agent-card.svg">Image</a><a href="/posts/agent-card-explainer">News</a>'
+        '<a href="/mcp/../about">About</a><a href="/mcp/diagram.svg">Image</a>'
+        '<link rel="alternate" type="application/rss+xml" href="/mcp/feed.xml">'
     )
     assert items["agent.interface_links"].outcome == ObservationOutcome.NO_EVIDENCE
+    assert items["metadata.feeds"].value == ["https://example.org/mcp/feed.xml"]
+
+
+async def test_malformed_service_declaration_cannot_establish_absence() -> None:
+    items = await _scan(
+        '<link rel="service-desc" href="https://[broken/openapi.json"><a href="/mcp">Tools</a>'
+    )
+    assert items["agent.mcp"].value == ["https://example.org/mcp"]
+    assert items["agent.agent_card"].outcome == ObservationOutcome.ERROR
+    assert items["agent.openapi"].outcome == ObservationOutcome.SKIPPED
 
 
 @pytest.mark.parametrize(

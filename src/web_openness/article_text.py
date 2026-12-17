@@ -84,4 +84,7 @@ def _fingerprint(html: str, region: str) -> str | None:
     work = parser.works[next(iter(parser.headlined), 0)]
     paragraphs = [" ".join("".join(parts).split()) for parts in work]
     text = "\n".join(filter(None, paragraphs))
-    return hashlib.sha256(text.encode()).hexdigest() if text else None
+    # The browser may honor an in-page charset when the HTTP decoder did not.
+    if not text or "\ufffd" in text:
+        return None
+    return hashlib.sha256(text.encode()).hexdigest()

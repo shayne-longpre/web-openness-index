@@ -4,7 +4,7 @@
 
 The [original proposal](https://github.com/shayne-longpre/web-openness-index/blob/8e31fd0/README.md) asked who can access a site, under what conditions, through which interfaces, and how that changes. Its hypothesis was that some sites might become harder to crawl while offering more structured access to agents. That is a question, not a finding.
 
-Start with a **dated site comparison**. A row is a site; a column answers one access question. These are [real rules](../validation/labels-2026-11-29-ai-root.json) from November 28–29, 2026 and [feed evidence](readiness-access.md), not a representative sample.
+The [Atlas](access-atlas.html) now compares 30 page visits across 22 hosts, including test controls. Use the [crawler view](access-atlas.html#rules) to compare paths and popularity bands.\n\nStart with a **dated site comparison**. A row is a site; a column answers one access question. These are [real rules](../validation/labels-2026-11-29-ai-root.json) from November 28–29, 2026 and [feed evidence](readiness-access.md), not a representative sample.
 
 | Site | Did our scanner fetch the homepage? | AI search: OAI-SearchBot at / | AI training: GPTBot at / | Feed advertised |
 | --- | --- | --- | --- | --- |

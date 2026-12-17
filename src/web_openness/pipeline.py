@@ -95,11 +95,8 @@ def page_target(target: str) -> str:
     """Retain an explicitly requested page path/query; fragments are not sent."""
     _, origin = normalize_target(target)
     parsed = urlsplit(target.strip() if "://" in target else f"https://{target.strip()}")
-    return str(
-        httpx.URL(origin + (parsed.path or "/")).copy_with(
-            query=parsed.query.encode() if parsed.query else None
-        )
-    )
+    query = "?" + parsed.query if "?" in target.partition("#")[0] else ""
+    return str(httpx.URL(origin + (parsed.path or "/") + query))
 
 
 class Scanner:

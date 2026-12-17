@@ -90,19 +90,6 @@ class ResponseProbe:
             HTTP3_ALTERNATIVE.fullmatch(item) for item in alternatives
         )
         status = value.status_code
-        html = context.shared.get("homepage_html")
-        form_wall = False
-        if (
-            status == 200
-            and isinstance(html, str)
-            and value.final_url
-            and value.final_url != value.requested_url
-            and urlsplit(value.final_url).path.rstrip("/").rsplit("/", 1)[-1].lower()
-            in {"login", "signin", "sign-in"}
-        ):
-            parser = PageSignalsHTMLParser()
-            parser.feed(html)
-            form_wall = parser.has_password and parser.login_notice
         final_evidence = [evidence_from_request(value.evidence, note="final page response")]
         http_version = getattr(value, "http_version", None)
         authentication_challenge = status == 401 or any(
@@ -195,16 +182,8 @@ class ResponseProbe:
                 method="final page status 401 or scheme in bounded WWW-Authenticate header",
                 evidence=final_evidence,
             ),
-            "human.login_required": observation(
-                True if status == 401 or form_wall else None,
-                confidence=Confidence.CONFIRMED
-                if status == 401
-                else Confidence.LIKELY
-                if form_wall
-                else Confidence.NO_EVIDENCE,
-                score=0.8 if form_wall else 1.0,
-                method="final 401 or redirect to a password form with an explicit login notice",
-                evidence=final_evidence,
+            "human.login_required": _login_requirement(
+                value, context.shared.get("homepage_html"), final_evidence
             ),
             "human.rate_limited": rate_limit,
             "human.geographic_restriction": observation(
@@ -230,6 +209,33 @@ class ResponseProbe:
                 evidence=evidence,
             ),
         }
+
+
+def _login_requirement(value: FetchResult, html: object, evidence: list[Evidence]) -> Observation:
+    confidence = Confidence.CONFIRMED if value.status_code == 401 else Confidence.NO_EVIDENCE
+    if (
+        value.status_code == 200
+        and value.final_url
+        and value.final_url != value.requested_url
+        and urlsplit(value.final_url).path.rstrip("/").rsplit("/", 1)[-1].lower()
+        in {"login", "signin", "sign-in"}
+    ):
+        if value.truncated or not isinstance(html, str):
+            confidence = Confidence.UNKNOWN
+        if isinstance(html, str):
+            parser = PageSignalsHTMLParser()
+            parser.feed(html)
+            if parser.has_password and parser.login_notice:
+                confidence = Confidence.LIKELY
+    return observation(
+        True if confidence in {Confidence.CONFIRMED, Confidence.LIKELY} else None,
+        confidence=confidence,
+        score={Confidence.LIKELY: 0.8, Confidence.UNKNOWN: 0.0}.get(confidence, 1.0),
+        method="incomplete login page after redirect"
+        if confidence == Confidence.UNKNOWN
+        else "final 401 or redirect to a password form with an explicit login notice",
+        evidence=evidence,
+    )
 
 
 def _cache_status(headers: dict[str, str]) -> list[dict[str, str]]:

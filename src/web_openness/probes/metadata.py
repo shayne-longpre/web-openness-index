@@ -1,4 +1,5 @@
 import json
+import posixpath
 import re
 from collections.abc import Iterable
 from html import unescape
@@ -206,7 +207,7 @@ class MetadataHTMLParser(HTMLParser):
         if "href" not in values:
             return
         if "alternate" in rels and media_type in FEED_TYPES:
-            if len(self.feeds) < MAX_DISCOVERED_LINKS:
+            if len(href) <= MAX_TEXT_CHARS and len(self.feeds) < MAX_DISCOVERED_LINKS:
                 self.feeds.add(href)
             elif href not in self.feeds:
                 self.feed_overflow = True
@@ -232,11 +233,11 @@ class MetadataHTMLParser(HTMLParser):
         rels = {part.lower() for part in values.get("rel", "").split()}
         media_type = values.get("type", "").lower().split(";", maxsplit=1)[0].strip()
         # Resource hints and a page's canonical URL are not tool advertisements.
-        explicit = bool(rels & INTERFACE_RELS) or media_type in INTERFACE_MEDIA_TYPES
-        if tag == "link" and not explicit and rels & RESOURCE_RELS:
+        service = bool(rels & INTERFACE_RELS)
+        if not service and (rels & RESOURCE_RELS or media_type in FEED_TYPES):
             return
         kinds = _interface_kinds(href, rels, media_type)
-        if not (kinds or explicit):
+        if not (kinds or service or media_type in INTERFACE_MEDIA_TYPES):
             return
         entry: tuple[dict[str, object], set[str]] = (
             {"href": href, "rel": sorted(rels), "type": media_type or None, "tag": tag},
@@ -297,19 +298,17 @@ class MetadataProbe:
         canonical = canonicals[0] if len(canonicals) == 1 else None
         manifest = _first_absolute_url(base_url, parser.manifest_urls)
         opensearch = _first_absolute_url(base_url, parser.opensearch_urls)
-        interface_links, interface_kinds = _absolute_interface_links(
+        interface_links, interface_kinds, invalid_link = _absolute_interface_links(
             base_url, parser.interface_links, page_site
         )
+        incomplete = parser.interface_overflow or invalid_link
         discovery_links = _classify_discovery_links(base_url, parser.page_links)
         candidates = interface_kinds.pop("agent.openapi")
         # Prefer an explicitly advertised machine representation over a human Swagger UI.
         preferred = [
             target
             for link in interface_links
-            if isinstance(target := link.get("url"), str)
-            and isinstance(rel := link.get("rel"), list)
-            and "service-desc" in rel
-            and link.get("type") in OPENAPI_JSON_TYPES
+            if isinstance(target := link.get("url"), str) and link.get("type") in OPENAPI_JSON_TYPES
         ]
         named_specs = [
             url
@@ -328,10 +327,7 @@ class MetadataProbe:
                 and ("f", "json") in parse_qsl(parts.query)
             )
         ]
-        if (
-            not (isinstance(response, FetchResult) and response.truncated)
-            and not parser.interface_overflow
-        ):
+        if not (isinstance(response, FetchResult) and response.truncated) and not incomplete:
             # Only one permitted description is checked. Do not spend that
             # request on YAML when a JSON representation was advertised.
             choices = dict.fromkeys([*preferred, *named_specs])
@@ -431,7 +427,7 @@ class MetadataProbe:
         issues = {}
         for key, item in observations.items():
             if item.outcome == ObservationOutcome.NO_EVIDENCE and (
-                (parser.interface_overflow and key.startswith("agent."))
+                (incomplete and key.startswith("agent."))
                 or (parser.page_link_overflow and key in DISCOVERY_MARKERS)
             ):
                 issues[key] = "incomplete discovery input; absence could not be established"
@@ -577,14 +573,16 @@ def _absolute_interface_links(
     base_url: str,
     values: list[tuple[dict[str, object], set[str]]],
     page_site: str | None,
-) -> tuple[list[dict[str, object]], dict[str, list[str]]]:
+) -> tuple[list[dict[str, object]], dict[str, list[str]], bool]:
     resolved: list[dict[str, object]] = []
+    invalid = False
     classified: dict[str, set[str]] = {
         key: set() for key in (*INTERFACE_PATHS, "agent.oauth_metadata")
     }
     for value, kinds in values:
         url = _http_url(base_url, str(value["href"]))
         if url is None:
+            invalid = True
             continue
         # The same target may have several relations or media types.
         target = _site(url)
@@ -595,7 +593,7 @@ def _absolute_interface_links(
             resolved.append(entry)
         for key in kinds:
             classified[key].add(url)
-    return resolved, {key: sorted(urls) for key, urls in classified.items()}
+    return resolved, {key: sorted(urls) for key, urls in classified.items()}, invalid
 
 
 def _classify_discovery_links(
@@ -676,7 +674,9 @@ def _interface_kinds(href: str, rels: set[str], media_type: str) -> set[str]:
         parsed = urlsplit(href)
     except ValueError:
         return set()
-    path = parsed.path.lower()
+    path = posixpath.normpath(parsed.path.lower())
+    if path.endswith((".css", ".js", ".ico", ".jpg", ".jpeg", ".png", ".svg", ".webp")):
+        return set()
     parts = path.strip("/").split("/")
     # A topic archive isn't an advertised interface, even when its slug
     # exactly names a protocol (as on Simon Willison's site).

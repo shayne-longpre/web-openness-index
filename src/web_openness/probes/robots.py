@@ -5,10 +5,11 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
-from urllib.parse import quote, urljoin
+from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
 from protego import Protego
+from protego._urlpattern import _URLPattern
 
 from web_openness.bots import (
     AI_AGENTS,
@@ -60,15 +61,45 @@ def _product_key(name: str) -> str:
     return "*" if name == "*" else quote(name.lower(), safe="").lower()
 
 
-class _ProductPolicy(Protego):
-    """Compare product names, not substrings of a browser identification string."""
+def _path_octets(value: str, *, pattern: bool = False) -> str:
+    """RFC 9309 §2.2.2-3: decode unreserved escapes only; keep literal * and $ distinct."""
 
-    directory_policy: Protego | None = None
+    def normalize(match: re.Match[str]) -> str:
+        char = chr(int(match[0][1:], 16))
+        if char.isascii() and (char.isalnum() or char in "-._~"):
+            return char
+        return match[0].upper()
+
+    anchor = "$" if pattern and value.endswith("$") else ""
+    safe = "/%?!'();:@&=+," + ("*" if pattern else "")
+    encoded = quote(value.removesuffix(anchor), safe=safe)
+    return re.sub(r"%[0-9A-Fa-f]{2}", normalize, encoded) + anchor
+
+
+_Group = list[tuple[_URLPattern, bool]]
+
+
+class _ProductPolicy(Protego):
+    """Use Protego's glob matcher on the complete path and query, not the path alone."""
+
+    groups: dict[str, list[_Group]]
 
     def can_fetch(self, url: str, user_agent: str) -> bool:
-        if self.directory_policy is not None and url.endswith("/"):
-            return self.directory_policy.can_fetch(url, user_agent)
-        return super().can_fetch(url, user_agent)
+        match = self._get_matching_rule_set(user_agent)
+        if not match or not match.user_agent:
+            return True
+        parts = urlsplit(url)
+        query = "?" + parts.query if "?" in url.partition("#")[0] else ""
+        path = _path_octets((parts.path or "/") + query)
+        # Protego's default URL parser moves terminal $ ahead of the query and
+        # invents an Allow for / from /index.html. Neither applies to this request.
+        matches = (
+            (rule.priority, allowed)
+            for group in self.groups[match.user_agent]
+            for rule, allowed in group
+            if rule.match(path)
+        )
+        return max(matches, default=(0, True))[1]  # longest match; Allow wins a tie
 
     def _get_matching_rule_set(self, user_agent: str) -> _RuleSet | None:
         # Protego's default substring search lets e.g. "bot" override "*" for
@@ -81,12 +112,15 @@ class _ProductPolicy(Protego):
         )
 
 
-def _robots_records(text: str) -> tuple[set[str], list[str], list[str]]:
+def _robots_records(text: str) -> tuple[set[str], dict[str, list[_Group]], list[str]]:
     """Extensions cannot split a group of names before its rules (RFC 9309 §2.2.4)."""
 
     user_agents: set[str] = set()
-    rules: list[str] = []
+    groups: dict[str, list[_Group]] = {}
+    group: _Group = []
+    in_rules = False
     extensions: list[str] = []
+    sitemaps: list[str] = []
     for raw_line in text.splitlines():
         line = raw_line.split("#", maxsplit=1)[0].strip()
         key, separator, value = line.partition(":")
@@ -95,16 +129,32 @@ def _robots_records(text: str) -> tuple[set[str], list[str], list[str]]:
         key, value = key.strip().lower(), value.strip()
         if key == "user-agent" and value:
             user_agents.add(value.lower())
-            line = f"User-agent: {_product_key(value)}"
-            extensions.append(line)
-            rules.append(line)
+            if in_rules:
+                group = []
+                in_rules = False
+            token = _product_key(value)
+            prior = groups.setdefault(token, [])
+            if not prior or prior[-1] is not group:
+                prior.append(group)
+                extensions.append(f"User-agent: {token}")
         elif key in {"allow", "disallow"}:
-            rules.append(line)
-            if extensions and extensions[-1] != "Disallow:":
+            if key == "allow" and value and not value.startswith("/"):
+                continue  # Malformed exceptions cannot grant a visit.
+            if not in_rules:
                 extensions.append("Disallow:")  # preserve the group boundary
-        elif key in {"crawl-delay", "sitemap"}:
+                in_rules = True
+            if value:
+                # Redundant globs must not make a broad exception more specific.
+                value = re.sub(r"\*{2,}", "*", value)
+                if value.startswith("/"):
+                    value = value.removesuffix("*")
+                group.append((_URLPattern(_path_octets(value, pattern=True)), key == "allow"))
+        elif key == "crawl-delay":
             extensions.append(line)
-    return user_agents, rules, extensions
+        elif key == "sitemap":
+            sitemaps.append(line)
+    # A site-wide Sitemap between names must not split their shared Crawl-delay.
+    return user_agents, groups, extensions + sitemaps
 
 
 def _looks_like_robots(text: str, content_type: str) -> bool:
@@ -141,20 +191,13 @@ def _schedulable(delay: float) -> bool:
 
 def parse_robots(text: str) -> ParsedRobots:
     text = text.lstrip("\ufeff")
-    user_agents, rules, extensions = _robots_records(text)
-    policy = _ProductPolicy.parse("\n".join(rules))
-    # Protego adds an implicit Allow for a directory when its index.html is
-    # allowed. A rule about that file alone must not authorize a visit to /.
-    index = re.compile(r"allow\s*:.*?/index\.html$", re.I)
-    if any(index.match(line) for line in rules):
-        policy.directory_policy = _ProductPolicy.parse(
-            "\n".join("Allow:" if index.match(line) else line for line in rules)
-        )
-    extras = _ProductPolicy.parse("\n".join(extensions))
+    user_agents, groups, extensions = _robots_records(text)
+    policy = _ProductPolicy.parse("\n".join(extensions))
+    policy.groups = groups
     crawl_delays = {
         agent: str(delay or 0).removesuffix(".0")
         for agent in user_agents
-        if (delay := extras.crawl_delay(agent)) is not None and math.isfinite(delay) and delay >= 0
+        if (delay := policy.crawl_delay(agent)) is not None and math.isfinite(delay) and delay >= 0
     }
 
     ai_user_agents = tuple(sorted(user_agents & KNOWN_AI_AGENTS))
@@ -162,9 +205,9 @@ def parse_robots(text: str) -> ParsedRobots:
         user_agents=tuple(sorted(user_agents)),
         ai_user_agents=ai_user_agents,
         crawl_delays=dict(sorted(crawl_delays.items())),
-        sitemaps=tuple(sorted(set(extras.sitemaps))),
+        sitemaps=tuple(sorted(set(policy.sitemaps))),
         policy=policy,
-        extensions=extras,
+        extensions=policy,
     )
 
 
@@ -393,5 +436,7 @@ def policy_allows(context: ProbeContext, url: str) -> bool:
         return False  # Another origin needs its own robots policy, including sibling hosts.
     policy = context.shared.get("robots_policy")
     if isinstance(policy, Protego):
-        return policy.can_fetch(url, context.config.user_agent_token)
+        return policy.can_fetch(
+            str(target.copy_with(fragment=None)), context.config.user_agent_token
+        )
     return context.shared.get("robots_allows_followup") is True

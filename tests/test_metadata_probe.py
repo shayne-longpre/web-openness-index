@@ -183,6 +183,13 @@ async def test_generic_alternate_json_is_not_a_feed() -> None:
     assert values["metadata.feeds"].value == ["https://www.example.org/feed.json"]
 
 
+async def test_oversized_feed_url_is_not_a_complete_list() -> None:
+    html = '<link rel="alternate" type="application/atom+xml" href="/' + "x" * 4100 + '">'
+    item = (await MetadataProbe().collect(_context(html)))["metadata.feeds"]
+    assert item.outcome == ObservationOutcome.ERROR
+    assert item.value is None
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "broken_link",

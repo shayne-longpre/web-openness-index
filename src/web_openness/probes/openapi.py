@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from web_openness.client import RequestBudgetExceeded
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
 from web_openness.probes.base import ProbeContext, evidence_from_fetch, observation
+from web_openness.probes.provider_signals import challenge_actions
 from web_openness.probes.robots import policy_allows
 
 
@@ -74,6 +75,8 @@ class OpenAPIProbe:
                 None, Confidence.UNKNOWN, "description outside request budget", skipped=True
             )
         evidence.append(evidence_from_fetch(fetched))
+        if challenge_actions(fetched) != []:
+            return result(None, Confidence.UNKNOWN, "challenged or ambiguous description response")
         if fetched.error or fetched.truncated or fetched.status_code not in {200, 404, 410}:
             return result(None, Confidence.UNKNOWN, "advertised description could not be checked")
         if fetched.status_code == 200:
@@ -85,7 +88,7 @@ class OpenAPIProbe:
                 )
             if (
                 "yaml" in fetched.headers.get("content-type", "").lower()
-                or urlsplit(url).path.endswith((".yaml", ".yml"))
+                or urlsplit(fetched.final_url or url).path.lower().endswith((".yaml", ".yml"))
                 or re.search(rb"(?m)^\s*(?:openapi|swagger)\s*:", fetched.body[:4096])
             ):
                 return result(None, Confidence.UNKNOWN, "YAML representation not verified")

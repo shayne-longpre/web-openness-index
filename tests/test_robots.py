@@ -52,6 +52,27 @@ def test_parse_robots_preserves_declared_agent_for_evidence() -> None:
     assert parsed.user_agents == ("example*bot",)
 
 
+def test_interleaved_sitemap_cannot_drop_a_shared_delay() -> None:
+    parsed = parse_robots(
+        "User-agent: *\nSitemap: https://example.org/map.xml\n"
+        "User-agent: GPTBot\nCrawl-delay: 60\nDisallow: /secret"
+    )
+    assert parsed.sitemaps == ("https://example.org/map.xml",)
+    assert parsed.extensions.crawl_delay("OtherBot") == 60
+    assert parsed.crawl_delays == {"*": "60", "gptbot": "60"}
+    assert not parsed.policy.can_fetch("https://example.org/secret", "OtherBot")
+
+
+def test_redundant_wildcards_do_not_inflate_specificity() -> None:
+    policy = parse_robots(
+        "User-agent: *\nDisallow: /x\nAllow: /***\n"
+        "Disallow: /private\nAllow: /*******te\nAllow: /private/free"
+    ).policy
+    assert not policy.can_fetch("https://example.org/x", "GPTBot")
+    assert not policy.can_fetch("https://example.org/private", "GPTBot")
+    assert policy.can_fetch("https://example.org/private/free", "GPTBot")
+
+
 @pytest.mark.parametrize(
     "rules",
     [
@@ -62,6 +83,8 @@ def test_parse_robots_preserves_declared_agent_for_evidence() -> None:
         "User-agent: GPT*Bot\nAllow: /",
         # Allowing a file is not permission to fetch an unlisted directory.
         "User-agent: *\nDisallow: /\nAllow: /index.html",
+        "User-agent: *\nDisallow: /\nAllow: ***",
+        "User-agent: *\nDisallow: ***",
         # Extensions cannot detach the first name from the following path rules.
         "User-agent: *\nSitemap: https://example.org/map.xml\nUser-agent: GPTBot\nDisallow: /",
         "User-agent: *\nContent-Signal: search=yes\nUser-agent: GPTBot\nDisallow: /",
@@ -118,3 +141,68 @@ def test_directory_and_index_are_separate_even_with_a_named_exception() -> None:
     assert not parsed.policy.can_fetch(root + "index.html", "gptbot")
     assert not parsed.policy.can_fetch(root + "folder/", "x")
     assert parsed.policy.can_fetch(root + "folder/index.html", "x")
+
+
+@pytest.mark.parametrize(
+    ("pattern", "denied", "allowed"),
+    [
+        ("/*?download=1$", "/story?download=1", "/story?download=10"),
+        ("/?q=%E4%BA%AC%E9%83%BD$", "/?q=京都", "/?q=Kyoto"),
+        ("/story?$", "/story?", "/story#?"),
+        ("/work?view=%70rint$", "/work?view=print", "/work?view=print&lang=en"),
+        ("/edition=1$", "/edition=1", "/edition=10"),
+        ("/work;print$", "/work;print", "/work;print/"),
+        ("/%E3%83%84", "/ツ", "/another"),
+        ("/foo%2Fbar", "/foo%2fbar", "/foo/bar"),
+        ("/item%2A$", "/item*", "/item-more"),
+        ("/cost%24", "/cost$", "/cost"),
+    ],
+)
+async def test_exact_path_rules_gate_requests_and_panel_results(
+    pattern: str, denied: str, allowed: str
+) -> None:
+    rules = f"User-agent: *\nDisallow: {pattern}\nUser-agent: GPTBot\nAllow: /"
+    calls = []
+
+    def serve(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text=rules)
+        return httpx.Response(200, html="<p>Story</p>")
+
+    scanner = Scanner(
+        ScanConfig(page_mode=True, request_delay_seconds=0),
+        probes=(RobotsProbe(), HomepageProbe()),
+        transport=httpx.MockTransport(serve),
+    )
+    for path, permitted in ((denied, False), (allowed, True)):
+        result = await scanner.scan("https://example.org" + path)
+        assert not result.errors
+        declared = result.observations["crawler.declared_path_policies"].value
+        assert declared["tokens"] == {"*": permitted, "gptbot": True}
+        assert declared["unmatched"] == {"basis": "wildcard", "allowed": permitted}
+        panel = result.observations["crawler.purpose_policies"].value
+        assert panel["ai_training"]["disallowed"] == ([] if permitted else ["claudebot"])
+    assert [str(u) for u in calls] == [
+        "https://example.org/robots.txt",
+        "https://example.org/robots.txt",
+        "https://example.org" + allowed.partition("#")[0],
+    ]
+
+
+async def test_redirect_policy_checks_the_normalized_request_not_the_location_text() -> None:
+    calls = []
+
+    def serve(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow: /private$")
+        return httpx.Response(302, headers={"Location": "https://example.org/new/../private#x"})
+
+    result = await Scanner(
+        ScanConfig(request_delay_seconds=0),
+        probes=(RobotsProbe(), HomepageProbe()),
+        transport=httpx.MockTransport(serve),
+    ).scan("example.org")
+    assert calls == ["/robots.txt", "/"]
+    assert "RequestPolicyDenied" in result.errors[0].message

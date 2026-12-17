@@ -72,9 +72,10 @@ JAVASCRIPT_REQUIRED = re.compile(
 )
 LOGIN_NOTICE = re.compile(
     r"^(?:you must |please )?(?:log ?in|sign in) to "
-    r"(?:view the secure area|read (?:this|the full) article|continue reading)\b",
+    r"(?:view the secure area|read (?:this|the full) article|continue reading)[.!]?(?: ?\u00d7)?",
     re.I,
 )
+NOTICE_BOUNDARIES = {"p", "div", "section", "aside", "form", "h1", "h2", "h3", "h4", "li"}
 PAID_GATE_HEADING = re.compile(
     r"(?:this (?:post|page) is for paying subscribers only|"
     r"the rest of this (?:resource|article|post|story) is for paid subscribers)[.!]?",
@@ -103,6 +104,7 @@ class PageSignalsHTMLParser(HTMLParser):
         self.has_password = False
         self._inside_form = False
         self.login_notice = False
+        self._login_text = ""
         self.paid_notice = False
         self.purchase_notice = PurchaseNotice()
         self.meter_notice = MeterNotice()
@@ -125,12 +127,16 @@ class PageSignalsHTMLParser(HTMLParser):
         if self.meter_notice.start(tag, values):
             self.purchase_notice.text(UNKNOWN_BRANCH)
             self._cta_heading = False
+            if len(self._login_text) <= 512:
+                self._login_text += UNKNOWN_BRANCH
         if tag in {"template", "svg", "math", "code", "pre"}:
             self._inert.append(tag)
         if self._inert:
             return
         if self.meter_notice.accepts_notice:
             self.purchase_notice.start(tag, values)
+            if tag in NOTICE_BOUNDARIES:
+                self._login_text = ""
         if tag == "form":
             self._inside_form = True
         if tag in {"div", "aside", "section"} and (
@@ -186,6 +192,12 @@ class PageSignalsHTMLParser(HTMLParser):
         tag = tag.lower()
         if not self._inert and self.meter_notice.accepts_notice:
             self.purchase_notice.end(tag)
+            if tag in NOTICE_BOUNDARIES:
+                # Match a complete notice across inline tags, never a fragment of a negation.
+                if len(self._login_text) <= 512:
+                    notice = " ".join(self._login_text.split())
+                    self.login_notice |= bool(LOGIN_NOTICE.fullmatch(notice))
+                self._login_text = ""
         self.meter_notice.end(tag)
         if self._inert:
             if self._inert[-1] == tag:
@@ -216,13 +228,16 @@ class PageSignalsHTMLParser(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         self.meter_notice.data(data)
-        if not self._ignore_text and not self._noscript_depth and not self._inert:
-            text = " ".join(data[:512].split())
-            if self.meter_notice.accepts_notice:
-                self.login_notice |= bool(LOGIN_NOTICE.match(text))
-                self.purchase_notice.text(data)
-                if self._cta_heading:
-                    self._heading_text += data[: 513 - len(self._heading_text)]
+        if (
+            not self._ignore_text
+            and not self._noscript_depth
+            and not self._inert
+            and self.meter_notice.accepts_notice
+        ):
+            self._login_text += data[: 513 - len(self._login_text)]
+            self.purchase_notice.text(data)
+            if self._cta_heading:
+                self._heading_text += data[: 513 - len(self._heading_text)]
         if self._in_json_ld:
             chunk = data[: MAX_JSON_LD_CHARS - self._json_ld_chars]
             self._json_ld_overflow |= len(chunk) < len(data)
@@ -311,10 +326,11 @@ class PageSignalsProbe:
             or parser.json_ld_incomplete
             or (isinstance(response, FetchResult) and response.truncated)
         )
-        if not incomplete and set(structured.accessible_for_free) == {False}:
+        free_incomplete = incomplete or structured.free_unrecognized
+        if not free_incomplete and set(structured.accessible_for_free) == {False}:
             paywall_markers.add("jsonld:isAccessibleForFree=false")
         if (
-            not incomplete
+            not free_incomplete
             and True not in structured.accessible_for_free
             and parser.meter_notice.paid_category(base_url)
         ):
@@ -377,7 +393,8 @@ class PageSignalsProbe:
                 outcome=ObservationOutcome.ERROR,
             )
         if not paywall_markers and (
-            len(set(structured.accessible_for_free)) > 1
+            structured.free_unrecognized
+            or len(set(structured.accessible_for_free)) > 1
             or (incomplete and False in structured.accessible_for_free)
         ):
             observations["human.paywall_detected"] = observation(

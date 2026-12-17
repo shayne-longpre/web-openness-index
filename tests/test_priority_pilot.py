@@ -1,5 +1,8 @@
 """Scanner-level checks, including the observed login redirect without credentials."""
 
+import json
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -18,6 +21,10 @@ from web_openness.probes import (
     "password,notice,redirect,expected",
     [
         (True, "You must login to view the secure area!", True, True),
+        (True, '<a href="#login">Sign in</a> to continue <b>reading</b>.', True, True),
+        (True, "You need not <strong>sign in to continue reading</strong>.", True, None),
+        (True, "Sign in to read this article later, or read it now for free.", True, None),
+        (True, 'Sign in <span amp-access="granted">only</span>to continue reading.', True, None),
         (False, "You must login to view the secure area!", True, None),
         (True, "Log in to comment", True, None),
         (True, "You must login to view the secure area!", False, None),
@@ -63,6 +70,54 @@ async def test_logged_out_redirect(
     ).scan("https://example.org/secure")
     assert requests == ["/robots.txt", "/secure", *(["/login"] if redirect else [])]
     assert scan.observations["human.login_required"].value is expected
+
+
+@pytest.mark.parametrize(
+    "host,fixture,notice",
+    [
+        (
+            "practice.expandtesting.com",
+            "catalog-demo/practice-gate",
+            '<div role="alert"><b>You must login to view the secure area!</b>'
+            "<button></button></div>",
+        ),
+        (
+            "the-internet.herokuapp.com",
+            "catalog-login/demo-login",
+            '<div data-alert>You must login to view the secure area!<a href="#">&times;</a></div>',
+        ),
+    ],
+)
+async def test_saved_login_forms_need_a_complete_notice(
+    host: str, fixture: str, notice: str
+) -> None:
+    # Public reductions of two labeled redirects, plus original bodies when retained.
+    path = Path(__file__).resolve().parents[1] / "data/validation" / (fixture + "-inputs.json")
+    bodies = [notice + '<form><input type="password"></form>']
+    if path.is_file():
+        page = json.loads(path.read_text())[-1]
+        assert page["final_url"] == f"https://{host}/login"
+        bodies.append(page["text"])
+
+    for body in bodies:
+
+        def respond(request: httpx.Request, html: str = body) -> httpx.Response:
+            if request.url.path == "/robots.txt":
+                return httpx.Response(404)
+            if request.url.path == "/secure":
+                return httpx.Response(302, headers={"Location": "/login"})
+            assert request.url.path == "/login"
+            return httpx.Response(200, html=html)
+
+        for limit, outcome in ((12, "error"), (1_000_000, "observed")):
+            scan = await Scanner(
+                ScanConfig(page_mode=True, request_delay_seconds=0, max_response_bytes=limit),
+                probes=(RobotsProbe(), HomepageProbe(), ResponseProbe()),
+                transport=httpx.MockTransport(respond),
+            ).scan(f"https://{host}/secure")
+            login = scan.observations["human.login_required"]
+            assert login.outcome == outcome
+            assert login.value is (True if outcome == "observed" else None)
 
 
 @pytest.mark.parametrize(

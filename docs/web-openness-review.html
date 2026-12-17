@@ -1619,7 +1619,24 @@
     <div class="source-line">docs/mvp-review.md · <a href="#top">Back to top</a></div>
     <h2 id="mvp-review--what-can-we-say-about-access">What can we say about access?</h2>
 <p><strong>16 December 2026 · 20 of 20 first-release measures are Ready for a pilot.</strong> A page can be readable, ask AI trainers to stay away and advertise a tool to agents, all at once. Report these separately. Do not average them into a ranking.</p>
-<p><a href="access-atlas.html#first-release">First release</a> · <a href="#mvp-review--five-new-checks">Five new checks</a> · <a href="#signals">Full table</a> · <a href="#validation">How a field earns Ready</a></p>
+<p><a href="access-atlas.html">Compare pages</a> · <a href="access-atlas.html#first-release">Eight questions</a> · <a href="access-atlas.html#checks">Twenty checks</a> · <a href="#validation">How a field earns Ready</a></p>
+<h3 id="mvp-review--the-most-useful-comparison">The most useful comparison</h3>
+<p>Keep the URL, visit and unit of evidence together. We <a href="../validation/page-pairs.json">replayed 30 pages from 22 hosts</a>, each with the rules file from that visit. No new requests. Four non-200 pages are test controls, not publisher refusals. This is a test set, not a survey.</p>
+<ul>
+<li><strong>The GTM Directory</strong> excluded both training names on its AI policy page but linked to an MCP resource. Finding a link does not tell us whether a tool works.</li>
+<li><strong>New Scientist</strong> excluded the same eight names on two articles. Only one declared that it was not free. Neither used the separate subscription flag.</li>
+<li><strong>Kasada</strong> excluded none of the ten names at its homepage while asking that content not be used for training. Fetching and reuse are different decisions.</li>
+</ul>
+<p>The <a href="../scripts/replay_page_pairs.py">replay</a> requires a unique matching URL and verifies the retained bodies. We count same-site machine links, including API documentation, separately from feeds. MCP and agent-card counts include examples on other sites. No page content, cookies or payment credentials are published. <a href="../tests/test_page_pairs.py">Tests</a> cross-check the 14 pages in the separate link trial and replay original responses when present.</p>
+<h3 id="mvp-review--what-is-missing">What is missing?</h3>
+<p>The 20 checks are enough for a first descriptive pilot. Group them into eight questions; keep delivery and cookie names as context. Before adding another provider or scoring a site, close these gaps:</p>
+<ol>
+<li><strong>Which part of the site?</strong> Pair each homepage with a work chosen before collection. At Calendar, MDN and Simon Willison’s site, <a href="../validation/access-panel.json">saved rules</a> excluded no panel names at the root but nine or ten at another path. Compare paths without visiting excluded pages. Report missing works and refusals.</li>
+<li><strong>What could a reader finish?</strong> Compare logged-out article text with publisher-labeled full and preview versions. Include languages beyond English, consent prompts, scripts and meters. Record “unknown” when a notice alone cannot settle it. Do not spend a quota.</li>
+<li><strong>What use, at what price?</strong> Keep declarations apart from enforcement. <a href="https://arxiv.org/abs/2407.14933" target="_blank" rel="noopener noreferrer">Consent in Crisis</a> documents disagreement between access policies. We now retain three response headers in the existing diagnostics: <a href="https://www.ietf.org/archive/id/draft-ietf-aipref-attach-05.html" target="_blank" rel="noopener noreferrer">Content-Usage</a> (draft), <a href="https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/" target="_blank" rel="noopener noreferrer">TDM-Reservation</a> and <a href="https://developers.cloudflare.com/changelog/product/ai-crawl-control/" target="_blank" rel="noopener noreferrer">Crawler-Price</a>. These are bounded strings, tested locally, not legal judgments or validated prices. Older captures did not record them. Next check response, page and site-wide scopes against one another.</li>
+<li><strong>Can software actually use it?</strong> Distinguish a link, a valid public description, sign-in, payment and a successful read. <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp" target="_blank" rel="noopener noreferrer">Browser tools</a> can also appear in a user&#39;s session without an API link. Test only on controlled sites with read-only tasks. <a href="https://arxiv.org/abs/2607.14447" target="_blank" rel="noopener noreferrer">A controlled assistant study</a> illustrates why server logs, rather than visible answers, are needed to establish visits.</li>
+</ol>
+<p>For a trend, repeat a preselected sample by rank and sector. Freeze the ten names, parser version, path and collection conditions, and reprocess both dates with the same rules. Show attrition and unknowns alongside changes. Do not count a newly supported header as a change by a publisher.</p>
 <h3 id="mvp-review--what-to-report">What to report</h3>
 <table>
 <thead>
@@ -5855,7 +5872,8 @@ make check
     <h2 id="readme--web-openness-observatory">Web Openness Observatory</h2>
 <p>We study how websites allow, restrict, and describe access to their public content. The scanner checks a site&#39;s homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.</p>
 <p><a href="access-atlas.html">Open the Access Atlas</a> · <a href="#start">Start here</a> · <a href="#signals">Signal table</a> · <a href="#publisher-validation">Six priority signals: latest evidence</a></p>
-<p>Download the atlas HTML and open it in a browser; it works offline. It compares what logged-out readers can read, which bots a site allows, and what interfaces it advertises. The <a href="access-atlas.html#evidence">signal progress table</a> groups fields by access question, shows how many are Ready, and opens to the evidence for each. All 20 first-release measures are Ready for a pilot. See the <a href="#mvp-review">MVP audit</a>. The <a href="web-openness-review.html">validation handbook</a> has the full test reports. Rebuild the atlas with <code>python3 scripts/build_atlas.py</code>.</p>
+<p>Download the atlas HTML and open it offline. <a href="access-atlas.html#compare">Compare 30 selected pages</a> from 22 hosts: what the reader receives, which crawlers the rules exclude, and which machine links the page advertises. These are test cases, not a sample of the web.</p>
+<p><a href="access-atlas.html#first-release">Eight questions</a> organize the <a href="access-atlas.html#checks">20 pilot-ready checks</a>. Open a check for its definition, comparisons and misses. The <a href="access-atlas.html#evidence">full registry</a> includes diagnostics. See the <a href="#mvp-review">audit and next priorities</a> and <a href="web-openness-review.html">validation handbook</a>. Rebuild with <code>python3 scripts/build_atlas.py</code>.</p>
 <h3 id="readme--what-works-today">What works today</h3>
 <p>The Python collector has code paths for 116 fields, a resumable batch runner, and CSV/JSON exports. These are <strong>not 116 validated measures of openness</strong>: some are diagnostics, hints, or duplicates. <strong>72 fields have matching live comparisons; 55 are Ready within defined scopes</strong> (<a href="#mvp-review">first-release audit</a>). The <a href="#signals">signal table</a> separates code availability, live checks, and maturity.</p>
 <p>Choose sites from the <a href="#site-index">ranked site catalog</a>: 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.</p>
@@ -6013,7 +6031,7 @@ uv run web-openness scan https://your-domain.example --json
     <h2 id="plots--plots-to-make">Plots to make</h2>
 <h3 id="plots--the-original-dashboard-in-miniature">The original dashboard, in miniature</h3>
 <p>The <a href="https://github.com/shayne-longpre/web-openness-index/blob/8e31fd0/README.md" target="_blank" rel="noopener noreferrer">original proposal</a> asked who can access a site, under what conditions, through which interfaces, and how that changes. Its hypothesis was that some sites might become harder to crawl while offering more structured access to agents. That is a question, not a finding.</p>
-<p>Start with a <strong>dated site comparison</strong>. A row is a site; a column answers one access question. These are <a href="../validation/labels-2026-11-29-ai-root.json">real rules</a> from November 28–29, 2026 and <a href="#access-report">feed evidence</a>, not a representative sample.</p>
+<p>The <a href="access-atlas.html">Atlas</a> now compares 30 page visits across 22 hosts, including test controls. Use the <a href="access-atlas.html#rules">crawler view</a> to compare paths and popularity bands.\n\nStart with a <strong>dated site comparison</strong>. A row is a site; a column answers one access question. These are <a href="../validation/labels-2026-11-29-ai-root.json">real rules</a> from November 28–29, 2026 and <a href="#access-report">feed evidence</a>, not a representative sample.</p>
 <table>
 <thead>
 <tr>
@@ -6296,8 +6314,9 @@ configured.</li>
 <p>Direct HTTP redirects are refused when the destination&#39;s robots permission is unknown; one
 origin&#39;s policy does not authorize another origin. Robots retrieval is the bootstrap exception,
 but still checks the cease list and destination safety. Browser requests also require known
-same-origin permission; denied assets can make rendering incomplete. Keep browser collection
-opt-in and small. See the <a href="#live">latest checks and limits</a>.</p>
+same-origin permission. The optional Chromium worker checks page and asset redirects and
+blocks methods other than GET and HEAD. A blocked resource may change the rendered text.
+Keep the worker isolated; browser interception is not a network sandbox. See the <a href="#live">latest checks and limits</a>.</p>
 <p>The checked-in smoke set is diagnostic and is not a research sample or ranking. Exact behavior and
 limits can change as detectors are validated; each released dataset must identify the collector and
 configuration version it used.</p>

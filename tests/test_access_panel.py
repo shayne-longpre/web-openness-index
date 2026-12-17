@@ -33,6 +33,14 @@ async def test_access_panel(case: dict[str, Any]) -> None:
         assert hashlib.sha256(original["text"].encode()).hexdigest() == case["original_sha256"]
         bodies.append(original["text"])
     for body in bodies:
+        if urlsplit(case["url"]).path != "/":
+            from web_openness.probes.robots import parse_robots
+
+            root = str(httpx.URL(case["url"]).copy_with(path="/"))
+            policy = parse_robots(body).policy
+            assert case["root_denied"] == [
+                t for names in PANEL.values() for t in names if not policy.can_fetch(root, t)
+            ]
 
         def respond(request: httpx.Request, text: str = body) -> httpx.Response:
             assert request.url.path == "/robots.txt"
@@ -102,6 +110,7 @@ async def test_usage_preferences_are_not_fetchers_or_site_wide_bans() -> None:
     text = (
         "User-agent: *\nAllow: /\n"
         "User-agent: __usage_ai-training\nUser-agent: Google-Extended\n"
+        "User-agent: Applebot-Extended\n"
         "Disallow: /articles/\nAllow: /articles/free/\n"
     )
     scanner = Scanner(
@@ -115,7 +124,13 @@ async def test_usage_preferences_are_not_fetchers_or_site_wide_bans() -> None:
             "*": True,
             "__usage_ai-training": allowed,
             "google-extended": allowed,
+            "applebot-extended": allowed,
         }
+        categories = obs["crawler.bot_categories"].value
+        for token in ("google-extended", "applebot-extended"):
+            assert categories["tokens"][token] == "policy_token"
+            assert categories["operator_purposes"][token]["kind"] == "policy_only"
+            assert token in obs["crawler.ai_specific_user_agents"].value
         assert obs["crawler.purpose_policies"].value["ai_training"]["disallowed"] == []
         assert obs["crawler.content_signals"].value == {}
 

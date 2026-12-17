@@ -9,7 +9,7 @@ from collections.abc import Iterable
 
 from web_openness.client import MAX_COOKIE_NAMES, MAX_STORED_HEADER_CHARS, FetchResult
 from web_openness.models import Confidence, Observation
-from web_openness.probes.base import evidence_from_fetch, observation
+from web_openness.probes.base import evidence_from_fetch, evidence_from_request, observation
 
 
 def _fastly_cache_node(value: str) -> bool:
@@ -136,18 +136,27 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
     challenge_sources = []
     uncertain_action = False
     cookie_limit = False
+    evidence = []
     for result in responses:
+        cookie_limit |= len(result.cookie_names) >= MAX_COOKIE_NAMES
+        if result.status_code is None:
+            # A redirect or retry can set cookies before the next connection fails.
+            prior = next((r for r in result.attempts if r.status_code is not None), None)
+            if prior and result.cookie_names:
+                source = evidence_from_request(
+                    prior, note="cookie names from this request chain; final fetch failed"
+                )
+                checked.append((_markers(result, []), source))
+            continue
         # A body read can fail after the headers arrived. Keep their markers;
         # a failure before a response supplies no such evidence.
-        if result.status_code is None or (
-            result.error and not result.headers and not result.cookie_names
-        ):
+        if result.error and not result.headers and not result.cookie_names:
             continue
-        cookie_limit |= len(result.cookie_names) >= MAX_COOKIE_NAMES
         source = evidence_from_fetch(
             result,
             note="final headers; cookie names may come from any redirect or retry in this fetch",
         )
+        evidence.append(source)
         actions = challenge_actions(result)
         checked.append((_markers(result, actions or []), source))
         if actions != []:
@@ -156,11 +165,12 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
             challenge_sources.append(source)
     if not checked:
         return {}
-    evidence = [source for _, source in checked]
     weaker = {"response_cookie_fingerprints", "bot_management_hints", "load_balancer_hints"}
     values = {}
     for key in checked[0][0]:
         items = set.union(*(markers[key] for markers, _ in checked))
+        if not evidence and not items:
+            continue
         # The bounded name list can conceal a later marker, including on redirects.
         if key in weaker and cookie_limit and not items:
             values[f"infrastructure.{key}"] = observation(
@@ -183,6 +193,8 @@ def provider_observations(responses: Iterable[FetchResult]) -> dict[str, Observa
             + ("; cookie-name limit reached" if key in weaker and cookie_limit else ""),
             evidence=[source for markers, source in checked if markers[key]] or evidence,
         )
+    if not evidence:
+        return values
     values["infrastructure.cdn_hints"] = values["infrastructure.cdn"]
     if uncertain_action:
         confidence, method = Confidence.UNKNOWN, "conflicting or incomplete challenge header"

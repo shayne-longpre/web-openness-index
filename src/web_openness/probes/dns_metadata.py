@@ -372,12 +372,16 @@ def _edge_service_hints(canonical_name: str | None) -> list[str]:
 
 
 def _tollbit_alias(cname: _DNSLookup, nameservers: _DNSLookup, addresses: _DNSLookup) -> str | None:
-    return (
-        _first(cname.values)
-        or cname.canonical_name
-        or addresses.canonical_name
-        or nameservers.canonical_name
+    # CNAME gives the first hop; the resolver may follow it further for A or NS.
+    # Preserve a provider name seen at either end, without another lookup.
+    aliases = (
+        _first(cname.values),
+        cname.canonical_name,
+        addresses.canonical_name,
+        nameservers.canonical_name,
     )
+    first = next((name for name in aliases if name), None)
+    return next((name for name in aliases if _tollbit_named(name, ())), first)
 
 
 def _tollbit_named(alias: str | None, nameservers: tuple[str, ...]) -> bool:

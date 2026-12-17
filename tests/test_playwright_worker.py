@@ -19,6 +19,7 @@ def browser_api(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     page = SimpleNamespace(
         url="https://example.org/",
         main_frame=object(),
+        on=MagicMock(),
         is_closed=MagicMock(return_value=False),
         goto=AsyncMock(return_value=SimpleNamespace(status=200)),
         evaluate=AsyncMock(side_effect=[{}, {"documentChars": 100, "visibleTextChars": 50}]),
@@ -40,6 +41,7 @@ def browser_api(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     )
     api = ModuleType("playwright.async_api")
     api.Error = FakePlaywrightError  # type: ignore[attr-defined]
+    api.Response = object  # type: ignore[attr-defined]
     api.Route = object  # type: ignore[attr-defined]
     api.async_playwright = lambda: manager  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "playwright", ModuleType("playwright"))
@@ -65,7 +67,9 @@ async def test_adapter_does_not_silence_abort_failure_on_live_page(
 ) -> None:
     browser_api.gate.authorize.side_effect = BrowserPolicyError("request denied")
     route = SimpleNamespace(
-        request=SimpleNamespace(url="https://example.org/", is_navigation_request=lambda: False),
+        request=SimpleNamespace(
+            url="https://example.org/", method="GET", is_navigation_request=lambda: False
+        ),
         abort=AsyncMock(side_effect=FakePlaywrightError("abort failed while page is open")),
     )
 
@@ -129,7 +133,9 @@ async def test_pending_route_after_transfer_close_preserves_budget_error(
     browser_api.page.close.side_effect = close
     closed = FakePlaywrightError("Target page, context or browser has been closed")
     route = SimpleNamespace(
-        request=SimpleNamespace(url="https://example.org/", is_navigation_request=lambda: False),
+        request=SimpleNamespace(
+            url="https://example.org/", method="GET", is_navigation_request=lambda: False
+        ),
         abort=AsyncMock(side_effect=closed),
         continue_=AsyncMock(side_effect=closed),
     )
