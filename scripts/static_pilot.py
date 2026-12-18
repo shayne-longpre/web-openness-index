@@ -108,6 +108,8 @@ def receipt(result):
         "cookie_names": result.cookie_names,
         "text": result.text if keep else "",
     }
+    if result.safe_redirect:
+        saved["safe_redirect"] = result.safe_redirect
     # Preserve original bytes if decoding would break hash verification on replay.
     if keep and saved["text"].encode() != result.body:
         saved["body_b64"] = base64.b64encode(result.body).decode("ascii")

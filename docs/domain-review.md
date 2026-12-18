@@ -50,6 +50,16 @@ uv run python scripts/study.py report data/validation/wave-1/results.jsonl --pla
 
 Create `data/validation/wave-1/STOP` to pause; review any rate limits and opt-outs before resuming. The collector skips prior claims, including partial records. Once stopped, `uv run python scripts/wave_report.py` rebuilds the reports **without network access**. Use the read-only audit above while collection is active.
 
+## Redirect recovery
+
+The original wave recorded all 1,000 entries. We could interpret crawler rules for **235** domains (206 files, 29 confirmed absent) and read complete homepage HTML for **141**. The collector saw 405 rules redirects and 44 homepage redirects. It saved the status but not the destination. Five names cross a public or private suffix boundary when adding www; one response had no usable redirect. The [narrow follow-up](../scripts/recover_redirects.py) covers only the other **443** domains.
+
+We recheck the sampled host’s rules first. Follow at most one redirect: HTTPS between the bare name and its own www, or a limited homepage path such as `/fr/`. A redirected rules file must still be `/robots.txt`. The destination host gets its own policy check, connection and label evidence. A rules redirect to www lets us measure the www homepage if allowed; it does **not** establish that the original homepage redirects there. No queries, credentials, arbitrary paths, other tenants, automatic retries or second hops. Budget: at most four requests across both hosts, with the same shared pacing and stop controls.
+
+Read `data/validation/wave-1-redirects/progress.md` for changes over the original 1,000. The [report](../scripts/recovery_report.py) counts each domain at most once per measure, separates other hosts and landing paths, and keeps the first wave unchanged. Its `recovered.jsonl` records observations under the host actually measured. Never substitute a www policy for a missing bare-host decision. An unknown result is not evidence of refusal.
+
+The two runs share a lock. A `STOP` file in either directory pauses recovery. Check the cause before resuming. Completed captures are never requested again; an incomplete claim needs manual inspection. Future captures retain only [validated, non-sensitive destinations](../src/web_openness/redirects.py), not raw Location headers.
+
 ## Source notes · December 17, 2026
 
 - [Dir Bear Domain Index](https://huggingface.co/datasets/directorybear/bear-rank-1m/tree/15f8fec77de59561c856b36ed9dfa3cbaa9dee8f), [Dir Bear](https://dirbear.com), September 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): 855 exact matches, including 161 “General.” Categories and selected tags were mapped to our taxonomy. [Hipo university domains](https://github.com/Hipo/university-domains-list/tree/90b1067126ef2726fb087b965dae5991a5a9777b): 22 exact matches. Counts overlap.

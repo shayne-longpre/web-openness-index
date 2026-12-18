@@ -11,6 +11,7 @@ import httpx
 from web_openness.config import ScanConfig
 from web_openness.models import RequestRecord
 from web_openness.politeness import SQLitePolitenessStore, parse_retry_after, politeness_key
+from web_openness.redirects import recovery_url
 from web_openness.safety import URLSafetyError, validate_public_url
 
 STORED_HEADERS = {
@@ -86,6 +87,7 @@ class FetchResult:
     deferred_until: datetime | None = None
     # Multiple X-Robots-Tag lines can have different scopes; never comma-join them.
     robots_tags: tuple[str, ...] = ()
+    safe_redirect: str | None = None
 
     @property
     def text(self) -> str:
@@ -307,6 +309,7 @@ class SiteClient:
         truncated = False
         error: str | None = None
         next_url: str | None = None
+        safe_redirect = None
         transient = False
         retry_after_seconds: float | None = None
         robots_tags: tuple[str, ...] = ()
@@ -324,6 +327,9 @@ class SiteClient:
                 http_version = response.http_version
                 if response.next_request is not None:
                     next_url = str(response.next_request.url)
+                    locations = response.headers.get_list("location")
+                    if len(locations) == 1:
+                        safe_redirect = recovery_url(attempt_url, locations[0])
                 if status_code in {429, 503}:
                     transient = True
                     retry_after_seconds = parse_retry_after(response.headers.get("retry-after"))
@@ -380,6 +386,7 @@ class SiteClient:
                 attempts=(record,),
                 cookie_names=cookie_names,
                 robots_tags=robots_tags,
+                safe_redirect=safe_redirect,
             ),
             next_url=next_url,
             transient=transient,

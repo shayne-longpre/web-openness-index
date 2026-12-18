@@ -22,6 +22,7 @@ from web_openness.probes.base import ProbeContext
 from web_openness.probes.provider_signals import challenge_actions
 from web_openness.probes.static_access import StaticAccessProbe
 from web_openness.reader_access import choose_work
+from web_openness.redirects import recovery_url
 from web_openness.study_pages import describe_page
 
 if __package__:
@@ -128,7 +129,7 @@ def excluded(policy, url):
     return [bot for bots in PANEL.values() for bot in bots if not policy.can_fetch(url, bot)]
 
 
-async def analyze(visit, *, classify=False):
+async def analyze(visit, *, classify=False, landing=None):
     rows, host = visit["requests"], visit["host"]
     origin = "https://" + host
     report = {"host": host, "end": visit["end"], "status": [r["status"] for r in rows]}
@@ -136,8 +137,12 @@ async def analyze(visit, *, classify=False):
         report["dispatches"] = len(visit["dispatch"])
     if not rows:
         return report
-    if len(rows) > 1 and rows[1]["url"] != origin + "/":
-        raise ValueError("the first page must be the reviewed root")
+    if landing is not None:
+        if not landing.startswith("/") or recovery_url(origin + "/", landing) != origin + landing:
+            raise ValueError("invalid homepage landing")
+        report["landing"] = landing
+    if len(rows) > 1 and rows[1]["url"] != origin + (landing or "/"):
+        raise ValueError("the first page must be the reviewed root or approved landing")
     ctx = ProbeContext(host, origin, CONFIG, SavedVisit(rows))
     robots = await RobotsProbe().collect(ctx)
     if rows[0]["status"] == 200 and not rows[0]["truncated"]:
@@ -192,7 +197,7 @@ async def analyze(visit, *, classify=False):
                 p["classification"] = homepage_evidence(html, host)
             if len(html) > MAX_DOCUMENT_CHARS or "\ufffd" in html:
                 p["selection_limited"] = True
-            candidate = choose_work(html, row["url"])
+            candidate = choose_work(html, row["url"]) if not landing else None
             if candidate:
                 report["work_url_sha256"] = hashlib.sha256(candidate.encode()).hexdigest()
                 report["work_excludes"] = excluded(policy, candidate)
@@ -203,7 +208,7 @@ async def analyze(visit, *, classify=False):
         meta = await MetadataProbe().collect(ctx)
         details = describe_page(ctx, meta, seed="page-v1", limit=3)
         p["profile"] = details.pop("profile")
-        if key == "home":
+        if key == "home" and "pages" in details:
             pages = details.pop("pages")
             p["shortlist"] = {
                 **details,
