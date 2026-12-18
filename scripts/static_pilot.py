@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import base64
 import gzip
 import hashlib
 import json
@@ -67,7 +68,12 @@ def frame():
 
 def receipt(result):
     # Private replay data; no cookies, raw authentication challenges or general header dump.
-    return {
+    keep = not result.error and (
+        result.requested_url.endswith("/robots.txt")
+        or result.headers.get("content-type", "").partition(";")[0].strip().lower()
+        in {"text/html", "application/xhtml+xml"}
+    )
+    saved = {
         "url": result.requested_url,
         "status": result.status_code,
         "error": result.error.partition(":")[0] if result.error else None,
@@ -100,24 +106,23 @@ def receipt(result):
         },
         "robots_tags": result.robots_tags,
         "cookie_names": result.cookie_names,
-        "text": result.text
-        if not result.error
-        and (
-            result.requested_url.endswith("/robots.txt")
-            or result.headers.get("content-type", "").split(";")[0].strip().lower()
-            in {"text/html", "application/xhtml+xml"}
-        )
-        else "",
+        "text": result.text if keep else "",
     }
+    # Preserve original bytes if decoding would break hash verification on replay.
+    if keep and saved["text"].encode() != result.body:
+        saved["body_b64"] = base64.b64encode(result.body).decode("ascii")
+        saved["text"] = ""
+    return saved
 
 
-async def visit(host, transport, choose, row):
+async def visit(host, transport, choose, row, *, config=None):
+    config = config or CONFIG
     origin = "https://" + host
     cease = CeaseList.load(CEASE)
     if cease.blocks(host):
         return {"host": host, "end": "opt_out", "requests": []}
-    async with SiteClient(CONFIG, transport=transport) as client:
-        ctx = ProbeContext(host, origin, CONFIG, client)
+    async with SiteClient(config, transport=transport) as client:
+        ctx = ProbeContext(host, origin, config, client)
         rules = origin + "/robots.txt"
 
         def allowed(url):
@@ -135,6 +140,8 @@ async def visit(host, transport, choose, row):
         home = ctx.shared["homepage_response"]
         row["requests"].append(receipt(home))
         row["end"] = "home"
+        if choose is None:
+            return row
         if not ctx.shared.get("homepage_html") or home.truncated or home.status_code != 200:
             return row
         if any(re.search(r"\b(?:nofollow|none)\b", tag, re.I) for tag in home.robots_tags):
@@ -167,7 +174,9 @@ class PilotStopped(Exception):
 class Pace:
     """Limit aggregate traffic at dispatch; per-site delays also apply upstream."""
 
-    def __init__(self):
+    def __init__(self, directory=None, *, interval=2.5):
+        self.directory = directory or OUT
+        self.interval = interval
         self.lock = asyncio.Lock()
         self.next_start = 0
         self.limits = 0
@@ -176,9 +185,9 @@ class Pace:
         async with self.lock:
             while (delay := self.next_start - time.monotonic()) > 0:
                 await asyncio.sleep(delay)
-            if (OUT / "STOP").exists() or self.limits >= 2:
+            if (self.directory / "STOP").exists() or self.limits >= 2:
                 raise PilotStopped
-            self.next_start = time.monotonic() + 2.5
+            self.next_start = time.monotonic() + self.interval
 
 
 class PacedTransport(httpx.AsyncHTTPTransport):
@@ -188,6 +197,9 @@ class PacedTransport(httpx.AsyncHTTPTransport):
         self.dispatch = []
         self.next_host = 0
 
+    async def prepare(self, request):
+        return request
+
     async def handle_async_request(self, request):
         if (
             request.method != "GET"
@@ -196,14 +208,19 @@ class PacedTransport(httpx.AsyncHTTPTransport):
             or {"cookie", "authorization", "proxy-authorization"} & request.headers.keys()
         ):
             raise RuntimeError("Expected anonymous HTTPS GET")
+        outgoing = await self.prepare(request)
         await asyncio.sleep(max(0, self.next_host - time.monotonic()))
         await self.pace.wait()
         # A complaint may have arrived during a crawl delay or global pause.
         if CeaseList.load(CEASE).blocks(request.url.host):
             raise PilotStopped
         self.dispatch.append(datetime.now(UTC).isoformat())
-        self.next_host = time.monotonic() + CONFIG.request_delay_seconds
-        response = await super().handle_async_request(request)
+        # Last-moment opt-out checks can take time. Anchor both deadlines to
+        # actual dispatch, not to when a queue slot was reserved.
+        now = time.monotonic()
+        self.pace.next_start = now + self.pace.interval
+        self.next_host = now + CONFIG.request_delay_seconds
+        response = await super().handle_async_request(outgoing)
         if response.status_code == 429:
             self.pace.limits += 1
             self.pace.next_start = time.monotonic() + 60

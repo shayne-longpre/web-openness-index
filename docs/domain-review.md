@@ -33,6 +33,23 @@ Use `reviewed_topic` for subject, `label_status` for evidence or `candidate_kind
 
 **Before dispatch:** review eligibility separately. Never substitute easier sites, infer a block from missing data, or treat a shared host as one publication. At collection time, compare labels with page titles and structured metadata from the planned requests. Retain discrepancies alongside the frozen labels. For publication, compare the 322 reference-backed cases with the broader set and report unknowns by rank.
 
+## First-wave collection
+
+This one-off diagnostic keeps all 1,000 entries. We set aside 36 possible adult-content domains for offline review. Each other host can receive two anonymous HTTPS requests: `robots.txt`, then the exact homepage if permitted. A 404 or 410 means no rules file. Redirects, ambiguous challenges and failed checks stay unknown. No redirects, retries, sign-ins, scripts, articles or paid content. A homepage is not a test of an article paywall.
+
+**Read the run.** The private folder `data/validation/wave-1/` contains `progress.md` (refreshed every ten records and at exit), `coverage.json` (counts by rank), `results.jsonl` (one reduced record per completed entry) and `augmented-plan.json` (provisional additions). Keep captures, logs and raw metadata local. The retained headers cover only part of the provider and authentication checks. Missing markers do not establish absence.
+
+**Interpret new labels.** Require an exact-root structured declaration supporting both fields, or matching distinct metadata cues. One title or a partial match is a hint. Preserve conflicts for review. Use the frozen plan for the baseline and the augmented copy for sensitivity analysis. Homepage availability affects which labels improve; compare unknowns by rank before drawing conclusions.
+
+```sh
+uv run python scripts/wave_audit.py data/catalogs/wave-1-reviewed.json data/validation/wave-1
+uv run python scripts/study.py report data/validation/wave-1/results.jsonl --plan data/validation/wave-1/augmented-plan.json --by reviewed_function --weights equal
+```
+
+**Operate the run.** [Collection](../scripts/first_wave.py) checks the exact local plan digest, cease list and public addresses. Review five entries, then 25, before proceeding to 1,000 with `--through`. Never reset existing captures. Three workers share one dispatch clock. After 95 entries, we increased the global interval from 2.5 to 2.75 seconds and anchored it after the last opt-out check. Wait at least ten seconds per host; honor longer delays or defer. A 429 pauses dispatch for a minute. A second in one invocation or ten consecutive visits without an HTTP status stops the run.
+
+Create `data/validation/wave-1/STOP` to pause; review any rate limits and opt-outs before resuming. The collector skips prior claims, including partial records. Once stopped, `uv run python scripts/wave_report.py` rebuilds the reports **without network access**. Use the read-only audit above while collection is active.
+
 ## Source notes · December 17, 2026
 
 - [Dir Bear Domain Index](https://huggingface.co/datasets/directorybear/bear-rank-1m/tree/15f8fec77de59561c856b36ed9dfa3cbaa9dee8f), [Dir Bear](https://dirbear.com), September 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): 855 exact matches, including 161 “General.” Categories and selected tags were mapped to our taxonomy. [Hipo university domains](https://github.com/Hipo/university-domains-list/tree/90b1067126ef2726fb087b965dae5991a5a9777b): 22 exact matches. Counts overlap.

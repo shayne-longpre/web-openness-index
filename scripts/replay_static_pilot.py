@@ -1,6 +1,7 @@
 """Offline only: replay the fixed sample, emitting no page text, links or header values."""
 
 import asyncio
+import base64
 import gzip
 import hashlib
 import json
@@ -66,7 +67,11 @@ class SavedVisit:
         if row["url"] != url:
             raise ValueError("request differs from saved visit")
         headers = row["headers"].copy()
-        body = row["text"].encode()
+        body = (
+            base64.b64decode(row["body_b64"], validate=True)
+            if "body_b64" in row
+            else row["text"].encode()
+        )
         media = headers.get("content-type", "").partition(";")[0].strip().lower()
         retained = not row["error"] and (
             url.endswith("/robots.txt") or media in {"text/html", "application/xhtml+xml"}
@@ -123,7 +128,7 @@ def excluded(policy, url):
     return [bot for bots in PANEL.values() for bot in bots if not policy.can_fetch(url, bot)]
 
 
-async def analyze(visit):
+async def analyze(visit, *, classify=False):
     rows, host = visit["requests"], visit["host"]
     origin = "https://" + host
     report = {"host": host, "end": visit["end"], "status": [r["status"] for r in rows]}
@@ -181,6 +186,10 @@ async def analyze(visit):
             continue
         html = ctx.shared["homepage_html"]
         if key == "home":
+            if classify:
+                from web_openness.homepage_labels import homepage_evidence
+
+                p["classification"] = homepage_evidence(html, host)
             if len(html) > MAX_DOCUMENT_CHARS or "\ufffd" in html:
                 p["selection_limited"] = True
             candidate = choose_work(html, row["url"])
