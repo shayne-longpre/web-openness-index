@@ -59,4 +59,5 @@ Browser rendering, archive lookup, and cache revalidation are optional. See [liv
 | [Contributing](CONTRIBUTING.md) | Setup, checks, pull requests |
 | [Analysis and plots](docs/plots.md) | Useful outputs without a composite score |
 | [Study design](docs/study.md) | Select 1k–100k domains, shortlist pages and compare weights offline |
+| [First 1,000 domains](docs/domain-review.md) | Which sites have evidence for both function and topic? |
 | [Deployment](docs/deployment.md) | Identity, network controls, and operating limits |
