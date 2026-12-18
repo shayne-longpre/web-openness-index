@@ -9,6 +9,11 @@ const require = createRequire(import.meta.url);
 const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
+  ['study', 'Choose sites, pages and weights', 'docs/study.md'],
+  ['static-reuse', 'Where reuse declarations stop', 'docs/readiness-reuse.md'],
+  ['static-agents', 'Machine links and API descriptions', 'docs/readiness-agent-static.md'],
+  ['static-reader', 'Article evidence and reading limits', 'docs/reader-benchmark.md'],
+  ['static-pilot', '250 sites: findings, new checks and limits', 'docs/static-pilot.md'],
   ['mvp-review', 'First release: what to measure and what still needs checking', 'docs/mvp-review.md'],
   ['technical-release', 'First-release measures: evidence and limits', 'docs/readiness-technical.md'],
   ['paywall-transfer', 'A hard wall, an offer and a meter', 'docs/paywall-transfer.md'],

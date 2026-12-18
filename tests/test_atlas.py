@@ -204,9 +204,9 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
                 == f"{int(100 * nready / total + 0.5)}% complete"
             )
             assert score.locator("span").inner_text() == f"{nready} of {total} Ready"
-        assert counted == 114
+        assert counted == 118
         assert (
-            page.locator("#guide-total").inner_text() == "48% complete · 55 of 114 measures Ready"
+            page.locator("#guide-total").inner_text() == "50% complete · 59 of 118 measures Ready"
         )
         view("checks")
         assert visible.count() == 20

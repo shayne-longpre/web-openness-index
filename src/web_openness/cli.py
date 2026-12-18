@@ -129,6 +129,9 @@ def _add_scan_options(parser: argparse.ArgumentParser) -> None:
         default=Path("data/snapshots"),
         help="snapshot root (default: data/snapshots)",
     )
+    parser.add_argument("--study-dir", type=Path, help="private page shortlists; no extra requests")
+    parser.add_argument("--study-seed", default="page-v1")
+    parser.add_argument("--study-pages", type=int, default=1, help="shortlist 1-10 links per root")
     parser.add_argument("--user-agent", default=DEFAULT_USER_AGENT)
     parser.add_argument("--request-budget", type=int, default=8)
     parser.add_argument("--request-delay", type=float, default=1.0)
@@ -192,6 +195,9 @@ def _scan_config(args: argparse.Namespace) -> ScanConfig:
         archive_policy=ArchivePolicy(enabled=args.archive),
         cache_validation_enabled=args.validate_cache,
         page_mode=args.page,
+        study_dir=args.study_dir,
+        study_seed=args.study_seed,
+        study_pages=args.study_pages,
     )
 
 

@@ -1,9 +1,13 @@
 # Technical measures validated for the first study
 
-16 December 2026. Each row describes one observable fact. None tests what another visitor would receive.
+17 December 2026. Each row describes one observable fact. None tests what another visitor would receive.
 
 | Ready field | What we can report | Evidence and boundary |
 | --- | --- | --- |
+| `human.article_evidence` | Paragraphs in one marked article or a strongly identified main region, primary-work free flags and supported English notices. | [59 saved pages](reader-benchmark.md), including two first-pass differences. Not visibility, completeness or reader entitlement. |
+| `crawler.reuse_declarations` | Absolute License links in robots.txt and Content Signals enclosed by both Cloudflare section markers. | [21 saved sites](readiness-reuse.md). Prices, other license formats and vocabulary versions remain exploratory. No permission inferred. |
+| `agent.access_declarations` | Supported static links in HTML and HTTP headers. | [18 saved pages](readiness-agent-static.md). Not WebMCP execution, card contents or endpoint availability. |
+| `agent.api_operations` | Inline OpenAPI 3.1 JSON GET/POST counts with inherited or explicitly cleared security. | [149 operations across two specs and two unavailable controls](readiness-agent-static.md). Other dialects, methods and security patterns remain experimental. |
 | `human.paywall_detected` | Paid notices, work declarations, purchase prompts or software clues in the returned markup. | [Fresh hard wall and open controls](paywall-transfer.md), plus [older replays](reader-followup.md). Neither a reader’s actual balance nor enforcement is measured. |
 | `economic.subscription_required` | Explicit subscription declaration for the identifiable work in static JSON-LD. | [Evolve and New Scientist](subscription-transfer.md), [niconico](readiness-subscription.md) and an [archived course pair](../validation/subscription-course-pair.json). Absence is not false. |
 | `infrastructure.challenge_response` | Cloudflare challenge header, AWS Challenge with 202, or AWS CAPTCHA with 405. | [Operator evidence](challenge-controls.md) and live controls. The ordinary AWS figure permits an AWS-only comparison, not a conclusion about other providers. |

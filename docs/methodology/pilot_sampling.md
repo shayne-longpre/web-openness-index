@@ -1,5 +1,7 @@
 # Choosing domains
 
+For the current nested 1k → 10k → 100k plans, page shortlists and reweighting, start with [the study guide](../study.md). The method below is for a manually stratified frame.
+
 Use two lists for different purposes:
 
 1. **Validation cases:** websites chosen because their relevant features are known. Include different implementations and clear negatives. These test detectors, not population prevalence.

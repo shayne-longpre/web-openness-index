@@ -175,7 +175,8 @@
     "infrastructure.cache_headers": {
       "label": "What caching instructions were sent?",
       "access": [
-        "context"
+        "context",
+        "archive"
       ],
       "kind": "Observation",
       "answers": "Age, Cache-Control, CF-Cache-Status and X-Cache values, when present"
@@ -360,7 +361,7 @@
         "ai-search"
       ],
       "kind": "Declaration",
-      "answers": "Index, follow, preview or AI-use instructions by audience / none found / unknown. Not actual search visibility."
+      "answers": "Index, follow, preview or AI-use instructions by audience. Passage exclusions are distinct from page rules."
     },
     "crawler.robots_exists": {
       "label": "Is a crawler-rules file available?",
@@ -476,7 +477,8 @@
         "ai-search",
         "ai-training",
         "agent",
-        "archive"
+        "archive",
+        "web-search"
       ],
       "kind": "Declaration",
       "answers": "Declared sitemap URLs / none"
@@ -484,12 +486,7 @@
     "crawler.homepage_policy_allowed": {
       "label": "Do the rules allow our scanner at the homepage?",
       "access": [
-        "crawler",
-        "ai-search",
-        "ai-training",
-        "agent",
-        "web-search",
-        "user-requested"
+        "crawler"
       ],
       "kind": "Declaration",
       "answers": "Allowed / disallowed / unknown for our scanner at the root path"
@@ -503,7 +500,7 @@
       "answers": "Counts by HTTP status; includes redirects and retries"
     },
     "crawler.http_403_frequency": {
-      "label": "How often did requests get a forbidden response?",
+      "label": "How often did our scanner’s requests across all paths get a forbidden response?",
       "access": [
         "crawler"
       ],
@@ -511,7 +508,7 @@
       "answers": "403 count / response count / fraction; unknown with no responses"
     },
     "crawler.http_429_frequency": {
-      "label": "How often did requests get a rate-limit response?",
+      "label": "How often did our scanner’s requests across all paths get a rate-limit response?",
       "access": [
         "crawler"
       ],
@@ -726,7 +723,8 @@
       "access": [
         "crawler",
         "ai-search",
-        "agent"
+        "agent",
+        "web-search"
       ],
       "kind": "Observation",
       "answers": "Recognized XML sitemap / 404 or 410 absence / unknown"
@@ -736,7 +734,8 @@
       "access": [
         "crawler",
         "ai-search",
-        "agent"
+        "agent",
+        "web-search"
       ],
       "kind": "Observation",
       "answers": "HTTP status for this one sitemap candidate"
@@ -746,7 +745,8 @@
       "access": [
         "crawler",
         "ai-search",
-        "agent"
+        "agent",
+        "web-search"
       ],
       "kind": "Observation",
       "answers": "Page list (urlset) / sitemap index / absent / unknown"
@@ -756,7 +756,8 @@
       "access": [
         "crawler",
         "ai-search",
-        "agent"
+        "agent",
+        "web-search"
       ],
       "kind": "Observation",
       "answers": "Whole-number count, including zero; not site-wide page count"
@@ -766,7 +767,8 @@
       "access": [
         "crawler",
         "ai-search",
-        "agent"
+        "agent",
+        "web-search"
       ],
       "kind": "Observation",
       "answers": "Whole-number count, including zero; child files are not fetched"
@@ -836,7 +838,8 @@
       "access": [
         "crawler",
         "ai-search",
-        "agent"
+        "agent",
+        "web-search"
       ],
       "kind": "Declaration",
       "answers": "One resolved URL / no declaration / conflict or invalid input"
@@ -866,7 +869,8 @@
       "access": [
         "crawler",
         "ai-search",
-        "agent"
+        "agent",
+        "web-search"
       ],
       "kind": "Declaration",
       "answers": "OpenSearch-description URL / no link / inconclusive; search not exercised"
@@ -1107,6 +1111,44 @@
       ],
       "kind": "Observation",
       "answers": "Unchanged (304) / returned representation / other response / unavailable; optional"
+    },
+    "human.article_evidence": {
+      "label": "How much article text arrived, and is there an access notice?",
+      "access": [
+        "human",
+        "browser-agent"
+      ],
+      "kind": "Observation",
+      "answers": "Paragraphs: substantial / short / none / unknown. Free declaration and access notice separately. A preview can be long."
+    },
+    "agent.access_declarations": {
+      "label": "Does the page offer tools or guides to software?",
+      "access": [
+        "agent",
+        "browser-agent"
+      ],
+      "kind": "Declaration",
+      "answers": "Static links to guides, tools, alternative formats or sign-in information. Form and card details are experimental. No tool was run."
+    },
+    "agent.api_operations": {
+      "label": "What requests does the published API describe?",
+      "access": [
+        "agent"
+      ],
+      "kind": "Declaration",
+      "answers": "OpenAPI 3.1 GET and POST counts: inherited sign-in rules / explicitly cleared. Other cases are experimental."
+    },
+    "crawler.reuse_declarations": {
+      "label": "Do the rules point to a license or use a managed template?",
+      "access": [
+        "crawler",
+        "ai-training",
+        "ai-search",
+        "agent",
+        "web-search"
+      ],
+      "kind": "Declaration",
+      "answers": "License link / marked Cloudflare preference / both / neither / unknown. Prices and other terms are experimental. No permission inferred."
     }
   }
 }

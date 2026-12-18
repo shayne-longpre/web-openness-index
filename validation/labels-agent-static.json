@@ -1,0 +1,177 @@
+{
+  "declarations": {
+    "docs.langchain.com": {
+      "discovery": [
+        "agent_card",
+        "api_catalog",
+        "llms_bundle",
+        "llms_guide",
+        "markdown_alternate",
+        "mcp_descriptor",
+        "skills_index"
+      ],
+      "scope": "complete",
+      "why": "A response header lists both cards, the API and skills catalogs, two guides and Markdown. Repetition in HTML adds no second category."
+    },
+    "docs.stripe.com": {
+      "discovery": [
+        "llms_guide",
+        "markdown_alternate",
+        "skills_index"
+      ],
+      "scope": "partial",
+      "why": "The skills path is advertised as service metadata. The two guide links occur before the HTML cap."
+    },
+    "www.postman.com": {
+      "discovery": [
+        "llms_guide",
+        "markdown_alternate"
+      ],
+      "scope": "complete",
+      "why": "HTML advertises an absolute plain-text guide and Markdown. A product page about API catalogs is not a catalog."
+    },
+    "docs.slack.dev": {
+      "discovery": [
+        "llms_guide",
+        "markdown_alternate"
+      ],
+      "scope": "complete",
+      "why": "Alternate plain-text guide in HTML; alternate Markdown in the response header."
+    },
+    "developers.cloudflare.com": {
+      "discovery": [
+        "agent_manifest",
+        "llms_guide",
+        "markdown_alternate"
+      ],
+      "scope": "complete",
+      "why": "The header advertises an agent manifest, a plain-text guide and Markdown."
+    },
+    "huggingface.co": {
+      "discovery": [
+        "agent_manifest",
+        "ai_catalog",
+        "api_catalog"
+      ],
+      "scope": "complete",
+      "why": "Agent manifest, AI catalog and API catalog are separate. The first two also appear in HTML."
+    },
+    "supabase.com": {
+      "discovery": [
+        "ai_catalog",
+        "api_catalog",
+        "markdown_alternate"
+      ],
+      "scope": "complete",
+      "why": "The header names both catalogs, the page advertises Markdown."
+    },
+    "docs.cohere.com": {
+      "discovery": [
+        "api_catalog",
+        "llms_guide",
+        "markdown_alternate"
+      ],
+      "scope": "complete",
+      "why": "The same guide and Markdown are advertised in two places. The API catalog is separate."
+    },
+    "docs.digitalocean.com": {
+      "discovery": [
+        "api_catalog",
+        "llms_guide",
+        "markdown_alternate"
+      ],
+      "scope": "complete",
+      "why": "The guide, API catalog and Markdown are all present in the response header."
+    },
+    "docs.netlify.com": {
+      "discovery": [
+        "llms_guide"
+      ],
+      "scope": "complete",
+      "why": "Two ordinary anchors point directly to the guide. Neither carries a special relation."
+    },
+    "vercel.com": {
+      "discovery": [
+        "ai_catalog",
+        "api_catalog",
+        "skills_index"
+      ],
+      "scope": "partial",
+      "why": "Both catalogs and the skills index are in the header. Long HTML prevents a complete inventory."
+    },
+    "www.telegraph.co.uk": {
+      "discovery": [
+        "agent_manifest",
+        "ai_catalog",
+        "api_catalog",
+        "auth_guide",
+        "llms_guide",
+        "mcp_descriptor",
+        "skills_index"
+      ],
+      "scope": "headers",
+      "why": "The payment response offers seven machine routes. Only headers are eligible; this is not a successful page retrieval."
+    },
+    "www.kasada.io": {
+      "discovery": [
+        "api_catalog",
+        "auth_guide",
+        "oauth_resource",
+        "skills_index"
+      ],
+      "scope": "complete",
+      "why": "The header distinguishes the authentication guide from protected-resource metadata."
+    },
+    "svelte.dev": {
+      "discovery": [],
+      "scope": "complete",
+      "why": "No qualifying discovery relations or direct guide links."
+    },
+    "www.rfc-editor.org": {
+      "discovery": [],
+      "scope": "complete",
+      "why": "Document navigation does not advertise a recognized discovery route."
+    },
+    "kubernetes.io": {
+      "discovery": [],
+      "scope": "complete",
+      "why": "Links to ordinary documents do not qualify as declarations."
+    },
+    "www.npr.org": {
+      "discovery": [],
+      "scope": "unavailable",
+      "why": "The HTML exceeds the parser budget; an apparent zero is not a usable negative."
+    },
+    "www.etsy.com": {
+      "discovery": [],
+      "scope": "unavailable",
+      "why": "The 403 response supplies no usable page."
+    }
+  },
+  "operations": {
+    "ask-earth": {
+      "inherited_get": 25,
+      "cleared_get": 2,
+      "inherited_post": 0,
+      "why": "27 GETs. Two explicitly reset security; the other 25 inherit one scheme."
+    },
+    "vike": {
+      "inherited_get": 114,
+      "cleared_get": 0,
+      "inherited_post": 8,
+      "why": "121 paths, including one with GET and POST. All operations inherit a choice of two schemes."
+    },
+    "domain-data": {
+      "inherited_get": null,
+      "cleared_get": null,
+      "inherited_post": null,
+      "why": "The advertised JSON description returned 404. A count of zero operations would be incorrect."
+    },
+    "flow-data": {
+      "inherited_get": null,
+      "cleared_get": null,
+      "inherited_post": null,
+      "why": "Nine examples in code blocks, no eligible same-origin specification link. No description requested."
+    }
+  }
+}

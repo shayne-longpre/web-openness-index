@@ -14,6 +14,10 @@ Keep the URL, visit and unit of evidence together. We [replayed 30 pages from 22
 
 The [replay](../scripts/replay_page_pairs.py) requires a unique matching URL and verifies the retained bodies. We count same-site machine links, including API documentation, separately from feeds. MCP and agent-card counts include examples on other sites. No page content, cookies or payment credentials are published. [Tests](../tests/test_page_pairs.py) cross-check the 14 pages in the separate link trial and replay original responses when present.
 
+## What changed after this review?
+
+The [250-site diagnostic](static-pilot.md) tested homepage–work pairs, article text, machine-readable reuse terms and agent discovery. [Four supporting checks](readiness-technical.md) now have scoped evidence from saved responses. Keep the original 20 fixed for comparisons. [Choose a sample and weights](study.md) before the next wave.
+
 ## What is missing?
 
 The 20 checks are enough for a first descriptive pilot. Group them into eight questions; keep delivery and cookie names as context. Before adding another provider or scoring a site, close these gaps:
@@ -34,7 +38,7 @@ For a trend, repeat a preselected sample by rank and sector. Freeze the ten name
 | Agents · 6/6 | Advertised feeds, recognized OpenAPI descriptions, candidate tool links, MCP resources, agent cards and TollBit DNS clues | Whether a tool works or an agent must pay |
 | Delivery · 1/1 | Four families of delivery-network markers on recorded responses | A network’s presence does not prove a block |
 
-The full registry has 116 fields, including two duplicates. **55 of 114 are Ready** for their documented claims. The older [ten difficult measures](publisher-validation.md) are a separate set, now 8/10. Do not add these counts.
+The full registry has 120 fields, including two duplicates. **59 of 118 are Ready** for their documented claims. The older [ten difficult measures](publisher-validation.md) are a separate set, now 8/10. Do not add these counts.
 
 ## What changed
 

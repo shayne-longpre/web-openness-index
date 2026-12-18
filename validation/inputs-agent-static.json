@@ -1,0 +1,170 @@
+{
+  "docs.langchain.com": {
+    "source": "static-pilot-2026-12-17/docs.langchain.com.json.gz",
+    "page": "https://docs.langchain.com/",
+    "date": "2026-12-17",
+    "sha256": "4f7a66469609d8f42f80d74cb307857f88cbf2e875b7923ac8433c4d05edd0d3",
+    "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\", </.well-known/api-catalog>; rel=\"api-catalog\", </.well-known/mcp/server-card.json>; rel=\"mcp-server-card\", </.well-known/agent-card.json>; rel=\"agent-card\", </.well-known/agent-skills/index.json>; rel=\"agent-skills\", </index.md>; rel=\"alternate\"; type=\"text/markdown\""
+  },
+  "docs.stripe.com": {
+    "source": "static-pilot-2026-12-17/docs.stripe.com.json.gz",
+    "page": "https://docs.stripe.com/",
+    "date": "2026-12-17",
+    "sha256": "d2c255f53eeb97b112846ea0f820aa5711563b9549881f25faec17ce5932948c",
+    "link": "</.well-known/skills/index.json>; rel=\"service-meta\"",
+    "oversize": true,
+    "html": "<link rel=\"alternate\" type=\"text/markdown\" href=\"https://docs.stripe.com/.md\"><a href=\"/llms.txt\"></a>"
+  },
+  "www.postman.com": {
+    "source": "static-pilot-2026-12-17/www.postman.com.json.gz",
+    "page": "https://www.postman.com/",
+    "date": "2026-12-17",
+    "sha256": "9d0a52df48ebd9bc60c2b35c06bb9e67f352439c56d16b6509f00002616f1e4a",
+    "html": "<link rel=\"alternate\" type=\"text/markdown\" href=\"https://www.postman.com/home.md\"><link rel=\"describedby\" type=\"text/plain\" href=\"https://www.postman.com/llms.txt\"><a href=\"/product/api-catalog/\"></a>"
+  },
+  "docs.slack.dev": {
+    "source": "static-pilot-2026-12-17/docs.slack.dev.json.gz",
+    "page": "https://docs.slack.dev/",
+    "date": "2026-12-17",
+    "sha256": "9b2a36fd8d64c5b734fcd2a797a852cd1f682f270ff821b5fa67c2b72898bbfc",
+    "link": "</index.md>; rel=\"alternate\"; type=\"text/markdown\"",
+    "html": "<link rel=\"alternate\" href=\"/llms.txt\" type=\"text/plain\">"
+  },
+  "developers.cloudflare.com": {
+    "source": "static-pilot-2026-12-17/developers.cloudflare.com.json.gz",
+    "page": "https://developers.cloudflare.com/",
+    "date": "2026-12-17",
+    "sha256": "66500047c574d1ab9aedf58102565893a99ea9efb0c1d1a1f2b3fde118a83fa6",
+    "link": "<https://developers.cloudflare.com/.well-known/ard.json>; rel=\"ard\", <https://developers.cloudflare.com/llms.txt>; rel=\"describedby\"; type=\"text/plain\", <https://developers.cloudflare.com/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+  },
+  "huggingface.co": {
+    "source": "static-pilot-2026-12-17/huggingface.co.json.gz",
+    "page": "https://huggingface.co/",
+    "date": "2026-12-17",
+    "sha256": "2720d90952b3284f8d113259976ec3359f83f8fbd3ad1534f055888cbae4b3db",
+    "link": "</.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\", </.well-known/ard.json>; rel=\"ard\"; type=\"application/ld+json\", </.well-known/api-catalog>; rel=\"api-catalog\""
+  },
+  "supabase.com": {
+    "source": "static-pilot-2026-12-17/supabase.com.json.gz",
+    "page": "https://supabase.com/",
+    "date": "2026-12-17",
+    "sha256": "5c262e553b7becbb3adc49db91d42a7c5ba67c44101fcdfb7ba14f17ecc78c7e",
+    "link": "</.well-known/api-catalog>; rel=\"api-catalog\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"",
+    "html": "<link rel=\"alternate\" href=\"https://supabase.com/index.md\" type=\"text/markdown\">"
+  },
+  "docs.cohere.com": {
+    "source": "static-pilot-2026-12-17/docs.cohere.com.json.gz",
+    "page": "https://docs.cohere.com/",
+    "date": "2026-12-17",
+    "sha256": "0640b554c13297c10ca76cf8a0e0717944534b92dd672b292f61c47e905e52ae",
+    "link": "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\", </.well-known/api-catalog>; rel=\"api-catalog\""
+  },
+  "docs.digitalocean.com": {
+    "source": "static-pilot-2026-12-17/docs.digitalocean.com.json.gz",
+    "page": "https://docs.digitalocean.com/",
+    "date": "2026-12-17",
+    "sha256": "e3b244763494fb501bde1839140960aeca105f53de7e02043c7c55da720168f1",
+    "link": "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </.well-known/api-catalog>; rel=\"api-catalog\", </index.html.md>; rel=\"alternate\"; type=\"text/markdown\""
+  },
+  "docs.netlify.com": {
+    "source": "static-pilot-2026-12-17/docs.netlify.com.json.gz",
+    "page": "https://docs.netlify.com/",
+    "date": "2026-12-17",
+    "sha256": "d4cd6c3b23fdefbd612100c0e066cb6fe482ef15de22b65c7be6d3857243500a",
+    "html": "<a href=\"/llms.txt\"></a><a href=\"/llms.txt\"></a>"
+  },
+  "vercel.com": {
+    "source": "static-pilot-2026-12-17/vercel.com.json.gz",
+    "page": "https://vercel.com/",
+    "date": "2026-12-17",
+    "sha256": "a7b7685c9ed92c17470afbf308e81e2e15c1a0e694364ac65791d6185aa0368b",
+    "link": "</.well-known/api-catalog>; rel=\"api-catalog\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\", </.well-known/agent-skills/index.json>; rel=\"agent-skills\"; type=\"application/json\"",
+    "oversize": true
+  },
+  "www.telegraph.co.uk": {
+    "source": "static-pilot-2026-12-17/www.telegraph.co.uk.json.gz",
+    "page": "https://www.telegraph.co.uk/",
+    "date": "2026-12-17",
+    "sha256": "89f8591c3b96b6aae98a88264e6207fbc2bdd01297c3a5083b0943b863d33835",
+    "link": "</.well-known/agent-skills/index.json>; rel=\"help\"; type=\"application/json\", </.well-known/ard.json>; rel=\"ard\"; type=\"application/json\", </.well-known/ai-catalog.json>; rel=\"describedby\"; type=\"application/ai-catalog+json\", </mcp/server-card>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </agents.txt>; rel=\"help\"; type=\"text/plain\", </agents.json>; rel=\"describedby\"; type=\"application/json\", </llms.txt>; rel=\"help\"; type=\"text/plain\", </auth.md>; rel=\"help\"; type=\"text/markdown\", </.well-known/api-catalog>; rel=\"api-catalog\"; type=\"application/linkset+json\"",
+    "status": 402
+  },
+  "www.kasada.io": {
+    "source": "dec16-panel-pages/kasada-html-inputs.json",
+    "page": "https://www.kasada.io/",
+    "date": "2026-12-17",
+    "sha256": "599ccafc3eac2d7084754c1b03159ce94bded56cf9d907f2373e5aefc0a4a6d6",
+    "link": "</auth.md>; rel=\"auth-md\", </.well-known/agent-skills/index.json>; rel=\"agent-skills\", </.well-known/api-catalog>; rel=\"api-catalog\", </.well-known/oauth-protected-resource>; rel=\"oauth-protected-resource\""
+  },
+  "svelte.dev": {
+    "source": "static-pilot-2026-12-17/svelte.dev.json.gz",
+    "page": "https://svelte.dev/",
+    "date": "2026-12-17",
+    "sha256": "920c024b64af9a8d21d6f69c5c9ba97257d819707d516eb0c408faed8e324e72",
+    "html": "<link rel=\"manifest\" href=\"/manifest.json\"><link rel=\"search\" href=\"/opensearch.xml\">"
+  },
+  "www.rfc-editor.org": {
+    "source": "static-pilot-2026-12-17/www.rfc-editor.org.json.gz",
+    "page": "https://www.rfc-editor.org/",
+    "date": "2026-12-17",
+    "sha256": "825ed22e19a2928b65b13d5b795ee23d3079bc8de7ae35af5df93a336980c9a5",
+    "html": "<link rel=\"stylesheet\" href=\"https://static.ietf.org/fonts/inter/import.css\">"
+  },
+  "kubernetes.io": {
+    "source": "static-pilot-2026-12-17/kubernetes.io.json.gz",
+    "page": "https://kubernetes.io/",
+    "date": "2026-12-17",
+    "sha256": "2b56438c07d3370161c42ee04e3ab4d2d523df487107935f94ecb6d8ebec9fb8",
+    "html": "<a href=\"https://queue.acm.org/detail.cfm\"></a>"
+  },
+  "www.npr.org": {
+    "source": "static-pilot-2026-12-17/www.npr.org.json.gz",
+    "page": "https://www.npr.org/",
+    "date": "2026-12-17",
+    "sha256": "da673eae3790c6b909b702a8d1199a011e705f698fb7b0ff468e73a6133ed22c",
+    "oversize": true
+  },
+  "www.etsy.com": {
+    "source": "static-pilot-2026-12-17/www.etsy.com.json.gz",
+    "page": "https://www.etsy.com/",
+    "date": "2026-12-17",
+    "sha256": "1b7bf522a29ee8c1eefe1e61c03a0276c35fc3ecc626afb7f251c82831761291",
+    "status": 403
+  },
+  "ask-earth": {
+    "source": "catalog-specs/ask-earth-inputs.json",
+    "page": "https://asktheearth.fortitude-omnis.group/developers/",
+    "date": "2026-11-30",
+    "sha256": "0519b32382a658fcde848cd6f8635c03fb39def8f8e34994b3d271a1de737ca4",
+    "description": "https://asktheearth.fortitude-omnis.group/developers/openapi.json",
+    "description_status": 200,
+    "spec": {"openapi":"3.1.0","info":{"title":"API","version":"1"},"security":[{"s0":[]}],"paths":{"/1":{"get":{"security":[]}},"/2":{"get":{"security":[]}},"/3":{"get":{}},"/4":{"get":{}},"/5":{"get":{}},"/6":{"get":{}},"/7":{"get":{}},"/8":{"get":{}},"/9":{"get":{}},"/10":{"get":{}},"/11":{"get":{}},"/12":{"get":{}},"/13":{"get":{}},"/14":{"get":{}},"/15":{"get":{}},"/16":{"get":{}},"/17":{"get":{}},"/18":{"get":{}},"/19":{"get":{}},"/20":{"get":{}},"/21":{"get":{}},"/22":{"get":{}},"/23":{"get":{}},"/24":{"get":{}},"/25":{"get":{}},"/26":{"get":{}},"/27":{"get":{}}}},
+    "html": "<a href=\"openapi.json\"></a>"
+  },
+  "domain-data": {
+    "source": "catalog-specs/domain-data-inputs.json",
+    "page": "https://www.opendomaindata.org/developers",
+    "date": "2026-11-30",
+    "sha256": "13ee285a0a68db21ec6ff6ed0d687ab7e8c4f9adb5df6256e751fb7737b3b1bc",
+    "description": "https://www.opendomaindata.org/openapi.json",
+    "description_status": 404,
+    "html": "<a href=\"/openapi.json\"></a>"
+  },
+  "vike": {
+    "source": "catalog-specs-extra/vike-inputs.json",
+    "page": "https://vike.io/data/api",
+    "date": "2026-11-30",
+    "sha256": "96b71ec5a8013d548a5aef825bc1480a8301769f4a7cb96d86265d18c888822a",
+    "description": "https://vike.io/data/openapi.json",
+    "description_status": 200,
+    "spec": {"openapi":"3.1.0","info":{"title":"API","version":"1"},"security":[{"s0":[]},{"s1":[]}],"paths":{"/1":{"get":{}},"/2":{"get":{}},"/3":{"get":{}},"/4":{"get":{}},"/5":{"get":{}},"/6":{"get":{}},"/7":{"get":{}},"/8":{"get":{}},"/9":{"get":{}},"/10":{"get":{}},"/11":{"get":{}},"/12":{"get":{}},"/13":{"get":{}},"/14":{"get":{}},"/15":{"post":{}},"/16":{"get":{}},"/17":{"get":{}},"/18":{"get":{}},"/19":{"get":{}},"/20":{"get":{}},"/21":{"get":{}},"/22":{"get":{}},"/23":{"get":{}},"/24":{"get":{}},"/25":{"get":{}},"/26":{"get":{}},"/27":{"get":{}},"/28":{"get":{}},"/29":{"get":{}},"/30":{"get":{}},"/31":{"get":{}},"/32":{"get":{}},"/33":{"get":{}},"/34":{"get":{}},"/35":{"get":{}},"/36":{"get":{}},"/37":{"get":{}},"/38":{"get":{}},"/39":{"get":{}},"/40":{"get":{}},"/41":{"get":{}},"/42":{"get":{}},"/43":{"get":{}},"/44":{"get":{}},"/45":{"get":{}},"/46":{"get":{}},"/47":{"get":{}},"/48":{"get":{}},"/49":{"get":{}},"/50":{"get":{}},"/51":{"get":{}},"/52":{"get":{}},"/53":{"get":{}},"/54":{"get":{}},"/55":{"get":{}},"/56":{"get":{}},"/57":{"get":{}},"/58":{"get":{}},"/59":{"get":{}},"/60":{"get":{}},"/61":{"get":{}},"/62":{"get":{}},"/63":{"get":{}},"/64":{"get":{}},"/65":{"get":{}},"/66":{"get":{}},"/67":{"get":{}},"/68":{"get":{}},"/69":{"get":{}},"/70":{"get":{}},"/71":{"get":{}},"/72":{"get":{}},"/73":{"get":{}},"/74":{"get":{}},"/75":{"get":{}},"/76":{"get":{}},"/77":{"get":{}},"/78":{"get":{}},"/79":{"get":{}},"/80":{"get":{}},"/81":{"get":{}},"/82":{"get":{}},"/83":{"get":{}},"/84":{"get":{}},"/85":{"get":{},"post":{}},"/86":{"post":{}},"/87":{"post":{}},"/88":{"get":{}},"/89":{"post":{}},"/90":{"post":{}},"/91":{"post":{}},"/92":{"get":{}},"/93":{"post":{}},"/94":{"get":{}},"/95":{"get":{}},"/96":{"get":{}},"/97":{"get":{}},"/98":{"get":{}},"/99":{"get":{}},"/100":{"get":{}},"/101":{"get":{}},"/102":{"get":{}},"/103":{"get":{}},"/104":{"get":{}},"/105":{"get":{}},"/106":{"get":{}},"/107":{"get":{}},"/108":{"get":{}},"/109":{"get":{}},"/110":{"get":{}},"/111":{"get":{}},"/112":{"get":{}},"/113":{"get":{}},"/114":{"get":{}},"/115":{"get":{}},"/116":{"get":{}},"/117":{"get":{}},"/118":{"get":{}},"/119":{"get":{}},"/120":{"get":{}},"/121":{"get":{}}}},
+    "html": "<link href=\"/data/openapi.json\" rel=\"service-desc\" type=\"application/vnd.oai.openapi+json\">"
+  },
+  "flow-data": {
+    "source": "catalog-specs-extra/flow-data-inputs.json",
+    "page": "https://flowdata.one/en/help/flowdata-start/flowdata-api-documentation-and-openapi",
+    "date": "2026-11-30",
+    "sha256": "da42f6b4643492b60a77e60a51ccb68f072e1415547b77aac8863a141ad4389a",
+    "html": "<code>/docs/openapi.json</code>"
+  }
+}

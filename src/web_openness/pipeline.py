@@ -39,8 +39,10 @@ from web_openness.probes import (
 from web_openness.probes.base import Probe, ProbeContext, observation
 from web_openness.probes.http_attempts import summarize_http_attempts
 from web_openness.probes.robots import policy_allows
+from web_openness.probes.static_access import StaticAccessProbe
 from web_openness.safety import validate_public_url
 from web_openness.signals import PROBE_SIGNALS
+from web_openness.study_pages import save_shortlist
 
 DEFAULT_PROBES: tuple[Probe, ...] = (
     NetworkProbe(),
@@ -52,6 +54,7 @@ DEFAULT_PROBES: tuple[Probe, ...] = (
     MetadataProbe(),
     OpenAPIProbe(),
     PageSignalsProbe(),
+    StaticAccessProbe(),
     PolicySignalsProbe(),
     BrowserProbe(),
     WellKnownProbe(),
@@ -227,4 +230,6 @@ class Scanner:
                 requests=client.records,
                 errors=context.errors,
             )
+            if self.config.study_dir and client.deferred_until is None:
+                save_shortlist(self.config.study_dir, snapshot, context)
             return ScanOutcome(snapshot=snapshot, deferred_until=client.deferred_until)

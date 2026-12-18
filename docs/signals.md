@@ -1,15 +1,19 @@
 # Signal table
 
-This is the full 116-field registry, not 116 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.
+This is the full 120-field registry, not 120 independent measures of openness. Names match snapshot keys so a reader can find the result without translating labels.
 
-**Code exists** answers whether a collector path is implemented. **Live checked** answers whether recorded, independently inspected website examples support it; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
+**Code exists** answers whether a collector path is implemented. **Live checked** answers whether independently inspected responses from real sites support it, including offline replays; N means validation is missing or has known mismatches, not that code is absent. **Maturity** describes the claim's limits: MVP, Limited, Alias, or Ready; see [the criteria](validation.md).
 
-Current totals: **116 code paths, 72 fields with matching live comparisons, 55 Ready**. [First-release scope and audit](mvp-review.md) · [Progress by access type](access-atlas.html#evidence) · [Validation history](validation.md).
+Current totals: **120 code paths, 76 fields with reviewed website comparisons, 59 Ready**. [First-release scope and audit](mvp-review.md) · [Progress by access type](access-atlas.html#evidence) · [Validation history](validation.md).
 
 Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost**, **Preservation**, **Context** (infrastructure), and **Diagnostic** (explaining collection). Keep context and diagnostics, but do not count them as openness scores. Browser/archive/cache checks are opt-in. HTML findings concern the homepage by default. With `--page`, they concern the selected `target_url`, including legacy `homepage_*` keys; they never describe the whole site.
 
 | Signal Name | Group | What is it? | How to Measure | Code exists | Live checked | Maturity |
 | --- | --- | --- | --- | :---: | :---: | --- |
+| `human.article_evidence` | Humans | How much article text arrived alongside access notices? | Count marked paragraphs, free flags and supported English notices separately. Even a long preview may be incomplete. | Y | Y | Ready |
+| `crawler.reuse_declarations` | Policy | Do the rules link to a license or contain a managed preference? | Identify absolute License links and labeled Cloudflare sections. Prices and other terms are experimental. | Y | Y | Ready |
+| `agent.access_declarations` | Discovery | Does this response advertise machine guides or tools? | Identify static links in headers and HTML. Form and card details are experimental. | Y | Y | Ready |
+| `agent.api_operations` | Discovery | What does the linked API say about requests and sign-in? | Count inline GET and POST operations in OpenAPI 3.1 JSON with inherited or cleared security. No operation is run. | Y | Y | Ready |
 | `network.dns_resolved` | Diagnostic | Whether the hostname resolved during this scan. | Resolve public addresses; note that early failures may prevent a snapshot entirely. | Y | N | Limited |
 | `network.dns_addresses` | Context | The bounded set of IP addresses returned for this host. | Record resolved public IPv4 and IPv6 addresses. | Y | N | MVP |
 | `network.dns_address_count` | Context | How many addresses the stored answer contains. | Count the retained addresses, not every address the site might use. | Y | N | MVP |
@@ -50,7 +54,7 @@ Groups describe use: **Crawlers**, **Humans**, **Discovery**, **Policy**, **Cost
 | `infrastructure.hosting_provider` | Context | Hosting platforms suggested by DNS names. | Match known hosting-domain suffixes, not the site's actual origin infrastructure. | Y | N | Limited |
 | `crawler.purpose_policies` | Crawlers | Which of ten bots do the rules exclude from this URL? | Evaluate the selected path for web search, AI training, AI search and user-requested names; list allowed and disallowed names per group, including wildcard defaults. | Y | Y | Ready |
 | `crawler.content_signals` | Policy | Which search, AI input, training or reuse preferences does the site publish? | Record distinct Content-Signal values in robots.txt, keeping conflicting values; do not infer a site-wide rule or assign them to specific bots. | Y | Y | Ready |
-| `crawler.page_directives` | Crawlers | Does this HTML response state indexing or preview rules? | Keep recognized robots meta and X-Robots-Tag instructions by audience on complete HTML, including literal NoAI tags. Do not infer compliance. | Y | Y | Ready |
+| `crawler.page_directives` | Crawlers | Does this HTML response state indexing or preview rules? | Keep robots meta and X-Robots-Tag instructions by audience on complete HTML. Separate passage-level data-nosnippet markers (exploratory); never infer compliance. | Y | Y | Ready |
 | `crawler.robots_exists` | Crawlers | Whether the checked robots URL appears to supply a robots file. | Recognize a complete text policy (including empty); distinguish a 404/410 from a refusal or fallback. | Y | Y | Ready |
 | `crawler.robots_status` | Diagnostic | The status returned when fetching crawler rules. | Record the robots response's HTTP status. | Y | Y | Ready |
 | `crawler.user_agents` | Crawlers | All user-agent tokens declared in the robots file. | Parse User-agent directives independently of the AI shortlist. | Y | Y | Ready |

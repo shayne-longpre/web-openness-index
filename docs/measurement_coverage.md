@@ -1,6 +1,6 @@
 # Measurement coverage
 
-The complete, current reference is the [signal table](signals.md). It lists all 116 registered fields, what they actually measure, and whether their implementations have been checked against labeled live examples.
+The complete, current reference is the [signal table](signals.md). It lists all 120 registered fields, what they actually measure, and whether their implementations have been checked against labeled live examples.
 
 For evidence and remaining gaps, read the [first-release audit](mvp-review.md). For promotion criteria, read [validation](validation.md).
 

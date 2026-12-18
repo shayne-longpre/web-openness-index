@@ -98,7 +98,7 @@ def build_selection_manifest(
     for stratum in sorted(grouped):
         ordered = sorted(
             grouped[stratum],
-            key=lambda record: (_selection_key(seed, record.domain), record.domain),
+            key=lambda record: (selection_key(seed, record.domain), record.domain),
         )
         chosen = ordered[:per_stratum]
         selected.update(record.domain for record in chosen)
@@ -247,5 +247,5 @@ def _category(value: str, allowed: frozenset[str], name: str, line_number: int) 
     return normalized
 
 
-def _selection_key(seed: str, domain: str) -> bytes:
+def selection_key(seed: str, domain: str) -> bytes:
     return hashlib.sha256(f"{seed}\0{domain}".encode()).digest()
