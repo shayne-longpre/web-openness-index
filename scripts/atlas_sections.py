@@ -124,7 +124,9 @@ _GROUPS = {
         _group(
             "Payment & reading limits",
             core="human.paywall_detected economic.subscription_required economic.metering",
-            supporting="human.browser_paywall_marker_visible economic.pricing_links",
+            supporting=(
+                "human.article_evidence human.browser_paywall_marker_visible economic.pricing_links"
+            ),
         ),
         _group(
             "Consent, challenges & scripts",
@@ -170,11 +172,11 @@ _GROUPS = {
         ),
         _group(
             "Responses to crawling",
-            core=(
-                "crawler.browser_http_difference crawler.http_403_frequency "
-                "crawler.http_429_frequency"
+            core="crawler.browser_http_difference",
+            supporting=(
+                "crawler.http_status_distribution infrastructure.bot_management_hints "
+                "crawler.http_403_frequency crawler.http_429_frequency"
             ),
-            supporting="crawler.http_status_distribution infrastructure.bot_management_hints",
         ),
         _group(
             "Sitemaps & page discovery",
@@ -191,7 +193,7 @@ _GROUPS = {
             core="agent.openapi agent.mcp agent.agent_card",
             supporting=(
                 "agent.interface_links agent.api_documentation agent.graphql "
-                "agent.a2a metadata.opensearch_url"
+                "agent.a2a metadata.opensearch_url agent.access_declarations agent.api_operations"
             ),
         ),
         _group(
@@ -214,7 +216,11 @@ _GROUPS = {
         ),
     ),
     "Policy & Reuse": (
-        _group("Reuse licenses", core="legal.license", supporting="legal.license_links"),
+        _group(
+            "Reuse licenses",
+            core="legal.license",
+            supporting="legal.license_links crawler.reuse_declarations",
+        ),
         _group(
             "Scraping & AI terms",
             core="legal.scraping_restrictions legal.ai_restrictions",

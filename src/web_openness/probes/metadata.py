@@ -6,6 +6,7 @@ from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urljoin, urlsplit
 
+from web_openness.agent_access import link_relations
 from web_openness.client import MAX_STORED_HEADER_CHARS, FetchResult
 from web_openness.domains import registrable_domain
 from web_openness.models import Confidence, Evidence, Observation, ObservationOutcome
@@ -37,6 +38,10 @@ INTERFACE_RELS = {
     "service-doc",
     "service-meta",
     "api-catalog",
+    "ard",
+    "ai-catalog",
+    "agent-card",
+    "mcp-server-card",
     "agent-skills",
     "auth-md",
     "oauth-protected-resource",
@@ -84,6 +89,7 @@ class MetadataHTMLParser(HTMLParser):
         self.has_json_ld = False
         self.has_open_graph = False
         self.robots_meta: list[tuple[str, str]] = []
+        self.snippet_exclusions: set[str] = set()
         self.feeds: set[str] = set()
         self.feed_overflow = False
         self.base_href: str | None = None
@@ -122,6 +128,8 @@ class MetadataHTMLParser(HTMLParser):
             return
         # HTML retains the first occurrence of a duplicate attribute.
         values = {key.lower(): value or "" for key, value in reversed(attrs)}
+        if tag in {"span", "div", "section"} and "data-nosnippet" in values:
+            self.snippet_exclusions.add(tag)
         if tag == "base" and "href" in values and self.base_href is None:
             self.base_href = values["href"].strip()
         if tag == "html" and not self._html_seen:
@@ -257,7 +265,9 @@ class MetadataHTMLParser(HTMLParser):
             self.interface_overflow = True
             return
         try:
-            for href, params in _service_links(header):
+            for href, params in link_relations(header):
+                if not INTERFACE_RELS.intersection(params.get("rel", "").lower().split()):
+                    continue
                 if url := _http_url(response_url, href):
                     self._record_interface_link({**params, "href": url}, "header")
                 else:
@@ -341,6 +351,7 @@ class MetadataProbe:
                 parser.robots_meta,
                 response if isinstance(response, FetchResult) else None,
                 evidence,
+                snippet_exclusions=parser.snippet_exclusions,
             ),
             "metadata.json_ld": _presence(
                 parser.has_json_ld, "homepage JSON-LD script tag detection", evidence
@@ -691,9 +702,13 @@ def _interface_kinds(href: str, rels: set[str], media_type: str) -> set[str]:
         kinds.add("agent.api_documentation")
     if media_type in OPENAPI_JSON_TYPES:
         kinds.add("agent.openapi")
-    if (parsed.hostname or "").startswith("mcp."):
-        kinds.add("agent.mcp")
     if (
+        "mcp-server-card" in rels
+        or (parsed.hostname or "").startswith("mcp.")
+        or ("service-desc" in rels and media_type == "application/mcp-server-card+json")
+    ):
+        kinds.add("agent.mcp")
+    if "agent-card" in rels or (
         len(parts) >= 2
         and parts[-2] == ".well-known"
         and parts[-1] in {"agent.json", "agent-card.json"}
@@ -705,31 +720,6 @@ def _interface_kinds(href: str, rels: set[str], media_type: str) -> set[str]:
     ):
         kinds.add("agent.oauth_metadata")
     return kinds
-
-
-def _service_links(header: str) -> Iterable[tuple[str, dict[str, str]]]:
-    """RFC 8288 subset. Commas can occur inside targets and quoted parameters."""
-    pos = 0
-    while pos < len(header):
-        target = _LINK_TARGET.match(header, pos)
-        if not target:
-            raise ValueError("malformed Link target")
-        pos = target.end()
-        params: dict[str, str] = {}
-        while param := _LINK_PARAM.match(header, pos):
-            pos = param.end()
-            params.setdefault(param[1].lower(), param[2] or param[3] or "")
-        if pos < len(header) and header[pos] != ",":
-            raise ValueError("malformed Link parameter")
-        if "anchor" not in params and INTERFACE_RELS.intersection(
-            params.get("rel", "").lower().split()
-        ):
-            yield target[1], params
-        pos += 1
-
-
-_LINK_TARGET = re.compile(r'\s*<([^<>"\s]+)>\s*')
-_LINK_PARAM = re.compile(r';\s*([\w.-]+)\s*(?:=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s;,"]+))\s*)?')
 
 
 def _named_path_component(part: str, name: str) -> bool:

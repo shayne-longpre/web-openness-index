@@ -79,6 +79,10 @@ def test_ready_labels_have_scopes_and_varied_matching_evidence() -> None:
     assert ready == set.union(
         *READY_REPORTS.values(),
         {
+            "human.article_evidence",
+            "agent.api_operations",
+            "agent.access_declarations",
+            "crawler.reuse_declarations",
             "crawler.browser_http_difference",
             "crawler.purpose_policies",
             "crawler.content_signals",

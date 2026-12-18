@@ -71,6 +71,7 @@ _PLAIN = {
     "notranslate",
     "indexifembedded",
     "noarchive",
+    "nocache",
     "noai",
     "noimageai",
 }
@@ -80,7 +81,11 @@ _PARAM = re.compile(
 
 
 def page_directives(
-    meta: list[tuple[str, str]], response: FetchResult | None, evidence: list[Evidence]
+    meta: list[tuple[str, str]],
+    response: FetchResult | None,
+    evidence: list[Evidence],
+    *,
+    snippet_exclusions: set[str] | None = None,
 ) -> Observation:
     """Recognized declarations on HTML. Do not merge scopes or infer search visibility."""
     headers = response.robots_tags if response else ()
@@ -97,6 +102,8 @@ def page_directives(
             method="incomplete HTML or robots header set",
         )
     found: dict[str, dict[str, set[str]]] = {}
+    if snippet_exclusions:
+        found["element"] = {"data-nosnippet": snippet_exclusions}
     for source, pairs in (("meta", meta), ("header", [("robots", h) for h in headers])):
         for scope, value in pairs:
             scope = scope.lower().strip()

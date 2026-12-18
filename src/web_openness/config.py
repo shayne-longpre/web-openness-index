@@ -86,8 +86,13 @@ class ScanConfig:
     archive_policy: ArchivePolicy = field(default_factory=ArchivePolicy)
     cache_validation_enabled: bool = False
     page_mode: bool = False
+    study_dir: Path | None = None
+    study_seed: str = "page-v1"
+    study_pages: int = 1
 
     def __post_init__(self) -> None:
+        if not self.study_seed.strip() or not 1 <= self.study_pages <= 10:
+            raise ValueError("choose a study seed and 1 to 10 pages")
         if not self.user_agent.strip():
             raise ValueError("user_agent must not be empty")
         if any(ord(character) < 32 or ord(character) == 127 for character in self.user_agent):

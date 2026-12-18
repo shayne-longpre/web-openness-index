@@ -1,0 +1,146 @@
+[
+  {
+    "host": "www.bustle.com",
+    "expected": {"license_hints":["robots_license"]},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:38:54.159059+00:00","sha256":"34a24f6e6c2dd4b9f9b24681fa45f573007a78edf018924bc867318947771386","headers":{"content-type":"text/plain"},"excerpt":"User-agent: *\nLicense: https://rslcollective.org/attribution.xml"},
+    "page": {"status":200,"at":"2026-12-17T23:39:06.594978+00:00","sha256":"69fb6c72cbbd78c917adf17c77c48430fe929c344a86d3fedcbbbc726b10254b","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":""}
+  },
+  {
+    "host": "www.thedailybeast.com",
+    "expected": {"license_hints":["robots_license"]},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:34:05.962168+00:00","sha256":"14c435982afc70fef524cdc2d130e532a74035afe8d307d8f7d976d411f32484","headers":{"content-type":"text/plain"},"excerpt":"user-agent: *\nLicense: https://www.thedailybeast.com/license.xml"},
+    "page": {"status":200,"at":"2026-12-17T23:34:18.325161+00:00","sha256":"1560e9b90ca0b69d0339da5946e6e88cf7fb8f4fca2f082f996f3ba645384c33","headers":{"content-type":"text/html"},"excerpt":""}
+  },
+  {
+    "host": "www.dictionary.com",
+    "expected": {"license_hints":["robots_license"]},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:31:18.826318+00:00","sha256":"9a1b00b47a218dfaecd7fbdbe5b0a608ea5442e1c2709f96ddb4f20def1e899e","headers":{"content-type":"text/plain;charset=UTF-8"},"excerpt":"User-agent: *\nLicense: https://www.dictionary.com/rsl.xml"},
+    "page": {"status":200,"at":"2026-12-17T23:31:33.214310+00:00","sha256":"07b16b08253bf72b09861fed392abab35120b6a8dab86c081539541539c819c1","headers":{"content-type":"text/html;charset=UTF-8"},"excerpt":""}
+  },
+  {
+    "host": "medium.com",
+    "expected": {"license_hints":["robots_license"]},
+    "cited": 1,
+    "robots": {"status":200,"at":"2026-12-17T23:26:53.538952+00:00","sha256":"fe87c9fc79edeba118b4f5184b2472913f4057172783cf4bd4dae7c997c16e74","headers":{"content-type":"text/plain"},"excerpt":"User-Agent: *\nLicense: https://medium.com/license.xml"},
+    "page": {"status":403,"at":"2026-12-17T23:27:05.021585+00:00","sha256":"ae2638e66f89283c8ece06bf344c21c6a8a9c9656dada1153196378146994940","headers":{"content-type":"text/html; charset=UTF-8"},"excerpt":""}
+  },
+  {
+    "host": "www.pressherald.com",
+    "expected": {"content_signal_template":"cloudflare"},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:29:11.510995+00:00","sha256":"a215032c15dff97c186172c0f5088cf421b8f1cb533a8e51d8c44a07f45f9a35","headers":{"content-type":"text/plain; charset=utf-8"},"excerpt":"# BEGIN Cloudflare Managed content\nUser-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\n# END Cloudflare Managed Content"},
+    "page": {"status":200,"at":"2026-12-17T23:29:23.712415+00:00","sha256":"6d952d5fbd318a0dd3473dc27950a2e04d33d2e398d13f2b045ec61b81f0c82f","headers":{"content-type":"text/html; charset=UTF-8"},"excerpt":""}
+  },
+  {
+    "host": "www.ecode360.com",
+    "expected": {"content_signal_template":"cloudflare"},
+    "cited": 1,
+    "robots": {"status":200,"at":"2026-12-17T23:33:15.443583+00:00","sha256":"3073d1e371afb3271c7666148766fedc5145f7d8440f7114062db79b7bd58add","headers":{"content-type":"text/plain; charset=utf-8"},"excerpt":"# BEGIN Cloudflare Managed content\nUser-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\n# END Cloudflare Managed Content"},
+    "page": {"status":403,"at":"2026-12-17T23:33:25.616934+00:00","sha256":"f3dfafe5fd1ee39eea3697efb5ae67198b8fee364c5ef586cf476f5501d2c952","headers":{"content-type":"text/html; charset=UTF-8","cf-mitigated":"challenge"},"excerpt":""}
+  },
+  {
+    "host": "www.centralmaine.com",
+    "expected": {"content_signal_template":"cloudflare"},
+    "cited": 1,
+    "robots": {"status":200,"at":"2026-12-17T23:43:39.971930+00:00","sha256":"72d4ee86910f0d7002174bddc99cbfe03ffab9e1a0bfabfe6a114a357f20c602","headers":{"content-type":"text/plain; charset=utf-8"},"excerpt":"# BEGIN Cloudflare Managed content\nUser-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\n# END Cloudflare Managed Content"},
+    "page": {"status":403,"at":"2026-12-17T23:43:51.470753+00:00","sha256":"333b6191020025af181cb888215dc0ab75d398ee536211a414aaa5bd8225dd60","headers":{"content-type":"text/html; charset=UTF-8","cf-mitigated":"challenge"},"excerpt":""}
+  },
+  {
+    "host": "tvtropes.org",
+    "expected": {"content_signal_template":"cloudflare"},
+    "cited": 1,
+    "robots": {"status":200,"at":"2026-12-17T23:40:55.763163+00:00","sha256":"d38a3096b546659bb20397e81bd83d1903536f1f0f76af3b770fd61f635d6a15","headers":{"content-type":"text/plain"},"excerpt":"# BEGIN Cloudflare Managed content\nUser-agent: *\nContent-Signal: search=yes,ai-train=no\n# END Cloudflare Managed Content"},
+    "page": {"status":403,"at":"2026-12-17T23:41:10.769736+00:00","sha256":"d3ec777404ceed36e3401f134f61178cf845e5768acc1b0e6bb449ba5cfe4cf3","headers":{"content-type":"text/html; charset=UTF-8","cf-mitigated":"challenge"},"excerpt":""}
+  },
+  {
+    "host": "www.baltimoresun.com",
+    "expected": {"tdm_reservation":{"meta":["1"]}},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:32:00.881009+00:00","sha256":"012725ba543d3aafd9d86c3cc21dd474670ba843536a8e4b54802d3e0e85da73","headers":{"content-type":"text/plain; charset=utf-8"},"excerpt":"User-agent: *"},
+    "page": {"status":200,"at":"2026-12-17T23:32:13.379802+00:00","sha256":"07e5cd12a57541af7b508d87d58d7ba29eb7c46c3a9e034f2e9847264bfddc7b","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":"<meta name=\"tdm-reservation\" content=\"1\" />"}
+  },
+  {
+    "host": "www.nydailynews.com",
+    "expected": {"tdm_reservation":{"meta":["1"]}},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:41:56.545728+00:00","sha256":"68be977980ba87830d86f340af396a6e54342ee97d0d29b526851593602eecf5","headers":{"content-type":"text/plain; charset=utf-8"},"excerpt":"User-agent: *"},
+    "page": {"status":200,"at":"2026-12-17T23:42:08.425238+00:00","sha256":"0a72afade4a04051a1bf006599660ea73e7feadc07cc32e37a5a43869efde4c0","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":"<meta name=\"tdm-reservation\" content=\"1\" />"}
+  },
+  {
+    "host": "www.telegraph.co.uk",
+    "expected": {"payment_page_links":"tollbit"},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:42:48.906585+00:00","sha256":"8ada97a3c108694f7edde717e4ff3b0b30dfcde7529aa59dead8d954de8ea211","headers":{"content-type":"text/plain; charset=utf-8"},"excerpt":"User-agent: *"},
+    "page": {"status":402,"at":"2026-12-17T23:43:01.493391+00:00","sha256":"5cdca359eba08885a7853b059bd9ef89e97416ad04bb2561c7566f23b7c4b8d8","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":"<a href=\"https://docs.tollbit.com/docs/tollbit-cli\">\n<a href=\"https://app.tollbit.com\">"}
+  },
+  {
+    "host": "bugs.launchpad.net",
+    "expected": {"content_usage":{"robots":{"ai":["n"]}}},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:37:20.798708+00:00","sha256":"9cf965426fc3764630313a7ed1830e9094b55ded1520e46af85ea2ade4e10357","headers":{"content-type":"text/plain"},"excerpt":"User-agent: *\nContent-Usage: ai=n\nContent-Signal: ai-train=no, search=yes, ai-input=no"},
+    "page": {"status":200,"at":"2026-12-17T23:37:33.387806+00:00","sha256":"80839d2d5c98e788d586836ff34dbc6584d57c0f1a05eabd5526b35a7c97e2cb","headers":{"content-type":"text/html;charset=utf-8"},"excerpt":""}
+  },
+  {
+    "host": "docs.langchain.com",
+    "expected": {},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:24:47.682758+00:00","sha256":"1bb8194498c6422caeccd94e7f761dd0712d3f3cde49022cdf1e475f60212ff2","headers":{"content-type":"text/plain"},"excerpt":"User-agent: *\nContent-Signal: ai-train=yes, search=yes, ai-input=yes"},
+    "page": {"status":200,"at":"2026-12-17T23:25:00.196593+00:00","sha256":"09628a8a41d055e82f2e45a94805a4aa9293186f8af8aa4b7e6401c7775baf9a","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":""}
+  },
+  {
+    "host": "www.fool.com",
+    "expected": {},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:37:53.532588+00:00","sha256":"7c2605bce168045b965d97ce70a15fc1cd44b07284d24eaf007a415e79a71965","headers":{"content-type":"text/plain; charset=UTF-8"},"excerpt":"User-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes"},
+    "page": {"status":200,"at":"2026-12-17T23:38:05.951023+00:00","sha256":"dc5fec878f78af78eb8b150959fb32abf6b7a3d9f5e924ca80ec48f775fee841","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":""}
+  },
+  {
+    "host": "hbr.org",
+    "expected": {},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:36:42.769249+00:00","sha256":"0514b1373ac75abfcbc8b5fd2432ef84a97d8e87118511eb7a39865f872173c0","headers":{"content-type":"text/plain"},"excerpt":"User-agent: *"},
+    "page": {"status":200,"at":"2026-12-17T23:36:57.330681+00:00","sha256":"0d44769ff80e97b3eb813451b468fcfa5ba71422556386d1a8eeeadbcac00061","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":""}
+  },
+  {
+    "host": "www.thenation.com",
+    "expected": {},
+    "cited": 2,
+    "robots": {"status":200,"at":"2026-12-17T23:26:12.334090+00:00","sha256":"7a40977bf155bb069ae1e7acd41d12f652db1191d0170fe2b668487796b098c7","headers":{"content-type":"text/plain"},"excerpt":"User-agent: *"},
+    "page": {"status":200,"at":"2026-12-17T23:26:24.761944+00:00","sha256":"abb8420257acfe657958c96e9ae573ca524fb2c95b47d2539f0fbc1bbb9ed8bd","headers":{"content-type":"text/html; charset=UTF-8"},"excerpt":""}
+  },
+  {
+    "host": "nextjs.org",
+    "expected": {},
+    "cited": 2,
+    "robots": {"status":404,"at":"2026-12-17T23:28:56.228439+00:00","sha256":"ceb6fc35f919a0a60853ebb179fc36fe1e3a9a982e532e7cde8dfe28366fbd45","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":""},
+    "page": {"status":200,"at":"2026-12-17T23:29:08.971089+00:00","sha256":"f5796c43df580d53fc3613efc67a019ade849b738165f93e0e14a468ed70ecbc","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":""}
+  },
+  {
+    "host": "www.jove.com",
+    "expected": {},
+    "cited": 1,
+    "robots": {"status":200,"at":"2026-12-17T23:28:40.773276+00:00","sha256":"34ee04ac48f5e9731d91ee4e88d588e3e85aff5b6e2d634557e84a0603d6b6a6","headers":{"content-type":"text/plain"},"excerpt":"User-agent: *"},
+    "page": {"status":202,"at":"2026-12-17T23:28:56.114081+00:00","sha256":"8b29cbcb4262db16118be40eacf6e6c851602f634ae99bb71826e1b95e9ff36f","headers":{"x-amzn-waf-action":"challenge","content-type":"text/html; charset=UTF-8"},"excerpt":""}
+  },
+  {
+    "host": "www.askamanager.org",
+    "expected": null,
+    "cited": 0,
+    "robots": {"status":200,"at":"2026-12-17T23:38:51.807302+00:00","sha256":"3073d1e371afb3271c7666148766fedc5145f7d8440f7114062db79b7bd58add","headers":{"content-type":"text/plain; charset=utf-8","cf-mitigated":"challenge"},"excerpt":"# BEGIN Cloudflare Managed content\nUser-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\n# END Cloudflare Managed Content"}
+  },
+  {
+    "host": "www.gamespot.com",
+    "expected": null,
+    "cited": 0,
+    "robots": {"status":200,"at":"2026-12-17T23:40:02.203506+00:00","sha256":"3073d1e371afb3271c7666148766fedc5145f7d8440f7114062db79b7bd58add","headers":{"content-type":"text/plain; charset=utf-8","cf-mitigated":"challenge"},"excerpt":"# BEGIN Cloudflare Managed content\nUser-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\n# END Cloudflare Managed Content"}
+  },
+  {
+    "host": "www.hrw.org",
+    "expected": null,
+    "cited": 0,
+    "robots": {"status":403,"at":"2026-12-17T23:44:19.381574+00:00","sha256":"589cbf23a17ae9c91b0262a1754dc17511f1d36ae9fe1fcdcdb48b6f7824c90f","headers":{"content-type":"text/html; charset=utf-8"},"excerpt":""}
+  }
+]

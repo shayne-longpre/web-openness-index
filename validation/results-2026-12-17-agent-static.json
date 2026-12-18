@@ -1,0 +1,388 @@
+{
+  "mode": "offline_agent_replay",
+  "scope": "Saved declarations and inline operation counts, not working access.",
+  "labels_sha256": "80d6c3fc12f07d5e1b5185a7f66ee009844a263744ac4ed4a2c433c1634dc5c7",
+  "live_requests": 0,
+  "case_count": 22,
+  "signal_count": 2,
+  "counts": {
+    "match": 22
+  },
+  "results": [
+    {
+      "case": "docs.langchain.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "agent_card",
+          "api_catalog",
+          "llms_bundle",
+          "llms_guide",
+          "markdown_alternate",
+          "mcp_descriptor",
+          "skills_index"
+        ],
+        "incomplete": false
+      },
+      "evidence": "A response header lists both cards, the API and skills catalogs, two guides and Markdown. Repetition in HTML adds no second category.",
+      "result": "match"
+    },
+    {
+      "case": "docs.stripe.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "llms_guide",
+          "markdown_alternate",
+          "skills_index"
+        ],
+        "incomplete": true
+      },
+      "evidence": "The skills path is advertised as service metadata. The two guide links occur before the HTML cap.",
+      "result": "match"
+    },
+    {
+      "case": "www.postman.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "llms_guide",
+          "markdown_alternate"
+        ],
+        "incomplete": false
+      },
+      "evidence": "HTML advertises an absolute plain-text guide and Markdown. A product page about API catalogs is not a catalog.",
+      "result": "match"
+    },
+    {
+      "case": "docs.slack.dev",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "llms_guide",
+          "markdown_alternate"
+        ],
+        "incomplete": false
+      },
+      "evidence": "Alternate plain-text guide in HTML; alternate Markdown in the response header.",
+      "result": "match"
+    },
+    {
+      "case": "developers.cloudflare.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "agent_manifest",
+          "llms_guide",
+          "markdown_alternate"
+        ],
+        "incomplete": false
+      },
+      "evidence": "The header advertises an agent manifest, a plain-text guide and Markdown.",
+      "result": "match"
+    },
+    {
+      "case": "huggingface.co",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "agent_manifest",
+          "ai_catalog",
+          "api_catalog"
+        ],
+        "incomplete": false
+      },
+      "evidence": "Agent manifest, AI catalog and API catalog are separate. The first two also appear in HTML.",
+      "result": "match"
+    },
+    {
+      "case": "supabase.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "ai_catalog",
+          "api_catalog",
+          "markdown_alternate"
+        ],
+        "incomplete": false
+      },
+      "evidence": "The header names both catalogs, the page advertises Markdown.",
+      "result": "match"
+    },
+    {
+      "case": "docs.cohere.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "api_catalog",
+          "llms_guide",
+          "markdown_alternate"
+        ],
+        "incomplete": false
+      },
+      "evidence": "The same guide and Markdown are advertised in two places. The API catalog is separate.",
+      "result": "match"
+    },
+    {
+      "case": "docs.digitalocean.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "api_catalog",
+          "llms_guide",
+          "markdown_alternate"
+        ],
+        "incomplete": false
+      },
+      "evidence": "The guide, API catalog and Markdown are all present in the response header.",
+      "result": "match"
+    },
+    {
+      "case": "docs.netlify.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "llms_guide"
+        ],
+        "incomplete": false
+      },
+      "evidence": "Two ordinary anchors point directly to the guide. Neither carries a special relation.",
+      "result": "match"
+    },
+    {
+      "case": "vercel.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "ai_catalog",
+          "api_catalog",
+          "skills_index"
+        ],
+        "incomplete": true
+      },
+      "evidence": "Both catalogs and the skills index are in the header. Long HTML prevents a complete inventory.",
+      "result": "match"
+    },
+    {
+      "case": "www.telegraph.co.uk",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": null,
+        "webmcp_autosubmit": null,
+        "discovery": [
+          "agent_manifest",
+          "ai_catalog",
+          "api_catalog",
+          "auth_guide",
+          "llms_guide",
+          "mcp_descriptor",
+          "skills_index"
+        ],
+        "incomplete": true
+      },
+      "evidence": "The payment response offers seven machine routes. Only headers are eligible; this is not a successful page retrieval.",
+      "result": "match"
+    },
+    {
+      "case": "www.kasada.io",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [
+          "api_catalog",
+          "auth_guide",
+          "oauth_resource",
+          "skills_index"
+        ],
+        "incomplete": false
+      },
+      "evidence": "The header distinguishes the authentication guide from protected-resource metadata.",
+      "result": "match"
+    },
+    {
+      "case": "svelte.dev",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "no_evidence",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [],
+        "incomplete": false
+      },
+      "evidence": "No qualifying discovery relations or direct guide links.",
+      "result": "match"
+    },
+    {
+      "case": "www.rfc-editor.org",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "no_evidence",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [],
+        "incomplete": false
+      },
+      "evidence": "Document navigation does not advertise a recognized discovery route.",
+      "result": "match"
+    },
+    {
+      "case": "kubernetes.io",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "no_evidence",
+      "actual_value": {
+        "webmcp_forms": 0,
+        "webmcp_autosubmit": 0,
+        "discovery": [],
+        "incomplete": false
+      },
+      "evidence": "Links to ordinary documents do not qualify as declarations.",
+      "result": "match"
+    },
+    {
+      "case": "www.npr.org",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "error",
+      "actual_value": null,
+      "evidence": "The HTML exceeds the parser budget; an apparent zero is not a usable negative.",
+      "result": "match"
+    },
+    {
+      "case": "www.etsy.com",
+      "signal": "agent.access_declarations",
+      "value_path": [],
+      "actual_outcome": "error",
+      "actual_value": null,
+      "evidence": "The 403 response supplies no usable page.",
+      "result": "match"
+    },
+    {
+      "case": "ask-earth",
+      "signal": "agent.api_operations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "get_head": {
+          "scheme_required": 25,
+          "anonymous_option": 0,
+          "empty": 2,
+          "unspecified": 0
+        },
+        "post_put_patch_delete": {
+          "scheme_required": 0,
+          "anonymous_option": 0,
+          "empty": 0,
+          "unspecified": 0
+        },
+        "other": {
+          "scheme_required": 0,
+          "anonymous_option": 0,
+          "empty": 0,
+          "unspecified": 0
+        },
+        "incomplete": false
+      },
+      "evidence": "27 GETs. Two explicitly reset security; the other 25 inherit one scheme.",
+      "result": "match"
+    },
+    {
+      "case": "domain-data",
+      "signal": "agent.api_operations",
+      "value_path": [],
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "evidence": "The advertised JSON description returned 404. A count of zero operations would be incorrect.",
+      "result": "match"
+    },
+    {
+      "case": "vike",
+      "signal": "agent.api_operations",
+      "value_path": [],
+      "actual_outcome": "observed",
+      "actual_value": {
+        "get_head": {
+          "scheme_required": 114,
+          "anonymous_option": 0,
+          "empty": 0,
+          "unspecified": 0
+        },
+        "post_put_patch_delete": {
+          "scheme_required": 8,
+          "anonymous_option": 0,
+          "empty": 0,
+          "unspecified": 0
+        },
+        "other": {
+          "scheme_required": 0,
+          "anonymous_option": 0,
+          "empty": 0,
+          "unspecified": 0
+        },
+        "incomplete": false
+      },
+      "evidence": "121 paths, including one with GET and POST. All operations inherit a choice of two schemes.",
+      "result": "match"
+    },
+    {
+      "case": "flow-data",
+      "signal": "agent.api_operations",
+      "value_path": [],
+      "actual_outcome": "skipped",
+      "actual_value": null,
+      "evidence": "Nine examples in code blocks, no eligible same-origin specification link. No description requested.",
+      "result": "match"
+    }
+  ]
+}

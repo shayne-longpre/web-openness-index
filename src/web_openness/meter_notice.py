@@ -101,6 +101,7 @@ _SUPPRESS = {
     "figure",
     "footer",
     "head",
+    "iframe",
     "nav",
     "noscript",
     "pre",

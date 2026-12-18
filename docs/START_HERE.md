@@ -8,12 +8,12 @@ The current scanner visits a homepage and a small set of public resources. It re
 
 ## What exists
 
-- Small Python probes collect 116 fields into JSON snapshots.
+- Small Python probes collect 120 fields into JSON snapshots.
 - A resumable batch runner tracks jobs in SQLite.
 - An exporter produces scan, observation, and change tables.
 - Offline tests check known inputs; live checks expose failures on real websites.
 
-Many fields are debugging context rather than measures of openness. All 116 have code; 72 have matching real-site comparisons, and 55 are Ready within defined scopes. Start with the [signal progress table](access-atlas.html#evidence), [first-release audit](mvp-review.md), and [reference catalogs](reference-sources.md). [Provider detection](provider-coverage.md) remains incomplete; do not read a product clue as proof of blocking.
+Many fields are debugging context rather than measures of openness. All 120 have code; 76 have reviewed real-site comparisons, and 59 are Ready within defined scopes. Start with the [signal progress table](access-atlas.html#evidence), [first-release audit](mvp-review.md), [study design](study.md), and [reference catalogs](reference-sources.md). [Provider detection](provider-coverage.md) remains incomplete; do not read a product clue as proof of blocking.
 
 For a quick example, open the [Access Atlas](access-atlas.html#progress) or read [which priority signals passed and what remains](publisher-validation.md).
 
@@ -32,7 +32,7 @@ Read [architecture](architecture.md) to find the code, then choose one signal fa
 
 1. **Replay 12 sites.** Run `uv run pytest -qs tests/test_access_panel.py` offline. Compare a wildcard rule, a named exception and a missing file. Write expected answers for new cases before running the detector.
 2. **Extend the validated core.** Collect operator-labeled challenge and ordinary-response pairs, or label a new page-level declaration. Follow [the validation checklist](validation.md), fix mismatches, and update the table; do not promote a field solely because unit tests pass.
-3. **Run a small pilot.** Include batch job outcomes in exports and review privacy before publishing. Scan a reviewed domain list, inspect missing results, then make the [first plots](plots.md). Increase sample size only when the results justify it.
+3. **Read the [250-site pilot](static-pilot.md).** Include batch job outcomes in exports and review privacy before publishing. Reproduce the [same-site weighting comparison](study.md) offline. Inspect the 1,000-domain plan and missing labels before scheduling any scans.
 
 Use the existing atlas; these tasks do not need a distributed queue or a composite score.
 

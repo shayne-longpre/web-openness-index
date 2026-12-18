@@ -171,6 +171,38 @@ def atlas(revision: str):
                             "path": "",
                         }
                     )
+    for row in read(VALIDATION / "reuse-panel.json"):
+        value = row["expected"]
+        samples["crawler.reuse_declarations"].append(
+            {
+                "case": row["host"],
+                "outcome": "observed" if value else ("no_evidence" if value == {} else "skipped"),
+                "value": short_value(value),
+                "report": base + "reuse-panel.json",
+                "mode": "offline_http_replay",
+                "result": "match",
+                "path": "",
+                "evidence": "Supported clues on the recorded responses only. No rights inferred.",
+            }
+        )
+    benchmark = read(VALIDATION / "reader-benchmark.json")
+    for source, _, prose, free, notice in benchmark["labels"]:
+        review = benchmark["review"].get(source)
+        values = {"prose": prose, "free_declaration": free, "notice": notice}
+        if review:
+            values[review["field"]] = review["observed"]
+        samples["human.article_evidence"].append(
+            {
+                "case": source,
+                "outcome": "error" if prose == "unavailable" else "observed",
+                "value": short_value(values),
+                "report": base + "reader-benchmark.json",
+                "mode": "offline_http_replay",
+                "path": "",
+                "result": "mismatch" if review else "match",
+                "evidence": review["reason"] if review else "Static HTML only. Not reading access.",
+            }
+        )
     gateways = read(VALIDATION / "gateway-transfer.json")["cases"]
     for case in gateways:
         scan = case["scan"]
@@ -194,6 +226,10 @@ def atlas(revision: str):
         "crawler.purpose_policies",
         "crawler.content_signals",
         "crawler.page_directives",
+        "human.article_evidence",
+        "agent.access_declarations",
+        "agent.api_operations",
+        "crawler.reuse_declarations",
     }
     if any(case["fields"].keys() != original_fields for case in examples):
         raise ValueError("historical examples must cover the original registry exactly")

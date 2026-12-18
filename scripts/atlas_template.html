@@ -115,7 +115,7 @@
     <section id="indicators" aria-labelledby="fields-title" hidden>
       <div class="intro">
         <h1 id="fields-title">What we measure</h1>
-        <p>Eight questions, twenty checks. “Ready” means the check passed for the claim shown, not that a site is open.</p>
+        <p>Eight questions, twenty core checks. “Ready” applies to the claim shown, not to the site.</p>
       </div>
       <nav class="lenses" aria-label="Indicator views">
         <a href="#first-release">Key questions</a><a href="#checks" id="show-release">First release</a><a href="#latest-checks" id="remaining">Latest checks</a><a href="#evidence">All fields</a>
@@ -127,6 +127,7 @@
       </div>
       <div id="evidence">
         <p id="guide-total"></p>
+        <p class="sub">Four new supporting checks cover article text, reuse notices, machine links and API requests. <a href="web-openness-review.html#study">Compare samples and weights</a>.</p>
         <p class="sub">Section totals ignore search filters. The full registry excludes two duplicate fields from its count.</p>
         <details class="key"><summary>What do the labels mean?</summary><p>Ready: tested for this claim. Limited: known gaps. MVP: early implementation. Alias: duplicate.</p><p id="importance-key"></p></details>
       <nav id="guide-jumps" aria-label="Jump to a signal section"></nav>
@@ -150,7 +151,7 @@
       <div class="case-grid methods">
         <article><h3>One page at a time</h3><p>We paired a rules file with one anonymous response from the same visit. The 30 pages include 14 machine-link checks, companion articles, lessons and test responses. Four non-200 responses are deliberate controls. Repeated hosts are intentional.</p><a href="<!-- EVIDENCE_ROOT -->/scripts/replay_page_pairs.py">Replay method</a></article>
         <article><h3>One purpose at a time</h3><p>We evaluate ten names against the requested path, using default rules when no name matches. We separately record reuse preferences. An unreadable rule file stays unknown.</p><a href="<!-- EVIDENCE_ROOT -->/docs/mvp-review.md">Evidence and scope</a></article>
-        <article><h3>One date at a time</h3><p>The 29-host ranking check uses the earliest retained rules per rank. The 12 path examples are a different set. We cannot infer change until we repeat the same tests on the same sample.</p><a href="<!-- EVIDENCE_ROOT -->/docs/methodology/pilot_sampling.md">Sampling plan</a></article>
+        <article><h3>One date at a time</h3><p>The 29-host ranking check uses the earliest retained rules per rank. The 12 path examples are a different set. We cannot infer change until we repeat the same tests on the same sample.</p><a href="<!-- EVIDENCE_ROOT -->/docs/study.md">Sampling plan</a></article>
       </div>
       <h2>Where the evidence stops</h2>
       <p>Reading a work does not grant a license to reuse it. A feed or interface link does not guarantee access. A delivery network does not prove a challenge.</p>

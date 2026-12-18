@@ -156,6 +156,7 @@
   const accessName = key => data.access[key] || key;
   const methods = {
     live_capture: 'Live visit', combined_snapshots: 'Combined records',
+    offline_agent_replay: 'Saved agent discovery replay',
     offline_http_replay: 'Saved page replay', offline_response_replay: 'Saved header replay',
     offline_selected_policy_page: 'Saved selected page only; linked terms not assessed',
     offline_archive_policy_reader_trial: 'Offline release trial; experimental for AI, not a live result',
@@ -185,6 +186,10 @@
     return list;
   }
   const latestChecks = {
+    'human.article_evidence': ['reader-benchmark.md', '57 of 59 saved pages matched the first review. Two ambiguous cases stayed unknown. Paragraphs are not proof of full access.'],
+    'crawler.reuse_declarations': ['readiness-reuse.md', '21 saved responses checked, including three unavailable cases. The validated claims are license pointers and labeled Cloudflare policy sections.'],
+    'agent.access_declarations': ['readiness-agent-static.md', '13 link-positive pages, three negatives and two unavailable. A link need not be a working tool.'],
+    'agent.api_operations': ['readiness-agent-static.md', '149 operations in two OpenAPI 3.1 files, plus two unavailable controls. No API request was tried.'],
     'human.paywall_detected': ['paywall-transfer.md', 'Billionaires.Africa showed a paid notice before the article. Tangle and Habitat exposed two misses, now fixed on replay. AAPC returned different text than expected. One long index was inconclusive.'],
     'economic.subscription_required': ['subscription-transfer.md', 'Evolve University’s first lesson was missed; a different lesson passed on the first visit after repair. Both New Scientist articles omitted the declaration, even the paid one.'],
     'infrastructure.bot_management_hints': ['provider-followup.md#cookie-names-not-cookie-policies', 'The same Akamai names appeared in published examples of both success and refusal. We replayed four responses. Three new visits stopped at the rules file; none set a supported bot cookie.'],
@@ -276,7 +281,7 @@
     byId('release-total').textContent = 'First release: ' + shortlist.ready + ' of ' + shortlist.total + ' Ready';
     const remaining = byId('remaining');
     const pending = shortlist.total - shortlist.ready;
-    remaining.textContent = pending ? 'Still to validate (' + pending + ')' : 'Latest checks (' + Object.keys(latestChecks).length + ')';
+    remaining.textContent = pending ? 'Still to validate (' + pending + ')' : 'Latest checks (' + data.fields.filter(f => f.first_release && f.key in latestChecks).length + ')';
     let scope = new Set(data.fields);
     const sections = Object.entries(data.sections).map(([name, description]) => {
       const fields = data.fields.filter(f => f.section === name), score = completion(fields);

@@ -6,11 +6,11 @@ We study how websites allow, restrict, and describe access to their public conte
 
 Download the atlas HTML and open it offline. [Compare 30 selected pages](docs/access-atlas.html#compare) from 22 hosts: what the reader receives, which crawlers the rules exclude, and which machine links the page advertises. These are test cases, not a sample of the web.
 
-[Eight questions](docs/access-atlas.html#first-release) organize the [20 pilot-ready checks](docs/access-atlas.html#checks). Open a check for its definition, comparisons and misses. The [full registry](docs/access-atlas.html#evidence) includes diagnostics. See the [audit and next priorities](docs/mvp-review.md) and [validation handbook](docs/web-openness-review.html). Rebuild with `python3 scripts/build_atlas.py`.
+[250-site diagnostic: findings and new checks](docs/static-pilot.md) · [Eight questions](docs/access-atlas.html#first-release) organize the [20 pilot-ready checks](docs/access-atlas.html#checks). Open a check for its definition, comparisons and misses. The [full registry](docs/access-atlas.html#evidence) includes diagnostics. See the [audit and next priorities](docs/mvp-review.md) and [validation handbook](docs/web-openness-review.html). Rebuild with `python3 scripts/build_atlas.py`.
 
 ## What works today
 
-The Python collector has code paths for 116 fields, a resumable batch runner, and CSV/JSON exports. These are **not 116 validated measures of openness**: some are diagnostics, hints, or duplicates. **72 fields have matching live comparisons; 55 are Ready within defined scopes** ([first-release audit](docs/mvp-review.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+The Python collector has code paths for 120 fields, a resumable batch runner, and CSV/JSON exports. These are **not 120 validated measures of openness**: some are diagnostics, hints, or duplicates. **76 fields have reviewed real-site comparisons; 59 are Ready within defined scopes** ([first-release audit](docs/mvp-review.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
 
 Choose sites from the [ranked site catalog](docs/site-catalog.md): 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.
 
@@ -53,10 +53,10 @@ Browser rendering, archive lookup, and cache revalidation are optional. See [liv
 | Document | Purpose |
 | --- | --- |
 | [Start here](docs/START_HERE.md) | Goal, current limits, next tasks |
-| [Signals](docs/signals.md) | All 116 fields, plain-language definitions, maturity |
+| [Signals](docs/signals.md) | All 120 fields, plain-language definitions, maturity |
 | [Validation](docs/validation.md) | How a signal earns a live-checked/Ready label |
 | [Architecture](docs/architecture.md) | Where code belongs |
 | [Contributing](CONTRIBUTING.md) | Setup, checks, pull requests |
 | [Analysis and plots](docs/plots.md) | Useful outputs without a composite score |
-| [Sampling](docs/methodology/pilot_sampling.md) | Choosing domains and stating limitations |
+| [Study design](docs/study.md) | Select 1k–100k domains, shortlist pages and compare weights offline |
 | [Deployment](docs/deployment.md) | Identity, network controls, and operating limits |
