@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 from web_openness.agent_access import link_relations
 from web_openness.client import MAX_STORED_HEADER_CHARS
+from web_openness.static_html import parse_static_html
 
 # AIPREF vocabulary -09 and attachment -05, both drafts. Accept the simple
 # dictionary subset; never salvage an apparent preference inside a quoted value.
@@ -165,12 +166,7 @@ def reuse_access(
 
     success = status is not None and 200 <= status < 300
     if success or status == 402:
-        try:
-            page.feed(html)
-            page.close()
-        except AssertionError:  # HTMLParser on malformed marked sections.
-            unknown.add("html")
-        if page.inert:
+        if not parse_static_html(page, html) or page.inert:
             unknown.add("html")
         if {"app.tollbit.com", "docs.tollbit.com"} <= page.payment_hosts:
             result["payment_page_links"] = "tollbit"

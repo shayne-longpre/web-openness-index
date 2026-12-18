@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from urllib.request import parse_http_list
 
 from web_openness.client import MAX_STORED_HEADER_CHARS
+from web_openness.static_html import parse_static_html
 
 _LINK_TARGET = re.compile(r'\s*<([^<>"\s]+)>\s*')
 _LINK_PARAM = re.compile(r';\s*([\w.-]+)\s*(?:=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s;,"]+))\s*)?')
@@ -163,10 +164,7 @@ class _Declarations(HTMLParser):
 def agent_access(html: str, headers: dict[str, str]) -> dict[str, object]:
     """Inspect bounded static input. Counts are declarations, not unique or usable tools."""
     parser = _Declarations()
-    try:
-        parser.feed(html[:500_000])
-        parser.close()
-    except AssertionError:  # HTMLParser raises on malformed marked sections.
+    if not parse_static_html(parser, html[:500_000]):
         parser.incomplete = True
     parser.incomplete |= len(html) > 500_000 or bool(parser.inert) or "\ufffd" in html
     for key, value in headers.items():

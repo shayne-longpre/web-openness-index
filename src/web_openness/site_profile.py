@@ -8,6 +8,7 @@ from typing import Any
 
 from web_openness.meter_notice import hidden_or_conditional
 from web_openness.models import Observation
+from web_openness.static_html import parse_static_html
 
 _SCHEMA_HINTS = {
     "NewsMediaOrganization": "news_publisher",
@@ -147,10 +148,7 @@ def page_profile(html: str | None, observations: dict[str, Observation]) -> dict
     if not html or len(html) > 1_500_000 or "\ufffd" in html:
         return None
     parser = _Formats()
-    try:
-        parser.feed(html)
-        parser.close()
-    except AssertionError:
+    if not parse_static_html(parser, html):
         return None
     if parser.text_chars >= 200:
         parser.formats.add("text")

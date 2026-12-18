@@ -8,7 +8,8 @@ import httpx
 
 from web_openness.client import MAX_STORED_HEADER_CHARS
 from web_openness.frame import selection_key
-from web_openness.reader_access import _NON_WORK, _UNSAFE, _Links, _parse
+from web_openness.reader_access import _NON_WORK, _UNSAFE, _Links
+from web_openness.static_html import parse_static_html
 
 _TIERS = ("permalink", "article_heading", "story_path")
 _INDEX = re.compile(r"/(?:index(?:\.html?)?|archive|articles?|blog|news|posts?|stories)$", re.I)
@@ -54,7 +55,7 @@ def select_pages(
         return PageSelection("unavailable")
     # Never take just a prefix: the last tag can be nofollow, and source order can change.
     parser = _Links(limit=None)
-    if not _parse(parser, html) or parser.skipped:
+    if not parse_static_html(parser, html) or parser.skipped:
         return PageSelection("unavailable")
     if parser.nofollow or any(re.search(r"\b(?:nofollow|none)\b", t, re.I) for t in robots_tags):
         return PageSelection("no_follow")

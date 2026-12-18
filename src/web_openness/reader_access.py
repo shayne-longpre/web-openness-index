@@ -21,6 +21,7 @@ from web_openness.probes.page_signals import (
     PAID_GATE_HEADING,
     PageSignalsHTMLParser,
 )
+from web_openness.static_html import parse_static_html
 from web_openness.work_declarations import work_declarations
 
 _SKIP = {
@@ -103,15 +104,6 @@ _GATE_LINES = (
 )
 
 
-def _parse(parser: HTMLParser, html: str) -> bool:
-    try:
-        parser.feed(html)
-        parser.close()
-    except AssertionError:  # HTMLParser raises on unsupported marked sections.
-        return False
-    return True
-
-
 class _Links(HTMLParser):
     def __init__(self, *, limit: int | None = 256) -> None:
         super().__init__()
@@ -182,7 +174,7 @@ def choose_work(html: str, url: str) -> str | None:
     if len(html) > MAX_DOCUMENT_CHARS or "\ufffd" in html:
         return None
     parser = _Links()
-    if not _parse(parser, html) or parser.nofollow:
+    if not parse_static_html(parser, html) or parser.nofollow:
         return None
     try:
         origin = httpx.URL(url)
@@ -307,7 +299,7 @@ def reader_access(html: str, url: str) -> dict[str, object]:
     if not html.strip() or len(html) > MAX_DOCUMENT_CHARS or "\ufffd" in html:
         return result
     parser = _Notices()
-    if not _parse(parser, html):
+    if not parse_static_html(parser, html):
         return result
     work = work_declarations(parser.json_ld_documents, url)
     free = set(work.accessible_for_free)
@@ -335,7 +327,7 @@ def reader_access(html: str, url: str) -> dict[str, object]:
 
     body = _Body("article")
     if (
-        not _parse(body, html)
+        not parse_static_html(body, html)
         or body.nested
         or body.in_article
         or body.excluded
@@ -346,7 +338,7 @@ def reader_access(html: str, url: str) -> dict[str, object]:
         if body.headlined or "og:type" not in html:
             return result
         main = _ArticleMain()
-        if not _parse(main, html) or not main.matches(url):
+        if not parse_static_html(main, html) or not main.matches(url):
             return result
         if main.nested or main.in_article or main.excluded or main.has_declarative_shadow:
             return result
