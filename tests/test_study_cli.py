@@ -211,3 +211,59 @@ async def test_exact_page_report_accounts_for_two_stages_and_missing_pages(run: 
     write_snapshot(await scanner.scan("https://example.org/elsewhere"), Path("pages"))
     with pytest.raises(ValueError, match="unplanned page"):
         run(cmd)
+
+
+def test_plan_pins_exact_host_review_without_changing_sample(run: Run) -> None:
+    entry = {
+        "host": "www.example.org",
+        "kind": "site",
+        "function": "publisher",
+        "topic": "news",
+        "basis": "Example Daily newspaper",
+        "evidence": "recognition",
+    }
+    path = Path("review.jsonl")
+    path.write_text(
+        json.dumps({**entry, "directory": "News & Media"})
+        + "\n"
+        + json.dumps({**entry, "host": "github.io"})
+    )
+    run("plan baseline.json --size 5 --seed first")
+    plan = run("--labels review.jsonl plan planned.json --size 5 --seed first")
+    assert plan["sources"]["labels"] == digest(path)
+    assert plan["label_status"] == {"agreement": 1, "unknown": 3, "candidate": 1}
+    targets = json.loads(Path("planned.json").read_bytes())["targets"]
+    for target in targets:
+        target.pop("review", None)
+    assert targets == json.loads(Path("baseline.json").read_bytes())["targets"]
+    args = "report wave.jsonl --plan planned.json --weights equal"
+    for facet, name in (("reviewed_function", "publisher"), ("reviewed_topic", "news")):
+        groups = run(args + " --by " + facet)["groups"]
+        assert groups[name]["equal"]["units"] == 1
+        assert groups["unknown"]["equal"]["units"] == 4
+    assert run(args + " --by label_status")["groups"]["candidate"]["equal"]["observed"] == 0
+    path.write_text(json.dumps(entry))
+    with pytest.raises(ValueError, match="labels differ"):
+        run("--labels review.jsonl " + args + " --by reviewed_topic")
+
+
+def test_strict_review_keeps_unconfirmed_hosts_in_denominator(run: Run) -> None:
+    entry = {
+        "host": "example.net",
+        "kind": "site",
+        "function": "publisher",
+        "topic": "news",
+        "basis": "Example Daily newspaper",
+        "evidence": "recognition",
+        "directory": "News & Media",
+    }
+    linked = {**entry, "host": "example.de", "evidence": "role", "reference": "https://ref.test/"}
+    Path("labels.jsonl").write_text(json.dumps(entry) + "\n" + json.dumps(linked))
+    args = "--labels labels.jsonl report wave.jsonl --weights equal --by reviewed_topic"
+    assert run(args)["groups"]["news"]["equal"]["units"] == 2
+    result = run(args + " --reference-only")
+    assert result["reference_only"]
+    assert result["groups"]["news"]["equal"]["units"] == 1
+    assert result["groups"]["unknown"]["equal"]["units"] == 3
+    with pytest.raises(SystemExit):
+        run("report wave.jsonl --by function --reference-only")

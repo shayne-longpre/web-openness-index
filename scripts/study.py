@@ -9,6 +9,7 @@ from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path
 
+from web_openness.domain_labels import load_labels
 from web_openness.domains import canonical_hostname
 from web_openness.models import DomainSnapshot
 from web_openness.probes.access_rules import PANEL
@@ -18,7 +19,17 @@ from web_openness.study import domain_of, domain_scores, draw, exposure, summari
 
 DEFAULT_DB = Path("data/catalogs/research-index.sqlite")
 WEIGHTS = ["equal", "tranco", "c4_tokens", "rf_tokens", "dolma_tokens", "dolma3_bytes"]
-FACETS = ["domain_topic", "function", "topic", "user_content", "format", "schema_hint", "language"]
+REVIEW_FACETS = ["reviewed_function", "reviewed_topic", "candidate_kind", "label_status"]
+FACETS = [
+    *REVIEW_FACETS,
+    "domain_topic",
+    "function",
+    "topic",
+    "user_content",
+    "format",
+    "schema_hint",
+    "language",
+]
 
 
 CURLIE_SHA = "04d74326514579ecbc35c12c9bae33b90937fa9b856a15cfa18450dbd68406b2"
@@ -99,6 +110,7 @@ def plan(db, args, sources):
     scores = {d: pair for d, pair in scores.items() if pair[1] > 0}
     targets = draw(scores, metric=args.metric, design=args.design, seed=args.seed, size=args.size)
     labels = catalog_labels(db)
+    review = load_labels(args.labels) if args.labels else {}
     topics = domain_topics(args.curlie, {t.domain for t in targets})
     summary = dict(
         version=1,
@@ -111,6 +123,10 @@ def plan(db, args, sources):
         sources=sources,
         strata=Counter(t.stratum for t in targets),
     )
+    if args.labels:
+        summary["label_status"] = Counter(
+            review[t.host].status if t.host in review else "unknown" for t in targets
+        )
     write_json(
         args.output,
         {
@@ -120,6 +136,7 @@ def plan(db, args, sources):
                     **asdict(t),
                     "domain_topic": topics.get(t.domain, []),
                     "labels": labels.get(t.host, {}),
+                    **({"review": review[t.host].facets()} if t.host in review else {}),
                 }
                 for t in targets
             ],
@@ -186,6 +203,8 @@ def report(db, args, sources):
         frame = json.loads(args.plan.read_bytes())
         if frame["sources"]["catalog"] != sources["catalog"] or frame["version"] != 1:
             raise ValueError("use the frozen catalog and plan version")
+        if args.labels and frame["sources"].get("labels", sources["labels"]) != sources["labels"]:
+            raise ValueError("labels differ from the frozen plan")
         sources["plan"] = digest(args.plan)
         sources["selection"] = frame["sources"]
         targets = frame["targets"]
@@ -197,6 +216,9 @@ def report(db, args, sources):
     if len({t["domain"] for t in targets}) != len(targets):
         raise ValueError("multiple hosts in one domain; choose one per wave")
     labels = catalog_labels(db)
+    review = load_labels(args.labels) if args.labels else {}
+    if args.by in REVIEW_FACETS and not review and not any(t.get("review") for t in targets):
+        raise ValueError("provide --labels or an annotated plan")
     topics = (
         domain_topics(args.curlie, {t["domain"] for t in targets})
         if args.by == "domain_topic"
@@ -209,6 +231,16 @@ def report(db, args, sources):
             raise ValueError("domain mismatch")
         value, profile = results.get(host, (None, {}))
         tags = labels.get(host, {}).get(args.by) or profile.get(args.by)
+        if args.by in REVIEW_FACETS:
+            current = t.get("review", {})
+            if args.labels:
+                current = review[host].facets() if host in review else {}
+            tags = current.get(args.by)
+            if args.reference_only and current.get("label_status") not in {
+                "reference",
+                "reference_and_agreement",
+            }:
+                tags = None
         if args.by == "domain_topic":
             tags = t.get("domain_topic") or topics.get(domain)
         if isinstance(tags, str):
@@ -240,6 +272,8 @@ def report(db, args, sources):
         bots=PANEL[args.purpose],
         groups=table,
     )
+    if args.by in REVIEW_FACETS:
+        output["reference_only"] = args.reference_only
     if args.output:
         write_json(args.output, output)
     else:
@@ -302,6 +336,7 @@ def page_report(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--labels", type=Path, help="reviewed exact-host labels JSONL")
     parser.add_argument("--curlie", type=Path, help="optional Curlie v1 domain-topic archive")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--visits", type=Path, help="local measured domain visits with provenance")
@@ -323,6 +358,11 @@ def main():
     )
     show.add_argument("--by", choices=FACETS)
     show.add_argument(
+        "--reference-only",
+        action="store_true",
+        help="group directory-only matches under unknown for reviewed function or topic",
+    )
+    show.add_argument(
         "--weights", nargs="+", choices=sorted(METRICS | {"equal", "visits"}), default=WEIGHTS
     )
     show.add_argument("--output", type=Path)
@@ -334,12 +374,20 @@ def main():
     pages.add_argument("--purpose", choices=PANEL, default="ai_training")
     pages.set_defaults(run=page_report)
     args = parser.parse_args()
+    if (
+        args.run is report
+        and args.reference_only
+        and args.by not in {"reviewed_function", "reviewed_topic"}
+    ):
+        parser.error("--reference-only needs --by reviewed_function or reviewed_topic")
     if args.run is page_report:
         print(json.dumps(page_report(args), indent=2, sort_keys=True))
         return
     if not args.visits and "visits" in getattr(args, "weights", [getattr(args, "metric", None)]):
         parser.error("provide --visits before the subcommand")
     sources = {"catalog": digest(args.db)}
+    if args.labels:
+        sources["labels"] = digest(args.labels)
     if args.curlie:
         sources["domain_topics"] = CURLIE_SHA
     if args.visits:

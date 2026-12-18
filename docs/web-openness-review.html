@@ -1802,6 +1802,14 @@ uv run python scripts/study.py report validation/static-pilot-results.jsonl --by
 </tr>
 </thead>
 <tbody><tr>
+<td><code>reviewed_function</code>, <code>reviewed_topic</code></td>
+<td><a href="#domain-review">First-wave review</a>: one broad role and subject per supported host. Use an annotated plan or <code>--labels</code>.</td>
+</tr>
+<tr>
+<td><code>candidate_kind</code>, <code>label_status</code></td>
+<td>Separate likely sites, infrastructure and shared services; check how much evidence is available.</td>
+</tr>
+<tr>
 <td><code>function</code></td>
 <td>Exact-host service: periodical, reference, academic, social, government, commerce, company, research repository, scholarly publishing or other. Explicit service details add forum, blog, news and review tags.</td>
 </tr>
@@ -1823,6 +1831,74 @@ uv run python scripts/study.py report validation/static-pilot-results.jsonl --by
 </tr>
 </tbody></table>
 <p>Only 38 exact ranked hosts in 100,000 have catalog function labels. For broader historical topics, download the <a href="https://zenodo.org/records/19943663" target="_blank" rel="noopener noreferrer">Curlie v1 benchmark</a> and pass <code>--curlie data/catalogs/curlie-v1.tar.gz</code> before <code>plan</code> or <code>report</code>. We checked its digest and matched 15,077 ranked domains and 123 pilot domains. It favors older curated sites. Credit Weiß &amp; Baumann, <a href="https://curlie.org/" target="_blank" rel="noopener noreferrer">Curlie</a> and <a href="https://doi.org/10.6084/m9.figshare.19406693.v5" target="_blank" rel="noopener noreferrer">Homepage2vec</a>. The archive and domain-level labels stay local.</p>
+
+    </div></details>
+<details class="document" id="domain-review">
+    <summary>Which domains have evidence for both labels?</summary><div class="document-body">
+    <div class="source-line">docs/domain-review.md · <a href="#top">Back to top</a></div>
+    <h2 id="domain-review--what-are-the-first-1000-domains">What are the first 1,000 domains?</h2>
+<p><strong>615 have evidence for both a function and a topic.</strong> Function asks what the service does; topic asks what it covers. For example, Everyday Health publishes articles about health, while NIST is a government agency working on science. These are broad labels for analysis, not checks of today&#39;s homepage or its openness.</p>
+<table>
+<thead>
+<tr>
+<th>Likely use of the sampled domain</th>
+<th align="right">Domains</th>
+<th align="right">Both labels</th>
+<th align="right">Coverage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Public-facing site or app</td>
+<td align="right">624</td>
+<td align="right">512</td>
+<td align="right">82%</td>
+</tr>
+<tr>
+<td>Infrastructure, e.g. login or file delivery</td>
+<td align="right">201</td>
+<td align="right">84</td>
+<td align="right">42%</td>
+</tr>
+<tr>
+<td>Shared hosting or service</td>
+<td align="right">28</td>
+<td align="right">19</td>
+<td align="right">68%</td>
+</tr>
+<tr>
+<td>Unidentified</td>
+<td align="right">147</td>
+<td align="right">0</td>
+<td align="right">—</td>
+</tr>
+<tr>
+<td><strong>All</strong></td>
+<td align="right"><strong>1,000</strong></td>
+<td align="right"><strong>615</strong></td>
+<td align="right"><strong>61.5%</strong></td>
+</tr>
+</tbody></table>
+<p>The <a href="#study">original draw</a> had only three exact-host function labels and 176 historical domain topics. We kept every host, rank and selection probability. Support drops from <strong>234/334</strong> in the first 1,000 ranks to <strong>210/333</strong> in the next 9,000 and <strong>171/333</strong> in the remaining 90,000. Giving each group its actual share of the 100,000-domain frame puts estimated coverage at <strong>52.6%</strong>. Neither figure measures accuracy.</p>
+<h3 id="domain-review--how-much-evidence-is-there">How much evidence is there?</h3>
+<ul>
+<li><strong>322 with a role reference.</strong> A linked source describes the service; 34 also have directory support. Documentation about a service namespace does not tell us what its root returns or what individual tenants publish.</li>
+<li><strong>293 with directory agreement only.</strong> A first-pass classification matches a specific directory class, a university record or reviewed tags that support both dimensions. “Technology,” a brand match or an owner alone is insufficient.</li>
+<li><strong>385 left out of labeled comparisons.</strong> There are 220 plausible but weak or disputed pairs, 18 historical names or aliases and 147 unidentified domains. Reports keep them in <code>unknown</code>. Read the status, not the proposed labels alone.</li>
+</ul>
+<p>These were model-assisted reviews of public records, not independent human annotations. For a cross-check, we took a seeded sample of 108 of the first 420 supported public sites, before using Wikidata to fill gaps. Of 70 with English descriptions, <strong>56 were broadly compatible</strong> and <strong>14 inconclusive</strong>; 38 had no match. For example, “television station” doesn&#39;t settle whether news is its primary subject. This is a check for obvious contradictions, not a precision estimate. Sources may share information.</p>
+<h3 id="domain-review--use-the-labels">Use the labels</h3>
+<p>With the <a href="#site-index">local catalog</a> in place, run the first command <strong>before</strong> collection. The second needs saved results. Neither sends website requests.</p>
+<pre><code class="language-sh">uv run python scripts/study.py --labels validation/wave-1-labels.jsonl plan data/catalogs/labeled.json --size 1000 --seed wave-v1
+uv run python scripts/study.py report SNAPSHOTS --plan data/catalogs/labeled.json --by reviewed_function --weights equal
+</code></pre>
+<p>Use <code>reviewed_topic</code> for subject, <code>label_status</code> for evidence or <code>candidate_kind</code> for likely use. Add <code>--reference-only</code> to a reviewed function or topic report to move directory-only pairs into <code>unknown</code> without dropping anyone. The plan pins the label file by hash. Historical catalog labels remain separate. <a href="../validation/wave-1-labels.jsonl">Annotations</a> · <a href="../validation/wave-1-review.json">Counts, hashes and cross-check records</a> · <a href="../src/web_openness/domain_labels.py">Matching rules</a>.</p>
+<p><strong>Before dispatch:</strong> review eligibility separately. Never substitute easier sites, infer a block from missing data, or treat a shared host as one publication. At collection time, compare labels with page titles and structured metadata from the planned requests. Retain discrepancies alongside the frozen labels. For publication, compare the 322 reference-backed cases with the broader set and report unknowns by rank.</p>
+<h3 id="domain-review--source-notes--december-17-2026">Source notes · December 17, 2026</h3>
+<ul>
+<li><a href="https://huggingface.co/datasets/directorybear/bear-rank-1m/tree/15f8fec77de59561c856b36ed9dfa3cbaa9dee8f" target="_blank" rel="noopener noreferrer">Dir Bear Domain Index</a>, <a href="https://dirbear.com" target="_blank" rel="noopener noreferrer">Dir Bear</a>, September 2026, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>: 855 exact matches, including 161 “General.” Categories and selected tags were mapped to our taxonomy. <a href="https://github.com/Hipo/university-domains-list/tree/90b1067126ef2726fb087b965dae5991a5a9777b" target="_blank" rel="noopener noreferrer">Hipo university domains</a>: 22 exact matches. Counts overlap.</li>
+<li><a href="https://www.wikidata.org/wiki/Property:P856" target="_blank" rel="noopener noreferrer">Wikidata official websites</a> can be historical. We looked up homepage URL variants, including www, retained competing items and reviewed the descriptions. A separate pass on 192 candidates supplied 58 additional references. <a href="https://github.com/ghostery/trackerdb/tree/f8f81f2d2e75c78fbd0c9b3d6f1fc30e19990e4c" target="_blank" rel="noopener noreferrer">Ghostery TrackerDB</a> links document service roles, not tracking behavior on a page.</li>
+<li><a href="#sources">Cloudflare Radar</a>: only one nonempty category in 100 seeded lookups. We did not use popularity buckets to infer function. The optional <a href="../scripts/radar_audit.py">Radar</a> and <a href="../scripts/wikidata_labels.py">Wikidata</a> checks contact the named reference providers, not the sampled sites.</li>
+</ul>
 
     </div></details>
 <details class="document" id="static-reuse">
@@ -6441,6 +6517,10 @@ uv run web-openness scan https://your-domain.example --json
 <tr>
 <td><a href="#study">Study design</a></td>
 <td>Select 1k–100k domains, shortlist pages and compare weights offline</td>
+</tr>
+<tr>
+<td><a href="#domain-review">First 1,000 domains</a></td>
+<td>Which sites have evidence for both function and topic?</td>
 </tr>
 <tr>
 <td><a href="#deployment">Deployment</a></td>

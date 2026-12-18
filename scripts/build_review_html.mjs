@@ -10,6 +10,7 @@ const { Marked } = await import(require.resolve('marked'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const documents = [
   ['study', 'Choose sites, pages and weights', 'docs/study.md'],
+  ['domain-review', 'Which domains have evidence for both labels?', 'docs/domain-review.md'],
   ['static-reuse', 'Where reuse declarations stop', 'docs/readiness-reuse.md'],
   ['static-agents', 'Machine links and API descriptions', 'docs/readiness-agent-static.md'],
   ['static-reader', 'Article evidence and reading limits', 'docs/reader-benchmark.md'],

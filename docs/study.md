@@ -80,6 +80,8 @@ Following [Consent in Crisis, Appendix](https://arxiv.org/pdf/2407.14933#page=27
 
 | `--by` | Meaning and source |
 | --- | --- |
+| `reviewed_function`, `reviewed_topic` | [First-wave review](domain-review.md): one broad role and subject per supported host. Use an annotated plan or `--labels`. |
+| `candidate_kind`, `label_status` | Separate likely sites, infrastructure and shared services; check how much evidence is available. |
 | `function` | Exact-host service: periodical, reference, academic, social, government, commerce, company, research repository, scholarly publishing or other. Explicit service details add forum, blog, news and review tags. |
 | `topic`, `user_content` | Historical [DPI annotations](site-catalog.md): e.g. news, health, technology, legal. User contributions: none, strong or weak moderation. Not a current audit. |
 | `domain_topic` | Optional historical directory context at the **domain** level; never propagated as a host's function. |
