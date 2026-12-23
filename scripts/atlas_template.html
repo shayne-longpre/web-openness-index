@@ -10,7 +10,7 @@
   <style><!-- ATLAS_CSS --></style>
 </head>
 <body id="top">
-  <a class="skip" href="#main">Skip to findings</a>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
     <div class="wrap mast-inner">
       <a class="brand" href="#top">
@@ -19,13 +19,70 @@
         </svg>
         <span>Web Openness <b>Observatory</b></span>
       </a>
-      <nav aria-label="Main"><a href="#compare">Findings</a><a href="#first-release">Indicators</a><a href="#progress">Methods</a></nav>
-      <span class="edition">Pilot edition <time datetime="2026-12-16">Dec 16, 2026</time></span>
+      <nav aria-label="Main"><a href="#pilot">Pilot</a><a href="#compare">Examples</a><a href="#first-release">Field guide</a><a href="#progress">Methods</a></nav>
+      <span class="edition">Access Atlas <time id="pilot-date"></time></span>
     </div>
   </header>
   <main id="main" class="wrap">
     <noscript>This offline atlas uses JavaScript to display the recorded comparisons. <a href="<!-- EVIDENCE_ROOT -->/docs/mvp-review.md">Read the findings and limits</a>.</noscript>
-    <div id="findings">
+    <section id="pilot" aria-labelledby="pilot-title">
+      <div class="pilot-intro">
+        <h1 id="pilot-title">Who gets to read the web?</h1>
+        <p id="pilot-intro"></p>
+        <nav class="pilot-jumps" aria-label="Pilot sections"><a href="#coverage">Explore 37 indicators ↓</a><a href="#pilot-browser">Browser findings ↓</a></nav>
+      </div>
+      <div class="pilot-spread">
+        <section aria-labelledby="exclusions-title">
+          <h2 id="exclusions-title">Which crawlers do sites exclude?</h2>
+          <p id="rules-base" class="sub"></p>
+          <div id="exclusions"></div>
+          <details class="pilot-key">
+            <summary>Which bots count? What does exclusion mean?</summary>
+            <p>We read the published rules for the requested path, including defaults. Missing or empty rule files count as no published exclusions, not explicit permission. We exclude unresolved checks. We didn’t send requests as these bots. A rule is a request to stay out, not proof of enforcement.</p>
+            <div id="pilot-names"></div>
+          </details>
+        </section>
+        <section aria-labelledby="sample-title">
+          <h2 id="sample-title">What did we receive?</h2>
+          <p class="sub" id="outcome-caption"></p>
+          <div id="outcome-map" aria-hidden="true"></div>
+          <div id="outcome-labels"></div>
+          <details class="pilot-key">
+            <summary>What stopped us? How did we sample?</summary>
+            <div id="outcome-reasons"></div>
+            <p>We sampled roughly equal numbers from three popularity bands in the Chrome UX Report: top 1,000, next 9,000 and next 90,000. Counts describe this pilot, not the whole web.</p>
+            <p>We checked crawler rules first. A usable page is HTML we can inspect. It may still be missing scripts or contain a paywall.</p>
+          </details>
+        </section>
+      </div>
+      <section id="coverage" aria-labelledby="coverage-title">
+        <div class="pilot-topline">
+          <div><h2 id="coverage-title">What can we measure?</h2><p id="pilot-current" aria-live="polite"></p></div>
+          <label>Compare across<select id="pilot-scope"></select></label>
+        </div>
+        <div class="pilot-controls" role="search" aria-label="Filter pilot questions">
+          <div id="pilot-modes" role="group" aria-label="Show questions"></div>
+          <label><span class="sr">Search 37 indicators</span><input id="pilot-search" type="search" placeholder="Find an indicator" autocomplete="off"></label>
+        </div>
+        <div class="pilot-legend">
+          <span id="pilot-count" role="status"></span>
+          <span><i class="answered"></i>Answered</span><span><i class="open"></i>Unknown</span><span><i class="na"></i>Not applicable</span>
+        </div>
+        <p class="sub">Open a question to see how we check it. “Core” marks our ten priorities. Counts include checks that found no clue. <a href="#evidence">Ready</a> means the method passed its tests. Limited means known gaps; Pilot means still under study.</p>
+        <div id="pilot-rows"></div>
+      </section>
+      <section id="pilot-browser">
+        <h2>What did a second browser confirm?</h2>
+        <p id="browser-summary"></p>
+        <div id="browser-detail"></div>
+      </section>
+      <details class="pilot-key pilot-history">
+        <summary>How has coverage changed since the first round?</summary>
+        <p>Each round measures our collection progress on the same sample. Changes are not trends in website behavior.</p>
+        <div id="pilot-rounds" class="table-scroll"></div>
+      </details>
+    </section>
+    <div id="findings" hidden>
       <div class="intro">
         <h1>Who gets to read the web?</h1>
         <p>A page can ask readers to pay, welcome search engines and turn away AI trainers. These examples test access rules. They don’t estimate how open the web is.</p>
@@ -115,7 +172,7 @@
     <section id="indicators" aria-labelledby="fields-title" hidden>
       <div class="intro">
         <h1 id="fields-title">What we measure</h1>
-        <p>Eight questions, twenty core checks. “Ready” applies to the claim shown, not to the site.</p>
+        <p>The original validation set: eight questions, twenty checks. “Ready” applies to the claim shown, not to the site.</p>
       </div>
       <nav class="lenses" aria-label="Indicator views">
         <a href="#first-release">Key questions</a><a href="#checks" id="show-release">First release</a><a href="#latest-checks" id="remaining">Latest checks</a><a href="#evidence">All fields</a>
@@ -127,7 +184,7 @@
       </div>
       <div id="evidence">
         <p id="guide-total"></p>
-        <p class="sub">Four new supporting checks cover article text, reuse notices, machine links and API requests. <a href="web-openness-review.html#study">Compare samples and weights</a>.</p>
+        <p class="sub">Four new supporting checks cover article text, reuse notices, machine links and API requests. <a href="<!-- EVIDENCE_ROOT -->/docs/study.md">Compare samples and weights</a>.</p>
         <p class="sub">Section totals ignore search filters. The full registry excludes two duplicate fields from its count.</p>
         <details class="key"><summary>What do the labels mean?</summary><p>Ready: tested for this claim. Limited: known gaps. MVP: early implementation. Alias: duplicate.</p><p id="importance-key"></p></details>
       <nav id="guide-jumps" aria-label="Jump to a signal section"></nav>
@@ -146,8 +203,10 @@
     <section id="progress" aria-labelledby="progress-title" hidden>
       <div class="intro">
         <h1 id="progress-title">How to read the evidence</h1>
-        <p>These examples test the instruments. To estimate how open the web is, we need a new sample drawn before we see the results.</p>
+        <p>The pilot follows 1,000 domains. The Examples tab uses different, deliberately chosen pages to test each method. Neither group represents the entire web.</p>
       </div>
+      <p class="source"><a href="<!-- EVIDENCE_ROOT -->/docs/crux-sample.md">Sample design</a> · <a href="<!-- EVIDENCE_ROOT -->/docs/pilot.md">Collection and browser checks</a> · <a href="<!-- EVIDENCE_ROOT -->/validation/chrome-update.md">Full scorecard</a> · <a href="<!-- EVIDENCE_ROOT -->/validation/atlas-pilot.json">Chart data</a></p>
+      <h2>How we selected the examples</h2>
       <div class="case-grid methods">
         <article><h3>One page at a time</h3><p>We paired a rules file with one anonymous response from the same visit. The 30 pages include 14 machine-link checks, companion articles, lessons and test responses. Four non-200 responses are deliberate controls. Repeated hosts are intentional.</p><a href="<!-- EVIDENCE_ROOT -->/scripts/replay_page_pairs.py">Replay method</a></article>
         <article><h3>One purpose at a time</h3><p>We evaluate ten names against the requested path, using default rules when no name matches. We separately record reuse preferences. An unreadable rule file stays unknown.</p><a href="<!-- EVIDENCE_ROOT -->/docs/mvp-review.md">Evidence and scope</a></article>
