@@ -135,13 +135,36 @@ function renderPilot() {
   scope.onchange = draw;
   query.oninput = draw;
   draw();
-  byId('browser-summary').textContent = 'We have at least one complete or independently repeated browser result for '+
-    browser.checked+' of '+outcomes.html+' usable pages. Only '+browser.complete+' passed the full rendering checks.';
-  const {tools,repeated} = browser;
+  const {tools,repeated,works,screens} = browser;
+  const linkedOnly = works?.additional || 0, verified = browser.checked + linkedOnly;
+  byId('browser-summary').textContent = 'On '+verified+' of '+outcomes.html+
+    ' sites with usable pages, we could verify at least one browser finding. Only '+browser.complete+
+    ' landing pages passed all rendering checks. Each site counts once below.';
+  for (const [key,n,title] of [
+    ['answered',browser.complete,'Complete render'],
+    ['repeated',browser.checked-browser.complete,'Repeated landing result'],
+    ['linked',linkedOnly,'Linked page only'],
+    ['open',outcomes.html-verified,'No verified browser result']
+  ]) {
+    const segment = el('span',null,key), label = el('span');
+    segment.style.flex = n;
+    label.append(el('i',null,key),el('strong',count(n)), ' '+title);
+    byId('browser-bar').append(segment);
+    byId('browser-key').append(label);
+  }
   byId('browser-detail').append(
-    labeled('Page paragraphs.',(repeated.unchanged+repeated.changed)+' repeated paragraph comparisons: '+
+    labeled('Landing pages.', browser.checked+' sites had a checked result. Both browsers agreed on '+
+      (repeated.unchanged+repeated.changed)+' paragraph comparisons: '+
       repeated.unchanged+' unchanged, '+repeated.changed+' changed. Missing files affected '+repeated.missing_files+
       ' of these views. They do not establish that a visitor could read the full page.'));
+  if (works?.current) byId('browser-detail').append(
+    labeled('Linked pages.', 'We verified paragraph comparisons on '+works.corroborated+
+      ' of '+works.total+' saved pages. '+works.current+' still match the latest visit, adding '+works.additional+
+      ' distinct sites.' + (works.changed===1 && works.unchanged_without_scripts===1 ?
+        ' One article changed only when scripts ran.' : '')));
+  if (screens?.attempted) byId('browser-detail').append(
+    labeled('First screen.', 'On '+screens.frontmost+' of '+screens.attempted+
+      ' saved landing pages, both browsers showed the same piece of text in view. A menu counts. This check alone cannot tell us whether a story was readable.'));
   if (tools.eligible) byId('browser-detail').append(
     labeled('Assistant tools.', 'With experimental WebMCP support enabled, Chrome confirmed registrations on '+
       tools.corroborated+' of '+tools.eligible+' sites where the first browser found tools. On '+

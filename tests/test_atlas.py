@@ -168,7 +168,15 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
         assert "redirects" in page.locator("#outcome-reasons").inner_text()
         page.locator(".pilot-jumps a[href='#pilot-browser']").click()
         assert page.locator("#pilot-browser").is_visible()
-        assert "registrations" in page.locator("#browser-detail").inner_text()
+        browser_detail = page.locator("#browser-detail").inner_text()
+        counts = page.locator("#browser-key strong").all_text_contents()
+        assert (
+            len(counts) == 4
+            and sum(int(n.replace(",", "")) for n in counts)
+            == json.loads((ROOT / "validation/atlas-pilot.json").read_text())["outcomes"]["html"]
+        )
+        assert "registrations" in browser_detail
+        assert "First screen." in browser_detail and "distinct sites" in browser_detail
         view("pilot")
         modes = page.locator("#pilot-modes")
         modes.get_by_text("Every site", exact=True).click()

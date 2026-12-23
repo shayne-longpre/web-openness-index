@@ -14,7 +14,7 @@ REPOSITORY = "https://github.com/shayne-longpre/web-openness-index"
 GITHUB = REPOSITORY + "/blob/"
 LATEST_POLICY = "policy-release"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "760eaffda8e6a50aa6e8e4bb887109cbfed78257"
+EDITION = "aea50b6e14fa3e8703521216fcb75925a9de6580"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
