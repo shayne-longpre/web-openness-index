@@ -17,12 +17,14 @@ from web_openness.probes import (
     ResponseProbe,
     RobotsProbe,
 )
-from web_openness.probes.access_rules import PANEL
+from web_openness.probes.access_rules import PANEL, page_directives
 from web_openness.probes.base import ProbeContext
+from web_openness.probes.metadata import MetadataHTMLParser, _absolute_urls, _http_url
 from web_openness.probes.provider_signals import challenge_actions
 from web_openness.probes.static_access import StaticAccessProbe
 from web_openness.reader_access import choose_work
 from web_openness.redirects import recovery_url
+from web_openness.static_html import parse_static_html
 from web_openness.study_pages import describe_page
 
 if __package__:
@@ -67,6 +69,13 @@ class SavedVisit:
         row = next(self.rows)
         if row["url"] != url:
             raise ValueError("request differs from saved visit")
+        final = row.get("final_url", url)
+        if final != url and (
+            not url.endswith("/robots.txt")
+            or recovery_url(url, final, expanded=True) != final
+            or urlsplit(final).netloc != urlsplit(url).netloc
+        ):
+            raise ValueError("unverified policy destination")
         headers = row["headers"].copy()
         body = (
             base64.b64decode(row["body_b64"], validate=True)
@@ -92,7 +101,7 @@ class SavedVisit:
         )
         return FetchResult(
             url,
-            url,
+            final,
             row["status"],
             None,
             headers,
@@ -129,7 +138,72 @@ def excluded(policy, url):
     return [bot for bots in PANEL.values() for bot in bots if not policy.can_fetch(url, bot)]
 
 
-async def analyze(visit, *, classify=False, landing=None):
+class _HeadMetadata(MetadataHTMLParser):
+    """Require a real head boundary; a quoted </head> inside a script isn't one."""
+
+    opened = closed = invalid = False
+
+    def handle_starttag(self, tag, attrs):
+        if self.closed or self.invalid:
+            return
+        if not self.opened:
+            self.opened = tag == "head"
+            self.invalid = tag not in {"html", "head"}
+            return
+        if not self._inert and tag not in {
+            "base",
+            "link",
+            "meta",
+            "noscript",
+            "script",
+            "style",
+            "template",
+            "title",
+        }:
+            self.invalid = True
+            return
+        super().handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if tag == "head" and not self._inert:
+            self.closed = True
+        elif self.opened and not self.closed:
+            super().handle_endtag(tag)
+
+
+def _head_signals(response):
+    media = response.headers.get("content-type", "").partition(";")[0].strip().lower()
+    if disposition(response) != "truncated" or media not in {"text/html", "application/xhtml+xml"}:
+        return None
+    parser = _HeadMetadata()
+    if (
+        not parse_static_html(parser, response.text)
+        or parser.invalid
+        or not (parser.opened and parser.closed)
+    ):
+        return None
+    base = response.requested_url
+    base = _http_url(base, parser.base_href or "") or base
+    # Evidence of individual tags only. A partial page cannot establish absence.
+    present = {
+        "canonical": bool(_absolute_urls(base, filter(None, parser.canonical_urls))),
+        "feed": bool(_absolute_urls(base, filter(None, parser.feeds))),
+        "json_ld": parser.has_json_ld,
+        "open_graph": parser.has_open_graph,
+        "directives": page_directives(parser.robots_meta, None, []).value.get("meta"),
+    }
+    return {k: v for k, v in present.items() if v} or None
+
+
+async def partial_head(receipt):
+    """Offline only: verify the saved bytes before examining a truncated HTML response."""
+    response = await SavedVisit([receipt]).get(receipt["url"])
+    return _head_signals(response)
+
+
+async def analyze(
+    visit, *, classify=False, landing=None, include_partial_head=False, expanded_redirects=False
+):
     rows, host = visit["requests"], visit["host"]
     origin = "https://" + host
     report = {"host": host, "end": visit["end"], "status": [r["status"] for r in rows]}
@@ -138,7 +212,10 @@ async def analyze(visit, *, classify=False, landing=None):
     if not rows:
         return report
     if landing is not None:
-        if not landing.startswith("/") or recovery_url(origin + "/", landing) != origin + landing:
+        if (
+            not landing.startswith("/")
+            or recovery_url(origin + "/", landing, expanded=expanded_redirects) != origin + landing
+        ):
             raise ValueError("invalid homepage landing")
         report["landing"] = landing
     if len(rows) > 1 and rows[1]["url"] != origin + (landing or "/"):
@@ -178,6 +255,14 @@ async def analyze(visit, *, classify=False, landing=None):
         await HomepageProbe().collect(ctx)
         response = ctx.shared["homepage_response"]
         p = report[key] = {"result": disposition(response)}
+        # Keep the original pilot reproducible. Recovery can opt in to positive tag evidence.
+        if (
+            include_partial_head
+            and key == "home"
+            and p["result"] == "truncated"
+            and (head := _head_signals(response))
+        ):
+            p["partial_head"] = head
         response_obs = await ResponseProbe().collect(ctx)
         for field in ("cdn", "bot_management_hints", "challenge_response"):
             if (finding := response_obs.get("infrastructure." + field)) and finding.value:

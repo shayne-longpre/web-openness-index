@@ -41,3 +41,18 @@ def registrable_domain(hostname: str) -> str:
 def suffix_apex(host: str) -> bool:
     """A public/private suffix itself can be ranked, without being a registrant."""
     return "." in host and _EXTRACT(host).suffix == host
+
+
+def site_root(host: str) -> str | None:
+    """Accept only canonical apex/www names, never account or hosted tenant subdomains."""
+    if not isinstance(host, str) or not host.isascii() or host.endswith("."):
+        return None
+    try:
+        domain = registrable_domain(host)
+        if "xn--" in domain:
+            domain.encode("ascii").decode("idna")
+    except ValueError:
+        return None
+    if host not in {domain, "www." + domain} or _EXTRACT(host).is_private:
+        return None
+    return domain

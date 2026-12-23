@@ -27,6 +27,8 @@ from web_openness.probes.provider_signals import challenge_actions
 if TYPE_CHECKING:
     from protego._ruleset import _RuleSet
 
+    from web_openness.client import FetchResult
+
 KNOWN_AI_AGENTS = AI_AGENTS
 
 ROBOTS_KEYS = (
@@ -159,7 +161,10 @@ def _robots_records(text: str) -> tuple[set[str], dict[str, list[_Group]], list[
 
 def _looks_like_robots(text: str, content_type: str) -> bool:
     mime = content_type.partition(";")[0].strip().lower()
-    if mime not in {"", "text/plain", "application/octet-stream"} or "\x00" in text:
+    if (
+        mime not in {"", "text/plain", "application/text", "application/octet-stream"}
+        or "\x00" in text
+    ):
         return False
     # A blank or comment-only file is a valid empty policy. A 200 error page is not.
     lines = [
@@ -167,17 +172,33 @@ def _looks_like_robots(text: str, content_type: str) -> bool:
         for raw in text.lstrip("\ufeff").splitlines()
         if (line := raw.partition("#")[0].strip())
     ]
-    if any(
-        line.startswith("<") or re.search(r"<(?:!doctype\s+html|html\b|body\b)", line, re.I)
-        for line in lines
-    ):
+    has_agent = has_group_rule = has_global_rule = False
+    for line in lines:
+        if (
+            "\ufffd" in line
+            or line.startswith("<")
+            or re.search(r"<(?:!doctype\s+html|html\b|body\b)", line, re.I)
+        ):
+            return False
+        key, sep, value = line.partition(":")
+        if not sep:
+            continue
+        key = key.strip().lower()
+        if key == "user-agent":
+            if not value.strip():
+                return False
+            has_agent = True
+        elif key in {"allow", "disallow", "crawl-delay"}:
+            has_group_rule = True
+        elif key in {"sitemap", "content-signal"} and value.strip():
+            has_global_rule = True
+    # An orphaned "Disallow: /" must not become an empty, permissive policy.
+    if has_group_rule and not has_agent:
         return False
-    return not lines or any(
-        re.match(
-            r"(?:user-agent|sitemap|allow|disallow|crawl-delay|content-signal)\s*:", line, re.I
-        )
-        for line in lines
-    )
+    # A mislabeled text response needs positive evidence, even if empty.
+    if mime == "application/text":
+        return has_agent
+    return not lines or has_agent or has_global_rule
 
 
 def _schedulable(delay: float) -> bool:
@@ -217,6 +238,13 @@ class RobotsProbe:
     async def collect(self, context: ProbeContext) -> dict[str, Observation]:
         url = urljoin(f"{context.origin}/", "robots.txt")
         result = await context.client.get(url)
+        return await self.interpret(context, result)
+
+    async def interpret(self, context: ProbeContext, result: FetchResult) -> dict[str, Observation]:
+        """Apply the same policy checks after a bounded redirect or offline replay."""
+        url = urljoin(f"{context.origin}/", "robots.txt")
+        if result.requested_url != url:
+            raise ValueError("robots response belongs to a different origin or path")
         context.shared["robots_response"] = result
         evidence = [evidence_from_fetch(result)]
         status = result.status_code
@@ -251,8 +279,9 @@ class RobotsProbe:
                 outcome=ObservationOutcome.NO_EVIDENCE,
             )
 
-        if not missing and not _looks_like_robots(
-            result.text, result.headers.get("content-type", "")
+        text = "" if missing else result.decoded_text()
+        if text is None or (
+            not missing and not _looks_like_robots(text, result.headers.get("content-type", ""))
         ):
             context.shared["robots_allows_followup"] = False
             return _unavailable_robots(
@@ -262,7 +291,7 @@ class RobotsProbe:
                 outcome=ObservationOutcome.NO_EVIDENCE,
             )
 
-        parsed = parse_robots("" if missing else result.text)
+        parsed = parse_robots(text)
         crawl_delay = parsed.extensions.crawl_delay(context.config.user_agent_token)
         if crawl_delay is None or _schedulable(crawl_delay):
             await context.client.set_domain_delay(
@@ -288,9 +317,7 @@ class RobotsProbe:
         context.shared["robots_sitemaps"] = list(parsed.sitemaps)
 
         return {
-            **access_rules(
-                parsed.policy, "" if missing else result.text, context.page_url, evidence
-            ),
+            **access_rules(parsed.policy, text, context.page_url, evidence),
             "crawler.bot_categories": observation(
                 {
                     "catalog_version": CATALOG.version,

@@ -82,13 +82,18 @@ def frame():
 
 
 class WaveTransport(pilot.PacedTransport):
+    def __init__(self, pace):
+        # The pool sees the pinned IP, not the hostname. Each serial GET needs
+        # a fresh TLS handshake in case a sibling shares the previous address.
+        super().__init__(pace, limits=httpx.Limits(max_keepalive_connections=0))
+
     async def prepare(self, request):
         # Pin the checked public address through connect; keep original HTTP Host
         # and TLS identity. A DNS change cannot redirect this request to a LAN.
         try:
-            async with asyncio.timeout(CONFIG.timeout_seconds):
-                public = await validate_public_url(request.url)
-        except (URLSafetyError, TimeoutError) as exc:
+            timeout = request.extensions.get("timeout", {}).get("connect") or CONFIG.timeout_seconds
+            public = await validate_public_url(request.url, timeout=timeout)
+        except URLSafetyError as exc:
             raise httpx.ConnectError("public destination check failed") from exc
         address = next((ip for ip in public if ":" not in ip), public[0])
         host = request.url.raw_host.decode("ascii")

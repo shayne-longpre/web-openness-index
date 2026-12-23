@@ -1,63 +1,36 @@
 # Web Openness Observatory
 
-We study how websites allow, restrict, and describe access to their public content. The scanner checks a site's homepage, crawler rules, and a few linked resources, then saves the evidence. It does not crawl the whole site or bypass restrictions.
+What can a person read, what may a crawler fetch, and what can an assistant discover? We compare what a site **declares** with what our client **receives**. A published restriction, a blocked request and a paywall are different findings.
 
-[Open the Access Atlas](docs/access-atlas.html) · [Start here](docs/START_HERE.md) · [Signal table](docs/signals.md) · [Six priority signals: latest evidence](docs/publisher-validation.md)
+**[Start with the Access Atlas](docs/access-atlas.html)** · [Collaborator guide](docs/START_HERE.md) · [Scorecard](validation/chrome-update.md) · [Methods](docs/pilot.md)
 
-Download the atlas HTML and open it offline. [Compare 30 selected pages](docs/access-atlas.html#compare) from 22 hosts: what the reader receives, which crawlers the rules exclude, and which machine links the page advertises. These are test cases, not a sample of the web.
+On GitHub, choose **Download raw file** and open the HTML in a browser. The Atlas works offline. To rebuild it from a checkout, run `python3 scripts/build_atlas.py` from the repository root. No downloads, private crawl files or server required.
 
-[250-site diagnostic: findings and new checks](docs/static-pilot.md) · [Eight questions](docs/access-atlas.html#first-release) organize the [20 pilot-ready checks](docs/access-atlas.html#checks). Open a check for its definition, comparisons and misses. The [full registry](docs/access-atlas.html#evidence) includes diagnostics. See the [audit and next priorities](docs/mvp-review.md) and [validation handbook](docs/web-openness-review.html). Rebuild with `python3 scripts/build_atlas.py`.
+## What the pilot measures
 
-## What works today
+The [37 questions](validation/chrome-update.md#coverage-by-question) cover reader access, crawler rules, reuse, assistant interfaces and delivery. The [sample](docs/crux-sample.md) is fixed. The scorecard shows unanswered questions alongside findings, including the sites that returned no page. It measures collection coverage, not how open the whole web is.
 
-The Python collector has code paths for 120 fields, a resumable batch runner, and CSV/JSON exports. These are **not 120 validated measures of openness**: some are diagnostics, hints, or duplicates. **76 fields have reviewed real-site comparisons; 59 are Ready within defined scopes** ([first-release audit](docs/mvp-review.md)). The [signal table](docs/signals.md) separates code availability, live checks, and maturity.
+- **Useful now:** compare published crawler rules and technical clues on the pages we received. [Site profiles](validation/chrome-coverage.md) describe the sample separately.
+- **Still experimental:** whether a visitor could read an entire article or use a tool. Most browser views lack files. A detected service does not prove it blocked anyone.
 
-Choose sites from the [ranked site catalog](docs/site-catalog.md): 100,000 popularity ranks, source-labeled website types, and domain counts from historical and newer open training data.
+In the Atlas, choose **Every site** to see which questions have answers across the selected group. Switch from usable pages to all 1,000 domains to see what is missing. The [field registry](docs/signals.md) includes diagnostics; its 120 entries are not 120 independent measures.
 
-[Reference catalogs](docs/reference-sources.md) now connect Cloudflare's bot directory and Tranco rankings to reproducible offline snapshots. Website categories still need human review before sampling. The [provider audit](docs/provider-coverage.md) separates documented markers, matching examples and unvalidated gaps.
+## Start offline
 
-We do not publish an openness score. The next task is to extend the small labeled validation set, fix mismatches, and report remaining uncertainty.
+To work on the crawler, Python 3.12+ and [uv](https://docs.astral.sh/uv/) are required. After setup, these tests use local examples and need no credentials.
 
-## Run locally
-
-Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
-
-```bash
+```sh
 uv sync --all-groups
-make check
+uv run pytest -qs tests/test_access_panel.py
+uv run pytest -q tests/test_pilot_browser_evidence.py tests/test_pilot_progress.py
 ```
 
-Tests are offline. For a small live check, first read the [scanner policy](docs/scanner.md):
+For development, see [architecture](docs/architecture.md), [test and review requirements](CONTRIBUTING.md) and [validation](docs/validation.md). Run `make check` before submitting a change.
 
-```bash
-# Replace this placeholder with a domain reviewed for collection.
-uv run web-openness scan https://your-domain.example --json
-```
+## Further reading
 
-Results go to `data/snapshots/<date>/<domain>/`. Export them with:
+- [Study design and weighting](docs/study.md) · [Ranked domains](docs/site-catalog.md) · [Bot and site reference sources](docs/reference-sources.md)
+- [Article and policy validation](docs/publisher-validation.md) · [Provider evidence](docs/provider-coverage.md) · [Original benchmark](docs/mvp-review.md)
+- [Scanner policy](docs/scanner.md) · [Small live checks](docs/smoke_test.md) · [Batch operations and exports](docs/operations.md) · [Deployment](docs/deployment.md)
 
-```bash
-uv run web-openness analyze data/snapshots --output data/analysis
-```
-
-Browser rendering, archive lookup, and cache revalidation are optional. See [live checks](docs/smoke_test.md) and [batch operations](docs/operations.md).
-
-## Working on the project
-
-- Keep collectors small and test parsers with offline fixtures.
-- Preserve uncertainty: an absent result is not a negative finding.
-- Call a vendor match a hint, a linked API a candidate, and a consent banner a banner—not proof of a wall.
-- Use identified, rate-limited requests; do not log in, solve challenges, or evade blocks.
-- Resolve the [remaining provider gaps](docs/provider-coverage.md#evidence-and-next-check) before expanding claims or collection.
-
-| Document | Purpose |
-| --- | --- |
-| [Start here](docs/START_HERE.md) | Goal, current limits, next tasks |
-| [Signals](docs/signals.md) | All 120 fields, plain-language definitions, maturity |
-| [Validation](docs/validation.md) | How a signal earns a live-checked/Ready label |
-| [Architecture](docs/architecture.md) | Where code belongs |
-| [Contributing](CONTRIBUTING.md) | Setup, checks, pull requests |
-| [Analysis and plots](docs/plots.md) | Useful outputs without a composite score |
-| [Study design](docs/study.md) | Select 1k–100k domains, shortlist pages and compare weights offline |
-| [First 1,000 domains](docs/domain-review.md) | Which sites have evidence for both function and topic? |
-| [Deployment](docs/deployment.md) | Identity, network controls, and operating limits |
+Live collection requires a reviewed scope and an identified, rate-limited client. We do not log in, submit forms, call discovered tools or bypass refusals.

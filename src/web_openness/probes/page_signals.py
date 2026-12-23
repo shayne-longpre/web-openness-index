@@ -321,11 +321,12 @@ class PageSignalsProbe:
             paywall_markers.add(EXHAUSTED_METER_MARKER)
         if not parser.meter_notice.disabled:
             paywall_markers.update(parser.meter_notice.promotion_markers)
-        incomplete = (
-            structured.ambiguous
+        unreadable = (
+            structured.unreadable
             or parser.json_ld_incomplete
             or (isinstance(response, FetchResult) and response.truncated)
         )
+        incomplete = structured.ambiguous or unreadable
         free_incomplete = incomplete or structured.free_unrecognized
         if not free_incomplete and set(structured.accessible_for_free) == {False}:
             paywall_markers.add("jsonld:isAccessibleForFree=false")
@@ -405,8 +406,13 @@ class PageSignalsProbe:
                 evidence=evidence,
                 outcome=ObservationOutcome.ERROR,
             )
-        if incomplete:
-            for key in ("legal.license", "economic.subscription_required"):
+        # Identity can be ambiguous even when no node declares this property.
+        # Absence then means no declaration found, not "free" or "permitted".
+        for key, prop in (
+            ("legal.license", "license"),
+            ("economic.subscription_required", "requiresSubscription"),
+        ):
+            if unreadable or (structured.ambiguous and prop in structured.properties):
                 observations[key] = observation(
                     None,
                     confidence=Confidence.UNKNOWN,

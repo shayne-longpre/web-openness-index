@@ -1,3 +1,7 @@
+import asyncio
+import socket
+import ssl
+
 import httpx
 import pytest
 
@@ -9,6 +13,47 @@ from web_openness.client import (
 )
 from web_openness.config import ScanConfig
 from web_openness.safety import URLSafetyError, validate_public_url
+
+
+@pytest.mark.parametrize("render", [True, False])
+async def test_browser_policy_headers_are_not_synthesized_or_saved_as_cors_evidence(
+    render: bool,
+) -> None:
+    headers = {
+        "cross-origin-embedder-policy": "require-corp",
+        "cross-origin-resource-policy": "same-origin",
+        "access-control-allow-origin": "https://www.example.org",
+    }
+    async with SiteClient(
+        ScanConfig(request_delay_seconds=0),
+        browser_policies=render,
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, headers=headers)),
+    ) as client:
+        result = await client.get("https://cdn.example.org/app.js")
+    assert result.headers["cross-origin-embedder-policy"] == "require-corp"
+    for name in ("cross-origin-resource-policy", "access-control-allow-origin"):
+        assert result.headers.get(name) == (headers[name] if render else None)
+
+
+@pytest.mark.parametrize(
+    "charset",
+    [b"hex", b"base64", b"idna", b"UTF-16", b"UTF-32", b"unicode_escape", b"bad\xff"],
+)
+async def test_bad_charset_cannot_abort_a_visit(charset: bytes) -> None:
+    body = b"<p>caf\xc3\xa9</p>"
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, headers={b"content-type": b"text/html; charset=" + charset}, content=body
+        )
+
+    async with SiteClient(
+        ScanConfig(request_delay_seconds=0), transport=httpx.MockTransport(respond)
+    ) as client:
+        result = await client.get("https://example.org/")
+    assert result.body == body
+    assert result.decoded_text() is None
+    assert result.text == "<p>café</p>"
 
 
 async def test_anonymous_fetch_does_not_send_a_cookie_from_a_previous_response() -> None:
@@ -77,10 +122,80 @@ async def test_dns_answer_set_must_be_entirely_public() -> None:
         calls.append((hostname, port))
         return ("93.184.216.34", "10.0.0.4")
 
-    with pytest.raises(URLSafetyError, match="not globally routable"):
+    with pytest.raises(URLSafetyError, match="not globally routable") as denied:
         await validate_public_url("https://example.org/path", resolver=resolver)
 
+    assert denied.value.code == "NonPublicAddress"
     assert calls == [("example.org", 443)]
+
+
+@pytest.mark.parametrize(
+    "failure,expected",
+    [
+        (socket.gaierror(socket.EAI_NONAME, "no address"), "DNSNoAddress"),
+        (socket.gaierror(socket.EAI_AGAIN, "try later"), "DNSTemporaryFailure"),
+        (OSError("unknown resolver failure"), "DNSResolutionError"),
+        (TimeoutError(), "DNSTimeout"),
+        (None, "DNSNoAddress"),
+    ],
+)
+async def test_dns_receipt_before_dispatch(
+    monkeypatch: pytest.MonkeyPatch, failure: OSError | None, expected: str
+) -> None:
+    async def resolve(*args: object, **kwargs: object) -> list[object]:
+        if failure:
+            raise failure
+        return []
+
+    class NoDispatch(httpx.AsyncBaseTransport):
+        async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+            raise AssertionError("DNS failed; no HTTP request permitted")
+
+    monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", resolve)
+    async with SiteClient(
+        ScanConfig(request_delay_seconds=0, politeness_db_path=None), transport=NoDispatch()
+    ) as client:
+        result = await client.get("https://example.org/robots.txt")
+    assert result.error and result.error.partition(":")[0] == expected
+    assert result.status_code is None and not result.attempts and not client.records
+
+
+async def test_dns_deadline_is_not_a_safety_rejection() -> None:
+    async def stalled(host: str, port: int) -> tuple[str]:
+        await asyncio.Event().wait()
+        raise AssertionError("unreachable")
+
+    with pytest.raises(URLSafetyError) as error:
+        await validate_public_url("https://example.org/", resolver=stalled, timeout=0)
+    assert error.value.code == "DNSTimeout"
+
+
+@pytest.mark.parametrize(
+    "cause,expected",
+    [
+        (ssl.SSLCertVerificationError("certificate"), "TLSCertificateError"),
+        (ssl.SSLError("handshake"), "TLSError"),
+        (URLSafetyError("pinned DNS changed", code="NonPublicAddress"), "NonPublicAddress"),
+        (ConnectionRefusedError(), "ConnectionRefused"),
+        (socket.gaierror(socket.EAI_NONAME, "no answer"), "DNSNoAddress"),
+        (OSError("certificate refused"), "ConnectError"),
+    ],
+)
+async def test_httpx_connect_error_uses_typed_causes(cause: Exception, expected: str) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        try:
+            raise OSError("nested transport failure") from cause
+        except OSError as wrapper:
+            raise httpx.ConnectError("connection failed") from wrapper
+
+    retry = expected in {"ConnectError", "ConnectionRefused"}
+    async with SiteClient(
+        ScanConfig(request_delay_seconds=0, transient_retry_limit=1),
+        transport=httpx.MockTransport(handler),
+    ) as client:
+        result = await client.get("https://example.org/")
+    assert result.error and result.error.partition(":")[0] == expected
+    assert len(result.attempts) == (2 if retry else 1)
 
 
 @pytest.mark.asyncio

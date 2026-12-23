@@ -1,0 +1,882 @@
+{
+  "as_of": "2026-12-23 03:24 UTC",
+  "groups": {
+    "panel": {
+      "sites": 1000,
+      "core": 584
+    },
+    "fixed": {
+      "sites": 583,
+      "core": 581
+    },
+    "usable": {
+      "sites": 586,
+      "core": 584
+    }
+  },
+  "indicators": [
+    {
+      "key": "human.source_text",
+      "question": "Is there text outside scripts, or just an empty shell?",
+      "group": "Readers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 583,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 580,
+          "na": 0
+        },
+        "usable": {
+          "answered": 583,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "human.paywall_detected",
+      "question": "Does the page show a payment clue?",
+      "group": "Readers",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 586,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "human.login_required",
+      "question": "Did we receive a sign-in requirement?",
+      "group": "Readers",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 587,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "economic.subscription_required",
+      "question": "Does the publisher explicitly require a subscription?",
+      "group": "Readers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 578,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 576,
+          "na": 0
+        },
+        "usable": {
+          "answered": 578,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "human.article_evidence",
+      "question": "How much article prose arrived, with what notices?",
+      "group": "Readers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 90,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 90,
+          "na": 0
+        },
+        "usable": {
+          "answered": 90,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "human.cookie_wall_detected",
+      "question": "Is there consent software in the page?",
+      "group": "Readers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 586,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "human.rendered_gates",
+      "question": "Which sign-in, payment, consent or CAPTCHA elements appeared?",
+      "group": "Readers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 9,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 9,
+          "na": 0
+        },
+        "usable": {
+          "answered": 9,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.browser_http_difference",
+      "question": "Did comparable paragraphs change when rendered?",
+      "group": "Readers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 2,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 2,
+          "na": 0
+        },
+        "usable": {
+          "answered": 2,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.purpose_policies",
+      "question": "Which bots are excluded, grouped by purpose?",
+      "group": "Crawlers",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 774,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.declared_path_policies",
+      "question": "What applies to named bots and everyone else?",
+      "group": "Crawlers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 774,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.work_policy_delta",
+      "question": "Do rules change between the landing page and the work?",
+      "group": "Crawlers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 227,
+          "na": 291
+        },
+        "fixed": {
+          "answered": 226,
+          "na": 291
+        },
+        "usable": {
+          "answered": 227,
+          "na": 291
+        }
+      }
+    },
+    {
+      "key": "crawler.bot_categories",
+      "question": "Which kinds of bots does the publisher name?",
+      "group": "Crawlers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 774,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.page_directives",
+      "question": "Does the page restrict indexing, previews or AI use?",
+      "group": "Crawlers",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 586,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.crawl_delays",
+      "question": "Does the publisher request a slower crawl?",
+      "group": "Crawlers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 774,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.sitemaps",
+      "question": "Does the publisher point crawlers to a site map?",
+      "group": "Crawlers",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 774,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.content_signals",
+      "question": "What does the rules file say about AI training and use?",
+      "group": "Reuse",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 774,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "crawler.reuse_declarations",
+      "question": "Are there machine-readable license, reuse or price clues?",
+      "group": "Reuse",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 596,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "legal.license",
+      "question": "Does this page explicitly link or declare a license?",
+      "group": "Reuse",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 578,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 576,
+          "na": 0
+        },
+        "usable": {
+          "answered": 578,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.access_declarations",
+      "question": "Are guides, formats, skills or sign-in routes advertised?",
+      "group": "Assistants and tools",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 585,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 582,
+          "na": 0
+        },
+        "usable": {
+          "answered": 585,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.webmcp_forms",
+      "question": "Are there forms explicitly described as tools for an assistant?",
+      "group": "Assistants and tools",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 586,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.webmcp_runtime",
+      "question": "Did any tool register in our browser replay?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 27,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 27,
+          "na": 0
+        },
+        "usable": {
+          "answered": 27,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.tool_capabilities",
+      "question": "Do tool names suggest reading, searching, asking or acting?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 18,
+          "na": 9
+        },
+        "fixed": {
+          "answered": 18,
+          "na": 9
+        },
+        "usable": {
+          "answered": 18,
+          "na": 9
+        }
+      }
+    },
+    {
+      "key": "agent.tool_submission",
+      "question": "Do tool forms request automatic submission?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 1,
+          "na": 585
+        },
+        "fixed": {
+          "answered": 1,
+          "na": 582
+        },
+        "usable": {
+          "answered": 1,
+          "na": 585
+        }
+      }
+    },
+    {
+      "key": "agent.webmcp_reference",
+      "question": "Does inline code reference the browser tool interface?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 586,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.mcp",
+      "question": "Does this page link to a possible MCP resource?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 585,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 582,
+          "na": 0
+        },
+        "usable": {
+          "answered": 585,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.agent_card",
+      "question": "Does it link to a description of an agent?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 585,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 582,
+          "na": 0
+        },
+        "usable": {
+          "answered": 585,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.interface_links",
+      "question": "Are candidate interfaces on this site or elsewhere?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 585,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 582,
+          "na": 0
+        },
+        "usable": {
+          "answered": 585,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.openapi",
+      "question": "Is there a verified, advertised API description?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 585,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 582,
+          "na": 0
+        },
+        "usable": {
+          "answered": 585,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.api_operations",
+      "question": "Which methods and sign-in requirements does it declare?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 0,
+          "na": 585
+        },
+        "fixed": {
+          "answered": 0,
+          "na": 582
+        },
+        "usable": {
+          "answered": 0,
+          "na": 585
+        }
+      }
+    },
+    {
+      "key": "metadata.opensearch_url",
+      "question": "Is a machine-readable search description advertised?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 586,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "metadata.feeds",
+      "question": "Can software find a feed of updates?",
+      "group": "Assistants and tools",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 586,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "agent.tollbit_gateway",
+      "question": "Do public domain records suggest a TollBit gateway?",
+      "group": "Assistants and tools",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 997,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 582,
+          "na": 0
+        },
+        "usable": {
+          "answered": 585,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "human.http_access_disposition",
+      "question": "What response did our page request receive?",
+      "group": "Request and delivery",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 748,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "infrastructure.challenge_response",
+      "question": "Did a header explicitly challenge our client?",
+      "group": "Request and delivery",
+      "core": true,
+      "coverage": {
+        "panel": {
+          "answered": 961,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "human.rate_limited",
+      "question": "Was the page request rate-limited?",
+      "group": "Request and delivery",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 748,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "infrastructure.bot_management_hints",
+      "question": "Which bot-management services left cookie clues?",
+      "group": "Request and delivery",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 961,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    },
+    {
+      "key": "infrastructure.cdn",
+      "question": "Which delivery networks left header clues?",
+      "group": "Request and delivery",
+      "core": false,
+      "coverage": {
+        "panel": {
+          "answered": 961,
+          "na": 0
+        },
+        "fixed": {
+          "answered": 583,
+          "na": 0
+        },
+        "usable": {
+          "answered": 586,
+          "na": 0
+        }
+      }
+    }
+  ],
+  "outcomes": {
+    "html": 586,
+    "stops": 253,
+    "unresolved": 161
+  },
+  "reasons": {
+    "policy": 23,
+    "access": 220,
+    "http": 7,
+    "notice": 3,
+    "redirect": 100,
+    "local": 0,
+    "network": 37,
+    "unclear": 21,
+    "unvisited": 0,
+    "no_receipt": 3
+  },
+  "rules": {
+    "sites": 774,
+    "counts": {
+      "search": {
+        "none": 757,
+        "some": 6,
+        "all": 11
+      },
+      "ai_training": {
+        "none": 587,
+        "some": 34,
+        "all": 153
+      },
+      "ai_search": {
+        "none": 687,
+        "some": 47,
+        "all": 40
+      },
+      "user_requested": {
+        "none": 688,
+        "some": 37,
+        "all": 49
+      }
+    }
+  },
+  "browser": {
+    "complete": 9,
+    "checked": 60,
+    "grades": {
+      "agent.tool_capabilities": {
+        "witnessed": 1,
+        "corroborated": 17,
+        "complete": 0,
+        "unknown": 559,
+        "not_applicable": 9
+      },
+      "agent.webmcp_runtime": {
+        "witnessed": 1,
+        "corroborated": 17,
+        "complete": 9,
+        "unknown": 559,
+        "not_applicable": 0
+      },
+      "crawler.browser_http_difference": {
+        "witnessed": 68,
+        "corroborated": 34,
+        "complete": 2,
+        "unknown": 482,
+        "not_applicable": 0
+      },
+      "human.rendered_gates": {
+        "witnessed": 13,
+        "corroborated": 0,
+        "complete": 9,
+        "unknown": 564,
+        "not_applicable": 0
+      }
+    },
+    "repeated": {
+      "unchanged": 34,
+      "changed": 0,
+      "missing_files": 34
+    },
+    "tools": {
+      "eligible": 18,
+      "stock_sites": 43,
+      "stable": 18,
+      "withheld_zero": 17,
+      "missing_files": 17,
+      "corroborated": 17,
+      "intents": 17,
+      "distinct_adapters": 1
+    }
+  },
+  "rounds": [
+    {
+      "label": "Dec 22 pilot",
+      "clear": 830,
+      "universal": 18,
+      "answers": 20221
+    },
+    {
+      "label": "Dec 22 replay",
+      "clear": 830,
+      "universal": 18,
+      "answers": 20288
+    },
+    {
+      "label": "Dec 22 browser and redirects",
+      "clear": 832,
+      "universal": 18,
+      "answers": 20308
+    },
+    {
+      "label": "Dec 22 evidence review",
+      "clear": 832,
+      "universal": 18,
+      "answers": 20308
+    },
+    {
+      "label": "Now",
+      "clear": 839,
+      "universal": 20,
+      "answers": 20343
+    }
+  ]
+}

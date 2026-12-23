@@ -2,10 +2,12 @@
 
 import gzip
 import json
+from functools import partial
 from importlib import import_module
 from pathlib import Path
 from typing import Any
 
+import httpcore
 import httpx
 import pytest
 
@@ -18,20 +20,52 @@ def wave(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     return module
 
 
+@pytest.mark.parametrize("override", [None, 18])
 async def test_pinned_connection_preserves_identity(
-    wave: Any, monkeypatch: pytest.MonkeyPatch
+    wave: Any, monkeypatch: pytest.MonkeyPatch, override: int | None
 ) -> None:
-    async def resolver(url: httpx.URL) -> tuple[str]:
+    async def resolver(url: httpx.URL, *, timeout: float) -> tuple[str]:
+        assert timeout == (override or wave.CONFIG.timeout_seconds)
         assert url.host == "news.example.org"
         return ("192.0.2.10",)
 
     monkeypatch.setattr(wave, "validate_public_url", resolver)
     request = httpx.Request("GET", "https://news.example.org/robots.txt")
+    if override:
+        request.extensions["timeout"] = {"connect": override}
     async with wave.WaveTransport(wave.pilot.Pace()) as transport:
         outgoing = await transport.prepare(request)
     assert outgoing.url.host == "192.0.2.10"
     assert outgoing.headers["host"] == outgoing.extensions["sni_hostname"] == request.url.host
     assert outgoing.url.path == "/robots.txt"
+
+
+async def test_pinned_siblings_do_not_reuse_tls_identity(
+    wave: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A persistent connection could serve both requests. Only the network is fake:
+    # use the actual connection pool and observe which TLS handshakes it starts.
+    response = b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"
+    backend = httpcore.AsyncMockBackend([response, response])
+    pool = partial(httpcore.AsyncConnectionPool, network_backend=backend)
+    monkeypatch.setattr(httpcore, "AsyncConnectionPool", pool)
+    handshakes: list[str] = []
+
+    async def resolve(url: httpx.URL, *, timeout: float) -> tuple[str]:
+        return ("192.0.2.10",)
+
+    async def trace(event: str, data: dict[str, Any]) -> None:
+        if event == "connection.start_tls.started":
+            handshakes.append(data["server_hostname"])
+
+    monkeypatch.setattr(wave, "validate_public_url", resolve)
+    monkeypatch.setattr(wave.pilot, "CONFIG", wave.replace(wave.CONFIG, request_delay_seconds=0))
+    transport = wave.WaveTransport(wave.pilot.Pace(wave.OUT, interval=0))
+    hosts = ["www.example.org", "static.example.org"]
+    async with httpx.AsyncClient(transport=transport) as client:
+        for host in hosts:
+            await client.get(f"https://{host}/robots.txt", extensions={"trace": trace})
+    assert handshakes == hosts
 
 
 async def test_only_home_replays_original_bytes(wave: Any) -> None:
@@ -109,6 +143,9 @@ async def test_pace_starts_after_a_slow_opt_out_check(
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", send)
     pace = pilot.Pace(wave.OUT, interval=2.75)
     async with pilot.PacedTransport(pace) as a, pilot.PacedTransport(pace) as b:
-        await a.handle_async_request(httpx.Request("GET", "https://a.example/"))
+        await a.handle_async_request(
+            httpx.Request("GET", "https://a.example/", extensions={"woi_interval": 600})
+        )
         await b.handle_async_request(httpx.Request("GET", "https://b.example/"))
-    assert starts == pytest.approx([0.12, 2.87])
+        await a.handle_async_request(httpx.Request("GET", "https://a.example/en/"))
+    assert starts == pytest.approx([0.12, 2.87, 600.12])

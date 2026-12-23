@@ -20,6 +20,7 @@ class Reservation:
     wait_seconds: float = 0
     deferred_until: float | None = None
     circuit_until: float | None = None
+    interval_seconds: float = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +115,7 @@ class SQLitePolitenessStore:
                 """,
                 (slot + effective_interval, domain),
             )
-            return Reservation(wait_seconds=wait_seconds)
+            return Reservation(wait_seconds=wait_seconds, interval_seconds=effective_interval)
 
     async def set_interval(self, domain: str, interval_seconds: float) -> None:
         if interval_seconds < 0:

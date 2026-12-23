@@ -60,6 +60,98 @@ Read `data/validation/wave-1-redirects/progress.md` for changes over the origina
 
 The two runs share a lock. A `STOP` file in either directory pauses recovery. Check the cause before resuming. Completed captures are never requested again; an incomplete claim needs manual inspection. Future captures retain only [validated, non-sensitive destinations](../src/web_openness/redirects.py), not raw Location headers.
 
+## Recovering missing pages · December 18, 2026
+
+We kept all 1,000 sampled domains. Each counts once per row, without weighting.
+The rows overlap: reading a rules file does not mean we saw the homepage.
+
+| Evidence | First pass | Redirect pass | Targeted fixes | Final review |
+| --- | ---: | ---: | ---: | ---: |
+| Any reply, including errors and redirects | 693 | 693 | 702 | 708 |
+| Crawler rules read or file confirmed missing | 235 | 488 | 531 | 538 |
+| Complete homepage or landing HTML | 141 | 309 | 375 | 381 |
+
+**Of 624 likely sites or apps, 578 replied, 466 yielded a rules result and 347 returned
+complete HTML.** Of those pages, 323 had at least 50 letters or digits outside scripts
+and other excluded markup. Menus can count; this is not evidence of free article access.
+Of 232 pages measured at an alternate host across the full sample, four conflicted with
+the sampled domain's labels. No classifications were silently replaced.
+
+Why the other 277 likely sites lack complete pages:
+
+| Last outcome | Sites | What we know |
+| --- | ---: | --- |
+| Redirect | 91 | We stopped at a navigation boundary. This is not a refusal. |
+| Page restriction | 60 | 40 challenges and 20 plain 403 responses to the page request. |
+| Rules file restriction | 45 | 14 challenges and 31 plain 403s. No inference about page access. |
+| Crawler exclusion | 12 | The site's wildcard rules disallowed our target. |
+| Held offline | 12 | Intentionally not visited. |
+| Inconclusive | 57 | 38 lookup or connection failures, 14 HTML responses instead of rules, three other HTTP errors and two partial pages. |
+
+The [final review](../scripts/wave_review.py) checked only 112 of the 283 previous gaps.
+We sent 164 requests, at least 2.75 seconds apart globally and 10 seconds within a site.
+One site requested a ten-minute gap; we waited 600.26 seconds. No site returned 429.
+Of 94 original redirects, two yielded complete pages, one a partial page, one an exclusion
+and 90 another redirect or an unusable destination. Of those 90, 41 changed sites and
+14 moved to another subdomain. We did not follow them. The other four new complete pages
+came from non-redirect gaps.
+
+The [50-case audit](../validation/wave-1-miss-audit.md) separates failures from restrictions.
+An address lookup failed for some names before any web request. Of 175 [rechecked](../scripts/wave_dns.py)
+through the system resolver, 167 had no address, six returned a non-public address and two timed out.
+These are later observations, not reconstructed causes.
+
+The [follow-up](../scripts/wave_followup.py) keeps the first two passes intact. We reviewed 88
+misses: 20 saved landing paths, 15 directory-listed roots, 11 partial pages, two deferred visits,
+one recognizable text policy and 39 more addresses from Chrome browsing data. The first five
+tested one example of each initial fix. No completed homepage, refusal or challenge qualified.
+Every new address starts with its own rules. A restriction on the path stops the visit.
+We logged 170 requests, no rate-limit responses (429) and no repeat of an already complete
+homepage. Minimum gaps were 2.75 seconds globally and 10 seconds within a site.
+
+**Which address?** The [Chrome UX Report](https://developer.chrome.com/docs/crux/methodology/)
+records eligible visits from Chrome users. We joined the [November 2026 top million export](https://github.com/crissyfield/crux-dumps/tree/main/2026/11)
+locally: 492 sample names matched exactly one HTTPS address (bare or www), 24 matched both.
+After the final review, we measured rules at 371 of the 492 exact addresses and complete HTML at 281.
+These are origin matches, not proof of current access or a traffic share. Keep both-address
+cases separate; never infer that an unlisted site is offline. For the next wave, freeze the
+preferred address **before** collection and compare this group against the full ranked sample.
+
+The remaining Chrome rank bands add 177 addresses but only **121 new domains**:
+43 already had another address in the top million. The full export matches 637 of our
+1,000 names (557 single addresses, 80 with both). We also drew a separate
+[1,000-domain Chrome sample](crux-sample.md) for a separate, screened pilot.
+
+**Which tools?** [HTTPX](https://www.python-httpx.org/quickstart/#redirection-and-history)
+handles HTTP and TLS. [Protego](https://docs.scrapy.org/en/latest/topics/downloader-middleware.html#robotstxtmiddleware)
+is also Scrapy's default rules parser; we extend it for named products and exact paths.
+[tldextract](https://github.com/john-kurkowski/tldextract) separates registrants and hosted tenants.
+Scrapy can schedule requests, redirect and retry. Switching frameworks would still require our
+evidence records, safety checks and decision about which addresses represent the same site.
+
+**Limits.** This study is narrower than [general robots redirect guidance](https://www.rfc-editor.org/rfc/rfc9309.html#section-2.3.1.2).
+Only approved HTTPS root, language, index or home paths on the same bare/www pair qualify.
+Rules redirects must preserve `/robots.txt`. At most five redirects and eight requests per
+follow-up, no automatic retries. Stop on loops, unknown rules, challenges or an opt-out.
+Store a reason for rejected destinations, not arbitrary URL parameters. We cannot retrospectively
+recover discarded addresses. The response limit rose from 1.5 to 4 MB only for prior partials,
+then to 6 MB on two still-truncated pages. CNN and AOL remained incomplete. For both, we
+retained positive metadata from a verified, closed HTML head, never a finding of absence.
+
+**Reproduce locally.** The first two runs, original directory files and address-check receipts
+are private. Place the seven noncumulative `*.txt.xz` rank bands through 1,000,000 in
+`data/catalogs/crux-202611/`. The [offline join](../scripts/site_frame.py) checks their combined
+hash. Run `uv run python scripts/wave_followup.py` **without arguments** to rebuild
+`data/validation/wave-1-followup/outcomes.md` and the per-domain `outcomes.jsonl` offline.
+Only explicit `--through` stages (5, 49, 88) dispatch requests. Use the same lock, delay and
+stop rules as above; a `STOP` in the follow-up directory also pauses it.
+
+For the final review, [match the remaining Chrome bands](../scripts/site_frame.py) once.
+Then run `uv run python scripts/wave_review.py` without arguments followed by
+`uv run python scripts/access_outcomes.py`. Both read existing captures only.
+See `data/validation/wave-1-review/outcomes.md` for all names, `access.md` for the
+site gaps and `pages.jsonl` for source-text and label checks. Keep these files private.
+
 ## Source notes · December 17, 2026
 
 - [Dir Bear Domain Index](https://huggingface.co/datasets/directorybear/bear-rank-1m/tree/15f8fec77de59561c856b36ed9dfa3cbaa9dee8f), [Dir Bear](https://dirbear.com), September 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): 855 exact matches, including 161 “General.” Categories and selected tags were mapped to our taxonomy. [Hipo university domains](https://github.com/Hipo/university-domains-list/tree/90b1067126ef2726fb087b965dae5991a5a9777b): 22 exact matches. Counts overlap.

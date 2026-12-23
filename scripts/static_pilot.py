@@ -110,6 +110,12 @@ def receipt(result):
     }
     if result.safe_redirect:
         saved["safe_redirect"] = result.safe_redirect
+    if result.redirect_stop:
+        saved["redirect_stop"] = result.redirect_stop
+    if result.redirect_host:
+        saved["redirect_host"] = result.redirect_host
+    if result.failure_phase:
+        saved["failure_phase"] = result.failure_phase
     # Preserve original bytes if decoding would break hash verification on replay.
     if keep and saved["text"].encode() != result.body:
         saved["body_b64"] = base64.b64encode(result.body).decode("ascii")
@@ -193,8 +199,9 @@ class Pace:
 
 
 class PacedTransport(httpx.AsyncHTTPTransport):
-    def __init__(self, pace):
-        super().__init__(trust_env=False, retries=0, http2=True)
+    def __init__(self, pace, *, limits=None):
+        pool = {} if limits is None else {"limits": limits}
+        super().__init__(trust_env=False, retries=0, http2=True, **pool)
         self.pace = pace
         self.dispatch = []
         self.next_host = 0
@@ -221,7 +228,9 @@ class PacedTransport(httpx.AsyncHTTPTransport):
         # actual dispatch, not to when a queue slot was reserved.
         now = time.monotonic()
         self.pace.next_start = now + self.pace.interval
-        self.next_host = now + CONFIG.request_delay_seconds
+        self.next_host = now + max(
+            CONFIG.request_delay_seconds, request.extensions.get("woi_interval", 0)
+        )
         response = await super().handle_async_request(outgoing)
         if response.status_code == 429:
             self.pace.limits += 1

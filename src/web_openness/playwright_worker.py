@@ -47,16 +47,27 @@ _VISIBLE_MARKERS_SCRIPT = """
 selectors => {
   const visible = element => {
     // The element's own computed opacity can be 1 inside a transparent parent.
+    if (element.closest('[hidden], [inert], [aria-hidden=true i]')) return false;
     if (!element.checkVisibility({opacityProperty: true, visibilityProperty: true})) return false;
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0;
   };
 
+  // A newsletter endpoint can contain "signin". Require a visible credential
+  // field or an explicit sign-in button as well as the form action.
+  function login(form) {
+    const fields = form.querySelectorAll('input[type=password], input[autocomplete~="username" i]');
+    if (Array.from(fields).some(e => !e.matches(':disabled') && visible(e))) return true;
+    const buttons = form.querySelectorAll('button, input[type=submit]');
+    return Array.from(buttons).some(e => !e.matches(':disabled') && visible(e) &&
+      /^(?:log|sign)[ -]?in(?: |$)/i.test((e.innerText || e.value || '').trim()));
+  }
   const result = {};
 
   for (const [category, categorySelectors] of Object.entries(selectors)) {
     result[category] = categorySelectors.filter(selector =>
-      Array.from(document.querySelectorAll(selector)).some(visible)
+      Array.from(document.querySelectorAll(selector)).some(el =>
+        visible(el) && (category !== 'login' || login(el)))
     );
   }
 

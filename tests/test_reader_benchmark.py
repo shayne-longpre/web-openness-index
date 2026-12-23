@@ -22,10 +22,10 @@ FIELDS = CASES["fields"][2:]
 
 
 def checked(source: str) -> list[str | None]:
-    # Preserve both first-pass disagreements; see the source-level review in the benchmark.
+    # Preserve frozen labels separately from each documented source-level review.
     expected = LABELS[source].copy()
-    if source in CASES["review"]:
-        expected[FIELDS.index(CASES["review"][source]["field"])] = "unknown"
+    if review := CASES["review"].get(source):
+        expected[FIELDS.index(review["field"])] = review["observed"]
     return expected
 
 

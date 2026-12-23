@@ -23,6 +23,9 @@ web-openness = "web_openness.cli:main"
 browser = [
     "playwright>=1.61,<2",
 ]
+archive = [
+    "warcio>=1.7.5,<2",
+]
 
 [dependency-groups]
 dev = [

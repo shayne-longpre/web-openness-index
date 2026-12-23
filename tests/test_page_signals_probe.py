@@ -271,7 +271,7 @@ async def test_read_primary_work_not_its_illustration_or_recommendation(related:
 @pytest.mark.parametrize(
     "payload,expected",
     [
-        ('[{"@type":"Article","license":"A"},{"@type":"Article","license":"B"}]', "error"),
+        ('[{"@type":"Article","requiresSubscription":true},{"@type":"Article"}]', "error"),
         ('{"@type":"Article","requiresSubscription":[true,false]}', "error"),
         (
             '{"@type":"VideoObject","requiresSubscription":[true,"https://schema.org/False"]}',
@@ -287,6 +287,53 @@ async def test_subscription_scope_and_ambiguity(payload: str, expected: str) -> 
         _context(f'<script type="application/ld+json">{payload}</script>')
     )
     assert values["economic.subscription_required"].outcome.value == expected
+
+
+@pytest.mark.parametrize(
+    "nodes,license_status,subscription_status",
+    [
+        ([{"@type": "WebPage"}, {"@type": "WebSite"}], "no_evidence", "no_evidence"),
+        (
+            [{"@type": "Article", "license": "A"}, {"@type": "Article", "license": "B"}],
+            "error",
+            "no_evidence",
+        ),
+        (
+            [
+                {"@type": "Book", "requiresSubscription": False},
+                {"@type": "Book", "requiresSubscription": True},
+            ],
+            "no_evidence",
+            "error",
+        ),
+        (
+            [
+                {"@type": "WebPage", "mainEntity": {"@id": "#movie"}},
+                {"@type": "WebSite", "example": {"requiresSubscription": True}},
+            ],
+            "no_evidence",
+            "error",
+        ),
+    ],
+)
+async def test_ambiguous_identity_only_affects_declarations_that_occur(
+    nodes: list[dict[str, object]],
+    license_status: str,
+    subscription_status: str,
+) -> None:
+    for graph in (nodes, nodes[::-1]):
+        raw = json.dumps({"@graph": graph}).replace(
+            "requiresSubscription", r"requires\u0053ubscription"
+        )
+        html = f'<script type="application/ld+json">{raw}</script>'
+        values = await PageSignalsProbe().collect(_context(html))
+        assert values["legal.license"].outcome == license_status
+        sub = values["economic.subscription_required"]
+        assert sub.outcome == subscription_status and sub.value is None
+        for broken in (html + '<script type="application/ld+json">{</script>', html[:-6]):
+            partial = await PageSignalsProbe().collect(_context(broken))
+            assert partial["legal.license"].outcome == "error"
+            assert partial["economic.subscription_required"].outcome == "error"
 
 
 @pytest.mark.parametrize(

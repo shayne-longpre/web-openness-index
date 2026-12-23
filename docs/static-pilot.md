@@ -4,6 +4,12 @@
 
 [Sample](../validation/static-pilot-frame.json) · [Results by domain](../validation/static-pilot-results.jsonl) · [Full inventory](signals.md)
 
+December 22 reanalysis: 11 homepages and one linked page had ambiguous work
+identities but no license or subscription declarations anywhere in the complete
+markup. Those two fields now read “no evidence” instead of “error.” A separate
+[article review](reader-benchmark.md) identified two more stories. The original
+responses and first-review labels are unchanged.
+
 ## What the rules said at the homepage
 
 Of 250 selected domains, 202 returned usable rules and five returned 404 or 410 (no rules file). The other 43 stay unknown: 38 inconclusive visits and five interrupted records. Apply each name’s rules, falling back to the wildcard group, then to no exclusion. **These are instructions, not observed blocks.** We made no requests as these bots.
@@ -20,7 +26,7 @@ Groups differ in size and overlap across sites. Only 110 files named any of the 
 ## What the pages returned
 
 - **127 complete HTML homepages.** Of the 207 sites above, six excluded our scanner. Among the other 201, 24 redirected, 19 hit the size limit, 11 had challenge or ambiguous markers and 20 had another status, format, delay or failure.
-- **50 second pages selected, 47 usable.** Two returned 403 and one redirected. Of 47, 22 had substantial article prose (at least two paragraphs and 400 characters), two had shorter text, four had no counted paragraphs and 19 were unknown. These were candidates, not 47 verified articles. We found two likely indexes in the first 19. Of 77 homepages with no selection, 38 exceeded the analysis or decoding limits.
+- **50 second pages selected, 47 usable.** Two returned 403 and one redirected. Of 47, 24 had substantial article prose (at least two paragraphs and 400 characters), two had shorter text, four had no counted paragraphs and 17 were unknown. These were candidates, not 47 verified articles. Two appeared to be indexes. Of 77 homepages with no selection, 38 exceeded the analysis or decoding limits.
 - **Software routes.** Of the 127 homepages, 37 linked feeds, 34 had same-site interface clues and 11 advertised Markdown. Thirteen advertised an llms.txt guide, six an API catalog and three each a skills index or AI catalog. No declarative WebMCP form was detected; 33 pages could not be assessed by that parser and five gave partial results. Script-registered tools were not examined.
 - **Delivery clues, not blocks.** Across each attempted homepage and its associated rules response, we found Cloudflare markers on 55 hosts, CloudFront on 40, Fastly on 32 and Akamai on nine. Providers can overlap and some markers weren't retained.
 

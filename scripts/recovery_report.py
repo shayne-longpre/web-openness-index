@@ -62,7 +62,7 @@ def _progress(data):
         )
 
     home = data["home"]
-    state = "Paused" if data["stop_file"] else "Redirect recovery"
+    state = "Paused" if data["stop_file"] else "Targeted recovery"
     if not data["stop_file"] and data["recorded"] == data["eligible"]:
         state += " · complete"
     return f"""# {state}

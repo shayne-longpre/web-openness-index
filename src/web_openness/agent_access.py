@@ -1,16 +1,19 @@
-"""Only declarations in the returned page. No scripts, tool calls or link requests."""
+"""Inspect declarations in a response without executing scripts, tools or link requests."""
 
+import hashlib
 import re
 from collections.abc import Iterator
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from urllib.request import parse_http_list
 
-from web_openness.client import MAX_STORED_HEADER_CHARS
+from web_openness.client import MAX_STORED_HEADER_CHARS, FetchResult
 from web_openness.static_html import parse_static_html
 
 _LINK_TARGET = re.compile(r'\s*<([^<>"\s]+)>\s*')
-_LINK_PARAM = re.compile(r';\s*([\w.-]+)\s*(?:=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s;,"]+))\s*)?')
+_LINK_PARAM = re.compile(r';\s*([\w.-]+)\s*(?:=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s;,"]*))\s*)?')
+# Ignore an empty trailing parameter or empty list members, never a partial target.
+_LINK_END = re.compile(r"(?:;[ \t]*)?(?:(?:,[ \t]*)+|\Z)")
 
 
 def link_relations(header: str) -> Iterator[tuple[str, dict[str, str]]]:
@@ -22,14 +25,21 @@ def link_relations(header: str) -> Iterator[tuple[str, dict[str, str]]]:
             raise ValueError("malformed Link target")
         pos = target.end()
         params: dict[str, str] = {}
+        empty_nonce = False
         while param := _LINK_PARAM.match(header, pos):
             pos = param.end()
-            params.setdefault(param[1].lower(), param[2] or param[3] or "")
-        if pos < len(header) and header[pos] != ",":
+            name = param[1].lower()
+            if param[3] == "":  # Some preload hints emit nonce= without a value.
+                if name != "nonce":
+                    raise ValueError("empty Link parameter")
+                empty_nonce = True
+            params.setdefault(name, param[2] or param[3] or "")
+        end = _LINK_END.match(header, pos)
+        if not end or (empty_nonce and params.get("rel", "").lower() != "preload"):
             raise ValueError("malformed Link parameter")
+        pos = end.end()
         if "anchor" not in params:
             yield target[1], params
-        pos += 1
 
 
 _RELS = {
@@ -38,6 +48,7 @@ _RELS = {
     "agent-skills": "skills_index",
     "agent-card": "agent_card",
     "mcp-server-card": "mcp_descriptor",
+    "webmcp-manifest": "webmcp_manifest",
     "llms-txt": "llms_guide",
     "llms-full-txt": "llms_bundle",
     "api-catalog": "api_catalog",
@@ -55,10 +66,15 @@ _PATHS = {
     "mcp.json": "mcp_descriptor",
     "mcp/server-card.json": "mcp_descriptor",
     "mcp-server-card.json": "mcp_descriptor",
+    "webmcp.json": "webmcp_manifest",  # A discovery hint, not a remote MCP server.
     "ucp": "ucp_profile",
 }
 _GUIDES = {"/llms.txt": "llms_guide", "/llms-full.txt": "llms_bundle"}
 _RESOURCE_RELS = {"preload", "canonical", "icon", "stylesheet", "prefetch", "modulepreload"}
+_SCRIPT_TYPES = {"", "module", "text/javascript", "application/javascript"}
+_MODEL_CONTEXT = re.compile(r"\.\s*modelContext\b")
+_TOOL_API = re.compile(r"\.\s*(?:registerTool|provideContext)\b")
+_PLACEHOLDER = re.compile(r"""(["'])(\ufffd+)\1""")
 
 
 def _usable(href: str, *, secure: bool = False) -> bool:
@@ -97,34 +113,70 @@ class _Declarations(HTMLParser):
     )
 
     def __init__(self) -> None:
-        super().__init__()
+        # Count literal replacement characters, not decoded &#xfffd; references.
+        super().__init__(convert_charrefs=False)
+        self.text_replacements = 0
+        self.script_placeholders = 0
         self.inert: list[str] = []
-        self.forms = self.autosubmit = 0
+        self.form_names: list[str] = []
+        self.autosubmit = 0
         self.in_form = False
+        self.inline_script = self.webmcp_reference = False
         self.discovery: set[str] = set()
         self.incomplete = False
+        self.html_incomplete = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in {"template", "svg", "math"}:
             self.inert.append(tag)
-        if self.inert or tag not in {"form", "a", "link"}:
+        if self.inert or tag not in {"form", "a", "link", "script"}:
             return
         values = {key: (value or "").strip() for key, value in reversed(attrs)}
-        if tag == "form":
+        if tag == "script":
+            media = values.get("type", "").partition(";")[0].strip().lower()
+            self.inline_script = "src" not in values and media in _SCRIPT_TYPES
+        elif tag == "form":
             if self.in_form:
                 return  # HTML ignores nested form starts.
             self.in_form = True
             if values.get("toolname") and values.get("tooldescription"):
-                self.forms += 1
+                self.form_names.append(values["toolname"])
                 self.autosubmit += int("toolautosubmit" in values)
         else:
             self.link(values.get("href", ""), values)
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "script":
+            self.inline_script = False
         if not self.inert and tag == "form":
             self.in_form = False
         if self.inert and self.inert[-1] == tag:
             self.inert.pop()
+
+    def handle_data(self, data: str) -> None:
+        # Damage to ordinary copy or CSS cannot obscure an agent declaration.
+        # Keep ambiguous markup and executable scripts out of this exemption.
+        if (
+            "\ufffd" in data
+            and self.cdata_elem in (None, "style")
+            and "<" not in data
+            and (">" not in data or self.cdata_elem == "style")
+        ):
+            self.text_replacements += data.count("\ufffd")
+        # Includes feature checks, comments and strings; never evidence of registration.
+        if self.inline_script and _MODEL_CONTEXT.search(data) and _TOOL_API.search(data):
+            self.webmcp_reference = True
+        if self.inline_script and "\ufffd" in data:
+            # Decoder libraries can explicitly *emit* U+FFFD as their fallback string.
+            self.script_placeholders += sum(len(m[2]) for m in _PLACEHOLDER.finditer(data))
+
+    def summary(self) -> dict[str, object]:
+        return {
+            "webmcp_forms": len(self.form_names),
+            "webmcp_autosubmit": self.autosubmit,
+            "discovery": sorted(self.discovery),
+            "incomplete": self.incomplete,
+        }
 
     def link(self, href: str, params: dict[str, str]) -> None:
         rels = set(params.get("rel", "").lower().split())
@@ -161,12 +213,29 @@ class _Declarations(HTMLParser):
                 self.discovery.add("oauth_resource")
 
 
-def agent_access(html: str, headers: dict[str, str]) -> dict[str, object]:
-    """Inspect bounded static input. Counts are declarations, not unique or usable tools."""
+def read_declarations(
+    html: str, headers: dict[str, str], *, max_chars: int, source: FetchResult | None = None
+) -> _Declarations:
+    """Inspect bounded input. Keep raw form names in memory only for classification."""
     parser = _Declarations()
-    if not parse_static_html(parser, html[:500_000]):
-        parser.incomplete = True
-    parser.incomplete |= len(html) > 500_000 or bool(parser.inert) or "\ufffd" in html
+    # A bad discovery link can obscure other links, but not forms or inline code.
+    parsed = parse_static_html(parser, html[:max_chars])
+    replacements = html.count("\ufffd") - parser.text_replacements
+    if (
+        parser.script_placeholders
+        and source is not None
+        and source.status_code == 200
+        and not source.error
+        and not source.truncated
+        and source.decoded_text() == html
+        and source.body == html.encode()
+        and hashlib.sha256(source.body).hexdigest() == source.evidence.content_sha256
+    ):
+        replacements -= parser.script_placeholders
+    parser.html_incomplete = (
+        not parsed or len(html) > max_chars or bool(parser.inert) or bool(replacements)
+    )
+    parser.incomplete |= parser.html_incomplete
     for key, value in headers.items():
         if key.lower() not in {"link", "www-authenticate"}:
             continue
@@ -189,9 +258,9 @@ def agent_access(html: str, headers: dict[str, str]) -> dict[str, object]:
                         parser.discovery.add("oauth_resource")
                     else:
                         parser.incomplete = True
-    return {
-        "webmcp_forms": parser.forms,
-        "webmcp_autosubmit": parser.autosubmit,
-        "discovery": sorted(parser.discovery),
-        "incomplete": parser.incomplete,
-    }
+    return parser
+
+
+def agent_access(html: str, headers: dict[str, str]) -> dict[str, object]:
+    """Counts are declarations, not unique or usable tools."""
+    return read_declarations(html, headers, max_chars=500_000).summary()

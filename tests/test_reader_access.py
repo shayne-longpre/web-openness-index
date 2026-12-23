@@ -141,6 +141,143 @@ def test_a_generic_main_or_a_list_of_story_cards_is_not_article_prose(html: str)
     assert reader_access(html + "</main>", SITE)["prose"] == "unknown"
 
 
+def test_nested_cards_are_not_part_of_the_parent_or_an_access_claim() -> None:
+    body = (
+        "<article><header><h1>A story</h1></header>"
+        f"<p>{'a' * 210}</p>{_CARDS}<p>{'b' * 223}</p>"
+        "<p>Subscribe to continue reading.</p></article>"
+    )
+    page = _META + body
+    result = reader_access(page, SITE)
+    assert (result["paragraphs"], result["characters"], result["prose"]) == (2, 433, "substantial")
+    assert (result["notice"], result["free_declaration"]) == ("subscription", "unstated")
+    # Neither a headline alone nor a list of nested cards identifies a work.
+    assert reader_access(body, SITE)["prose"] == "unknown"
+    assert reader_access(page.replace("b" * 223, "B"), SITE)["prose"] == "unknown"
+    assert reader_access(page.replace("h2", "h1"), SITE)["prose"] == "unknown"
+    assert reader_access(page.replace(SITE, SITE + "other"), SITE)["prose"] == "unknown"
+
+
+def test_omitted_list_end_in_navigation_does_not_swallow_the_story() -> None:
+    nav = '<nav><ul><li><a href="/">Home</a><p>Menu copy.</p></nav>'
+    html = _META + nav + _STORY + "</main>"
+    result = reader_access(html, SITE)
+    assert result["paragraphs"] == 2 and result["characters"] == 400
+    assert reader_access(html.replace("</nav>", ""), SITE)["prose"] == "unknown"
+
+
+def test_a_share_button_implicitly_closes_the_previous_button() -> None:
+    html = "<article><p>Lead.</p><button>Share<button>Save</button><p>Rest.</p></article>"
+    assert reader_access(html, SITE)["characters"] == 10
+    assert reader_access(html.replace("<button>Save", ""), SITE)["characters"] == 10
+    assert reader_access(html.replace("</button>", ""), SITE)["prose"] == "unknown"
+
+
+def _marked_story(**overrides: object) -> str:
+    work = {"@type": "NewsArticle", "mainEntityOfPage": SITE, "headline": "A story"}
+    return _META + f'<script type="application/ld+json">{json.dumps(work | overrides)}</script>'
+
+
+def test_two_headings_must_match_the_exact_publisher_headline_and_single_byline() -> None:
+    byline = {"@type": "Person", "name": "A writer"}
+    main = _STORY + "<h1>A writer</h1>" + _CARDS + "</main>"
+    result = reader_access(_marked_story(author=[byline]) + main, SITE)
+    assert result["characters"] == 400
+    for wrong in (
+        {"author": [byline, byline]},
+        {"author": byline | {"@type": "Organization"}},
+        {"author": byline | {"name": "Another writer"}},
+        {"headline": "Different story"},
+        {"mainEntityOfPage": SITE + "news/other"},
+    ):
+        assert (
+            reader_access(_marked_story(**({"author": byline} | wrong)) + main, SITE)["prose"]
+            == "unknown"
+        )
+
+
+def test_structured_body_must_corroborate_delivered_prose_not_supply_it() -> None:
+    lines = ["a" * 200, "b" * 200]
+    meta = _marked_story(articleBody=" ".join(lines) + " Full text in metadata only.")
+    work = "<article>" + "".join(f"<p>{line}</p>" for line in lines) + _CARDS + "</article>"
+    assert reader_access(meta + work, SITE)["characters"] == 400
+    for negative in (
+        meta,
+        meta + work.replace("bb", "bc", 1),
+        meta + work + work,
+        meta.replace("articleBody", "description") + work,
+        meta.replace("NewsArticle", "Product") + work,
+    ):
+        assert reader_access(negative, SITE)["prose"] == "unknown"
+    # A nested recommendation must not displace an already supported main story.
+    assert reader_access(meta + _STORY + work + "</main>", SITE)["characters"] == 400
+
+
+def test_linked_microdata_corroborates_a_different_social_title() -> None:
+    story = (
+        _META + '<article itemscope itemtype="https://schema.org/NewsArticle">'
+        '<header><h1 itemprop="headline">Longer title</h1></header>'
+        '<div itemprop="articleBody">' + f"<p>{'x' * 220}</p>" * 2 + _CARDS + "</div></article>"
+    )
+    assert reader_access(story, SITE)["characters"] == 440
+    for marker in ("headline", "articleBody", "itemscope", "NewsArticle", SITE):
+        assert reader_access(story.replace(marker, "other"), SITE)["prose"] == "unknown"
+    empty = story.replace('itemprop="articleBody">', 'itemprop="articleBody"></div><div>')
+    assert reader_access(empty, SITE)["prose"] == "unknown"
+
+
+@pytest.mark.parametrize("kind", ["product", "product.group"])
+def test_a_product_can_use_article_markup_without_being_a_story(kind: str) -> None:
+    head = _META.replace('content="article"', f'content="{kind}"')
+    content = "<article><p>Details</p><p>Subscribe for free to read the rest.</p></article>"
+    result = reader_access(head + content, SITE)
+    assert result["prose"] == "unknown" and result["non_article"] == "product"
+    assert result["notice"] == "free_registration"
+    for irrelevant in (head.replace(SITE, SITE + "other"), f"<template>{head}</template>"):
+        assert "non_article" not in reader_access(irrelevant + content, SITE)
+
+
+@pytest.mark.parametrize(
+    "marker", ['id="comments"', 'class="widget comments-area"', 'itemprop="comment"']
+)
+def test_comments_cannot_turn_a_preview_into_a_long_article(marker: str) -> None:
+    post = f"<div {marker}><div><p>{'c' * 500}</p></div><p>Reply</p></div>"
+    value = reader_access(f"<article><p>Preview</p>{post}<p>End</p></article>", SITE)
+    assert (value["prose"], value["paragraphs"], value["characters"]) == ("short", 2, 10)
+    assert (
+        reader_access(_META + _STORY.replace("xx", "x", 1) + post + "</main>", SITE)["prose"]
+        == "unknown"
+    )
+
+
+def test_social_title_can_differ_when_schema_identifies_this_exact_story() -> None:
+    page = _META.replace("A story", "Social title") + _STORY + "</main>"
+    work = {
+        "@type": "NewsArticle",
+        "mainEntityOfPage": {"@id": SITE},
+        "headline": "A story",
+        "isAccessibleForFree": False,
+    }
+
+    def parse(*nodes: dict[str, object]) -> dict[str, object]:
+        data = json.dumps({"@context": "https://schema.org", "@graph": nodes})
+        return reader_access(f'<script type="application/ld+json">{data}</script>' + page, SITE)
+
+    value = parse(work)
+    assert (value["prose"], value["free_declaration"]) == ("substantial", "no")
+    assert "headline" not in value
+    for wrong in (
+        {"@type": "WebPage"},
+        {"mainEntityOfPage": SITE + "elsewhere"},
+        {"mainEntityOfPage": None},
+        {"url": SITE + "elsewhere"},
+        {"headline": "Another article"},
+        {"@context": "https://example.org/not-schema"},
+    ):
+        assert parse(work | wrong)["prose"] == "unknown"
+    assert parse(work, work | {"headline": "Another article"})["prose"] == "unknown"
+
+
 def test_original_declared_main_articles_when_retained(monkeypatch: pytest.MonkeyPatch) -> None:
     # Both responses also identify a NewsArticle in JSON-LD. The second page has
     # six related-story cards marked as articles outside the article text.
