@@ -23,13 +23,15 @@ class StructuredFindings:
     requires_subscription: list[bool] = field(default_factory=list)
     subscription_unrecognized: bool = False
     ambiguous: bool = False
+    unreadable: bool = False
+    properties: set[str] = field(default_factory=set)
+    article_headline: str | None = None
+    article_author: str | None = field(default=None, repr=False)
+    article_body: str | None = field(default=None, repr=False)
 
 
-WORK_TYPES = {
-    "Article",
-    "NewsArticle",
-    "ScholarlyArticle",
-    "BlogPosting",
+ARTICLE_TYPES = {"Article", "NewsArticle", "ScholarlyArticle", "BlogPosting"}
+WORK_TYPES = ARTICLE_TYPES | {
     "Book",
     "Chapter",
     "Dataset",
@@ -54,20 +56,21 @@ def _has_type(types: object, allowed: set[str]) -> bool:
     )
 
 
-def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    # The default JSON decoder silently keeps the last of two contradictory fields.
-    node = dict(pairs)
-    if len(node) != len(pairs):
-        raise ValueError("duplicate JSON-LD key")
-    return node
-
-
 _PROSE = re.compile(r'(?<!\\)("(?:description|articleBody|text)"\s*:\s*")((?:[^"\\]|\\.)*)"')
 
 
-def _document(raw: str) -> object:
+def _document(raw: str, properties: set[str] | None = None) -> object:
+    def unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        node = dict(pairs)
+        if len(node) != len(pairs):
+            raise ValueError("duplicate JSON-LD key")
+        # Collect decoded property names even on nested or unselected works.
+        if properties is not None:
+            properties.update({"license", "requiresSubscription"}.intersection(node))
+        return node
+
     try:
-        return json.loads(raw, object_pairs_hook=_unique_keys)
+        return json.loads(raw, object_pairs_hook=unique_keys)
     except json.JSONDecodeError as error:
         if not error.msg.startswith("Invalid control character"):
             raise
@@ -78,7 +81,7 @@ def _document(raw: str) -> object:
         prose = match[2].replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
         return match[1] + prose + '"'
 
-    return json.loads(_PROSE.sub(escape, raw), object_pairs_hook=_unique_keys)
+    return json.loads(_PROSE.sub(escape, raw), object_pairs_hook=unique_keys)
 
 
 def _schema_context(node: dict[str, object]) -> bool:
@@ -176,9 +179,10 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
     nodes = []
     for document in documents:
         try:
-            payload = _document(document)
+            payload = _document(document, findings.properties)
         except (ValueError, RecursionError):
             findings.ambiguous = True
+            findings.unreadable = True
             continue
         for node in payload if isinstance(payload, list) else [payload]:
             if isinstance(node, dict) and _schema_context(node):
@@ -241,6 +245,32 @@ def work_declarations(documents: list[str], page_url: str) -> StructuredFindings
     ):
         findings.ambiguous = True
         return findings
+    # Keep the headline transient. Only the exact page may corroborate a heading,
+    # never a graph containing an unlinked article or a different canonical URL.
+    if (
+        not findings.ambiguous
+        and isinstance(headline, str)
+        and _has_type(work.get("@type"), ARTICLE_TYPES)
+        and (linked := _page_match(work, {page_url})) is not None
+        and (linked or work.get("url") == page_url)
+    ):
+        findings.article_headline = " ".join(headline.split())
+        # Only corroborate HTML. Never substitute JSON-LD prose for delivered paragraphs.
+        if len(candidates) == 1:
+            body = work.get("articleBody")
+            if isinstance(body, str):
+                findings.article_body = " ".join(body.split())
+            author = work.get("author")
+            if isinstance(author, list) and len(author) == 1:
+                author = author[0]
+            if (
+                isinstance(author, dict)
+                and _schema_context(author)
+                and author.get("@type") == "Person"
+            ):
+                name = author.get("name")
+                if isinstance(name, str):
+                    findings.article_author = " ".join(name.split())
     # A plan can be a separate node in the page graph. Resolve only unique local
     # references, never a similar plan name, unrelated Offer, or an external URL.
     plans = {

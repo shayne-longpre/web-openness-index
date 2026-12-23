@@ -153,6 +153,62 @@ def test_quoted_commas_scoped_headers_and_oauth_are_separate() -> None:
 
 
 @pytest.mark.parametrize(
+    "hint",
+    [
+        "</a>; rel=preconnect;, ",
+        '</a>; as="image"; rel="preload"; \t, ',
+        "</a>; rel=preload, , , ",
+        "</a>; nonce=; rel=preload; nopush, ",
+    ],
+)
+def test_empty_hint_fields_do_not_hide_later_declarations(hint: str) -> None:
+    link = hint + '</b,c>; title="x;, y"; rel=agent-card, </c>; rel=api-catalog; anchor="/x";'
+    result = agent_access("", {"link": link})
+    assert not result["incomplete"] and result["discovery"] == ["agent_card"]
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "</a>; rel=; as=script",
+        "</a>; rel=agent-card; anchor=",
+        "</a>; rel=agent-card; nonce=",
+        '</a>; rel=preload; nonce="unfinished',
+        "</a>; rel=preload; , , </unfinished",
+        "</a>; rel=preload; , , not-a-link",
+    ],
+)
+def test_damaged_link_fields_still_require_abstention(link: str) -> None:
+    assert agent_access("", {"link": link})["incomplete"]
+
+
+def test_text_encoding_blemishes_do_not_disqualify_intact_markup() -> None:
+    html = (
+        "<style>p > i {font-family: c\ufffdt}</style><span>a\ufffdb</span>"
+        '<form toolname="q" tooldescription="Find &amp; open"></form>'
+        '<link rel="agent-card" href="/card.json">'
+    )
+    result = agent_access(html, {})
+    assert not result["incomplete"]
+    assert result["webmcp_forms"] == 1 and result["discovery"] == ["agent_card"]
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        '<form toolna\ufffde="q" tooldescription="Find"></form>',
+        '<link rel="agent-card" href="/\ufffd">',
+        "<script>navigator.modelCon\ufffdext.registerTool({})</script>",
+        '<script type="application/json">"\ufffd"</script>',
+        "<\ufffdorm toolname=q tooldescription=Find>",
+        "<span>&#xfffd;</span><li\ufffdk href=/llms.txt>",
+    ],
+)
+def test_text_exemption_cannot_mask_damaged_markup_or_script(html: str) -> None:
+    assert agent_access(html, {})["incomplete"]
+
+
+@pytest.mark.parametrize(
     "url", ["http://example.org/a", "https://x:test@example.org/a", "/relative", "https://["]
 )
 def test_bad_oauth_challenge_is_not_an_advertisement(url: str) -> None:

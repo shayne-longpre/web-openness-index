@@ -7,10 +7,20 @@
       "observed": "unknown",
       "reason": "First count included a 269-character display:none blockquote. The remaining 372 characters fall below the main fallback threshold."
     },
+    "wattsupwiththat.com": {
+      "field": "prose",
+      "observed": "substantial",
+      "reason": "December 22 replay: the linked article headline matches the main heading despite a different social title. Chromium confirms 97 paragraphs and 14,473 characters outside reader comments."
+    },
     "www.brookings.edu": {
       "field": "free_declaration",
       "observed": "unknown",
       "reason": "Two distinct primary candidates (WebPage and NewsArticle). Neither links to the other. No explicit free flag, but selection is ambiguous."
+    },
+    "www.inquisitr.com": {
+      "field": "prose",
+      "observed": "substantial",
+      "reason": "December 22 replay: the publisher identifies the outer story by URL and title. Chromium confirms 15 paragraphs and 3,364 characters after excluding nested story cards."
     }
   },
   "paragraphs_and_characters": {
@@ -22,6 +32,7 @@
     "phys.org": [24, 4140],
     "react.dev": [24, 4253],
     "thenextweb.com": [18, 2759],
+    "wattsupwiththat.com": [97, 14473],
     "wordpress.org": [6, 1777],
     "www.aljazeera.com": [28, 8400],
     "www.baltimoresun.com": [0, 0],
@@ -35,6 +46,7 @@
     "www.fosters.com": [13, 2446],
     "www.foxbusiness.com": [38, 7635],
     "www.getrichslowly.org": [21, 4909],
+    "www.inquisitr.com": [15, 3364],
     "www.justice.gov": [2, 280],
     "www.nydailynews.com": [0, 0],
     "www.patheos.com": [33, 6234],

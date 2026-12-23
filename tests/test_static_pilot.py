@@ -104,6 +104,22 @@ async def test_failure_ends_visit_without_retry_or_redirect(
         assert "secret detail" not in json.dumps(row)
 
 
+@pytest.mark.parametrize(
+    "phase",
+    ["connection.start_tls", "http2.receive_response_headers", "http11.receive_response_body"],
+)
+async def test_transport_phase_without_private_error_details(phase: str) -> None:
+    async def fail(request: httpx.Request) -> httpx.Response:
+        trace = request.extensions["trace"]
+        await trace("private.value.failed", {})
+        await trace(phase + ".failed", {"exception": "private messages"})
+        raise httpx.RemoteProtocolError("private exception")
+
+    row = await pilot.visit(HOST, httpx.MockTransport(fail), None, {"host": HOST, "requests": []})
+    assert row["requests"][0]["failure_phase"] == phase
+    assert "private" not in json.dumps(row)
+
+
 async def test_opt_out_before_and_between_requests(monkeypatch: pytest.MonkeyPatch) -> None:
     pilot.CEASE.write_text("example.org\n")
     assert (await visit(monkeypatch))["end"] == "opt_out"

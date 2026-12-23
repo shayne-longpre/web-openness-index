@@ -91,6 +91,29 @@ def test_main_is_not_a_guess_at_missing_article_content(html: str) -> None:
     assert main_fingerprint(html) is None
 
 
+@pytest.mark.parametrize(
+    "block",
+    [
+        "<table><tr><td>Caption</td></tr></table>",
+        "<div>Related</div>",
+        "<aside>Ad</aside>",
+        "<section><p>Nested paragraph</p></section>",
+        "<hr>",
+    ],
+)
+def test_omitted_end_tag_does_not_make_a_render_change(block: str) -> None:
+    for tag, fingerprint in (("main", main_fingerprint), ("article", article_fingerprint)):
+        source = f"<{tag}><p>Lead{block}Outside<p>End</p></{tag}>"
+        expected = fingerprint(source.replace("Lead", "Lead</p>"))
+        assert expected and fingerprint(source) == expected
+        assert fingerprint(source.replace("Lead", "Edited")) != expected
+
+
+def test_block_inside_an_inert_template_does_not_end_a_paragraph() -> None:
+    source = "<main><p>Start <template><div>Ignored</div></template><em>here</em>.</p></main>"
+    assert main_fingerprint(source) == main_fingerprint("<main><p>Start here.</p></main>")
+
+
 @pytest.mark.skipif(os.getenv("WOI_BROWSER_TESTS") != "1", reason="opt-in offline Chromium")
 def test_inline_prose_changes_only_the_main_comparison_in_a_real_browser() -> None:
     from playwright.sync_api import sync_playwright
@@ -113,6 +136,12 @@ def test_inline_prose_changes_only_the_main_comparison_in_a_real_browser() -> No
             "e => e.attachShadow({mode:'open'}).innerHTML = '<p>Other view.</p>'"
         )
         assert not page.evaluate(_DOCUMENT_COUNTS_SCRIPT, MAX_DOCUMENT_CHARS)["mainHtml"]
+
+        table = "<!doctype html><main><p>Lead<table><tr><td>Label</td></tr></table></main>"
+        page.set_content(table)
+        rendered = page.evaluate(_DOCUMENT_COUNTS_SCRIPT, MAX_DOCUMENT_CHARS)["mainHtml"]
+        assert "</p><table>" in rendered
+        assert main_fingerprint(table) == main_fingerprint(rendered)
         browser.close()
 
 

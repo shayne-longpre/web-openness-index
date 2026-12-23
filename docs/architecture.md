@@ -23,6 +23,22 @@ reviewed domains → runner → scanner/probes → JSON snapshots → CSV tables
 
 Paths above are relative to [`src/web_openness/`](../src/web_openness/).
 
+## The 1,000-domain pilot
+
+The pilot uses the package above. Its [scripts](../scripts/) have three separate jobs:
+
+| Job | Start here | Boundary |
+| --- | --- | --- |
+| Collect | [Queue](../scripts/pilot_pairs.py) → [one visit](../scripts/pilot_visit.py) → [browser](../scripts/paired_browser.py) | The queue owns claims and pacing. Both browsers share a request budget. |
+| Interpret | [Question definitions](../scripts/pilot_indicators.py) → [visit matrix](../scripts/pilot_matrix.py) → [coverage](../scripts/pilot_quality.py) | One visit per site, plus independent DNS. No stitching together a complete page across dates. |
+| Check and publish | [Join](../scripts/pilot_update.py) → [checkpoints](../scripts/pilot_progress.py) → [scorecard](../scripts/pilot_scorecard.py) | Validate before writing. Only aggregate results leave the private directory. |
+
+- **Recovery:** [Size rechecks](../scripts/pilot_size_recheck.py) require a reviewed, truncated visit and fresh crawler rules. [Stop replay](../scripts/pilot_stop_replay.py) checks saved HTML for explicit interruptions. It changes only the outcome summary, never the server status or the 37 answers.
+- **Confidence:** [Browser grades](../scripts/pilot_browser_evidence.py) use [paragraph comparisons](../scripts/pilot_corroboration.py), [linked-page comparisons](../scripts/pilot_prose_replay.py) and [native tool checks](../scripts/pilot_tool_replay.py). The [first-screen check](../scripts/pilot_screen.py) reports text placement separately. These run offline. Neither a repeated clue nor a [possible site move](../src/web_openness/site_identity.py) fills an unanswered question.
+- **Publication:** `pilot_update.py --publish-summary` produces the Markdown scorecard and [public counts](../validation/atlas-pilot.json) through a [limited export](../scripts/pilot_public.py). [Build the Atlas](pilot.md#rebuild-the-atlas-without-private-data) from those counts and checked-in validation records. It does not read private visits.
+
+To change a detector, start with a failing example in `tests/`. Change the parser, then the mapping to an indicator if necessary. If the meaning of a counted answer changes, start a new comparison series or rescore the entire fixed panel. Never edit a historical checkpoint to match a new definition.
+
 ## Probe contract
 
 A probe receives shared context and returns named observations. Reuse fetched responses; do not make another request just to parse a different feature. Use the shared client for origin HTTP requests, and keep parsing functions testable without a network.
@@ -39,7 +55,7 @@ Reference refreshes are separate commands, not scanner probes. `scripts/refresh_
 - Probe errors and HTTP budget exhaustion are isolated; later cached parsers still run. Registered fields of a failing probe receive explicit errors. Old snapshots may still contain missing keys.
 - A domain can fail before a snapshot exists. Export with `--state` and `--run-id` to include those jobs in coverage totals.
 - Direct HTTP checks robots permission and the cease list at every attempt, including redirects. Unknown-origin permission is refused rather than inferred from another site's rules; robots retrieval itself is the bootstrap exception.
-- Browser requests require known same-origin policy; blocked assets or limits can prevent full loading. Archive lookups still need shared provider pacing before parallel use.
+- Browser files require permission on their own origin. The pilot's [reviewed library test](pilot.md#reviewed-library-test) adds one explicitly approved origin, not general browsing. Missing files can prevent full rendering. Archive lookups still need shared provider pacing before parallel use.
 
 See the [follow-up review](adversarial-review-2026-11-27.md) for evidence and priorities. These limitations are not reasons to add another infrastructure layer.
 

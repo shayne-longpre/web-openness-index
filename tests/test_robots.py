@@ -7,6 +7,39 @@ from web_openness.probes import HomepageProbe, RobotsProbe
 from web_openness.probes.robots import parse_robots
 
 
+@pytest.mark.parametrize(
+    ("charset", "body"),
+    [
+        ("utf-16", b"User-agent: *\nAllow: /"),
+        ("hex", b"User-agent: *\nAllow: /"),
+        ("invalid", b"User-agent: *\nAllow: /"),
+        ("utf-8", b"User-agent: *\nDisallow: \xff/"),
+        ("utf-8", b"User-agent: *\nDisallow: \xef\xbf\xbd/"),
+        ("utf-8", b"User-agent: # no product\nDisallow: /"),
+        ("utf-8", b"Disallow: /"),
+        ("utf-8", b"Allow: /"),
+        ("utf-8", b"Crawl-delay: 600\nSitemap: https://example.org/index.xml"),
+    ],
+)
+async def test_uninterpretable_rules_do_not_grant_permission(charset: str, body: bytes) -> None:
+    calls = []
+
+    def serve(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        return httpx.Response(
+            200, headers={"content-type": f"text/plain; charset={charset}"}, content=body
+        )
+
+    snapshot = await Scanner(
+        ScanConfig(request_delay_seconds=0),
+        probes=(RobotsProbe(), HomepageProbe()),
+        transport=httpx.MockTransport(serve),
+    ).scan("example.org")
+    assert calls == ["/robots.txt"]
+    assert snapshot.observations["crawler.homepage_policy_allowed"].value is None
+    assert snapshot.observations["human.homepage_status"].outcome.value == "skipped"
+
+
 def test_parse_robots_extracts_agents_delays_and_sitemaps() -> None:
     parsed = parse_robots(
         """

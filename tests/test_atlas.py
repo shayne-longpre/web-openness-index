@@ -35,6 +35,17 @@ def test_atlas_data_covers_registry_and_preserves_missing_policy() -> None:
     script = _DataScript()
     script.feed(PAGE.read_text())
     data = json.loads("".join(script.chunks))
+    pilot = data["pilot"]
+    assert pilot == json.loads((ROOT / "validation/atlas-pilot.json").read_text())
+    assert len({r["key"] for r in pilot["indicators"]}) == 37
+    assert sum(pilot["outcomes"].values()) == pilot["groups"]["panel"]["sites"] == 1000
+    assert sum(pilot["reasons"].values()) == 1000 - pilot["outcomes"]["html"]
+    for group in pilot["rules"]["counts"].values():
+        assert sum(group.values()) == pilot["rules"]["sites"]
+    for scope, cohort in pilot["groups"].items():
+        for row in pilot["indicators"]:
+            counts = row["coverage"][scope]
+            assert 0 <= counts["answered"] <= cohort["sites"] - counts["na"] <= cohort["sites"]
     registry = json.loads((ROOT / "docs/signal-guide.json").read_text())["fields"]
     assert {f["key"] for f in data["fields"]} == set(registry)
     assert len(data["fields"]) == len(registry)
@@ -148,6 +159,46 @@ def test_atlas_controls_and_offline_layout(width: int) -> None:
             )
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
+        assert page.locator("#pilot").is_visible()
+        rows = page.locator("#pilot-rows .pilot-row")
+        assert rows.count() == 37
+        assert page.locator("#outcome-map i").count() == 1000
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator("#outcome-reasons").locator("..").locator("summary").click()
+        assert "redirects" in page.locator("#outcome-reasons").inner_text()
+        page.locator(".pilot-jumps a[href='#pilot-browser']").click()
+        assert page.locator("#pilot-browser").is_visible()
+        browser_detail = page.locator("#browser-detail").inner_text()
+        counts = page.locator("#browser-key strong").all_text_contents()
+        assert (
+            len(counts) == 4
+            and sum(int(n.replace(",", "")) for n in counts)
+            == json.loads((ROOT / "validation/atlas-pilot.json").read_text())["outcomes"]["html"]
+        )
+        assert "registrations" in browser_detail
+        assert "First screen." in browser_detail and "distinct sites" in browser_detail
+        view("pilot")
+        modes = page.locator("#pilot-modes")
+        modes.get_by_text("Every site", exact=True).click()
+        pilot = json.loads((ROOT / "validation/atlas-pilot.json").read_text())
+        for scope in ("usable", "fixed", "panel"):
+            page.locator("#pilot-scope").select_option(scope)
+            size = pilot["groups"][scope]["sites"]
+            complete = {
+                r["key"] for r in pilot["indicators"] if r["coverage"][scope]["answered"] == size
+            }
+            assert set(rows.evaluate_all("xs => xs.map(r => r.dataset.key)")) == complete
+            assert f"{len(complete)} of 37" in page.locator("#pilot-current").inner_text()
+        page.locator("#pilot-scope").select_option("usable")
+        modes.get_by_text("Core", exact=True).click()
+        assert rows.count() == 10
+        page.locator("#pilot-search").fill("human.paywall_detected")
+        assert rows.count() == 1
+        rows.locator("summary").click()
+        assert "Possible answers:" in rows.inner_text()
+        assert rows.locator(".pilot-status").is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        view("compare")
         assert page.locator("#page-grid tbody tr").count() == 7
         assert "The GTM Directory" in page.locator("#page-detail").inner_text()
         page.locator("#page-grid [data-case=new-scientist-paid] button").click()

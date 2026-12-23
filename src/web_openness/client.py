@@ -1,6 +1,9 @@
 import asyncio
+import codecs
 import hashlib
 import re
+import socket
+import ssl
 import time
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
@@ -9,9 +12,12 @@ from datetime import UTC, datetime
 import httpx
 
 from web_openness.config import ScanConfig
+from web_openness.domains import registrable_domain
 from web_openness.models import RequestRecord
 from web_openness.politeness import SQLitePolitenessStore, parse_retry_after, politeness_key
-from web_openness.safety import URLSafetyError, validate_public_url
+from web_openness.redirects import recovery_url, redirect_reason
+from web_openness.safety import URLSafetyError, dns_error_code, validate_public_url
+from web_openness.site_identity import external_host
 
 STORED_HEADERS = {
     "age",
@@ -31,6 +37,7 @@ STORED_HEADERS = {
     "content-type",
     "content-usage",
     "crawler-price",
+    "cross-origin-embedder-policy",
     "date",
     "etag",
     "fastly-debug-digest",
@@ -61,6 +68,14 @@ STORED_HEADERS = {
     "x-wa-info",
 }
 MAX_STORED_HEADER_CHARS = 4_096
+BROWSER_POLICIES = {
+    "content-security-policy",
+    "permissions-policy",
+    "cross-origin-embedder-policy",
+    "cross-origin-resource-policy",
+    "access-control-allow-origin",
+}
+MAX_BROWSER_POLICY_CHARS = 65_536
 MAX_COOKIE_NAMES = 50
 MAX_COOKIE_NAME_CHARS = 128
 _COOKIE_NAME = re.compile(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+\Z")
@@ -86,13 +101,32 @@ class FetchResult:
     deferred_until: datetime | None = None
     # Multiple X-Robots-Tag lines can have different scopes; never comma-join them.
     robots_tags: tuple[str, ...] = ()
+    safe_redirect: str | None = None
+    redirect_stop: str | None = None
+    failure_phase: str | None = None
+    redirect_host: str | None = None
+
+    def decoded_text(self) -> str | None:
+        """Do not treat malformed bytes or a Python transformation codec as a policy."""
+        try:
+            header = self.headers.get("content-type", "")
+            charset = httpx.Response(200, headers={"content-type": header}).charset_encoding
+            encoding = codecs.lookup(charset or "utf-8").name
+            if encoding in {"idna", "punycode", "raw-unicode-escape", "unicode-escape", "utf-7"}:
+                return None
+            # bytes.decode rejects binary codecs. Require a BOM for ambiguous byte order.
+            if encoding in {"utf-16", "utf-32"} and not self.body.startswith(
+                (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE, codecs.BOM_UTF32_BE)
+            ):
+                return None
+            return self.body.decode(encoding)
+        except (LookupError, ValueError):
+            return None
 
     @property
     def text(self) -> str:
-        # aiter_bytes already decompressed the body; only forward charset metadata.
-        return httpx.Response(
-            200, headers={"content-type": self.headers.get("content-type", "")}, content=self.body
-        ).text
+        text = self.decoded_text()
+        return text if text is not None else self.body.decode("utf-8", errors="replace")
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,12 +158,16 @@ class SiteClient:
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         request_allowed: Callable[[str], bool] | None = None,
+        expanded_redirects: bool = False,
+        browser_policies: bool = False,
         politeness_store: SQLitePolitenessStore | None = None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self.config = config
         self.transport = transport
         self.request_allowed = request_allowed
+        self.expanded_redirects = expanded_redirects
+        self.browser_policies = browser_policies
         self.records: list[RequestRecord] = []
         self._client: httpx.AsyncClient | None = None
         self._politeness_store = politeness_store
@@ -179,10 +217,28 @@ class SiteClient:
         url: str,
         *,
         conditional_headers: Mapping[str, str] | None = None,
+        asset_origin: str | None = None,
     ) -> FetchResult:
         if self._client is None:
             raise RuntimeError("SiteClient must be used as an async context manager")
         request_headers = _validated_conditional_headers(conditional_headers)
+        if asset_origin is not None:
+            # Only a pre-authorized, one-shot sibling asset may carry the page's origin.
+            source, target = httpx.URL(asset_origin), httpx.URL(url)
+            if (
+                not self.browser_policies
+                or self.request_allowed is None
+                or self.config.max_redirects
+                or self.config.transient_retry_limit
+                or request_headers
+                or asset_origin != f"https://{source.host}"
+                or target.scheme != "https"
+                or target.host == source.host
+                or not target.path.endswith((".js", ".mjs", ".css"))
+                or registrable_domain(target.host) != registrable_domain(source.host)
+            ):
+                raise ValueError("invalid sibling asset origin")
+            request_headers = {"Origin": asset_origin}
         current_url = url
         redirects_followed = 0
         transient_retries = 0
@@ -209,16 +265,14 @@ class SiteClient:
                 )
 
             domain_key = politeness_key(current_url)
-            pacing_rejection = await self._apply_persistent_pacing(domain_key)
-            if pacing_rejection is not None:
-                self.deferred_until = _latest_datetime(
-                    self.deferred_until, pacing_rejection.deferred_until
-                )
+            pacing = await self._apply_persistent_pacing(domain_key)
+            if isinstance(pacing, _PacingRejection):
+                self.deferred_until = _latest_datetime(self.deferred_until, pacing.deferred_until)
                 result = self._rejected_result(
                     url,
                     current_url,
-                    pacing_rejection.error,
-                    deferred_until=pacing_rejection.deferred_until,
+                    pacing.error,
+                    deferred_until=pacing.deferred_until,
                 )
                 return replace(
                     result,
@@ -229,6 +283,7 @@ class SiteClient:
             outcome = await self._fetch_once(
                 url,
                 current_url,
+                interval_seconds=pacing,
                 conditional_headers=request_headers,
             )
             attempts.append(outcome.result.evidence)
@@ -291,6 +346,7 @@ class SiteClient:
         original_url: str,
         attempt_url: str,
         *,
+        interval_seconds: float,
         conditional_headers: dict[str, str] | None = None,
     ) -> _AttemptOutcome:
         if self._client is None:
@@ -307,9 +363,24 @@ class SiteClient:
         truncated = False
         error: str | None = None
         next_url: str | None = None
+        safe_redirect = None
+        redirect_stop = None
+        redirect_host = None
         transient = False
         retry_after_seconds: float | None = None
         robots_tags: tuple[str, ...] = ()
+        failure_phase: str | None = None
+
+        async def trace(event: str, _details: object) -> None:
+            # Retain only the transport phase, never request objects or exception text.
+            nonlocal failure_phase
+            if failure_phase is None and re.fullmatch(
+                r"(?:connection\.(?:connect_tcp|start_tls)|http(?:11|2)\."
+                r"(?:send_request_headers|send_request_body|receive_response_headers|"
+                r"receive_response_body))\.failed",
+                event,
+            ):
+                failure_phase = event.removesuffix(".failed")
 
         try:
             # Keep the anonymous measurement stateless across redirects, retries and probes.
@@ -318,12 +389,23 @@ class SiteClient:
                 "GET",
                 attempt_url,
                 headers=conditional_headers,
+                extensions={"woi_interval": interval_seconds, "trace": trace},
             ) as response:
                 status_code = response.status_code
                 final_url = str(response.url)
                 http_version = response.http_version
                 if response.next_request is not None:
                     next_url = str(response.next_request.url)
+                if response.status_code in {301, 302, 303, 307, 308}:
+                    locations = response.headers.get_list("location")
+                    if len(locations) == 1 and next_url:
+                        safe_redirect = recovery_url(
+                            attempt_url, locations[0], expanded=self.expanded_redirects
+                        )
+                    if not safe_redirect:
+                        redirect_stop = redirect_reason(attempt_url, locations)
+                        if redirect_stop == "different_site" and original_url == attempt_url:
+                            redirect_host = external_host(attempt_url, locations[0])
                 if status_code in {429, 503}:
                     transient = True
                     retry_after_seconds = parse_retry_after(response.headers.get("retry-after"))
@@ -332,6 +414,11 @@ class SiteClient:
                     for key, value in response.headers.items()
                     if key.lower() in STORED_HEADERS
                 }
+                # Chromium must apply the full policy. Only its in-memory client
+                # keeps longer values; never increase the ordinary evidence limit.
+                if self.browser_policies:
+                    for key in BROWSER_POLICIES & response.headers.keys():
+                        response_headers[key] = response.headers[key][:MAX_BROWSER_POLICY_CHARS]
                 cookie_names = _extract_cookie_names(response.headers.get_list("set-cookie"))
                 robots_tags = tuple(
                     v[:MAX_STORED_HEADER_CHARS]
@@ -347,8 +434,15 @@ class SiteClient:
                         truncated = True
                         break
         except httpx.TransportError as exc:
-            transient = True
-            error = f"{type(exc).__name__}: {exc}"
+            code = _transport_error_code(exc)
+            transient = code not in {
+                "URLSafetyError",
+                "NonPublicAddress",
+                "DNSNoAddress",
+                "TLSCertificateError",
+                "TLSError",
+            }
+            error = f"{code}: {exc}"
         except (httpx.HTTPError, httpx.InvalidURL) as exc:
             error = f"{type(exc).__name__}: {exc}"
 
@@ -380,13 +474,17 @@ class SiteClient:
                 attempts=(record,),
                 cookie_names=cookie_names,
                 robots_tags=robots_tags,
+                safe_redirect=safe_redirect,
+                redirect_stop=redirect_stop,
+                redirect_host=redirect_host if not error and not truncated else None,
+                failure_phase=failure_phase if error else None,
             ),
             next_url=next_url,
             transient=transient,
             retry_after_seconds=retry_after_seconds,
         )
 
-    async def _apply_persistent_pacing(self, domain: str) -> _PacingRejection | None:
+    async def _apply_persistent_pacing(self, domain: str) -> _PacingRejection | float:
         reservation = await self._require_politeness_store().reserve(
             domain,
             interval_seconds=self.config.request_delay_seconds,
@@ -406,7 +504,7 @@ class SiteClient:
             )
         if reservation.wait_seconds > 0:
             await self._sleep(reservation.wait_seconds)
-        return None
+        return reservation.interval_seconds
 
     def _require_politeness_store(self) -> SQLitePolitenessStore:
         if self._politeness_store is None:
@@ -423,15 +521,14 @@ class SiteClient:
 
     async def _safety_error(self, url: str) -> str | None:
         try:
-            async with asyncio.timeout(self.config.timeout_seconds):
-                await validate_public_url(
-                    url,
-                    resolve_dns=not isinstance(self.transport, httpx.MockTransport),
-                )
+            await validate_public_url(
+                url,
+                resolve_dns=not isinstance(self.transport, httpx.MockTransport),
+                timeout=self.config.timeout_seconds,
+            )
         except URLSafetyError as exc:
-            return f"URLSafetyError: {exc}"
-        except TimeoutError as exc:
-            return f"URLSafetyError: DNS safety check timed out ({type(exc).__name__})"
+            detail = f"URLSafetyError: {exc}"
+            return detail if exc.code == "URLSafetyError" else f"{exc.code}: {detail}"
         return None
 
     @staticmethod
@@ -463,6 +560,27 @@ class SiteClient:
             evidence=record,
             deferred_until=deferred_until,
         )
+
+
+def _transport_error_code(error: httpx.TransportError) -> str:
+    """Recover typed causes wrapped by HTTPX, without matching error text."""
+    if isinstance(error, httpx.ConnectError):
+        cause = error.__cause__
+        seen: set[BaseException] = set()
+        while cause is not None and cause not in seen:
+            seen.add(cause)
+            if isinstance(cause, URLSafetyError):
+                return cause.code
+            if isinstance(cause, socket.gaierror):
+                return dns_error_code(cause)
+            if isinstance(cause, ssl.SSLCertVerificationError):
+                return "TLSCertificateError"
+            if isinstance(cause, ssl.SSLError):
+                return "TLSError"
+            if isinstance(cause, ConnectionRefusedError):
+                return "ConnectionRefused"
+            cause = cause.__cause__
+    return type(error).__name__
 
 
 def _validated_conditional_headers(

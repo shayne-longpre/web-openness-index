@@ -35,6 +35,10 @@ origin's policy does not authorize another origin. Robots retrieval is the boots
 but still checks the cease list and destination safety. Browser requests also require known
 same-origin permission. The optional Chromium worker checks page and asset redirects and
 blocks methods other than GET and HEAD. A blocked resource may change the rendered text.
+The [pilot's reviewed library test](pilot.md#reviewed-library-test) is an explicit,
+separate mode. Only its guarded HTTP client can request an approved external file,
+after checking the library host's own rules. The ordinary scanner is unchanged.
+
 Keep the worker isolated; browser interception is not a network sandbox. See the [latest checks and limits](validation-2026-11-28.md).
 
 The checked-in smoke set is diagnostic and is not a research sample or ranking. Exact behavior and

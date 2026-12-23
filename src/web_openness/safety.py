@@ -20,6 +20,22 @@ AddressResolver = Callable[[str, int], Awaitable[Sequence[str]]]
 class URLSafetyError(ValueError):
     """Raised when a URL is not a permitted public HTTP(S) destination."""
 
+    def __init__(self, message: str, *, code: str = "URLSafetyError") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def dns_error_code(error: OSError) -> str:
+    """Classify resolver results without guessing NXDOMAIN from a missing address."""
+    if isinstance(error, TimeoutError):
+        return "DNSTimeout"
+    if isinstance(error, socket.gaierror):
+        if error.errno in {socket.EAI_NONAME, getattr(socket, "EAI_NODATA", socket.EAI_NONAME)}:
+            return "DNSNoAddress"
+        if error.errno == socket.EAI_AGAIN:
+            return "DNSTemporaryFailure"
+    return "DNSResolutionError"
+
 
 async def resolve_host_addresses(hostname: str, port: int) -> tuple[str, ...]:
     """Resolve every TCP address currently advertised for a hostname."""
@@ -34,11 +50,13 @@ async def resolve_host_addresses(hostname: str, port: int) -> tuple[str, ...]:
             proto=socket.IPPROTO_TCP,
         )
     except OSError as exc:
-        raise URLSafetyError(f"DNS resolution failed for {hostname!r}") from exc
+        raise URLSafetyError(
+            f"DNS resolution failed for {hostname!r}", code=dns_error_code(exc)
+        ) from exc
 
     addresses = tuple(sorted({answer[4][0] for answer in answers}))
     if not addresses:
-        raise URLSafetyError(f"DNS returned no addresses for {hostname!r}")
+        raise URLSafetyError(f"DNS returned no addresses for {hostname!r}", code="DNSNoAddress")
     return addresses
 
 
@@ -47,6 +65,7 @@ async def validate_public_url(
     *,
     resolve_dns: bool = True,
     resolver: AddressResolver = resolve_host_addresses,
+    timeout: float | None = None,
 ) -> tuple[str, ...]:
     """Validate a URL and return its checked IP addresses, when resolved.
 
@@ -90,9 +109,15 @@ async def validate_public_url(
         return ()
 
     port = 443 if parsed.scheme == "https" else 80
-    addresses = tuple(await resolver(hostname, port))
+    try:
+        async with asyncio.timeout(timeout):
+            addresses = tuple(await resolver(hostname, port))
+    except OSError as exc:
+        raise URLSafetyError(
+            f"DNS resolution failed for {hostname!r}", code=dns_error_code(exc)
+        ) from exc
     if not addresses:
-        raise URLSafetyError(f"DNS returned no addresses for {hostname!r}")
+        raise URLSafetyError(f"DNS returned no addresses for {hostname!r}", code="DNSNoAddress")
     for address_text in addresses:
         try:
             address = ipaddress.ip_address(address_text)
@@ -114,4 +139,6 @@ def require_public_address(address: ipaddress.IPv4Address | ipaddress.IPv6Addres
         or address.is_reserved
         or address.is_unspecified
     ):
-        raise URLSafetyError(f"destination address {address} is not globally routable")
+        raise URLSafetyError(
+            f"destination address {address} is not globally routable", code="NonPublicAddress"
+        )

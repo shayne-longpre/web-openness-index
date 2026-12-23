@@ -186,7 +186,7 @@
     return list;
   }
   const latestChecks = {
-    'human.article_evidence': ['reader-benchmark.md', '57 of 59 saved pages matched the first review. Two ambiguous cases stayed unknown. Paragraphs are not proof of full access.'],
+    'human.article_evidence': ['reader-benchmark.md', '55 of 59 saved pages match the original labels. Two ambiguous cases stayed unknown; two previously unknown stories were identified. Paragraphs do not prove full access.'],
     'crawler.reuse_declarations': ['readiness-reuse.md', '21 saved responses checked, including three unavailable cases. The validated claims are license pointers and labeled Cloudflare policy sections.'],
     'agent.access_declarations': ['readiness-agent-static.md', '13 link-positive pages, three negatives and two unavailable. A link need not be a working tool.'],
     'agent.api_operations': ['readiness-agent-static.md', '149 operations in two OpenAPI 3.1 files, plus two unavailable controls. No API request was tried.'],
@@ -554,15 +554,18 @@
       byId('questions').append(group);
     });
   }
+  /* PILOT_VIEW */
   function navigate() {
     const hash = location.hash.slice(1);
     const registry = hash.startsWith('guide-') || ['evidence','first-release','checks','latest-checks','remaining'].includes(hash);
     const methods = ['progress','methods','notes','history','reuse','providers','policy-scores'].includes(hash);
+    const pilot = ['', 'top', 'main', 'pilot', 'coverage', 'pilot-browser'].includes(hash);
+    byId('pilot').hidden=!pilot;
     byId('indicators').hidden=!registry;
     byId('progress').hidden=!methods;
-    byId('findings').hidden=registry||methods;
+    byId('findings').hidden=registry||methods||pilot;
     const lens = ['machines','lead','rules'].includes(hash)?hash:hash==='case-panel'?'rules':'compare';
-    const target = registry?'first-release':methods?'progress':'compare';
+    const target = pilot?'pilot':registry?'first-release':methods?'progress':'compare';
     const current = registry ? (hash.startsWith('guide-')?'evidence':hash==='remaining'?'latest-checks':hash) : lens;
     for (const link of document.querySelectorAll('.mast nav a, .lenses a')) {
       const selected=link.hash==='#'+(link.closest('.mast')?target:current);
@@ -573,9 +576,10 @@
     byId('evidence').hidden=current==='first-release';
     if (registry && (!hash.startsWith('guide-') || byId('evidence').dataset.view === undefined)) setMode(current);
     if (registry) byId('evidence').dataset.view = current;
-    if (hash==='case-panel'||hash.startsWith('guide-')) byId(hash)?.scrollIntoView();
+    if (hash==='coverage'||hash==='pilot-browser'||hash==='case-panel'||hash.startsWith('guide-')) byId(hash)?.scrollIntoView();
     else window.scrollTo(0,0);
   }
+  renderPilot();
   renderPeople();
   const tierNames = {free: 'Free option', paid: 'Paid subscription', no_subscription_required: 'No subscription required'};
   for (const offer of Object.values(data.offers)) {

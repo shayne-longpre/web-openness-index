@@ -4,7 +4,7 @@
 
 | Ready field | What we can report | Evidence and boundary |
 | --- | --- | --- |
-| `human.article_evidence` | Paragraphs in one marked article or a strongly identified main region, primary-work free flags and supported English notices. | [59 saved pages](reader-benchmark.md), including two first-pass differences. Not visibility, completeness or reader entitlement. |
+| `human.article_evidence` | Paragraphs in an identifiable story, publisher free-access flags and supported English notices. | [59 saved pages](reader-benchmark.md): two first-pass differences and two later recoveries. Not visibility, completeness or reader entitlement. |
 | `crawler.reuse_declarations` | Absolute License links in robots.txt and Content Signals enclosed by both Cloudflare section markers. | [21 saved sites](readiness-reuse.md). Prices, other license formats and vocabulary versions remain exploratory. No permission inferred. |
 | `agent.access_declarations` | Supported static links in HTML and HTTP headers. | [18 saved pages](readiness-agent-static.md). Not WebMCP execution, card contents or endpoint availability. |
 | `agent.api_operations` | Inline OpenAPI 3.1 JSON GET/POST counts with inherited or explicitly cleared security. | [149 operations across two specs and two unavailable controls](readiness-agent-static.md). Other dialects, methods and security patterns remain experimental. |

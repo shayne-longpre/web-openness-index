@@ -265,6 +265,30 @@ async def test_robots_delay_cannot_lower_configured_request_spacing(
     finally:
         await store.close()
     assert reservation.wait_seconds == expected
+    assert reservation.interval_seconds == expected
+
+
+async def test_dispatch_knows_persisted_interval_on_www() -> None:
+    clock = FakeClock()
+    store = SQLitePolitenessStore(":memory:", clock=clock)
+    intervals: list[float] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        intervals.append(request.extensions["woi_interval"])
+        return httpx.Response(200)
+
+    try:
+        await store.set_interval("example.org", 600)
+        clock.advance(601)
+        async with SiteClient(
+            ScanConfig(request_delay_seconds=10),
+            transport=httpx.MockTransport(respond),
+            politeness_store=store,
+        ) as client:
+            await client.get("https://www.example.org/robots.txt")
+        assert intervals == [600]
+    finally:
+        await store.close()
 
 
 @pytest.mark.asyncio

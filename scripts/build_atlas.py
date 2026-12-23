@@ -10,10 +10,11 @@ from atlas_sections import FIRST_RELEASE, IMPORTANCE, QUESTIONS, SECTIONS, field
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
-GITHUB = "https://github.com/shayne-longpre/web-openness-index/blob/"
+REPOSITORY = "https://github.com/shayne-longpre/web-openness-index"
+GITHUB = REPOSITORY + "/blob/"
 LATEST_POLICY = "policy-release"
 # Immutable evidence links survive deletion of the working branch.
-EDITION = "71c675fa9e4cc639ca77cc669fbed7951f96c7f8"
+EDITION = "aea50b6e14fa3e8703521216fcb75925a9de6580"
 PRIORITIES = (
     "crawler.bot_categories",
     "human.login_required",
@@ -372,12 +373,13 @@ def atlas(revision: str):
         importance=IMPORTANCE,
         fields=fields,
         questions=QUESTIONS,
+        pilot=read(VALIDATION / "atlas-pilot.json"),
         panel=read(VALIDATION / "access-panel.json"),
         pages=read(VALIDATION / "page-pairs.json")["pages"],
         ranked=read(VALIDATION / "ranked-rules-pilot.json")["rows"],
         gateways=[{"domain": c["domain"], "basis": c["expected_basis"]} for c in gateways],
-        docs_url=GITHUB + quote(revision, safe="/") + "/docs/",
-        tests_url=GITHUB + quote(revision, safe="/") + "/tests/",
+        docs_url=REPOSITORY + "/tree/" + quote(revision, safe="/") + "/docs/",
+        tests_url=REPOSITORY + "/tree/" + quote(revision, safe="/") + "/tests/",
         bots=bots,
         apis=apis,
         providers=providers,
@@ -447,7 +449,11 @@ def render(revision: str):
     cases = latest["cases"]
     return (
         source.replace("<!-- POLICY_SCORECARD -->", policy_scorecard())
-        .replace("<!-- ATLAS_CSS -->", (ROOT / "scripts/atlas.css").read_text())
+        .replace(
+            "<!-- ATLAS_CSS -->",
+            (ROOT / "scripts/atlas.css").read_text()
+            + (ROOT / "scripts/atlas_pilot.css").read_text(),
+        )
         .replace("<!-- SCRAPING_FINDING -->", policy_finding(cases, "scraping"))
         .replace("<!-- AI_FINDING -->", policy_finding(cases, "ai"))
         .replace("<!-- EVIDENCE_ROOT -->", GITHUB + quote(revision, safe="/"))
@@ -457,7 +463,12 @@ def render(revision: str):
             f'<script type="application/json" id="atlas-data">{data}</script>',
         )
         .replace(
-            "<!-- ATLAS_JS -->", "<script>" + (ROOT / "scripts/atlas.js").read_text() + "</script>"
+            "<!-- ATLAS_JS -->",
+            "<script>"
+            + (ROOT / "scripts/atlas.js")
+            .read_text()
+            .replace("/* PILOT_VIEW */", (ROOT / "scripts/atlas_pilot.js").read_text())
+            + "</script>",
         )
     )
 
