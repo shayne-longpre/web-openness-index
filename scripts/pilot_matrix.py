@@ -35,7 +35,7 @@ if __package__:
     from .pilot_indicators import GROUPS, KEYS, MEASURED, add_browser, cell, finding, from_probe
     from .pilot_notices import notice
     from .pilot_outcomes import page_outcome, rules_outcome
-    from .pilot_sources import OUT, primary, prior_visits
+    from .pilot_sources import OUT, PRIOR, primary, prior_visits
     from .replay_static_pilot import SavedVisit, _head_signals, disposition, excluded
     from .wave_report import write
 else:
@@ -46,7 +46,7 @@ else:
     from pilot_indicators import GROUPS, KEYS, MEASURED, add_browser, cell, finding, from_probe
     from pilot_notices import notice
     from pilot_outcomes import page_outcome, rules_outcome
-    from pilot_sources import OUT, primary, prior_visits
+    from pilot_sources import OUT, PRIOR, primary, prior_visits
     from replay_static_pilot import SavedVisit, _head_signals, disposition, excluded
     from wave_report import write
 
@@ -375,8 +375,11 @@ async def score_page(ctx, result, *, browser=None, follow=None):
     cells = result["cells"]
     page = ctx.shared.get("homepage_response")
     outcome = disposition(page) if page else result["outcome"]
-    if outcome == "html" and is_interstitial(page.text):
-        outcome = notice(page, rules=False) or "possible_interstitial"
+    # The frozen first wave is corrected separately, preserving its original cells.
+    frozen = result.get("source") in ("crux-wave-1", *PRIOR)
+    stop = notice(page, rules=False) if outcome == "html" and not frozen else None
+    if outcome == "html" and (stop or is_interstitial(page.text)):
+        outcome = stop or notice(page, rules=False) or "possible_interstitial"
         ctx.shared.pop("homepage_html", None)
         ctx.shared["homepage_challenged"] = True
     result["outcome"] = outcome

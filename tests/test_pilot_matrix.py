@@ -220,6 +220,102 @@ OUTAGE = (
 )
 MISSING = "<title>404 - Not Found</title><body>404 - Not Found</body>"
 
+# Reduced structural controls from four HTTP 200 receipts. No publisher tokens.
+VALIDATION = (
+    "<title>Amazon.co.uk</title><!-- automated access to Amazon -->"
+    "<body>Continue<form action=/errors_page/validateCaptcha method=get>"
+    "<input type=hidden name=amzn value=x><input type=hidden name=amzn-r value=y>"
+    "<button type=submit>Continue</button></form></body>"
+)
+ANUBIS = (
+    "<title>Making sure you're not a bot!</title>"
+    '<script id=anubis_challenge type=application/json>{"challenge":{"id":"x"},'
+    '"rules":{"algorithm":"test"}}</script>'
+    "<body><h1>Making sure you&#8217;re not a bot!</h1><p>Loading</p>"
+    "<script type=module id=anubis-main "
+    "src=/.within.website/x/cmd/anubis/static/js/main.mjs?v=test></script></body>"
+)
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        VALIDATION.replace("automated access", "Manual access"),
+        VALIDATION.replace("Amazon.co.uk", "About validating forms"),
+        VALIDATION.replace("/errors_page/", "https://example.org/errors_page/"),
+        VALIDATION.replace("name=amzn-r", "name=search"),
+        VALIDATION.replace("<form ", "<form hidden "),
+        VALIDATION.replace("<button ", "<button disabled "),
+        VALIDATION.replace("<button ", "<button formaction=/submit "),
+        VALIDATION.replace("</form>", ""),
+        VALIDATION.replace("Continue<form", "More " * 200 + "<form"),
+        ANUBIS.replace("Loading", "<article>How this works</article>"),
+        ANUBIS.replace("<h1>", "<h1 hidden>"),
+        ANUBIS.replace("anubis_challenge", "other"),
+        ANUBIS.replace('"challenge"', '"example"'),
+        ANUBIS.replace('{"algorithm":"test"}', "null"),
+        ANUBIS.replace('{"algorithm":"test"}', "bad json"),
+        ANUBIS.replace("main.mjs", "other.mjs"),
+        ANUBIS.replace("<script type=module", "<script hidden type=module"),
+    ],
+)
+async def test_challenge_lookalikes_are_not_full_page_stops(pilot: ModuleType, html: str) -> None:
+    page = await pilot.SavedVisit([response("", html)]).get(ROOT)
+    assert pilot.notice(page, rules=False) is None
+
+
+@pytest.mark.parametrize("html", [ANUBIS, VALIDATION])
+async def test_new_visit_does_not_measure_a_challenge_as_content(
+    pilot: ModuleType, html: str
+) -> None:
+    raw = dict(visit(response("", html)), source="paired")
+    target = dict(host="example.org", domain="example.org", url=ROOT, review_status="v3")
+    row = await pilot.domain_row(
+        target, previous=raw, browser=lambda *_: pytest.fail("unexpected view")
+    )
+    assert row["page_outcome"] == "html_challenge"
+    assert row["cells"]["human.source_text"]["status"] not in pilot.MEASURED
+
+
+@pytest.mark.parametrize(
+    ("html", "prior", "redirected"),
+    [(VALIDATION, True, False), (VALIDATION, False, False), (ANUBIS, False, True)],
+)
+async def test_challenge_replay_preserves_cells_and_checks_identity(
+    pilot: ModuleType, monkeypatch: pytest.MonkeyPatch, html: str, prior: bool, redirected: bool
+) -> None:
+    replay = import_module("scripts.pilot_stop_replay")
+    raw = visit(response("en/" if redirected else "", html))
+    raw["source"] = "wave-1-redirects" if prior else "crux-wave-1"
+    if redirected:
+        raw["redirects"] = [dict(response("", "", 301), safe_redirect=ROOT + "en/")]
+    target = dict(host="example.org", domain="example.org", url=ROOT, review_status="eligible")
+    if prior:
+        target["review_status"] = "prior_sample"
+    targets = {"example.org": target}
+    monkeypatch.setattr(replay.sources, "primary", lambda t: None if prior else raw)
+    monkeypatch.setattr(replay.sources, "prior_visits", lambda ts: {"example.org": raw})
+    original = await pilot.domain_row(target, previous=raw)
+    row = dict(sample="example.org", domain="example.org", project=original)
+    panel = [row]
+    assert await replay.rescore(panel, targets) == {"html_challenge": 1}
+    current = panel[0]["project"]
+    assert original["page_outcome"] == current["stop_evidence"]["previous"] == "html"
+    assert current["page_outcome"] == "html_challenge" and current["page_status"] == 200
+    assert current["cells"] == original["cells"] and len(current["cells"]) == 37
+    assert current["stop_evidence"]["sha256"] == original["html_sha256"]
+    assert not await replay.rescore(panel, targets)
+    assert not await replay.rescore([dict(row, followup={"measurement": {}})], targets)
+    stale = dict(row, project=dict(original, html_sha256="wrong"))
+    with pytest.raises(ValueError):
+        await replay.rescore([stale], targets)
+    if redirected:
+        raw["redirects"][0]["safe_redirect"] = ROOT + "other/"
+    else:
+        raw["requests"][-1]["text"] = "different bytes"
+    with pytest.raises(ValueError):
+        await replay.rescore([row], targets)
+
 
 def rules_notice(html: str) -> dict[str, Any]:
     raw = visit(rules="<html>" + html + "</html>")

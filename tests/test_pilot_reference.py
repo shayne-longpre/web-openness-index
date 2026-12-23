@@ -378,3 +378,30 @@ async def test_independent_check_distinguishes_visible_lines_and_credential_cont
     assert "region" not in results["/two"]
     assert results["/moving"] is None
     assert all(term not in json.dumps(results) for term in ("Before", "Secret", "Public", "After!"))
+
+
+@browser
+async def test_runaway_resource_events_cannot_yield_a_reference(
+    reference: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def reply(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text="<p>Visible</p><img src=/a><img src=/b>",
+        )
+
+    from playwright.async_api import Error
+
+    monkeypatch.setattr(reference.paired, "MAX_ROUTES", 2)
+    async with (
+        SiteClient(ScanConfig(request_delay_seconds=0), transport=httpx.MockTransport(reply)) as c,
+        reference.paired.chrome.SavedBrowser() as stock,
+    ):
+        page = await c.get(HOME)
+        try:
+            result = await reference._reference(stock.browser, page, {}, 30)
+        except Error as exc:
+            assert "closed" in str(exc).lower()
+        else:
+            assert result is None

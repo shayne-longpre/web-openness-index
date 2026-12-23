@@ -27,6 +27,7 @@ if __package__:
         pilot_redirect_audit,
         pilot_redirect_recheck,
         pilot_reference,
+        pilot_screen,
         pilot_size_recheck,
         pilot_stop_replay,
         pilot_tool_replay,
@@ -55,6 +56,7 @@ else:
     import pilot_redirect_audit
     import pilot_redirect_recheck
     import pilot_reference
+    import pilot_screen
     import pilot_size_recheck
     import pilot_stop_replay
     import pilot_tool_replay
@@ -189,8 +191,10 @@ def merge(panel, extra, dns=None):
         observed = findings(base)
         if "followup" in row:
             observed |= findings(row["followup"]["measurement"])
-            if prior := row["followup"].get("previous_redirect") or row["followup"].get(
-                "previous_delay"
+            if prior := (
+                row["followup"].get("previous_redirect")
+                or row["followup"].get("previous_delay")
+                or row["followup"].get("previous_recovery")
             ):
                 observed |= findings(prior["measurement"])
         if "public_dns" in row:
@@ -212,7 +216,10 @@ def totals(rows):
         if latest.get("redirect_statuses"):
             counts["landing_chains"] += 1
             counts["landing_chain_html"] += latest["page_outcome"] == "html"
-        counts["original_html"] += row["project"]["page_outcome"] == "html"
+        counts["original_html"] += (
+            row["project"].get("stop_evidence", {}).get("previous", row["project"]["page_outcome"])
+            == "html"
+        )
         counts["formerly_held"] += row["project"]["review"] in {"archive_only", "screened_out"}
         counts["original"] += bool(before)
         counts["domains"] += 1
@@ -280,7 +287,15 @@ def original_pilot(rows, queue, extra):
     previous = set(list(queue)[:50]) | {
         h
         for h, v in extra.items()
-        if v["group"] in {"missing", "interrupted", "web_transport", "transport", "saved_redirect"}
+        if v["group"]
+        in {
+            "missing",
+            "interrupted",
+            "web_transport",
+            "transport",
+            "saved_redirect",
+            "reader_recovery",
+        }
     }
 
     def baseline(row):
@@ -291,11 +306,31 @@ def original_pilot(rows, queue, extra):
             for k, v in row.items()
             if k not in {"article_replay", "declaration_replay", "link_replay"}
         }
-        if old := row.get("followup", {}).get("previous_redirect"):
+        if old := row.get("followup", {}).get("previous_redirect") or row.get("followup", {}).get(
+            "previous_recovery"
+        ):
             original["followup"] = old
         return original
 
     return [baseline(row) for row in rows]
+
+
+def attach_recovery(extra, fresh):
+    """Keep the previous navigation for historical comparisons, never as a fallback cell."""
+    for host, record in fresh.items():
+        if "measurement" not in record:
+            continue
+        old = extra.get(host)
+        if (
+            not old
+            or old["measurement"]["source"] != "recovery"
+            or old["measurement"]["at"] != record["previous_at"]
+        ):
+            raise ValueError("browser check does not match the recovered landing")
+        extra[host] = {
+            key: record[key] for key in ("group", "measurement", "pair", "stops", "reader_method")
+        }
+        extra[host]["previous_recovery"] = old
 
 
 async def report(publish):
@@ -303,6 +338,8 @@ async def report(publish):
     paired = pairs.load(queue)
     reader_checks = pilot_reader_check.load(targets, queue)
     extra = await updates(targets, queue, paired, reader_checks)
+    fresh = pilot_reader_check.load_recovery(targets, queue)
+    attach_recovery(extra, fresh)
     rows = list(merge(read(OUT / "panel.jsonl"), extra, pilot_dns.load()))
     if [r["sample"] for r in rows] != list(targets):
         raise ValueError("panel order or membership changed")
@@ -310,12 +347,20 @@ async def report(publish):
     articles = await pilot_declarations.articles(rows)
     links = await pilot_link_replay.rescore(rows, targets)
     before = original_pilot(rows, queue, extra)
+    # The original partial-view study has its own frozen membership.
+    selected = pilot_corroboration.candidates(rows, targets.values())
+    references = pilot_corroboration.load(selected)
     notices = await pilot_stop_replay.rescore(rows, targets)
+    screens = await pilot_screen.apply(rows, targets)
     data = totals(rows)
     data["stop_replay"] = notices
+    data["former_html_stops"] = sum(
+        r["project"].get("stop_evidence", {}).get("previous") == "html" for r in rows
+    )
     data["usable"] = pilot_progress.whole_panel([r for r in rows if pilot_progress.usable(r)])
     data["reader_traffic"] = reader_traffic(paired.values())
     data["reader_check"] = pilot_reader_check.summary(reader_checks)
+    data["reader_recovery"] = pilot_reader_check.summary(fresh)
     data["counts"]["browser_roster"] = len(pairs.expansion(queue))
     data["articles"] = articles
     data["product_corrections"] = sum(
@@ -344,9 +389,9 @@ async def report(publish):
         .astimezone(UTC)
         .strftime("%Y-%m-%d %H:%M UTC")
     )
-    selected = pilot_corroboration.candidates(rows, targets.values())
-    references = pilot_corroboration.load(selected)
     data["browser_evidence"] = pilot_tool_replay.summary(rows, references)
+    if screens:
+        data["browser_evidence"]["screens"] = screens
     if references:
         data["browser_evidence"]["eligible_views"] = len(selected)
         data["browser_evidence"]["matched_views"] = len(references)

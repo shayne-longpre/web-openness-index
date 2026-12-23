@@ -1,5 +1,6 @@
 """Explicit HTML stops served with HTTP 200, not inferred HTTP codes or access rules."""
 
+import json
 import re
 from html.parser import HTMLParser
 
@@ -37,11 +38,28 @@ class _Notice(HTMLParser):
         self.block = None
         self.in_body = self.in_title = self.script = self.slider = self.alert = False
         self.active_script = self.captcha_script = self.invalid = False
+        self.automation_warning = self.validation_form = self.submit = False
+        self.fields = set()
+        self.form_count = 0
+        self.anubis_data = self.anubis_challenge = self.anubis_loader = False
+
+    def handle_comment(self, data):
+        if not self.ignored:
+            self.automation_warning |= "automated access to amazon" in _text([data])
 
     def handle_starttag(self, tag, attrs):
-        values = {k: v or "" for k, v in attrs}
+        values = {k: v or "" for k, v in reversed(attrs)}
         ignored = self.ignored or hidden_or_conditional(values)
         if not ignored and tag == "script":
+            self.anubis_data = (
+                values.get("id") == "anubis_challenge" and values.get("type") == "application/json"
+            )
+            self.anubis_loader |= (
+                values.get("type") == "module"
+                and values.get("id") == "anubis-main"
+                and values.get("src", "").partition("?")[0]
+                == "/.within.website/x/cmd/anubis/static/js/main.mjs"
+            )
             self.active_script = values.get("type", "").lower() in {
                 "",
                 "text/javascript",
@@ -60,6 +78,16 @@ class _Notice(HTMLParser):
             self.in_body = True
         if not self.in_body:
             return
+        if tag == "form":
+            self.form_count += 1
+            self.validation_form = values.get("method", "get").lower() == "get" and values.get(
+                "action"
+            ) in {"/errors/validateCaptcha", "/errors_page/validateCaptcha"}
+        if self.validation_form and "disabled" not in values and "form" not in values:
+            if tag == "input" and values.get("type") == "hidden" and values.get("value"):
+                self.fields.add(values.get("name"))
+            if tag == "button" and values.get("type") == "submit" and "formaction" not in values:
+                self.submit = True
         self.invalid |= tag in _QUOTED
         self.alert |= values.get("role") == "alert"
         self.slider |= tag == "input" and values.get("type") == "range" and "disabled" not in values
@@ -71,7 +99,7 @@ class _Notice(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == "script":
-            self.active_script = False
+            self.active_script = self.anubis_data = False
         if self.ignored:
             if tag == self.ignored[-1]:
                 self.ignored.pop()
@@ -79,10 +107,20 @@ class _Notice(HTMLParser):
             self.in_title = False
         elif tag == "body":
             self.in_body = False
+        elif tag == "form":
+            self.validation_form = False
         elif self.block and self.block[0] == tag:
             self.block = None
 
     def handle_data(self, data):
+        if self.anubis_data:
+            try:
+                metadata = json.loads(data)
+            except (ValueError, RecursionError):
+                return
+            self.anubis_challenge = isinstance(metadata, dict) and all(
+                isinstance(metadata.get(k), dict) and metadata[k] for k in ("challenge", "rules")
+            )
         if self.active_script and data.strip():
             self.script = True
             self.captcha_script |= "captcha" in data.lower()
@@ -99,6 +137,25 @@ class _Notice(HTMLParser):
         title, body = _text(self.title), _text(self.body)
         if self.invalid or not title or not body or len(body) > 1500:
             return None
+        # A validation endpoint alone need not display a CAPTCHA puzzle. Require a
+        # complete, short challenge panel; never save the form values or scripts.
+        if (
+            len(body) < 500
+            and re.fullmatch(r"amazon(?:\.[a-z]{2,3}){1,2}", title)
+            and self.automation_warning
+            and self.form_count == 1
+            and not self.validation_form
+            and self.submit
+            and self.fields >= {"amzn", "amzn-r"}
+        ):
+            return "html_challenge"
+        if (
+            title == "making sure you're not a bot!"
+            and [_text(parts) for tag, parts in self.blocks if tag == "h1"] == [title]
+            and self.anubis_challenge
+            and self.anubis_loader
+        ):
+            return "html_challenge"
         if self.script and len(body) < 500:
             if title == "client challenge" and self.alert and "browser" in body:
                 return "html_challenge"
@@ -129,6 +186,7 @@ def notice(response, *, rules):
     mime = response.headers.get("content-type", "").partition(";")[0].strip().lower()
     if (
         response.status_code != 200
+        or (not rules and len(response.body) > 65536)
         or response.error
         or response.truncated
         or challenge_actions(response) != []

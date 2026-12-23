@@ -276,6 +276,11 @@ def test_only_same_visit_without_assets_can_be_corroborated(
     record = dict(snapshot=recheck.benchmark.fingerprint(selected), views={row["sample"]: PAGE})
     path.write_text(json.dumps(record))
     assert recheck.load(selected) == record["views"]
+    v.update(page_outcome="html_challenge", stop_evidence=dict(previous="html"))
+    assert recheck.load(recheck.candidates([row], [t])) == record["views"]
+    assert v["page_outcome"] == "html_challenge"
+    v["page_outcome"] = "html"
+    del v["stop_evidence"]
     path.write_text(json.dumps(record | {"views": {"other.org": PAGE}}))
     with pytest.raises(ValueError, match="unknown"):
         recheck.load(selected)
@@ -362,3 +367,27 @@ def test_large_pages_cannot_change_direct_cells_or_promote_unrelated_clues(
     assert not match(actual | {"script_errors": 1}, other)[0]
     assert not match(actual, other, at="another day")[0]
     assert json.dumps(row) == before
+
+
+def test_paired_prose_needs_stable_equal_text_and_clean_scripts(pilot: ModuleType) -> None:
+    e = pilot.evidence
+    state: dict[str, Any] = dict(region="article", prose="unchanged", complete=False, settled=True)
+    second = dict(
+        **state, sha256="original", same_text=True, visible_text_chars=12, paragraphs_laid_out=True
+    )
+    row = row_for(pilot, **state, desktop=second)
+    assert e.assess(row)[e.PROSE] == "corroborated"
+    pair = row["followup"]["pair"]
+    for subject, key, value in (
+        (pair, "settled", False),
+        (pair, "script_errors", 1),
+        (second, "same_text", False),
+        (second, "script_errors", 1),
+        (second, "paragraphs_laid_out", False),
+    ):
+        old = subject.get(key)
+        subject[key] = value
+        assert e.assess(row)[e.PROSE] == "witnessed"
+        subject[key] = old
+    del second["same_text"]
+    assert e.assess(row)[e.PROSE] == "witnessed"

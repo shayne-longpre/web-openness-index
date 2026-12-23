@@ -557,6 +557,7 @@ class PairedBrowser(chrome.SavedBrowser):
         expanded_assets=None,
         cached_urls=None,
         reserve_adapter=False,
+        inspect=None,
     ):
         from playwright.async_api import Error
 
@@ -608,7 +609,10 @@ class PairedBrowser(chrome.SavedBrowser):
                 await context.route("**/*", bridge.route)
                 await tab.goto(url, wait_until="load", timeout=0)
                 await tab.wait_for_timeout(self.settle_ms)
-                if self.channel == "chrome" and not row.get("error"):
+                check_stability = self.channel == "chrome" or (
+                    self.compare_text and self.asset_policy in SITE_POLICIES
+                )
+                if check_stability and not row.get("error"):
                     _, first = await chrome._snapshot(session, compare_text=True)
                     await tab.wait_for_timeout(1250)
                 if tab.url.partition("#")[0] != url or "error" in row:
@@ -617,9 +621,9 @@ class PairedBrowser(chrome.SavedBrowser):
                     frame, state = await chrome._snapshot(
                         session,
                         agent_script=_AGENT,
-                        compare_text=self.compare_text or self.channel == "chrome",
+                        compare_text=self.compare_text or check_stability,
                     )
-                    if self.channel == "chrome":
+                    if check_stability:
                         row["settled"] = (
                             first["text"] == state["text"] and first["visible"] == state["visible"]
                         )
@@ -628,6 +632,14 @@ class PairedBrowser(chrome.SavedBrowser):
                     if self.compare_text:
                         # Transient equality check for offline reference runs only.
                         row["text_sha256"] = hashlib.sha256(state.pop("text").encode()).hexdigest()
+                    if inspect:
+                        # Offline comparison only. Never send the inspected page back to a site.
+                        world = await session.send("Page.createIsolatedWorld", {"frameId": frame})
+                        row["inspection"] = await inspect(
+                            session, world["executionContextId"], page.text
+                        )
+                        if tab.url.partition("#")[0] != url:
+                            row["error"] = "navigation_blocked"
                     region, prose = chrome._prose(page.text, state["counts"])
                     # Separate changed responses from JavaScript effects on the fresh body.
                     fresh_region, fresh_prose = chrome._prose(bridge.document.text, state["counts"])

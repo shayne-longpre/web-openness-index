@@ -214,7 +214,7 @@ def totals(rows):
             if browser.get("blocked", {}).keys() - {"image", "font", "media"}:
                 causes.add("missing_resource")
             reasons.update(causes)
-            if mode != "not_run" and browser.get("complete") is True and not causes:
+            if mode != "not_run" and pilot_browser_evidence.complete(browser):
                 complete[mode] += 1
                 counts["no_blocked_resources"] += browser.get("blocked") == {}
 

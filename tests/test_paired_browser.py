@@ -649,3 +649,20 @@ async def test_deadline_cancels_inflight_fetch_and_queue(paired: ModuleType) -> 
         row = await visit.observe(response(), fetch)
         assert cancel.is_set() and row["error"] == "TimeoutError"
         assert len(seen) == 2 and not row["complete"]
+
+
+@browser
+async def test_matched_study_view_rechecks_delayed_content(paired: ModuleType) -> None:
+    page = response(
+        html=HTML + "<script>setTimeout(()=>document.body.append('Changed'),500)</script>"
+    )
+
+    async def fetch(url: str) -> FetchResult:
+        assert url == URL
+        return page
+
+    async with paired.PairedBrowser(compare_text=True, asset_policy="site", settle_ms=30) as visit:
+        row = await visit.observe(page, fetch)
+    assert row["settled"] is False
+    assert "changing_page" in row["incomplete_reasons"]
+    assert not row["complete"] and not row["webmcp"]["complete"]

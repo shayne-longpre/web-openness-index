@@ -65,8 +65,10 @@ async def captured(target, visit, *, prior=None):
     if visit["source"] == "crux-wave-1":
         raw = sources.primary(target)
     elif prior is not None and visit["source"] in sources.PRIOR:
-        raw = prior[target["host"]]
-        if raw["source"] != visit["source"]:
+        raw = prior.get(target["host"])
+        if not raw or raw["host"] != visit["host"]:
+            raw = sources.verified_aliases([target]).get(target["host"])
+        if not raw or raw["source"] != visit["source"]:
             raise ValueError("wrong landing source")
     elif visit["source"] == "size_recheck":
         path = sources.OUT / "size-recheck" / (target["host"] + ".json.gz")

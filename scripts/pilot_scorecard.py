@@ -203,7 +203,8 @@ def current_coverage(data):
         lines.append(
             f"On {sum(notices.values())} saved responses, the server returned HTTP 200 "
             "but the text explicitly reported a challenge or service interruption. "
-            "These count as clear stops, never as access to the requested content."
+            "These count as clear stops, never as access to the requested content. "
+            f"Of those, {data.get('former_html_stops', 0)} had been counted as usable pages."
         )
     return "\n\n".join(lines)
 

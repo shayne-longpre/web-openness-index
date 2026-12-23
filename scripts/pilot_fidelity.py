@@ -22,6 +22,45 @@ else:
 PRIORITY = reference.pilot_sources.OUT / "reference-priority.json"
 
 
+def _confirm(page, control, reader, inspection):
+    """Keep only evidence shared by the collector and Chrome's isolated DOM parser."""
+    if (
+        not inspection
+        or inspection.get("settled") is not True
+        or reader.get("same_text") is not True
+    ):
+        return
+    if any(
+        arm.get("error")
+        or arm.get("comparison_stopped")
+        or arm.get("outcome") != "html"
+        or arm.get("settled") is not True
+        or arm.get("sha256") != page.evidence.content_sha256
+        or arm.get("at") != page.evidence.started_at.isoformat()
+        for arm in (control, reader)
+    ) or control.get("served_assets") != reader.get("served_assets"):
+        return
+    region, prose = inspection.get("region"), inspection.get("prose")
+    if (
+        inspection.get("paragraphs_laid_out") is True
+        and region in ("article", "main")
+        and prose in ("changed", "unchanged")
+        and all(
+            (arm.get("browser_region"), arm.get("browser_prose")) == (region, prose)
+            for arm in (control, reader)
+        )
+    ):
+        reader["paragraphs_laid_out"] = True
+    if (
+        inspection.get("controls_checked") is True
+        and (inspection.get("login") or {}).get("credential") is True
+        and all(
+            arm.get("visible", {}).get("login") is True for arm in (control, reader, inspection)
+        )
+    ):
+        reader["controls_checked"] = True
+
+
 async def compare(page, ctx, browser, client, available, statuses, *, desktop=None):
     """Two isolated contexts. Share response bytes, not cookies or browser state."""
     budget = 6 if desktop else 12
@@ -58,6 +97,7 @@ async def compare(page, ctx, browser, client, available, statuses, *, desktop=No
         reserved.add(f"https://{auxiliary_host}/robots.txt")
         reserved = {u for u in reserved if urlsplit(u).hostname in {ctx.domain, auxiliary_host}}
     cache = {ctx.page_url: (None, page)}
+    replayed = set()
     policies = {ctx.domain: ctx}
     stopped = False
     pending = None
@@ -107,6 +147,8 @@ async def compare(page, ctx, browser, client, available, statuses, *, desktop=No
             return None
         if url in cache:
             previous_origin, result = cache[url]
+            if replay and previous_origin == asset_origin and result is not None:
+                replayed.add(url)
             return result if previous_origin == asset_origin else None
         if replay:
             return None
@@ -146,6 +188,7 @@ async def compare(page, ctx, browser, client, available, statuses, *, desktop=No
 
     client.request_allowed = permit
     control = await browser.observe(page, fetch, max_assets=6, expanded_assets=critical)
+    control.pop("inspection", None)
     original_hash = control.pop("text_sha256", None)
     if stopped or not available() or control.get("error"):
         control["comparison_stopped"] = True
@@ -153,14 +196,25 @@ async def compare(page, ctx, browser, client, available, statuses, *, desktop=No
     # In the matched arm, Chrome can only consume responses the first observer
     # already obtained. It may request a different subset, not a second budget.
     replay = critical
+    options = {}
+    if replay and isinstance(desktop, reference.paired.PairedBrowser):
+        # The corroboration module also imports the offline comparison benchmark.
+        if __package__:
+            from .pilot_corroboration import inspect
+        else:
+            from pilot_corroboration import inspect
+        options["inspect"] = inspect
     improved = await (desktop or browser).observe(
-        page, fetch, max_assets=6 if critical else 12, expanded_assets=True
+        page, fetch, max_assets=6 if critical else 12, expanded_assets=True, **options
     )
+    inspection = improved.pop("inspection", None)
     reader_hash = improved.pop("text_sha256", None)
     if desktop and reader_hash and original_hash:
         improved["same_text"] = reader_hash == original_hash
     if stopped:
         improved["comparison_stopped"] = True
+    if options and replayed == {url for url, (_, result) in cache.items() if result is not None}:
+        _confirm(page, control, improved, inspection)
     return improved, control
 
 

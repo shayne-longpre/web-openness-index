@@ -50,4 +50,5 @@ jobs:
           WOI_BROWSER_TESTS=1 uv run --extra browser pytest tests/test_browser_local.py \
             tests/test_review_page.py tests/test_atlas.py tests/test_pilot_browser.py \
             tests/test_article_comparison.py tests/test_paired_browser.py tests/test_pairs_integration.py \
-            tests/test_browser_reference.py tests/test_pilot_reference.py
+            tests/test_browser_reference.py tests/test_pilot_reference.py \
+            tests/test_pilot_fidelity.py tests/test_pilot_gate_replay.py tests/test_pilot_prose_replay.py tests/test_pilot_screen.py

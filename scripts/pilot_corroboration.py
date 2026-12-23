@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+from collections import Counter
 
 from web_openness.article_text import MAX_DOCUMENT_CHARS, _fingerprint
 from web_openness.playwright_worker import _DOCUMENT_COUNTS_SCRIPT, MARKER_SELECTORS
@@ -59,20 +60,42 @@ async function(html, selectors) {
         const box = el.getBoundingClientRect();
         return box.width > 0 && box.height > 0;
     }
-    function snapshot() {
-        const visible = {};
-        for (const [key, css] of Object.entries(selectors)) {
-            visible[key] = Array.from(document.querySelectorAll(css.join(","))).some(el => {
-                if (!shown(el)) return false;
-                if (key !== "login") return true;
-                // A newsletter "signin" action or a hidden state form isn't a login prompt.
-                const fields = el.querySelectorAll(
-                    'input[type=password], input[autocomplete~="username" i]'
-                );
-                return Array.from(fields).some(field => !field.disabled && shown(field));
-            });
+    function loginControls() {
+        // A form action is just an address. Check the control, not the form's box.
+        const forms = [...document.querySelectorAll(selectors.login.join(","))].filter(shown);
+        const state = {candidate:forms.length > 0, credential:false, button:false, hit:false};
+        for (const form of forms) {
+            for (const el of form.querySelectorAll("input,button")) {
+                if (el.form !== form || !shown(el) || el.matches(":disabled,[readonly]") ||
+                    el.closest("[aria-disabled=true i]")) continue;
+                const credential = (el.type === "password" ||
+                    (["text","email","tel"].includes(el.type) &&
+                    el.matches('[autocomplete~="username" i]'))) &&
+                    !el.matches('[autocomplete~="new-password" i]');
+                const button = el.matches("button:not([type=reset]),input[type=submit]") &&
+                    /^(log|sign)[ -]?in( |$)/i.test(
+                      (el.localName === "button" ? el.innerText : el.value).trim()
+                    );
+                if (!credential && !button) continue;
+                state.credential ||= credential;
+                state.button ||= button;
+                const r = el.getBoundingClientRect();
+                const x = Math.max(0,r.left), y = Math.max(0,r.top);
+                const right = Math.min(innerWidth,r.right), bottom = Math.min(innerHeight,r.bottom);
+                if (x < right && y < bottom) {
+                    state.hit ||= el.contains(document.elementFromPoint((x+right)/2,(y+bottom)/2));
+                }
+            }
         }
-        return {visible, text:document.body?.innerText.trim() ?? "",
+        return state;
+    }
+    function snapshot() {
+        const visible = {}, login = loginControls();
+        for (const [key, css] of Object.entries(selectors)) {
+            visible[key] = key === "login" ? login.credential :
+                Array.from(document.querySelectorAll(css.join(","))).some(shown);
+        }
+        return {visible, login, text:document.body?.innerText.trim() ?? "",
                 content:read(document), url:location.href};
     }
     const original = read(new DOMParser().parseFromString(html, "text/html"));
@@ -80,7 +103,7 @@ async function(html, selectors) {
     await new Promise(resolve => setTimeout(resolve, 200));
     const last = snapshot();
     if (JSON.stringify(first) !== JSON.stringify(last)) return null;
-    const result = {settled:true, controls_checked:true,
+    const result = {settled:true, controls_checked:true, login:last.login,
                     visible:last.visible, visible_text_chars:last.text.length};
     if (original && original.region === last.content?.region) {
         result.region = original.region;
@@ -120,6 +143,9 @@ def candidates(rows, targets):
             or visit["domain"] != row["domain"]
         ):
             raise ValueError("wrong panel order")
+        # Reconstruct the original cohort fingerprint, even after a challenge is identified.
+        if visit.get("stop_evidence", {}).get("previous") == "html":
+            visit = dict(visit, page_outcome="html")
         browser = visit.get("browser") or {}
         if (
             "followup" not in row
@@ -141,6 +167,8 @@ async def replay(selected):
     matches = {}
     async with ref.stock_browser() as browser:
         for target, visit in selected:
+            if visit.get("stop_evidence"):
+                continue
             page = await benchmark.captured(target, visit, prior=prior)
             if not page or not ref.paired._verified(page, page.requested_url):
                 continue
@@ -169,6 +197,45 @@ def load(selected):
     if data["views"].keys() - {t["host"] for t, _ in selected}:
         raise ValueError("unknown corroboration target")
     return data["views"]
+
+
+async def audit_logins(selected):
+    """Recheck old action-only hits. Return counts, never upgrade an incomplete page."""
+    from playwright.async_api import Error
+
+    checks = Counter()
+    async with ref.stock_browser() as chrome, ref.paired.chrome.SavedBrowser() as chromium:
+        for target, visit in selected:
+            if visit.get("stop_evidence"):
+                continue
+            gate = visit["cells"][evidence.GATES]
+            if gate["status"] != "partial" or "login" not in gate["value"]:
+                continue
+            checks["eligible"] += 1
+            page = await benchmark.captured(target, visit)
+            if not page or not ref.paired._verified(page, page.requested_url):
+                continue
+            try:
+                actual, stock = await asyncio.gather(
+                    chromium.observe(page.requested_url, page.text),
+                    ref._reference(chrome, page, {}, 250, inspect=inspect),
+                )
+            except (TimeoutError, Error):
+                continue
+            if not stock or actual.get("error"):
+                continue
+            checks["paired"] += 1
+            login = stock["login"]
+            checks["missing_active"] += stock["active_missing"]
+            checks["script_errors"] += bool(stock["script_errors"])
+            if actual["visible"]["login"] != (login["credential"] or login["button"]):
+                checks["disagree"] += 1
+            elif not actual["visible"]["login"]:
+                checks["action_only" if login["candidate"] else "no_form"] += 1
+            else:
+                checks["credential" if login["credential"] else "button_only"] += 1
+                checks["frontmost"] += login["hit"]
+    return dict(checks)
 
 
 def _large_candidate(row):
@@ -295,18 +362,24 @@ def with_large_pages(rows, references):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument(
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument(
         "--large", action="store_true", help="check bounded larger captures in two browsers"
     )
+    mode.add_argument("--logins", action="store_true", help="audit older login clues offline")
+    args = cli.parse_args()
     targets, _ = sources.crux_pilot.plan()
     with (sources.OUT / "panel-v2.jsonl").open() as stream:
         rows = list(map(json.loads, stream))
-    if cli.parse_args().large:
+    if args.large:
         result = asyncio.run(replay_large(rows, targets))
         ref.write(LARGE, json.dumps(result, sort_keys=True) + "\n")
         print(with_large_pages(rows, {})[1])
         raise SystemExit
     selected = candidates(rows, targets)
+    if args.logins:
+        print(asyncio.run(audit_logins(selected)))
+        raise SystemExit
     result = asyncio.run(replay(selected))
     ref.write(OUT, json.dumps(result, sort_keys=True) + "\n")
     print(f"{len(result['views'])}/{len(selected)} stable stock Chrome views")

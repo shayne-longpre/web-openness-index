@@ -108,6 +108,14 @@ async def test_positive_declarations_survive_without_the_other_capture(archive: 
     "page",
     [
         receipt("<title>Client Challenge</title>"),
+        receipt(
+            "<title>Making sure you're not a bot!</title>"
+            '<script id=anubis_challenge type=application/json>{"challenge":{"id":"x"},'
+            '"rules":{"algorithm":"test"}}</script>'
+            "<body><h1>Making sure you&#8217;re not a bot!</h1>"
+            "<script type=module id=anubis-main "
+            "src=/.within.website/x/cmd/anubis/static/js/main.mjs></script></body>"
+        ),
         receipt(PAGE, status=403),
         {**receipt(PAGE), "truncated": True},
         receipt(PAGE, headers={"cf-mitigated": "challenge"}),

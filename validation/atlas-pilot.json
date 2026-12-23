@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-23 03:24 UTC",
+  "as_of": "2026-12-23 04:46 UTC",
   "groups": {
     "panel": {
       "sites": 1000,
@@ -10,8 +10,8 @@
       "core": 581
     },
     "usable": {
-      "sites": 586,
-      "core": 584
+      "sites": 582,
+      "core": 580
     }
   },
   "indicators": [
@@ -30,7 +30,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 583,
+          "answered": 579,
           "na": 0
         }
       }
@@ -50,7 +50,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -70,7 +70,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -90,7 +90,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 578,
+          "answered": 574,
           "na": 0
         }
       }
@@ -130,7 +130,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -142,15 +142,15 @@
       "core": false,
       "coverage": {
         "panel": {
-          "answered": 9,
+          "answered": 10,
           "na": 0
         },
         "fixed": {
-          "answered": 9,
+          "answered": 10,
           "na": 0
         },
         "usable": {
-          "answered": 9,
+          "answered": 10,
           "na": 0
         }
       }
@@ -190,7 +190,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -210,7 +210,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -231,7 +231,7 @@
         },
         "usable": {
           "answered": 227,
-          "na": 291
+          "na": 288
         }
       }
     },
@@ -250,7 +250,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -270,7 +270,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -290,7 +290,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -310,7 +310,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -330,7 +330,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -350,7 +350,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -370,7 +370,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 578,
+          "answered": 574,
           "na": 0
         }
       }
@@ -390,7 +390,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 585,
+          "answered": 581,
           "na": 0
         }
       }
@@ -410,7 +410,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -422,15 +422,15 @@
       "core": false,
       "coverage": {
         "panel": {
-          "answered": 27,
+          "answered": 28,
           "na": 0
         },
         "fixed": {
-          "answered": 27,
+          "answered": 28,
           "na": 0
         },
         "usable": {
-          "answered": 27,
+          "answered": 28,
           "na": 0
         }
       }
@@ -443,15 +443,15 @@
       "coverage": {
         "panel": {
           "answered": 18,
-          "na": 9
+          "na": 10
         },
         "fixed": {
           "answered": 18,
-          "na": 9
+          "na": 10
         },
         "usable": {
           "answered": 18,
-          "na": 9
+          "na": 10
         }
       }
     },
@@ -471,7 +471,7 @@
         },
         "usable": {
           "answered": 1,
-          "na": 585
+          "na": 581
         }
       }
     },
@@ -490,7 +490,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -510,7 +510,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 585,
+          "answered": 581,
           "na": 0
         }
       }
@@ -530,7 +530,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 585,
+          "answered": 581,
           "na": 0
         }
       }
@@ -550,7 +550,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 585,
+          "answered": 581,
           "na": 0
         }
       }
@@ -570,7 +570,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 585,
+          "answered": 581,
           "na": 0
         }
       }
@@ -591,7 +591,7 @@
         },
         "usable": {
           "answered": 0,
-          "na": 585
+          "na": 581
         }
       }
     },
@@ -610,7 +610,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -630,7 +630,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -650,7 +650,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 585,
+          "answered": 581,
           "na": 0
         }
       }
@@ -670,7 +670,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -690,7 +690,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -710,7 +710,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -730,7 +730,7 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
@@ -750,20 +750,20 @@
           "na": 0
         },
         "usable": {
-          "answered": 586,
+          "answered": 582,
           "na": 0
         }
       }
     }
   ],
   "outcomes": {
-    "html": 586,
-    "stops": 253,
+    "html": 582,
+    "stops": 257,
     "unresolved": 161
   },
   "reasons": {
     "policy": 23,
-    "access": 220,
+    "access": 224,
     "http": 7,
     "notice": 3,
     "redirect": 100,
@@ -799,35 +799,58 @@
     }
   },
   "browser": {
-    "complete": 9,
-    "checked": 60,
+    "screens": {
+      "attempted": 308,
+      "frontmost": 235,
+      "text_only": 43,
+      "blank": 20,
+      "different": 1,
+      "failed": 6,
+      "unstable": 3,
+      "recovered": 7
+    },
+    "works": {
+      "total": 105,
+      "eligible": 70,
+      "paired": 64,
+      "corroborated": 33,
+      "changed": 1,
+      "unchanged": 32,
+      "unchanged_without_scripts": 1,
+      "frontmost": 6,
+      "missing_files": 33,
+      "current": 31,
+      "additional": 25
+    },
+    "complete": 10,
+    "checked": 61,
     "grades": {
       "agent.tool_capabilities": {
         "witnessed": 1,
         "corroborated": 17,
         "complete": 0,
-        "unknown": 559,
-        "not_applicable": 9
+        "unknown": 554,
+        "not_applicable": 10
       },
       "agent.webmcp_runtime": {
         "witnessed": 1,
         "corroborated": 17,
-        "complete": 9,
-        "unknown": 559,
+        "complete": 10,
+        "unknown": 554,
         "not_applicable": 0
       },
       "crawler.browser_http_difference": {
         "witnessed": 68,
         "corroborated": 34,
         "complete": 2,
-        "unknown": 482,
+        "unknown": 478,
         "not_applicable": 0
       },
       "human.rendered_gates": {
         "witnessed": 13,
         "corroborated": 0,
-        "complete": 9,
-        "unknown": 564,
+        "complete": 10,
+        "unknown": 559,
         "not_applicable": 0
       }
     },
@@ -838,7 +861,7 @@
     },
     "tools": {
       "eligible": 18,
-      "stock_sites": 43,
+      "stock_sites": 44,
       "stable": 18,
       "withheld_zero": 17,
       "missing_files": 17,
@@ -873,10 +896,16 @@
       "answers": 20308
     },
     {
-      "label": "Now",
+      "label": "Dec 22 coverage and browsers",
       "clear": 839,
       "universal": 20,
       "answers": 20343
+    },
+    {
+      "label": "Now",
+      "clear": 839,
+      "universal": 20,
+      "answers": 20345
     }
   ]
 }

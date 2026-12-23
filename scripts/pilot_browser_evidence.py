@@ -204,7 +204,13 @@ def assess(row, reference=None):
             other
             and primary.get("visible_text_chars", 0) > 0
             and second.get("visible_text_chars", 0) > 0
-            and second.get("same_text") is not False
+            and primary.get("settled", True) is True
+            and not primary.get("script_errors")
+            and (
+                second.get("same_text") is True
+                if reference is None
+                else second.get("same_text") is not False
+            )
             and second.get("paragraphs_laid_out") is True
             and not second.get("script_errors")
             and all(other[k] == comparison[k] for k in ("region", "prose"))

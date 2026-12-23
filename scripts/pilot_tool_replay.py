@@ -11,9 +11,11 @@ from web_openness.agent_capabilities import tool_capabilities
 if __package__:
     from . import pilot_browser_evidence as evidence
     from . import pilot_corroboration as cues
+    from . import pilot_prose_replay
 else:
     import pilot_browser_evidence as evidence
     import pilot_corroboration as cues
+    import pilot_prose_replay
 
 ref = cues.ref
 OUT = cues.sources.OUT / "cue-tools.json"
@@ -119,11 +121,11 @@ async def replay(rows):
 def summary(rows, references):
     """A flag-enabled result applies to native registrations only, never stock page content."""
     references, large = cues.with_large_pages(rows, references)
+    references, prose = pilot_prose_replay.with_prose(rows, references)
     original = evidence.summary(rows, references)
-    if large:
-        original["large_pages"] = large
+    checks = {k: v for k, v in (("large_pages", large), ("prose_check", prose)) if v}
     if not OUT.is_file():
-        return original
+        return original | checks
     data = json.loads(OUT.read_bytes())
     if data["cohort"] != ref.COHORT:
         raise ValueError("unrecognized tool cohort")
@@ -172,10 +174,19 @@ def summary(rows, references):
             result["by_check"][key]["corroborated"] - original["by_check"][key]["corroborated"]
         )
     counts["distinct_adapters"] = len(adapters)
+    if prose:
+        linked = pilot_prose_replay.linked_samples(rows)
+        overlap = sum(
+            bool(
+                set(evidence.assess(row, combined.get(row["sample"])).values())
+                & {"complete", "corroborated"}
+            )
+            for row in rows
+            if row["sample"] in linked
+        )
+        prose["works"].update(current=len(linked), additional=len(linked) - overlap)
     result["tool_check"] = counts
-    if large:
-        result["large_pages"] = large
-    return result
+    return result | checks
 
 
 if __name__ == "__main__":

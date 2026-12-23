@@ -54,7 +54,53 @@ def _browser_counts(stats, complete, usable):
         type(n) is not int or not 0 <= n <= usable for n in (checked, complete)
     ):
         raise ValueError("browser counts disagree with usable pages")
+    screens = select(
+        stats.get("screens", {}),
+        "attempted",
+        "frontmost",
+        "text_only",
+        "blank",
+        "different",
+        "failed",
+        "unstable",
+        "recovered",
+    )
+    works = select(
+        stats.get("prose_check", {}).get("works", {}),
+        "total",
+        "eligible",
+        "paired",
+        "corroborated",
+        "changed",
+        "unchanged",
+        "unchanged_without_scripts",
+        "frontmost",
+        "missing_files",
+        "current",
+        "additional",
+    )
+    if (
+        sum(
+            screens[k]
+            for k in ("frontmost", "text_only", "blank", "different", "failed", "unstable")
+        )
+        != screens["attempted"]
+        or not screens["recovered"] <= screens["attempted"] <= usable
+        or not works["additional"]
+        <= works["current"]
+        <= works["corroborated"]
+        <= works["paired"]
+        <= works["eligible"]
+        <= works["total"]
+        or works["unchanged"] + works["changed"] != works["corroborated"]
+        or works["unchanged_without_scripts"] > works["changed"]
+        or max(works["frontmost"], works["missing_files"]) > works["corroborated"]
+        or checked + works["additional"] > usable
+    ):
+        raise ValueError("inconsistent browser comparison counts")
     return dict(
+        screens=screens,
+        works=works,
         complete=complete,
         checked=checked,
         grades=grades,

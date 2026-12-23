@@ -183,6 +183,17 @@ def evidence(data):
                 "one response cache. This tests the method, not the average website.",
             ]
         )
+    if trial := data.get("reader_recovery"):
+        c = Counter(trial)
+        lines.extend(
+            [
+                "",
+                f"**Previously recovered pages.** On a separate sample of {c['sites']}, "
+                f"{c['complete']} passed both browser checks; {c['equal']} matched on text. "
+                f"{c['requests']} requests in total, {c['limited']} rate limits. "
+                "The browsers shared one page and at most one reviewed stylesheet.",
+            ]
+        )
     return "\n".join(lines)
 
 
@@ -232,10 +243,9 @@ def confidence(stats):
                 "",
                 f"The first Chrome replay produced {stats['matched_views']} stable views from "
                 f"{stats['eligible_views']} eligible saved pages. "
-                "With the two additional checks below, the number of sites with a complete "
-                "or corroborated result "
-                f"went from **{prior['corroborated_or_complete']} to {total}**. "
-                "This checks the method, not a change in website behavior.",
+                f"On the current panel, **{prior['corroborated_or_complete']}** sites met the "
+                f"browser threshold before the extra paragraph and tool checks, **{total}** after. "
+                "This comparison measures the method, not a change in website behavior.",
                 "",
                 f"Repeated paragraph results: {repeated['unchanged']} unchanged, "
                 f"{repeated['changed']} changed. Chrome lacked scripts or other active files on "
@@ -251,6 +261,45 @@ def confidence(stats):
                 f"{large['paired']} yielded two views. {large['corroborated']} contributed "
                 "to the repeated paragraph count above. Both parsers need comparable regions "
                 "and the reference browser must lay out the text.",
+            ]
+        )
+    if prose := stats.get("prose_check"):
+        a, w = prose["landings"], prose["works"]
+        lines.extend(
+            [
+                "",
+                f"**Additional landings.** {a['paired']} stable pairs from {a['eligible']} other "
+                f"pages; {a['corroborated']} met the paragraph checks.",
+                "",
+                f"**Linked pages.** Of {w['total']} saved pages, {w['eligible']} "
+                f"had comparable paragraphs. {w['paired']} gave stable pairs, {w['corroborated']} "
+                f"passed the comparison ({w['unchanged']} unchanged, {w['changed']} changed). "
+                f"Changes lost with scripts disabled: {w['unchanged_without_scripts']}. "
+                f"On {w['frontmost']}, both first screens showed some paragraph text. "
+                f"{w['missing_files']} lacked active files.",
+            ]
+        )
+        if "additional" in w:
+            lines.extend(
+                [
+                    "",
+                    f"Of those matches, {w['current']} still belong to current visits. "
+                    f"They add {w['additional']} distinct sites to the {total} above: "
+                    f"**{total + w['additional']} of {n}** have a checked finding on a landing "
+                    "or linked page. No linked result fills a landing-page gap.",
+                ]
+            )
+    if screen := stats.get("screens"):
+        lines.extend(
+            [
+                "",
+                f"**First screen.** Of {screen['attempted']} current HTML-only replays, "
+                f"{screen['frontmost'] + screen['text_only']} had matching nonblank text. "
+                f"On {screen['frontmost']} the same text passed a first-screen position check. "
+                f"Blank: {screen['blank']}; different: {screen['different']}; unstable: "
+                f"{screen['unstable']}; failed: {screen['failed']}. "
+                f"Recovered: {screen['recovered']} "
+                "previously missing views. Menus count here. This is not a test of article access.",
             ]
         )
     if tools := stats.get("tool_check"):

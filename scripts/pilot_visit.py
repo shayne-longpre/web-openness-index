@@ -56,7 +56,7 @@ async def observe(
     ):
         raise ValueError("page outside paired origin")
     page = await sources.saved_page(document)
-    if not page or matrix.is_interstitial(page.text):
+    if not page or matrix.is_interstitial(page.text) or matrix.notice(page, rules=False):
         return None
     ctx = ProbeContext(
         host, "https://" + host, CONFIG, matrix.SavedVisit([rules]), target_url=page.requested_url
@@ -163,6 +163,7 @@ async def observe(
                         desktop
                         and matrix.disposition(work) == "html"
                         and not matrix.is_interstitial(work.text)
+                        and not matrix.notice(work, rules=False)
                     ):
                         pair["desktop_work"] = await pilot_fidelity.reader_view(desktop, work)
             if reuse:

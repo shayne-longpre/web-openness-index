@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 from collections import Counter
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from urllib.parse import urlsplit
 
 import httpx
@@ -102,10 +102,20 @@ async def _reference(browser, page, assets, settle_ms, *, inspect=None):
     served = False
     served_assets = 0
     missing = set()
+    events = 0
 
     async def route(request_route):
-        nonlocal served, served_assets
+        nonlocal served, served_assets, events
         req = request_route.request
+        events += 1
+        if events > paired.MAX_ROUTES:
+            # Failed image fallback handlers can otherwise run until the deadline.
+            with suppress(Error):
+                await request_route.abort("blockedbyclient")
+            if events == paired.MAX_ROUTES + 1:
+                with suppress(Error):
+                    await tab.close()
+            return
         item = None
         if req.method == "GET":
             if req.resource_type == "document" and not served and req.url == home:
@@ -143,14 +153,14 @@ async def _reference(browser, page, assets, settle_ms, *, inspect=None):
         tab.on("requestfailed", lambda req: missing.add(req.resource_type))
         await tab.goto(home, wait_until="load")
         await tab.wait_for_timeout(settle_ms)
-        if not served or tab.url.partition("#")[0] != home:
+        if not served or events > paired.MAX_ROUTES or tab.url.partition("#")[0] != home:
             return None
         session = await context.new_cdp_session(tab)
         frame = (await session.send("Page.getFrameTree"))["frameTree"]["frame"]["id"]
         world = await session.send("Page.createIsolatedWorld", {"frameId": frame})
         if inspect is not None:
             result = await inspect(session, world["executionContextId"], page.text)
-            if not result or tab.url.partition("#")[0] != home:
+            if not result or events > paired.MAX_ROUTES or tab.url.partition("#")[0] != home:
                 return None
             result["active_missing"] = bool(missing - paired._IGNORED)
             result["script_errors"] = len(await tab.page_errors())
@@ -169,6 +179,8 @@ async def _reference(browser, page, assets, settle_ms, *, inspect=None):
         state = result["result"]["value"]
         visible = await _notices(tab)
         tools = await paired.chrome._webmcp(session, frame, state["api"], False)
+        if events > paired.MAX_ROUTES:
+            return None
         return dict(
             text_sha256=hashlib.sha256(state["text"].encode()).hexdigest(),
             **_prose_match(page, state["text"], state["spots"]),

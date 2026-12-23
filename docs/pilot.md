@@ -9,38 +9,40 @@ about licensing, one about search and five about browser tools. These overlap th
 
 ## What the last review changed
 
-**20 of 37 questions** now have answers on every one of the original 583 usable
-sites and all 586 usable sites today. Two more checks reached full coverage:
-tool forms and WebMCP references in inline code. A literal replacement character in a script can be intentional. We checked the
-original bytes and exact UTF-8 round trip before trusting the two scans. Neither proves a tool actually ran.
+**20 of 37 questions** have answers on every one of the original 583 usable
+sites and on all 582 usable sites today. Of the latter, 580 have all ten core
+answers. The [scorecard](../validation/chrome-update.md) keeps both groups and
+the original 1,000 domains visible.
 
-- **Size limits.** We revisited only two sites whose pages exceeded our byte
-  limit. After at least 24 hours, each received one fresh rules request and
-  one permitted GET for the same page, with twice the byte allowance and no
-  redirects. Both pages were usable. Those four GETs were the only live traffic.
-- **Saved stops.** Five responses said HTTP 200 but displayed a challenge,
-  CAPTCHA, missing page, retired page or maintenance message. We checked the
-  saved bytes against the original visits. These five count as clear stops,
-  not pages read or permission to proceed. Their HTTP codes and 37 answers stayed intact.
-  Together with the two recovered pages, clear outcomes rose from 832 to 839.
-- **Browser confidence.** The [browser table](../validation/chrome-update.md#what-could-we-verify-in-a-browser)
-  counts 60 sites with at least one complete or repeated result, up from 33.
-  Only nine passed the full rendering checks. The other 51 supply evidence
-  about a particular clue, not extra answers in the coverage table.
-- **Paragraphs.** The first replay yielded 58 stable Chrome views from 60 saved
-  pages and 24 corroborated comparisons. We tested 20 more documents too large
-  for the 500,000-character parser, raising the limit to two million **offline
-  only**. Seventeen yielded paired views; ten passed the checks. Both parsers
-  agreed on unchanged paragraphs in all 34 cases. Chrome laid out the compared
-  text, but all 34 lacked active files. A fully loaded page could differ.
+- **Clear outcomes: 839, unchanged.** Four pages counted as usable were
+  challenges served with HTTP 200. We now count 582 usable pages and 257
+  clear stops. The original status codes and measurements are preserved.
+- **Landing pages: 60 → 61 checked findings, 9 → 10 complete renders.**
+  One previously recovered page passed in both browsers after a rules check,
+  one page request and one stylesheet. All three requests were over ten seconds
+  apart. Both browsers showed the same 3,363 characters. Only three of the ten
+  complete renders loaded without even a missing image, font or media file.
+- **First screen.** Of 308 matching saved visits, 278 gave the same nonblank
+  text in both browsers. On 235, at least one matching text run was in view.
+  A menu counts. Seven previously missing views were recovered, but none
+  established that a barrier or tool was absent.
+- **Linked pages.** Of 105 saved pages, 70 had comparable paragraphs, 64 gave
+  stable pairs and 33 passed both parsers' checks. Of those, 31 matched the
+  current visit and six overlapped the landing results. That adds **25 distinct
+  sites**, for **86 of 582** with a checked browser finding on either page.
+  One article changed only when scripts ran. All 33 lacked some active files.
+- **Landing paragraphs.** Both browsers found the same result on 34 landing
+  pages, including ten larger documents checked offline. All 34 lacked active
+  files. Nineteen additional candidates yielded no new confirmations.
 - **Tools.** We enabled experimental WebMCP in Chrome and compared its native
   tool list with Chromium's registration events. On 17 of 18 positive pages,
   both reported 12 tools with the same name-based categories. Withholding the
   verified script reduced all 17 counts to zero. These stores shared **one**
   script; they are not 17 independent implementations. No tool was called.
   This does not establish default browser support or a complete inventory.
-- **Notices.** A newsletter used a sign-in URL. Other forms had only hidden
-  fields. We now check for visible controls. A notice need not block reading.
+- **Sign-in clues.** Of eight older hits we could replay, four had visible
+  credential fields, three had only sign-in-like form addresses and one had
+  no visible form. None proves that a user had to sign in to read.
 - **Moves.** Of 58 cross-site redirects, 34 moved a rules request, not a page.
   Of 24 page redirects, seven were permanent. The old records omitted destination
   hosts. New visits retain only a validated host for simple HTTPS root-to-root
@@ -194,6 +196,22 @@ individual page. These are local browser events, not permission for more GETs.
 From 422 on, an interrupted file request keeps its slot and stops the
 comparison. An address change ends the observation, even if the site's code
 only rewrote the address. Neither is classified as a refusal.
+
+**Current checks.** Enhanced pairs now repeat the stability check in both
+browsers. We compare the same response, time, files and text, then use a second
+parser to check that the paragraphs were laid out. We discard the text. Earlier
+visits lacking those checks are not upgraded.
+
+**First-screen replay.** We ran both browsers on 313 saved landings without
+fetching files. Four challenges and one superseded visit are excluded. Each
+browser samples text twice, 300 ms apart. We require identical nonblank text and
+a matching run of at least 12 letters or digits whose line fragments are inside
+the viewport and whose midpoints hit their own element. This can miss small
+labels and cannot rule out visually obscuring overlays that pass clicks through.
+Five local replays hit the 2,048-event limit and one attempted navigation. No
+limit was raised. A linked-page check is narrower: each browser must find a
+paragraph fragment at the front to count a first-screen hit, not necessarily the
+same fragment. Neither measure is a full-page reading test.
 
 **Independent draw.** `scripts/pilot_browser_benchmark.py --replay` compares
 stock Chrome and the observer on saved copies from 20 predetermined sites per
@@ -385,7 +403,10 @@ run these offline comparisons, then republish the aggregates and rebuild:
 ```sh
 .venv/bin/python scripts/pilot_corroboration.py
 .venv/bin/python scripts/pilot_corroboration.py --large
+.venv/bin/python scripts/pilot_corroboration.py --logins
 .venv/bin/python scripts/pilot_tool_replay.py
+.venv/bin/python scripts/pilot_prose_replay.py
+.venv/bin/python scripts/pilot_screen.py
 .venv/bin/python scripts/pilot_update.py --publish-summary
 python3 scripts/build_atlas.py
 python3 scripts/build_atlas.py --check
@@ -439,7 +460,10 @@ cumulative. Each check starts with fresh rules and one homepage. Both browsers
 share up to six more requests, including a separate policy check for any static
 sibling host. No linked page, redirects, sign-in or repeated attempts. A file
 refusal stops that site's check. This is a targeted test, not an estimate
-of browser coverage across the web.
+of browser coverage across the web. A separate recovery slot used fresh rules,
+the same root URL and at most one pre-reviewed stylesheet after a 24-hour
+cooldown. That slot has been used. Neither study is part of the earlier 133-site
+reader sample.
 
 For future unclaimed reader slots, `--finish --reader --enhanced` uses version 3
 and prioritizes declared scripts in the same six-file budget. It never repeats

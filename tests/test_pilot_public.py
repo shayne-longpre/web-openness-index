@@ -87,6 +87,8 @@ def test_private_diagnostics_are_not_published(public: ModuleType, pilot: Any) -
     stats["by_check"]["human.rendered_gates"]["private-key"] = 1
     stats["tool_check"] = dict(eligible=1, debug="private-host")
     stats["repeated"]["debug"] = "private-url"
+    stats["screens"] = dict(attempted=1, frontmost=1, text="private-content")
+    stats["prose_check"] = dict(works=dict(url="private-url"))
     report = public.snapshot(rows, data)
     assert "private-" not in json.dumps(report)
     assert report["browser"]["tools"]["eligible"] == 1
@@ -103,4 +105,16 @@ def test_stale_counts_are_rejected(public: ModuleType, pilot: Any) -> None:
     data["usable"]["answered"]["human.paywall_detected"] = 1
     data["browser_evidence"]["by_check"]["human.rendered_gates"]["unknown"] = 2
     with pytest.raises(ValueError, match="usable pages"):
+        public.snapshot(rows, data)
+
+
+def test_screen_and_work_totals_must_reconcile(public: ModuleType, pilot: Any) -> None:
+    rows, data = pilot
+    stats = data["browser_evidence"]
+    stats["screens"] = dict(attempted=1, frontmost=1, text_only=1)
+    with pytest.raises(ValueError, match="comparison counts"):
+        public.snapshot(rows, data)
+    stats["screens"]["text_only"] = 0
+    stats["prose_check"] = dict(works=dict(current=0, additional=1))
+    with pytest.raises(ValueError, match="comparison counts"):
         public.snapshot(rows, data)
